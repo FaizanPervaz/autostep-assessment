@@ -127,7 +127,10 @@ class Sample(unittest.TestCase):
                 self.assertNotIn("paid orders", outside["consequence"])
 
     def test_whether_they_are_among_the_waiting_orders_is_asked_only_when_it_matters(self):
-        asked = lambda **c: [q["id"] for q in others(self.analyse(**c))]
+        def asked(**changes):  # on the sample as traced, whose decision asks nothing and leaves room for three
+            data = json.loads(json.dumps(self.data))
+            data["economics"].update(changes)
+            return [q["id"] for q in report.analyse(data, causes.analyse(data))["questions"]]
         self.assertNotIn("q-overlap", asked())
         self.assertIn("q-overlap", asked(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
                                          backlog_prepaid=False))

@@ -175,7 +175,11 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
         chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
         if cause.get("answered") == "no":  # do not ask again what was just answered
-            next_step = f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}."
+            # Trying without the wait is for where nobody has; past a minimum, or with a record that already did,
+            # it would say nothing new, and might skip time a rule asks for.
+            tried = cause.get("excess") or (cause.get("benchmark") or {}).get("record")
+            next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
+                         f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",

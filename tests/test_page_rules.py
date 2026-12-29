@@ -58,6 +58,16 @@ class Page(unittest.TestCase):
         self.assertIn("Answered for this run: the wait is not required.", said)
         self.assertNotIn("--answer", said)
 
+    def test_after_no_a_trial_is_proposed_only_where_no_record_has_gone_without(self):
+        cause = {"cause_type": "internal_wait", "step": "route", "policy_relation": "silent", "answered": "no",
+                 "records": ["C-1"]}
+        step = lambda **x: actions.plan(cause | x, {"roles": {}}, "send it", "being sent")["next_step"]
+        self.assertIn("Let one record go without", step())
+        for extra in ({"benchmark": {"record": "C-2"}}, {"excess": {"required_minutes": 120}}):
+            with self.subTest(extra=extra):
+                in_the_way = [{"by": "busy", "text": "the clerk was at work", "kind": "not_understood"}]
+                self.assertNotIn("Let one record", step(in_the_way=in_the_way, **extra))
+
     def test_an_answered_required_wait_is_not_given_a_length_of_nothing(self):
         traced = {"traces": [{"record": "C-1"}], "causes": [], "required_time": [
             {"records": ["C-1"], "step": "ice", "source": "answered with this run", "minutes": 0, "text": "x"}]}
