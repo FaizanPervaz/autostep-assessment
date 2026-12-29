@@ -169,8 +169,17 @@ class _Record:
         return next((e for e in self.events if e["kind"] == state and e["at"] is not None), None)
 
 
-def _sentences(text):
+def sentences(text):
+    """A note in sentences; a reader of any kind is given the same ones."""
     return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
+
+
+def clauses(text):
+    """A policy entry in clauses."""
+    return [part.strip() for part in re.split(r";|(?<=[.!?])\s+", text) if part.strip()]
+
+
+_sentences = sentences
 
 
 def _clause(entries):
@@ -276,7 +285,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
     for key, text in policy.items():
         if key == "source" or not text:
             continue
-        for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
+        for clause in clauses(text):
             if clause and touches(clause) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
     def said_by(role, speaker):

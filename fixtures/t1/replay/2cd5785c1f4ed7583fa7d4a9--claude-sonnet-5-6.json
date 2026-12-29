@@ -1,0 +1,81 @@
+{
+ "model": "claude-sonnet-5-6",
+ "recorded": "2026-12-29",
+ "tokens": 3667,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2668,
+  "cache_read_input_tokens": 0,
+  "output_tokens": 997
+ },
+ "cost_usd": 0.020645999999999998,
+ "reply": {
+  "readings": [
+   {
+    "id": "policy.analysis.1",
+    "step": "analyse",
+    "kind": "at_once"
+   },
+   {
+    "id": "policy.reporting.1",
+    "step": "send",
+    "kind": "at_once"
+   },
+   {
+    "id": "policy.culture.1",
+    "step": "read",
+    "kind": "minimum_time"
+   },
+   {
+    "id": "a1.1",
+    "step": "bill",
+    "kind": "other"
+   },
+   {
+    "id": "a2.1",
+    "step": "analyse",
+    "kind": "practice_only"
+   },
+   {
+    "id": "a2.2",
+    "step": "analyse",
+    "kind": "rule_gone"
+   },
+   {
+    "id": "a3.1",
+    "step": "send",
+    "kind": "needs_wait"
+   },
+   {
+    "id": "a4.1",
+    "step": "read",
+    "kind": "minimum_time"
+   },
+   {
+    "id": "a4.2",
+    "step": "read",
+    "kind": "needs_wait"
+   },
+   {
+    "id": "a5.1",
+    "step": "none",
+    "kind": "other"
+   },
+   {
+    "id": "a5.2",
+    "step": "bill",
+    "kind": "other"
+   }
+  ],
+  "states": [
+   {
+    "state": "Lead named a technician",
+    "class": "assigned"
+   },
+   {
+    "state": "Sample logged",
+    "class": "unknown"
+   }
+  ]
+ }
+}
