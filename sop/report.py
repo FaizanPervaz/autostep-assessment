@@ -1,26 +1,42 @@
 """The result in plain English."""
 
 
+def _evidence(items: list[dict]) -> str:
+    return "; ".join(f"{e['instance']} {e['event_id']} {e['start_s']}-{e['end_s']}s" for e in items)
+
+
+def _workflow(flow: dict) -> list[str]:
+    lines = [f"## Procedure {flow['id']}", "",
+             f"- Purpose: {flow['purpose']}", f"- Starts when: {flow['trigger']}",
+             f"- Tools: {', '.join(flow['tools'])}", f"- Done for: {flow['record']}",
+             f"- Finished when: {flow['done_when']}", "", "### Steps", ""]
+    for step in flow["common"]:
+        lines.append(f"{step['number']}. **{step['title']}.**")
+        lines.append(f"   - Needs: {'; '.join(step['inputs']) or 'not recorded'}")
+        lines.append(f"   - Gives: {'; '.join(step['outputs'])}")
+        if step["check"]:
+            lines.append(f"   - Check: {step['check']}.")
+        lines += [f"   - Decision: {s}" for s in step["decisions"]]
+        lines += [f"   - Exception: {s}" for s in step["exceptions"]]
+        lines.append(f"   - Seen: {_evidence(step['evidence'])}")
+    if flow["variants"]:
+        lines += ["", "### Variants", ""]
+        lines += [f"- {v['title']}: {', '.join(v['instances'])} ({', '.join(v['events'])})." for v in flow["variants"]]
+    if flow["other_order"]:
+        lines += ["", f"Common steps in another order: {', '.join(flow['other_order'])}."]
+    scores = [s["score"] for s in flow["similarity"]]
+    lines += ["", "### Why these runs", "",
+              f"- {', '.join(flow['instances'])} count as the same workflow: they share application and action steps, "
+              f"similarity {min(scores)} to {max(scores)} (grouped from {flow['similar_at_least']})."]
+    lines += [f"- {o['instance']} is left out ({o['status']}), similarity {o['score']}: {o['why']}."
+              for o in flow["left_out"]]
+    return lines + [""]
+
+
 def text(result: dict) -> str:
     lines = ["# Procedure from recorded work", ""]
     for flow in result["workflows"]:
-        lines += [f"## Workflow {flow['id']}", "",
-                  f"Seen in {', '.join(flow['instances'])}. Complete: {', '.join(flow['complete']) or 'none'}."
-                  + (f" Not finished: {', '.join(flow['incomplete'])}." if flow["incomplete"] else ""), ""]
-        for step in flow["common"]:
-            where = ", ".join(f"{e['instance']} {e['event_id']} at {e['start_s']}s" for e in step["evidence"])
-            lines.append(f"{step['number']}. In {step['app']}, {step['action']}.")
-            lines.append(f"   - Inputs: {'; '.join(step['inputs']) or 'not recorded'}")
-            lines.append(f"   - Outputs: {'; '.join(step['outputs'])}")
-            lines.append(f"   - Decisions: {'; '.join(step['decisions']) or 'none observed'}")
-            lines.append(f"   - Exceptions: {'; '.join(step['exceptions']) or 'none observed'}")
-            lines.append(f"   - Evidence: {where}")
-        if flow["variants"]:
-            lines += ["", "Variants (not in most runs):"]
-            lines += [f"- {v['step']} in {', '.join(v['instances'])} ({', '.join(v['events'])})" for v in flow["variants"]]
-        if flow["other_order"]:
-            lines += ["", f"Common steps in another order: {', '.join(flow['other_order'])}."]
-        lines.append("")
+        lines += _workflow(flow)
     lines += [f"## Time ({result['active_basis']})", ""]
     for item in result["instances"]:
         stops = "".join(f"; interrupted by {', '.join(s['by'])}" for s in item["interruptions"])

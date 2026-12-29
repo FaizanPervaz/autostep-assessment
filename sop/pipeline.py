@@ -12,10 +12,14 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
     found = instances.build(rows, config)
     groups = similar.group(found, config)
     procedure.judge(groups, config)
-    workflows = [procedure.procedure(members, config) for members in groups if len(members) > 1]
+    workflows = [procedure.procedure(members, [i for i in found if i not in members], config)
+                 for members in groups if len(members) > 1]
     for instance in found:
         instance["steps"] = [{k: v for k, v in step.items() if k != "text"} for step in instance["steps"]]
     warnings = [] if workflows else ["no two runs were alike enough to make a procedure"]
+    if nameless := segment.unread(rows):
+        warnings.append(f"{nameless} of {len(rows)} events name no record that could be read (see record_pattern); "
+                        "such runs may be joined or split wrongly")
     if estimated:
         warnings.append("the source gives moments, not intervals: active time is estimated from capped gaps")
     return {

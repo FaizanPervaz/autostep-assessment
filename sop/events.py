@@ -18,3 +18,4 @@ class Event:
     url: str = ""
     record: str = ""  # a record the source itself names
     source: str = ""  # file the event came from
+    combined: str = ""  # the action as recorded, when one event named several

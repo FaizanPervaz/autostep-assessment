@@ -1,0 +1,227 @@
+"""Traces and causes come from the order of the process, not from names or from particular words."""
+
+import copy
+import json
+import random
+import re
+import time
+import unittest
+from pathlib import Path
+
+from blockers.causes import analyse
+from blockers.ingest import InputError, load
+from blockers.vocabulary import Vocabulary
+from common import ids, overrides, schema
+
+ROOT = Path(__file__).resolve().parent.parent
+SAMPLE = ROOT / "fixtures" / "t1" / "business_context.json"
+
+
+def sample():
+    return load(SAMPLE)
+
+
+def causes(result):
+    return {(c["cause_type"], c["step"]): c for c in result["causes"]}
+
+
+def record(name, *events, **extra):
+    """events: (time, state) pairs."""
+    return {"record": name, "source_events": [
+        {"id": f"{name}-{i}", "time": at, "system": f"system {i}", "state": state} for i, (at, state) in enumerate(events)
+    ]} | extra
+
+
+def business(*records, **more):
+    return {"record_samples": list(records)} | more
+
+
+class SampleTest(unittest.TestCase):
+    def test_the_sample_gives_the_worked_example(self):
+        got = analyse(sample())
+        want = json.loads((ROOT / "examples" / "traces.example.json").read_text(encoding="utf-8"))
+        for name, value in want.items():
+            if name == "causes":
+                for mine, theirs in zip(got[name], value):
+                    self.assertEqual({k: mine[k] for k in theirs}, theirs)
+                self.assertEqual(len(got[name]), len(value))
+            elif name == "traces":  # fields may be added to the contract, none changed
+                self.assertEqual([{k: mine[k] for k in theirs} for mine, theirs in zip(got[name], value)], value)
+                self.assertEqual(len(got[name]), len(value))
+            else:
+                self.assertEqual(got[name], value, name)
+
+    def test_renamed_and_shuffled_input_gives_the_same_structure(self):
+        data = sample()
+        text = json.dumps(data)
+        for old, new in (("CUT-0", "ORDER-X"), ("Northstar Studio", "Harbor Works"), ("Jo ", "Ada ")):
+            text = text.replace(old, new)
+        renamed = json.loads(text)
+        for entry in renamed["record_samples"]:
+            for event in entry["source_events"]:
+                event["id"] = "ev" + event["id"]
+            random.Random(7).shuffle(entry["source_events"])
+        random.Random(3).shuffle(renamed["record_samples"])
+
+        def shape(result):
+            return sorted((c["cause_type"], c["step"], len(c["records"]), sorted(c["avoidable_minutes"].values()),
+                           c["confidence"]["level"]) for c in result["causes"])
+        self.assertEqual(shape(analyse(renamed)), shape(analyse(data)))
+
+    def test_the_cause_does_not_hang_on_the_word_batch(self):
+        data = sample()
+        for entry in data["record_samples"]:
+            for event in entry["source_events"]:
+                event["state"] = event["state"].replace("Coordinator batch routes", "Coordinator routes")
+        self.assertIn(("internal_wait", "route"), causes(analyse(data)))
+
+    def test_without_the_note_the_cause_stays_and_is_less_sure(self):
+        data = sample()
+        data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
+        finding = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual(finding["confidence"]["level"], "medium")
+        self.assertFalse(finding["obsolete_rule_suspected"])
+
+    def test_the_note_about_the_batch_is_not_attached_to_the_outside_wait(self):
+        found = causes(analyse(sample()))[("external_wait", "receive_input")]
+        self.assertNotIn("i2", [e["id"] for e in found["evidence"]])
+
+    def test_money_does_not_move_the_finding_id(self):
+        data = overrides.apply(sample(), ["economics.paid_order_backlog_available=3",
+                                          "economics.realized_price_per_incremental_approved_video=700"])
+        self.assertEqual([ids.finding_id(*key) for key in causes(analyse(data))],
+                         [ids.finding_id(*key) for key in causes(analyse(sample()))])
+
+
+class WordsTest(unittest.TestCase):
+    def setUp(self):
+        self.words = Vocabulary({"roles": {"reviewer": {}, "lead": {}}})
+
+    def test_whole_words_and_negation(self):
+        for state, kind in (("Already open", "unmapped"), ("Template related", "unmapped"), ("Unbilled", "unmapped"),
+                            ("Not approved", "unmapped"), ("Not ready", "unmapped"), ("Unassigned", "missing_owner"),
+                            ("Reassigned", "unmapped"), ("Approved", "approved")):
+            self.assertEqual(self.words.classify(state), kind, state)
+
+    def test_who_is_waited_for(self):
+        for state, kind in (("Waiting for client footage", "waiting_external"), ("Waiting for reviewer", "waiting_internal"),
+                            ("Waiting for approval", "waiting_internal"), ("Waiting for parts", "waiting_unknown")):
+            self.assertEqual(self.words.classify(state), kind, state)
+
+    def test_returned_is_rework_only_after_work_started(self):
+        early = analyse(business(record("a", ("09:00", "Ready"), ("09:05", "Returned the signed form"),
+                                        ("09:10", "Approved"))))
+        self.assertEqual(early["traces"][0]["rework"], "none observed")
+        late = analyse(business(record("b", ("09:00", "Ready"), ("09:05", "Routed to reviewer"),
+                                       ("09:30", "Returned for changes"), ("10:00", "Approved"))))
+        self.assertEqual(late["traces"][0]["rework"], "observed")
+
+    def test_an_event_without_a_time_leaves_both_waits_beside_it_unknown(self):
+        result = analyse(business(record("a", ("09:00", "Ready"), (None, "Assigned"), ("09:30", "Routed"))))
+        self.assertEqual(result["traces"][0]["events"], ["a-0", "a-1", "a-2"])
+        self.assertEqual([s["minutes"] for s in result["traces"][0]["segments"]], [None, None])
+
+
+class RuleTest(unittest.TestCase):
+    def two(self, policy):
+        return business(record("slow", ("09:00", "Ready"), ("16:00", "Routed"), ("16:20", "Approved")),
+                        record("quick", ("09:00", "Ready"), ("09:02", "Routed"), ("09:20", "Approved")),
+                        policy=policy, interview_notes=[{"id": "n", "note": "I send them at 4 PM, we used to have to"}])
+
+    def test_a_policy_that_sets_the_time_is_not_called_obsolete(self):
+        for text in ("Routing happens in one daily run", "Ready items are routed at 4 PM"):
+            found = causes(analyse(self.two({"routing": text})))[("internal_wait", "route")]
+            self.assertEqual(found["rule_status"], "the policy requires it", text)
+            self.assertFalse(found["obsolete_rule_suspected"], text)
+
+    def test_words_of_a_note_alone_do_not_say_that_no_policy_requires_it(self):
+        found = causes(analyse(self.two({})))[("internal_wait", "route")]
+        self.assertEqual(found["rule_status"], "unknown")
+
+    def test_every_record_slow_is_still_found_when_the_policy_expects_it_at_once(self):
+        data = business(record("a", ("09:00", "Ready"), ("15:00", "Routed")),
+                        record("b", ("09:00", "Ready"), ("15:30", "Routed")),
+                        policy={"routing": "Route as soon as ready"})
+        self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["records"], ["a", "b"])
+
+
+class OtherBusinessTest(unittest.TestCase):
+    def test_other_words_and_stages_come_from_the_input_alone(self):
+        words = {"flow": [{"state": "received", "step": "receive", "phrases": ["order received"]},
+                          {"state": "assigned", "step": "assign", "phrases": ["buyer named"]},
+                          {"state": "confirmed", "step": "confirm", "phrases": ["acknowledged"], "work": True,
+                           "completes": True}]}
+        data = business(record("po1", ("08:00", "Order received"), ("13:00", "Buyer named"), ("13:20", "Acknowledged")),
+                        record("po2", ("08:00", "Order received"), ("08:05", "Buyer named"), ("08:30", "Acknowledged")),
+                        record("po3", ("08:00", "Order received"), ("08:10", "Buyer named"),
+                               ("08:15", "Waiting for supplier drawing")),
+                        vocabulary=words)
+        found = causes(analyse(data))
+        self.assertEqual(found[("internal_wait", "assign")]["avoidable_minutes"], {"po1": 295})
+        self.assertIn(("external_wait", "receive_input"), found)
+
+    def test_an_owner_missing_for_hours_is_a_cause(self):
+        found = causes(analyse(business(record("a", ("09:00", "Ready"), ("09:01", "No owner"), ("14:00", "Assigned")))))
+        self.assertIn(("missing_owner", "assign"), found)
+
+
+class InputTest(unittest.TestCase):
+    def test_broken_input_says_why(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            for text in ("{", '{"record_samples": 3}'):
+                path = Path(folder) / "in.json"
+                path.write_text(text, encoding="utf-8")
+                with self.assertRaises(InputError):
+                    load(path)
+
+    def test_a_mistyped_override_is_refused(self):
+        with self.assertRaises(InputError):
+            load(SAMPLE, ["economics.unused_reveiw=4"])
+
+    def test_true_is_not_a_number(self):
+        self.assertTrue(schema.validate(True, {"type": "number"}))
+
+
+class NoSampleWordsTest(unittest.TestCase):
+    def test_no_name_or_id_of_the_sample_stands_in_the_code(self):
+        data = sample()
+        sought = [data["company"].split(" (")[0].split()[0], "Jo"]
+        sought += [r["record"] for r in data["record_samples"]] + [r["record"].split("-")[0] + "-" for r in data["record_samples"]]
+        sought += [e["id"] for r in data["record_samples"] for e in r["source_events"]] + [data["policy"]["source"]]
+        for folder in ("blockers", "common", "config", "schemas"):
+            for path in (ROOT / folder).rglob("*"):
+                if path.suffix not in (".py", ".json"):
+                    continue
+                text = path.read_text(encoding="utf-8")
+                for word in sought:
+                    self.assertIsNone(re.search(rf"(?<![\w]){re.escape(word)}(?![\w])", text), f"{word} in {path.name}")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class RequiredRuleTest(unittest.TestCase):
+    def with_policy(self, text):
+        data = sample()
+        data["policy"]["ready_routing"] = text
+        return causes(analyse(data))[("internal_wait", "route")]
+
+    def test_a_policy_that_asks_for_the_batch_requires_the_wait(self):
+        for text in ("Ready edits are collected and assigned once a day at 16:00", "Routing runs as one batch",
+                     "Assignment is sent at 4 PM", "Route daily"):
+            found = self.with_policy(text)
+            self.assertEqual(found["rule_status"], "the policy requires it", text)
+            self.assertFalse(found["obsolete_rule_suspected"], text)
+            self.assertIn("i2", found["contradiction"], text)
+
+    def test_a_policy_that_forbids_the_batch_does_not(self):
+        found = self.with_policy("Assign as soon as ready; no batch")
+        self.assertNotEqual(found["rule_status"], "the policy requires it")
+
+    def test_a_step_has_words_an_executive_can_read(self):
+        found = causes(analyse(sample()))
+        self.assertEqual(found[("internal_wait", "route")]["step_label"], "sending work to the reviewer")
+        self.assertEqual(found[("internal_wait", "route")]["wait_ended_at"], "16:00")
+        self.assertEqual(found[("external_wait", "receive_input")]["step_label"], "the material from outside")

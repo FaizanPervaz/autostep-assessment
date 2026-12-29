@@ -1,11 +1,11 @@
 {
   "version": "vocabulary/1",
   "flow": [
-    {"state": "ready", "step": "prepare", "phrases": ["ready"]},
-    {"state": "assigned", "step": "assign", "phrases": ["assigned", "assigns", "owner set", "allocated"]},
-    {"state": "routed", "step": "route", "phrases": ["routed", "routes", "sent to", "forwarded", "dispatched"]},
-    {"state": "approved", "step": "review", "phrases": ["approved", "signed off"], "work": true, "completes": true},
-    {"state": "billable", "step": "bill", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
+    {"state": "ready", "step": "prepare", "label": "getting the work ready", "phrases": ["ready"]},
+    {"state": "assigned", "step": "assign", "label": "naming who does the work", "phrases": ["assigned", "assigns", "owner set", "allocated"]},
+    {"state": "routed", "step": "route", "label": "sending work to the reviewer", "phrases": ["routed", "routes", "sent to", "forwarded", "dispatched"]},
+    {"state": "approved", "step": "review", "label": "the review itself", "phrases": ["approved", "signed off"], "work": true, "completes": true},
+    {"state": "billable", "step": "bill", "label": "billing", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
   ],
   "conditions": {
     "waiting_external": {
@@ -19,6 +19,8 @@
   "labels": {"prepare": "getting the work ready", "assign": "assigning the work", "route": "sending ready work on",
              "review": "the review", "bill": "billing", "receive_input": "the material from outside"},
   "external_step": "receive_input",
+  "external_label": "the material from outside",
+  "schedule_phrases": ["daily", "once a day", "twice a day", "weekly", "end of day", "end of the day", "scheduled run", "batch", "batches"],
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],
   "stale_rule_phrases": ["used to", "no longer", "always have", "no evidence", "old rule", "habit"],

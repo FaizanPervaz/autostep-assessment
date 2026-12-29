@@ -1,14 +1,38 @@
 """The reusable procedure of a group: common steps, variants, choices and exceptions, each with its evidence."""
 
 import hashlib
-import re
 from statistics import median
 
-from sop.similar import signature, similarity
+from sop import words
+
+from sop.similar import score, signature, subject
+
+
+def cut_short(members: list[dict]) -> set[int]:
+    """Runs that broke off: the start of a longer run, then nothing, or something that run never does.
+
+    They get no say on which steps the work has, or three broken-off runs would vote its end away. One longer
+    run among several equal shorter ones is the odd one out, not proof that the others broke off.
+    """
+    runs = [signature(m) for m in members]
+    out = set()
+    for number, own in enumerate(runs):
+        for other in runs:
+            start = 0
+            while start < min(len(own), len(other)) and own[start] == other[start]:
+                start += 1
+            if not start or start == len(other) or len(other) < len(own) \
+                    or any(step in other for step in own[start:]):
+                continue
+            if sum(other[start] in run for run in runs) >= 2 or runs.count(own) == 1:
+                out.add(number)
+    return out
 
 
 def core_steps(members: list[dict], config: dict) -> list[tuple[str, str]]:
-    """Steps that at least ``core_share`` of the runs have, in their usual order."""
+    """Steps that at least ``core_share`` of the runs that did not break off have, in their usual order."""
+    broken = cut_short(members)
+    members = [m for n, m in enumerate(members) if n not in broken] or members
     seen: dict = {}
     for member in members:
         first: dict = {}
@@ -45,62 +69,94 @@ def _named(step: tuple) -> str:
     return f"{step[0]}: {step[1]}"
 
 
-def _template(text: str, record: str) -> str:
-    return re.sub(re.escape(record), "<record>", text) if record else text
+def _uses(members: list[dict], step: tuple) -> list[tuple]:
+    return [(m, s) for m in members for s in m["steps"] if (s["app"].lower(), s["action"]) == step]
 
 
-def procedure(members: list[dict], config: dict) -> dict:
+def _title(members: list[dict], step: tuple) -> str:
+    uses = _uses(members, step)
+    return words.title(step[1], uses[0][1]["app"], [words.template(s["text"], m["id"]) for m, s in uses])
+
+
+def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
+    """``members`` run one workflow; ``others`` are every run left out of it."""
     core = core_steps(members, config)
     complete = [m for m in members if m["status"] != "incomplete"]
+    titles = {s: _title(members, s) for s in dict.fromkeys(s for m in members for s in signature(m))}
     steps = []
     for number, step in enumerate(core, 1):
-        uses = [(m, s) for m in members for s in m["steps"] if (s["app"].lower(), s["action"]) == step]
+        uses = _uses(members, step)
         effect = config["actions"].get(step[1], {})
         app = uses[0][1]["app"]
-        screens = sorted({_template(s["text"], m["id"]) for m, s in uses if s["text"]})
-        addresses = sorted({_template(s["url"], m["id"]) for m, s in uses if s["url"]})
+        screens = sorted({words.template(s["text"], m["id"]) for m, s in uses if s["text"]})
+        addresses = sorted({words.template(s["url"], m["id"]) for m, s in uses if s["url"]})
         steps.append({
-            "number": number, "app": app, "action": step[1],
+            "number": number, "app": app, "action": step[1], "title": titles[step],
             "inputs": [t.format(app=app) for t in effect.get("inputs", [])] + addresses,
             "outputs": [t.format(app=app) for t in effect.get("outputs", [])] or ["not recorded"],
-            "screen": screens,
-            "decisions": _decisions(step, core, members),
+            "screen": screens, "check": words.check(step[1], screens),
+            "decisions": _decisions(step, core, members, titles),
             "exceptions": _exceptions(step, core, members),
             "evidence": [{"instance": m["id"], "event_id": s["event_id"], "start_s": s["start_s"],
                           "end_s": s["end_s"], "source": s["source"]} for m, s in uses],
         })
     variants = []
     for step in dict.fromkeys(s for m in members for s in signature(m) if s not in core):
-        have = [m for m in members if step in signature(m)]
-        variants.append({"step": _named(step), "instances": [m["id"] for m in have],
-                         "events": [s["event_id"] for m in have for s in m["steps"]
-                                    if (s["app"].lower(), s["action"]) == step]})
-    reordered = [m["id"] for m in members if m["differences"]["other_order"]]
+        uses = _uses(members, step)
+        variants.append({"step": _named(step), "title": titles[step],
+                         "instances": list(dict.fromkeys(m["id"] for m, _ in uses)),
+                         "events": [s["event_id"] for _, s in uses]})
+    combined: dict = {}
+    for member in members:
+        for step in member["steps"]:
+            if step.get("combined"):
+                combined.setdefault((step["app"], step["combined"]), {}).setdefault(member["id"], step["event_id"])
+    variants += [{"step": f"{app.lower()}: {action}", "title": f"{action.capitalize()} in one action in {app}",
+                  "instances": list(who), "events": list(who.values())} for (app, action), who in combined.items()]
+    scores = [{"a": a["id"], "b": b["id"], "score": round(score(a, b, config), 3),
+        "shared": sorted(_named(s) for s in set(signature(a)) & set(signature(b)))}
+        for n, a in enumerate(members) for b in members[n + 1:]]
+    left_out = []
+    for other in others:
+        best = max(score(other, m, config) for m in members)
+        elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
+        verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
+        left_out.append({"instance": other["id"], "score": round(best, 3), "status": other["status"],
+                         "why": ("the same application and action, but its screens are about something else: "
+                                 + ", ".join(sorted(subject(other))[:4]) if elsewhere else "it shares the action " + ", ".join(verbs) + " but in another application"
+                                 if verbs and not best else "too few steps in the same application and action"
+                                 if best else "no step in the same application and action")})
+    apps = list(dict.fromkeys(s["app"] for s in steps))
     return {
         "id": "sop-" + hashlib.sha256("|".join(map(_named, sorted(core))).encode()).hexdigest()[:10],
         "instances": [m["id"] for m in members],
         "complete": [m["id"] for m in complete], "incomplete": [m["id"] for m in members if m not in complete],
-        "common": steps, "variants": variants, "other_order": reordered,
+        "purpose": "Not stated in the source. What the runs do: " + "; ".join(s["title"] for s in steps) + ".",
+        "trigger": "Not visible in the source.",
+        "tools": apps, "record": "one run per record, for example " + ", ".join(m["id"] for m in members[:3]),
+        "done_when": (steps[-1]["title"] + (f": {steps[-1]['check']}" if steps[-1]["check"] else
+                      ": no screen confirms it")) if steps else "no step is common to most runs",
+        "common": steps, "variants": variants,
+        "other_order": [m["id"] for m in members if m["differences"]["other_order"]],
         "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
-        "similarity": [{"a": a["id"], "b": b["id"], "score": round(similarity(
-            signature(a), signature(b), config["order_weight"]), 3),
-            "shared": sorted(_named(s) for s in set(signature(a)) & set(signature(b)))}
-            for n, a in enumerate(members) for b in members[n + 1:]],
+        "similarity": scores, "similar_at_least": config["similar_at_least"], "left_out": left_out,
     }
 
 
-def _decisions(step, core, members) -> list[str]:
-    """What the runs did differently right after this step. Why they did is not in a trace."""
-    after: dict = {}
+def _decisions(step, core, members, titles) -> list[str]:
+    """What some runs did instead of the next common step. Why they did is not in a trace."""
+    at = core.index(step)
+    if at + 1 == len(core):
+        return []
+    usual, out = core[at + 1], {}
     for member in members:
         own = signature(member)
-        if step in own:
-            at = own.index(step)
-            after.setdefault(_named(own[at + 1]) if at + 1 < len(own) else "stop", []).append(member["id"])
-    if len(after) < 2:
-        return []
-    return [f"after this step: {what} in {', '.join(who)}" for what, who in after.items()] \
-        + ["the reason for the difference is not in the source"]
+        if step in own and usual not in own:
+            after = own[own.index(step) + 1:]
+            if after and after[0] not in core:
+                out.setdefault(after[0], []).append(member["id"])
+    return [f'If you only do "{titles[what]}" instead of "{titles[usual]}", the work is not done: '
+            f"{', '.join(who)} stopped there." for what, who in out.items()]
 
 
 def _exceptions(step, core, members) -> list[str]:
@@ -108,11 +164,12 @@ def _exceptions(step, core, members) -> list[str]:
     for member in members:
         own = signature(member)
         if member["status"] == "incomplete" and step in own \
-                and not any(s in own[own.index(step) + 1:] for s in core[core.index(step) + 1:]):
-            rest = [_named(s) for s in own[own.index(step) + 1:]]
-            out.append(f"{member['id']} stopped after this step" + (f" (then only {', '.join(rest)})" if rest else ""))
+                and not any(s in core[core.index(step) + 1:] for s in own) \
+                and not any(s not in core for s in own[own.index(step) + 1:]):
+            out.append(f"{member['id']} stopped after this step.")
         for stop in member["interruptions"]:
             if any((s["app"].lower(), s["action"]) == step and s["event_id"] == stop["after_event"]
                    for s in member["steps"]):
-                out.append(f"{member['id']} was interrupted after this step by {', '.join(stop['by'])}")
+                out.append(f"{member['id']} was interrupted after this step by {', '.join(stop['by'])}; "
+                           "it went on with the next step afterwards.")
     return out
