@@ -72,27 +72,12 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
 
 
 def outside_thing(cause: dict) -> str | None:
-    """What is waited for from outside, in the input's words: "Waiting for client footage" gives "client footage"."""
+    """What is waited for from outside, in the input's words: the rest of "waiting for ..."."""
     for entry in cause.get("evidence") or []:
         if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
                              str(entry.get("fact"))):
             return found[1]
     return None
-
-
-def set_hour_missed(cause: dict) -> tuple | None:
-    """``(set hour, hour it happened, minutes late)`` where the policy names an hour and the step came after it."""
-    ended = str(cause.get("wait_ended_at") or "")
-    began = next((str(e["time"]) for e in cause.get("evidence") or [] if e.get("time")), "")
-    said = " ".join(str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "policy")
-    hours = sorted(f"{int(h):02d}:{m}" for h, m in re.findall(r"\b(\d{1,2}):(\d{2})\b", said))
-    if not (re.fullmatch(r"\d{2}:\d{2}", ended) and hours) or ended in hours:
-        return None
-    due = next((h for h in hours if h >= began[-5:]), None)
-    if not due or ended <= due:
-        return None
-    minutes = lambda hour: int(hour[:2]) * 60 + int(hour[3:])
-    return due, ended, minutes(ended) - minutes(due)
 
 
 def tied_note(cause: dict) -> dict | None:
@@ -122,10 +107,10 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
                                          f"{owner} whether the rule is still needed.")
-        if missed := set_hour_missed(cause):
+        if missed := cause.get("rule_missed"):
             record = next(iter(cause.get("records") or []), "the record")
-            next_step = (f"The policy sets {missed[0]}; {record} went at {missed[1]}, {duration(missed[2])} later. "
-                         f"Ask the {owner} why.")
+            next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
+                         f"{duration(missed['late_minutes'])} later. Ask the {owner} why.")
         elif both := _two_rules(cause, data):
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
         reasons = {

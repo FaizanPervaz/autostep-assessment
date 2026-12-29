@@ -2,7 +2,7 @@
 
 import re
 
-from blockers import causes, economics, questions, rank
+from blockers import economics, questions, rank
 from blockers.actions import count, duration
 from blockers.economics import amount
 
@@ -321,14 +321,6 @@ def _asks_at_once(finding: dict) -> str | None:
     return None
 
 
-def _rule_minutes(text: str) -> float | None:
-    """The length of time the rule itself states, when it states one."""
-    for hit in [*causes._MINIMUM.finditer(text), *causes._AFTER.finditer(text)]:
-        number, unit = (hit[1], hit[2]) if hit[1] else (hit[3], hit[4])
-        return causes._number(number) * causes._UNIT[unit.lower()]
-    return None
-
-
 def _required(result: dict, full: bool = False) -> list:
     """Time a rule or a responsible role asks for: how long, which rule, and left as it is."""
     said = []
@@ -336,7 +328,7 @@ def _required(result: dict, full: bool = False) -> list:
         waited = entry.get("minutes")
         name = str(entry.get("step")).replace("_", " ")
         step = entry.get("step_label") or f'the step "{name}"'
-        source, rule = entry.get("source"), _rule_minutes(str(entry.get("text") or ""))
+        source, rule = entry.get("source"), entry.get("required_minutes")
         if rule and isinstance(waited, (int, float)):
             over = f", {duration(waited - rule)} more" if waited > rule else ""
             line = f"Required, left as it is: {duration(rule)} before {step} ({source}){over}."
@@ -349,6 +341,23 @@ def _required(result: dict, full: bool = False) -> list:
         if entry.get("worth_asking"):
             said.append(entry["worth_asking"])
     return said
+
+
+def _reader(result: dict) -> list:
+    """Who read the policy and the notes. The model only reads; the rules decide."""
+    reader = result["reader"]
+    if reader["name"] == "rules":
+        said = ["Read by the rules, offline: no model was called."]
+    else:
+        cost = "cost unknown" if reader["cost_usd"] is None else f"${reader['cost_usd']:.2f}"
+        said = [f"Read by {reader['model'] or reader['name']} ({reader['name']}): {reader['calls']} calls, "
+                f"{reader['tokens']:,} tokens, {cost}. It only reads; the rules decide."]
+    if reader["fallback"]:
+        said.append(f"The AI reader did not run ({reader['fallback']}).")
+    said += [f"- {r.get('source')}: {r.get('kind')} for {r.get('step') or 'no step'}: \"{r.get('quote')}\""
+             for r in reader["readings"]]
+    said += [f"- Dropped, {d.get('source')}: {d.get('why')}." for d in reader["dropped"]]
+    return ["## Who read what", ""] + said + [""]
 
 
 def _head(result: dict, brief: bool = False) -> list:
