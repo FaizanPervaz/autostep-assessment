@@ -1,6 +1,7 @@
 {
  "name": "demand is not a number",
  "proves": [
+  17,
   42
  ],
  "base": "fixtures/t1/business_context.json",
@@ -12,8 +13,14 @@
   }
  ],
  "args": [],
- "exit": 2,
- "expect": {},
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": null,
+  "findings[rank=1].potential.revenue": null,
+  "warnings": {
+   "contains": "not a number"
+  }
+ },
  "absent": [
   "text:Traceback"
  ]
