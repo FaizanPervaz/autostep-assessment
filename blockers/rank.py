@@ -1,7 +1,8 @@
 """Findings from causes, ranked, with shared capacity given out once.
 
-No mixed score. Order: can the team act on it itself, then the contribution it could add on top of the findings
-above it, then how sure the cause is. Exposure is shown and never sorted on; exposures and potentials of different
+No mixed score. What the team can act on comes first, ordered by how many kinds of proof stand behind it, then the
+number of records, then the minutes: these share one ceiling, so money cannot order them. The rest is ordered by the
+contribution it could add on top, then how sure the cause is. Exposure is shown and never sorted on; exposures and potentials of different
 kinds are never added together.
 """
 
@@ -25,6 +26,13 @@ def finding_id(cause_type: str, step: str) -> str:
 def _minutes(cause: dict) -> str:
     values = [v for v in (cause.get("avoidable_minutes") or {}).values() if v is not None]
     return f", up to {max(values):g} avoidable minutes for one record" if values else ""
+
+
+def _proof(cause: dict) -> list:
+    """The kinds of proof behind a cause: the order of events, the policy, a note, a comparable record."""
+    return ["events"] + [name for name, there in (("policy", cause.get("policy_clause")),
+                                                  ("note", cause.get("proof_sentence")),
+                                                  ("comparison", (cause.get("benchmark") or {}).get("record"))) if there]
 
 
 def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
@@ -64,6 +72,8 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "status": "proposed",
         "rule_status": cause.get("rule_status"),
         "policy_relation": cause.get("policy_relation"),
+        "policy_clause": cause.get("policy_clause"),
+        "proof": _proof(cause),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,
         "contradiction": cause.get("contradiction"),
@@ -255,7 +265,10 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         def key(finding):
             value = _value(finding, money, used, group_left)
             marginal = value["marginal_after_higher_ranks"] if value else {"contribution": None, "units": None}
-            return (not finding["controllable"], -(marginal["contribution"] or 0), -(marginal["units"] or 0),
+            if finding["controllable"]:  # they share one ceiling, so money cannot order them: strength of proof does
+                return (False, -len(finding["proof"]), -len(finding["records"]), -(finding["avoidable_minutes"] or 0),
+                        finding["id"])
+            return (True, -(marginal["contribution"] or 0), -(marginal["units"] or 0),
                     _CONFIDENCE.get(finding["cause"]["confidence"].get("level"), 3), finding["id"])
         best = min(waiting, key=key)
         waiting.remove(best)

@@ -61,18 +61,22 @@ def ask(findings: list, money: Money) -> list:
                 f"{amount(0, cur)}.", 0, best, "contribution",
                 "--set economics.unused_slots_expire=<true|false>"))
         above = money.next_constraint()
-        if above and best and "paid demand" in money.binding():
-            more = (above["units"] - units) * each
-            found.append(_question(
-                "q-demand", "Can more paid orders be had?",
-                f"Demand is the limit: up to {count(above['units'])} units could add {amount(more, cur)} more before "
-                f"{above['name']} runs out.", 0, more, "contribution", "--set economics.demand=<number>"))
         if above and best and money.binding() and "paid demand" not in money.binding() and money.capacity_fixed is None:
             more = (above["units"] - units) * each
             found.append(_question(
                 "q-capacity", f"Can the {constraint} capacity be raised above {count(units)}, and at what cost?",
                 f"Up to {count(above['units'])} units could add {amount(more, cur)} more contribution before "
                 f"{above['name']} runs out.", 0, more, "contribution", "--set economics.capacity_fixed=true"))
+    # Where paid demand is what binds, down to none at all, more orders are the thing to ask about.
+    each, above = money.per_unit(), money.next_constraint()
+    if money.demand is not None and "paid demand" in money.binding() and above and (each or 0) > 0 \
+            and any(f["controllable"] for f in findings):
+        more = (above["units"] - money.units()) * each
+        found.append(_question(
+            "q-demand", f"Are there more paid orders than these {count(money.demand)}?",
+            f"Demand is the limit: up to {count(above['units'])} units could add {amount(more, money.currency)} more "
+            f"before {above['name']} runs out.", 0, more, "contribution",
+            f"--set {money.demand_source or 'economics.demand'}=<number>"))
     # What cannot be computed at all comes first, then by how far the answer would move the result.
     found.sort(key=lambda item: (item["swing"]["to"] is not None, -(item["swing"]["to"] or 0)))
     return found[:LIMIT]

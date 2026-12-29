@@ -268,7 +268,7 @@ class Sample(unittest.TestCase):
         for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "question"),
                                           ("silent", cause["benchmark"], "question"), ("requires", None, "question")):
             with self.subTest(relation=relation, benchmark=bool(benchmark)):
-                cause.update(policy_relation=relation, benchmark=benchmark)
+                cause.update(policy_relation=relation, benchmark=benchmark, policy_clause="as soon as ready")
                 self.assertEqual(report.analyse(self.data, traced)["findings"][0]["action"]["chosen"], rung)
 
     def test_every_field_of_the_output_is_described_in_its_schema(self):
@@ -403,13 +403,39 @@ class Sample(unittest.TestCase):
 
     def test_delete_needs_the_policy_and_a_record_that_went_without_the_wait(self):
         base = {"cause_type": "internal_wait", "step": "route", "records": ["R1"], "policy_relation": "contradicts",
-                "benchmark": {"record": "R2", "minutes": 2}}
+                "benchmark": {"record": "R2", "minutes": 2}, "policy_clause": "send as soon as ready"}
         chosen = lambda **change: actions.plan(base | change, self.data, "send it", "being sent")["chosen"]
         self.assertEqual(chosen(), "delete")
         self.assertEqual(chosen(benchmark=None), "question")
+        self.assertEqual(chosen(policy_clause=None), "question")
+        self.assertEqual(chosen(wait_required_by="i9"), "question")
         self.assertEqual(chosen(policy_relation="silent"), "question")
         self.assertEqual(chosen(policy_relation="requires"), "question")
         self.assertEqual(chosen(policy_relation=None, obsolete_rule_suspected=True), "question")
+
+    def test_one_record_with_nothing_behind_it_is_not_the_decision(self):
+        traced = {"traces": [], "causes": [{"cause_type": "internal_wait", "step": "route", "records": ["R1"]}]}
+        text = report.page(report.analyse(self.data, traced))
+        self.assertIn("Change nothing yet: R1 is one record", text)
+
+    def test_required_time_is_said_with_its_source_and_not_called_unexplained(self):
+        traced = {"traces": [{"record": "R1"}], "causes": [], "required_time": [
+            {"records": ["R1"], "step": "check", "step_label": "waiting for the check", "source": "house_rules",
+             "text": "Parts rest four hours", "minutes": 245}]}
+        text = report.page(report.analyse(self.data, traced))
+        self.assertIn("Required, left as it is: 4 h 5 min before the check step (house_rules).", text)
+        self.assertNotIn("nothing here explains", text)
+
+    def test_where_demand_is_none_more_orders_are_still_asked_about(self):
+        ids = [q["id"] for q in self.analyse(paid_order_backlog_available=0)["questions"]]
+        self.assertIn("q-demand", ids)
+
+    def test_two_clauses_that_differ_are_both_quoted(self):
+        data = {"policy": {"a": "Samples are sent as soon as ready.", "b": "Far samples are sent at 16:00."}}
+        cause = {"cause_type": "internal_wait", "step": "route", "policy_relation": "requires", "wait_ended_at": "16:00",
+                 "evidence": [{"system": "policy", "fact": "Samples are sent as soon as ready."}]}
+        said = actions.plan(cause, data, "send it", "being sent")["next_step"]
+        self.assertIn('"Samples are sent as soon as ready" and "Far samples are sent at 16:00"', said)
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

@@ -544,6 +544,20 @@
               "null"
             ],
             "description": "contradicts, requires or silent: what the policy says about the wait"
+          },
+          "policy_clause": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the words of the policy that ask for the step at once"
+          },
+          "proof": {
+            "type": "array",
+            "description": "kinds of proof behind the cause",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -597,6 +611,13 @@
       "description": "price or cost inputs given on the command line",
       "items": {
         "type": "string"
+      }
+    },
+    "required_time": {
+      "type": "array",
+      "description": "waits a rule or role asks for, left as they are",
+      "items": {
+        "type": "object"
       }
     }
   }

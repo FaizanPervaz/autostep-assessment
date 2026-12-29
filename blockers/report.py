@@ -102,6 +102,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "unit_contribution": money.per_unit(),  # price less variable cost; the page states a loss per unit from it
         "limits": money.limits(),
         "flags": _flags(findings, data, traces),
+        "required_time": list(traced.get("required_time") or []),
         "answers": {name: value for name, value in (("prepaid", money.prepaid), ("ready", money.ready),
                                                     ("slots_expire", money.slots_expire),
                                                     ("capacity_fixed", money.capacity_fixed),
@@ -250,7 +251,14 @@ def _decision(result: dict) -> tuple:
     """The finding the page leads with, and the one sentence that says what to do."""
     findings, cur = result["findings"], result["currency"]
     # The first finding that would add something leads; the order of the list is unchanged.
-    top = next((f for f in findings if _gain(f) > 0), None) or next((f for f in findings if f["controllable"]), findings[0])
+    backed = [f for f in findings if len(f["records"]) > 1 or len(f.get("proof") or []) > 1
+              or f["exposure"]["value"] is not None]
+    top = next((f for f in backed if _gain(f) > 0), None) or next((f for f in backed if f["controllable"]), None)
+    if top is None:
+        top = next((f for f in findings if f["controllable"]), findings[0])
+        if not backed and top["controllable"]:
+            return top, (f"Change nothing yet: {', '.join(top['records'])} is one record and nothing else supports it. "
+                         f"{top['action']['next_step']}")
     loses = next((f["potential"] for f in findings if (f["potential"] or {}).get("contribution") is not None
                   and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
     if loses:
@@ -304,6 +312,19 @@ def _asks_at_once(finding: dict) -> str | None:
         if clause:
             return f"Policy ({entry.get('id')}): \"{clause}\"."
     return None
+
+
+def _required(result: dict, full: bool = False) -> list:
+    """Time a rule or a responsible role asks for: said, with its source, and left as it is."""
+    said = []
+    for entry in result.get("required_time") or []:
+        minutes = entry.get("minutes")
+        longest = max(minutes) if isinstance(minutes, list) and minutes else minutes
+        step = str(entry.get("step")).replace("_", " ")
+        time = f"{duration(longest)} " if isinstance(longest, (int, float)) else ""
+        line = f"Required, left as it is: {time}before the {step} step ({entry.get('source')})"
+        said.append(line + (f": \"{entry.get('text')}\"" if full and entry.get("text") else "") + ".")
+    return said
 
 
 def _head(result: dict, brief: bool = False) -> list:
@@ -408,6 +429,8 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += [f"**Check the times first:** they contradict the order of work for {', '.join(sorted(_doubtful(result)))}.", ""]
     if not findings and _doubtful(result):
         out += ["Nothing can be judged until the times are settled.", ""]
+    elif not findings and result.get("required_time"):
+        out += ["Nothing is proposed: the waiting in these records is required.", ""] + _required(result)[:3] + [""]
     elif not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
         if not result["traces"]:
@@ -445,6 +468,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                  for record in f["records"]]
         if alike:
             out += [alike[0], ""]
+        out += [line for required in _required(result)[:2] for line in (required, "")]
         rest = [f for f in findings if f is not top]
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
@@ -491,6 +515,8 @@ def details(result: dict, changed: list | None = None) -> str:
             out += ["Evidence:"] + [
                 f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
                 for e in f["evidence"]] + [""]
+    if result.get("required_time"):
+        out += ["## Required, left as it is", ""] + [f"- {line}" for line in _required(result, True)] + [""]
     unknowns = list(dict.fromkeys(u for f in findings for u in f["unknowns"]))
     if unknowns:
         out += ["## Not known", "", "; ".join(unknowns) + ".", ""]
