@@ -1,0 +1,263 @@
+{
+ "company": "Harrowgate Loss Adjusting",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Issue accurate, defensible assessment reports to insurers",
+  "Keep claims moving within panel service standards"
+ ],
+ "roles": {
+  "claims_assessor": {
+   "expected": "Finalise the report and quantum, then hand it to the reviewer no earlier than the time set in the procedure."
+  },
+  "senior_assessor_peer_review_": {
+   "expected": "Verify policy response, quantum and reserve, then approve the report or send it back."
+  },
+  "claims_team_leader": {
+   "expected": "Allocate a reviewer to any file without one."
+  }
+ },
+ "policy": {
+  "source": "claims_procedures",
+  "peer_review_release_time": "Completed assessment reports are not to be passed to the reviewing assessor before 14:00. Carrier portal uploads, late broker emails and reserve updates sync into the claim file through the morning, and reviews started earlier have been done against superseded figures and had to be repeated.",
+  "no_reviewer_escalation": "Where a file shows no reviewing assessor, refer it to the Claims Team Leader to allocate one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 49,
+  "unit_price": 1550,
+  "unit_cost": 950,
+  "unused_review_slots": 8,
+  "unused_export_slots": 34,
+  "asset_blocked_unrelated_orders": 7,
+  "asset_blocked_order_value_each": 950
+ },
+ "record_samples": [
+  {
+   "record": "HLA-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-09-16T09:17:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s11",
+     "time": "2025-09-16T09:19:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Sent for peer rev"
+    },
+    {
+     "id": "s12",
+     "time": "2025-09-16T09:33:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-09-16T09:51:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  },
+  {
+   "record": "HLA-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-09-16T09:08:00",
+     "system": "ClaimCenter",
+     "state": "Pending insured docs"
+    },
+    {
+     "id": "s15",
+     "time": "2025-09-16T15:48:00",
+     "system": "WIP register (Excel)",
+     "state": "Past SLA"
+    },
+    {
+     "id": "s16",
+     "time": "2025-09-16T15:53:00",
+     "system": "Salesforce",
+     "state": "Builder's quote o/s"
+    }
+   ]
+  },
+  {
+   "record": "HLA-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-09-16T09:08:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s7",
+     "time": "2025-09-16T09:09:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Sent for peer rev"
+    },
+    {
+     "id": "s8",
+     "time": "2025-09-16T09:31:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-09-16T09:36:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  },
+  {
+   "record": "HLA-116",
+   "source_events": [
+    {
+     "id": "s23",
+     "time": "2025-09-16T09:23:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s24",
+     "time": "2025-09-16T09:26:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Sent for peer rev"
+    },
+    {
+     "id": "s25",
+     "time": "2025-09-16T09:38:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s26",
+     "time": "2025-09-16T09:52:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  },
+  {
+   "record": "HLA-119",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "2025-09-16T10:05:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s28",
+     "time": "2025-09-16T10:08:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Sent for peer rev"
+    },
+    {
+     "id": "s29",
+     "time": "2025-09-16T10:20:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s30",
+     "time": "2025-09-16T10:36:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  },
+  {
+   "record": "HLA-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-09-16T09:08:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s18",
+     "time": "2025-09-16T09:09:00",
+     "system": "Assessor diary queue",
+     "state": "No reviewer"
+    },
+    {
+     "id": "s19",
+     "time": "2025-09-16T09:11:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "TL allocated"
+    },
+    {
+     "id": "s20",
+     "time": "2025-09-16T09:12:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Sent for peer rev"
+    },
+    {
+     "id": "s21",
+     "time": "2025-09-16T09:30:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s22",
+     "time": "2025-09-16T09:38:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  },
+  {
+   "record": "HLA-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-09-16T09:08:00",
+     "system": "ClaimCenter",
+     "state": "Rpt drafted & final"
+    },
+    {
+     "id": "s2",
+     "time": "2025-09-16T09:09:00",
+     "system": "Assessor diary queue",
+     "state": "Reviewer: Kit"
+    },
+    {
+     "id": "s3",
+     "time": "2025-09-16T14:00:00",
+     "system": "WIP register (Excel)",
+     "state": "Bundle to Kit"
+    },
+    {
+     "id": "s4",
+     "time": "2025-09-16T14:20:00",
+     "system": "Peer review checklist in SharePoint",
+     "state": "Peer rev OK (Kit)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-09-16T14:30:00",
+     "system": "MYOB",
+     "state": "Fee to be raised"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Principal",
+   "note": "Insurers give us work because our numbers hold up. A report that gets picked apart on quantum costs us panel position, and the policyholder is sitting there with a tarp on the roof."
+  },
+  {
+   "id": "i2",
+   "speaker": "Claims Assessor",
+   "note": "I hand over at 14:00 because that's what the procedure says. Before that the file can still shift under you."
+  }
+ ]
+}

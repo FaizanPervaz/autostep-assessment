@@ -1,0 +1,45 @@
+{
+ "id": "O048",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "LPB-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker allocated: Ira",
+  "to_state": "Bulk release to Ira",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "LPB-104",
+  "LPB-107",
+  "LPB-110",
+  "LPB-113"
+ ],
+ "must_not_blame": [
+  "LPB-104",
+  "LPB-107",
+  "LPB-110",
+  "LPB-113"
+ ],
+ "money": {
+  "units": 16,
+  "revenue": 16480,
+  "ceiling": 6400,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Calc complete - recs balanced": "ready",
+  "Checker allocated: Ira": "assigned",
+  "Bulk release to Ira": "routed",
+  "Verified by Ira": "approved",
+  "Add to monthly fee inv": "billable",
+  "Sent for 2nd check": "routed"
+ }
+}

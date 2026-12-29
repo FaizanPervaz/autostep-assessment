@@ -1,0 +1,43 @@
+{
+ "id": "O037",
+ "stratum": "D",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "MFP-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC = Ama",
+  "to_state": "Rack dump → Ama",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "MFP-104",
+  "MFP-107"
+ ],
+ "must_not_blame": [
+  "MFP-104",
+  "MFP-107"
+ ],
+ "money": {
+  "units": 20,
+  "revenue": 74600,
+  "ceiling": 50000,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "PRINTED / CURED": "ready",
+  "QC = Ama": "assigned",
+  "Rack dump → Ama": "routed",
+  "Ama signed off 👍": "approved",
+  "Ready 2 Bill": "billable",
+  "Walked to QC": "routed",
+  "QC: ???": "missing_owner",
+  "PM put Ama on QC": "assigned"
+ }
+}

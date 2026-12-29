@@ -1,0 +1,256 @@
+{
+ "company": "Quillstone Drafting Co.",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get completed drafts into proofing without idle time",
+  "Release only documents that have had an independent read"
+ ],
+ "roles": {
+  "legal_drafter": {
+   "expected": "Send each completed draft to the named proofreader as soon as it's done, without saving it for a later round. If nobody is named, raise it with the Practice Manager."
+  },
+  "proofreading_paralegal": {
+   "expected": "Proof the draft against the instructions, then either sign it off or return it with marked corrections."
+  },
+  "practice_manager": {
+   "expected": "Name a proofreader promptly for any matter lacking one and keep the second read in place."
+  }
+ },
+ "policy": {
+  "source": "office_procedures_manual",
+  "prompt_proofing_handoff": "Once a draft is complete, the drafter passes it to the proofreader straight away. No document leaves the firm without that second read.",
+  "unnamed_proofer_escalation": "If a matter shows no proofreader, take it to the Practice Manager, who will name one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 55,
+  "unit_price": 2560,
+  "unit_cost": 2740,
+  "unused_review_slots": 5,
+  "unused_export_slots": 13
+ },
+ "record_samples": [
+  {
+   "record": "QSD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-04-03T08:41:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-04-03T08:42:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s8",
+     "time": "2025-04-03T09:06:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s9",
+     "time": "2025-04-03T09:13:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "QSD-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "2025-04-03T09:16:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s28",
+     "time": "2025-04-03T09:17:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s29",
+     "time": "2025-04-03T09:37:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s30",
+     "time": "2025-04-03T09:49:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "QSD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-04-03T08:41:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-04-03T08:42:00",
+     "system": "Matter Tracker",
+     "state": "Proofer allocated: Mo"
+    },
+    {
+     "id": "s3",
+     "time": "2025-04-03T14:00:00",
+     "system": "Excel",
+     "state": "Drafter's bundle sent over to Mo"
+    },
+    {
+     "id": "s4",
+     "time": "2025-04-03T14:20:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s5",
+     "time": "2025-04-03T14:30:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "QSD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-04-03T08:41:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-04-03T08:42:00",
+     "system": "Matter Tracker",
+     "state": "No proofer named"
+    },
+    {
+     "id": "s16",
+     "time": "2025-04-03T08:44:00",
+     "system": "Word Compare",
+     "state": "Proofer picked by manager"
+    },
+    {
+     "id": "s17",
+     "time": "2025-04-03T08:45:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s18",
+     "time": "2025-04-03T09:03:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s19",
+     "time": "2025-04-03T09:11:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "QSD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-04-03T09:11:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-04-03T09:12:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s12",
+     "time": "2025-04-03T09:34:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s13",
+     "time": "2025-04-03T09:40:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "QSD-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "2025-04-03T08:41:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s21",
+     "time": "2025-04-03T08:43:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s22",
+     "time": "2025-04-03T09:01:00",
+     "system": "Word Compare",
+     "state": "Returned for amendments"
+    },
+    {
+     "id": "s23",
+     "time": "2025-04-03T12:01:00",
+     "system": "Clio",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s24",
+     "time": "2025-04-03T12:03:00",
+     "system": "Word Compare",
+     "state": "Passed straight to proofing"
+    },
+    {
+     "id": "s25",
+     "time": "2025-04-03T12:21:00",
+     "system": "Word Compare",
+     "state": "Signed off"
+    },
+    {
+     "id": "s26",
+     "time": "2025-04-03T12:31:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Harriet (Principal)",
+   "note": "What keeps our solicitors coming back is clean wills, leases and deeds that land when we said they would. A wrong party name costs us far more than an hour's delay."
+  },
+  {
+   "id": "i2",
+   "speaker": "Legal Drafter",
+   "note": "I tend to hold my finished drafts and send them across in one lot at 14:00. Just habit, really. No one's asked me to do it that way."
+  }
+ ]
+}

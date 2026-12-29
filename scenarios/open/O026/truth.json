@@ -1,0 +1,59 @@
+{
+ "id": "O026",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "FPD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker = Eli",
+  "to_state": "Bundle issued to Eli",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "FPD-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [
+  "FPD-113"
+ ],
+ "smooth": [
+  "FPD-104",
+  "FPD-107",
+  "FPD-116",
+  "FPD-119",
+  "FPD-122"
+ ],
+ "must_not_blame": [
+  "FPD-104",
+  "FPD-107",
+  "FPD-116",
+  "FPD-119",
+  "FPD-122",
+  "FPD-110"
+ ],
+ "money": {
+  "units": 10,
+  "revenue": 10500,
+  "ceiling": 4500,
+  "binding": [
+   "demand"
+  ],
+  "exposure": 800
+ },
+ "states": {
+  "Inking done": "ready",
+  "Checker = Eli": "assigned",
+  "Bundle issued to Eli": "routed",
+  "Checked OK": "approved",
+  "To be invoiced": "billable",
+  "Sent direct for check": "routed",
+  "On hold: attorney sketches": "waiting_external",
+  "Overdue flag": "late_flag",
+  "Disclosure drawings not yet received": "waiting_external",
+  "Marked up, redo": "rework"
+ }
+}

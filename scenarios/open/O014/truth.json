@@ -1,0 +1,51 @@
+{
+ "id": "O014",
+ "stratum": "B",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "CUT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Gus assigned reviewer",
+  "to_state": "Coordinator batch routes to Gus",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "money": {
+  "units": 12,
+  "revenue": 18240,
+  "ceiling": 18120,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Ready": "ready",
+  "Gus assigned reviewer": "assigned",
+  "Coordinator batch routes to Gus": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed"
+ }
+}

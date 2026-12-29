@@ -1,0 +1,43 @@
+{
+ "id": "O057",
+ "stratum": "F",
+ "kind": "outside_only",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "RAS-107",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "RAS-101",
+  "RAS-104",
+  "RAS-110"
+ ],
+ "must_not_blame": [
+  "RAS-101",
+  "RAS-104",
+  "RAS-110",
+  "RAS-107"
+ ],
+ "money": {
+  "units": 1,
+  "revenue": 1030,
+  "ceiling": null,
+  "binding": [
+   "demand"
+  ],
+  "exposure": 7200
+ },
+ "states": {
+  "Processing complete": "ready",
+  "In QA": "routed",
+  "QA pass - Cyd": "approved",
+  "Ready to invoice": "billable",
+  "On hold - awaiting site access/permit": "waiting_external",
+  "Overdue": "late_flag",
+  "Client GCP coords still not recd": "waiting_external"
+ }
+}

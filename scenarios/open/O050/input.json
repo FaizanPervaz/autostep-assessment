@@ -1,0 +1,168 @@
+{
+ "company": "Hemsworth Drapery Studio",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Cut remakes to near nil",
+  "Meet every booked install date"
+ ],
+ "roles": {
+  "curtain_maker": {
+   "expected": "Cut, sew, head and hem to the docket measurements, press, then send through for inspection."
+  },
+  "quality_inspector": {
+   "expected": "Check finished drop, width, pattern match and heading; pass or return with pins marking faults."
+  },
+  "workroom_supervisor": {
+   "expected": "Nominate inspectors, schedule the tables and keep install dates realistic."
+  }
+ },
+ "policy": {
+  "source": "Workroom Procedures binder, tab 6",
+  "finished_to_inspection": "Finished drops go to inspection as they come off the table. Nothing gets bagged for install until it's been measured and looked over by someone else.",
+  "inspector_blank_action": "Inspector box empty on the docket? Take it to the workroom supervisor to nominate one."
+ },
+ "economics": {
+  "deposit_paid_orders_waiting": 36,
+  "sell_price_per_extra_set": 1140,
+  "make_cost_per_extra_set": 1110,
+  "open_inspection_slots": 8,
+  "open_sewing_slots": 39
+ },
+ "record_samples": [
+  {
+   "record": "HDS-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "09:51",
+     "system": "BlindMatrix",
+     "state": "Sewn & pressed"
+    },
+    {
+     "id": "s15",
+     "time": "09:54",
+     "system": "Inspection slip",
+     "state": "To inspection"
+    },
+    {
+     "id": "s16",
+     "time": "10:09",
+     "system": "Inspection slip",
+     "state": "Passed (Fen)"
+    },
+    {
+     "id": "s17",
+     "time": "10:24",
+     "system": "MYOB",
+     "state": "Raise final inv"
+    }
+   ]
+  },
+  {
+   "record": "HDS-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:20",
+     "system": "BlindMatrix",
+     "state": "Sewn & pressed"
+    },
+    {
+     "id": "s2",
+     "time": "09:21",
+     "system": "Docket board",
+     "state": "Inspector - Fen"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Excel cut sheets",
+     "state": "Rail load to Fen"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "Inspection slip",
+     "state": "Passed (Fen)"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "MYOB",
+     "state": "Raise final inv"
+    }
+   ]
+  },
+  {
+   "record": "HDS-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "10:02",
+     "system": "BlindMatrix",
+     "state": "Sewn & pressed"
+    },
+    {
+     "id": "s11",
+     "time": "10:03",
+     "system": "Inspection slip",
+     "state": "To inspection"
+    },
+    {
+     "id": "s12",
+     "time": "10:23",
+     "system": "Inspection slip",
+     "state": "Passed (Fen)"
+    },
+    {
+     "id": "s13",
+     "time": "10:36",
+     "system": "MYOB",
+     "state": "Raise final inv"
+    }
+   ]
+  },
+  {
+   "record": "HDS-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "09:20",
+     "system": "BlindMatrix",
+     "state": "Sewn & pressed"
+    },
+    {
+     "id": "s7",
+     "time": "09:22",
+     "system": "Inspection slip",
+     "state": "To inspection"
+    },
+    {
+     "id": "s8",
+     "time": "09:43",
+     "system": "Inspection slip",
+     "state": "Passed (Fen)"
+    },
+    {
+     "id": "s9",
+     "time": "09:52",
+     "system": "MYOB",
+     "state": "Raise final inv"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marcia (owner)",
+   "note": "A curtain 2cm short is a remake, and we eat that fabric. I want them right and hanging on the booked install day."
+  },
+  {
+   "id": "i2",
+   "speaker": "Curtain Maker",
+   "note": "I normally carry the lot over at 15:00. It's just my routine, not something anyone asked for."
+  }
+ ]
+}

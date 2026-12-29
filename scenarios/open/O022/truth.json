@@ -1,0 +1,48 @@
+{
+ "id": "O022",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "KCA-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Reviewer set - Mo",
+  "to_state": "Bulk push → Mo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "KCA-110"
+ ],
+ "smooth": [
+  "KCA-104",
+  "KCA-107",
+  "KCA-113",
+  "KCA-116"
+ ],
+ "must_not_blame": [
+  "KCA-104",
+  "KCA-107",
+  "KCA-113",
+  "KCA-116"
+ ],
+ "money": {
+  "units": 11,
+  "revenue": 41580,
+  "ceiling": 40260,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Processing done": "ready",
+  "Reviewer set - Mo": "assigned",
+  "Bulk push → Mo": "routed",
+  "Signed off": "approved",
+  "Ready to bill": "billable",
+  "Sent straight to QA": "routed",
+  "Rework needed": "rework"
+ }
+}

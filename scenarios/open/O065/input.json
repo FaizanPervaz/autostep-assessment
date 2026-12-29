@@ -1,0 +1,250 @@
+{
+ "company": "FreshPile Carpet Care",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Cut callbacks for re-cleans",
+  "Get every finished job inspected and closed out cleanly"
+ ],
+ "roles": {
+  "cleaning_tech": {
+   "expected": "Pre-spray, extract, spot treat and groom, then send the job to inspection right away."
+  },
+  "field_inspector": {
+   "expected": "Walk the job or review after photos, check spots, residue and furniture, then sign off or flag a re-clean."
+  },
+  "operations_manager": {
+   "expected": "Put an inspector on any job without one."
+  }
+ },
+ "policy": {
+  "source": "Crew Binder, tab 3: Job Sign-off",
+  "inspect_handoff": "When a clean is done, send it over for inspection right then. No saving them for end of day. Every job still gets inspected before it's closed.",
+  "inspector_blank": "No inspector listed on the job? Call the ops manager and they'll put someone on it."
+ },
+ "economics": {
+  "paid_order_backlog_available": 21,
+  "unit_price": 1280,
+  "unit_cost": 920,
+  "unused_review_slots": 26,
+  "unused_export_slots": 7
+ },
+ "record_samples": [
+  {
+   "record": "FPC-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "2025-03-02T08:09:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s10",
+     "time": "2025-03-02T08:10:00",
+     "system": "Today's Route",
+     "state": "No inspector"
+    },
+    {
+     "id": "s11",
+     "time": "2025-03-02T08:12:00",
+     "system": "CompanyCam",
+     "state": "Ops put Nia on insp"
+    },
+    {
+     "id": "s12",
+     "time": "2025-03-02T08:13:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s13",
+     "time": "2025-03-02T08:31:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s14",
+     "time": "2025-03-02T08:39:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FPC-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "2025-03-02T08:35:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s6",
+     "time": "2025-03-02T08:36:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s7",
+     "time": "2025-03-02T08:56:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s8",
+     "time": "2025-03-02T09:04:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FPC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-03-02T08:09:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s2",
+     "time": "2025-03-02T08:11:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s3",
+     "time": "2025-03-02T08:34:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s4",
+     "time": "2025-03-02T08:41:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FPC-116",
+   "source_events": [
+    {
+     "id": "s26",
+     "time": "2025-03-02T08:43:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s27",
+     "time": "2025-03-02T08:46:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s28",
+     "time": "2025-03-02T09:02:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s29",
+     "time": "2025-03-02T09:15:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FPC-113",
+   "source_events": [
+    {
+     "id": "s22",
+     "time": "2025-03-02T08:41:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s23",
+     "time": "2025-03-02T08:42:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s24",
+     "time": "2025-03-02T09:03:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s25",
+     "time": "2025-03-02T09:11:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FPC-110",
+   "source_events": [
+    {
+     "id": "s15",
+     "time": "2025-03-02T08:09:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s16",
+     "time": "2025-03-02T08:11:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s17",
+     "time": "2025-03-02T08:29:00",
+     "system": "CompanyCam",
+     "state": "Re-clean needed"
+    },
+    {
+     "id": "s18",
+     "time": "2025-03-02T11:29:00",
+     "system": "Jobber",
+     "state": "Clean done, send for insp"
+    },
+    {
+     "id": "s19",
+     "time": "2025-03-02T11:31:00",
+     "system": "CompanyCam",
+     "state": "Sent to inspector"
+    },
+    {
+     "id": "s20",
+     "time": "2025-03-02T11:49:00",
+     "system": "CompanyCam",
+     "state": "Nia signed off"
+    },
+    {
+     "id": "s21",
+     "time": "2025-03-02T11:59:00",
+     "system": "QuickBooks",
+     "state": "Requires invoicing"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Denise, owner",
+   "note": "I want no wick-back, no soapy residue, furniture back where it was. People remember the one spot we missed, not the 900 sq ft we got right."
+  },
+  {
+   "id": "i2",
+   "speaker": "Cleaning Tech",
+   "note": "Jobs are flowing fine this week. Truckmount's pulling great and the rooms are coming up nice."
+  }
+ ]
+}

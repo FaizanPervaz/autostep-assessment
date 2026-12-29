@@ -1,0 +1,43 @@
+{
+ "id": "O050",
+ "stratum": "E",
+ "kind": "habit",
+ "blocked": {
+  "record": "HDS-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Inspector - Fen",
+  "to_state": "Rail load to Fen",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "HDS-104",
+  "HDS-107",
+  "HDS-110"
+ ],
+ "must_not_blame": [
+  "HDS-104",
+  "HDS-107",
+  "HDS-110"
+ ],
+ "money": {
+  "units": 8,
+  "revenue": 9120,
+  "ceiling": 240,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Sewn & pressed": "ready",
+  "Inspector - Fen": "assigned",
+  "Rail load to Fen": "routed",
+  "Passed (Fen)": "approved",
+  "Raise final inv": "billable",
+  "To inspection": "routed"
+ }
+}

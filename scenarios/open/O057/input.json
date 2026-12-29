@@ -1,0 +1,158 @@
+{
+ "company": "Ridgeline Aerial Survey Ltd",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Deliver survey outputs to clients on the agreed date",
+  "Release no dataset that hasn't passed accuracy QA"
+ ],
+ "roles": {
+  "photogrammetry_technician": {
+   "expected": "Send each finished dataset to the QA Lead as soon as processing and cleanup are done, and log it on the job board."
+  },
+  "survey_qa_lead": {
+   "expected": "Check GCP residuals, coverage and surface artefacts, then pass the dataset or return it with notes."
+  },
+  "operations_manager": {
+   "expected": "Name a QA reviewer for any job that lacks one and keep the board current."
+  }
+ },
+ "policy": {
+  "source": "ops_manual",
+  "qa_handoff_rule": "Processed deliverables (ortho, DSM, point cloud) pass to QA as soon as processing is complete. No holding back to group them. QA sign-off is mandatory before anything is released to the client.",
+  "unassigned_checker_rule": "If a job has no QA reviewer against it, raise it with the Operations Manager, who will name one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 1,
+  "unit_price": 1030,
+  "unit_cost": 1060,
+  "unused_review_slots": 21,
+  "unused_export_slots": 8,
+  "asset_blocked_unrelated_orders": 9,
+  "asset_blocked_order_value_each": 800
+ },
+ "record_samples": [
+  {
+   "record": "RAS-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "09:39",
+     "system": "Pix4Dmatic",
+     "state": "Processing complete"
+    },
+    {
+     "id": "s6",
+     "time": "09:42",
+     "system": "Global Mapper QA template",
+     "state": "In QA"
+    },
+    {
+     "id": "s7",
+     "time": "10:04",
+     "system": "Global Mapper QA template",
+     "state": "QA pass - Cyd"
+    },
+    {
+     "id": "s8",
+     "time": "10:08",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "RAS-110",
+   "source_events": [
+    {
+     "id": "s12",
+     "time": "10:19",
+     "system": "Pix4Dmatic",
+     "state": "Processing complete"
+    },
+    {
+     "id": "s13",
+     "time": "10:21",
+     "system": "Global Mapper QA template",
+     "state": "In QA"
+    },
+    {
+     "id": "s14",
+     "time": "10:41",
+     "system": "Global Mapper QA template",
+     "state": "QA pass - Cyd"
+    },
+    {
+     "id": "s15",
+     "time": "10:52",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "RAS-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:21",
+     "system": "Pix4Dmatic",
+     "state": "Processing complete"
+    },
+    {
+     "id": "s2",
+     "time": "09:24",
+     "system": "Global Mapper QA template",
+     "state": "In QA"
+    },
+    {
+     "id": "s3",
+     "time": "09:41",
+     "system": "Global Mapper QA template",
+     "state": "QA pass - Cyd"
+    },
+    {
+     "id": "s4",
+     "time": "09:51",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "RAS-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "09:21",
+     "system": "Pix4Dmatic",
+     "state": "On hold - awaiting site access/permit"
+    },
+    {
+     "id": "s10",
+     "time": "16:01",
+     "system": "Flight & Jobs Tracker.xlsx",
+     "state": "Overdue"
+    },
+    {
+     "id": "s11",
+     "time": "16:06",
+     "system": "Pipedrive",
+     "state": "Client GCP coords still not recd"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Managing Director",
+   "note": "What keeps us in business is clients trusting our volumes and levels. A stockpile figure that's out by 8% loses us the quarry contract, and they plan their month around getting it when we said."
+  },
+  {
+   "id": "i2",
+   "speaker": "Photogrammetry Technician",
+   "note": "Pipeline's ticking over nicely. Pix4D runs overnight, I tidy the classification in the morning and it goes on. No dramas."
+  }
+ ]
+}

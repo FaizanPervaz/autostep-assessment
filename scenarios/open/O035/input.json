@@ -1,0 +1,186 @@
+{
+ "company": "Keystone Ridge Home Inspections",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Get reports through QA inside the buyer's contingency window",
+  "Catch missed or unclear defects before release"
+ ],
+ "roles": {
+  "home_inspector": {
+   "expected": "Send every report to the QA reviewer once the write-up is complete, one by one, with no holding for a set time. Flag a blank reviewer field to the Operations Manager."
+  },
+  "qa_report_reviewer": {
+   "expected": "Review findings, photos and summary, then clear the report or kick it back with notes."
+  },
+  "operations_manager": {
+   "expected": "Assign a reviewer to any report lacking one so QA isn't skipped."
+  }
+ },
+ "policy": {
+  "source": "report_qa_sop",
+  "same_visit_qa_release": "A written-up report moves to QA review without sitting. It does not reach the buyer or agent until a reviewer has cleared it.",
+  "qa_reviewer_gap": "Reviewer field blank: notify the Operations Manager to assign one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 19,
+  "unit_price": 700,
+  "unit_cost": 280,
+  "unused_review_slots": 17,
+  "unused_export_slots": 32
+ },
+ "record_samples": [
+  {
+   "record": "KRI-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:22",
+     "system": "Spectora",
+     "state": "Write-up complete"
+    },
+    {
+     "id": "s15",
+     "time": "08:24",
+     "system": "QA Checklist",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s16",
+     "time": "08:42",
+     "system": "QA Checklist",
+     "state": "Kicked back"
+    },
+    {
+     "id": "s17",
+     "time": "11:42",
+     "system": "Spectora",
+     "state": "Write-up complete"
+    },
+    {
+     "id": "s18",
+     "time": "11:44",
+     "system": "QA Checklist",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s19",
+     "time": "12:02",
+     "system": "QA Checklist",
+     "state": "QA cleared"
+    },
+    {
+     "id": "s20",
+     "time": "12:12",
+     "system": "QuickBooks",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KRI-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:22",
+     "system": "Spectora",
+     "state": "Write-up complete"
+    },
+    {
+     "id": "s7",
+     "time": "08:24",
+     "system": "QA Checklist",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s8",
+     "time": "08:38",
+     "system": "QA Checklist",
+     "state": "QA cleared"
+    },
+    {
+     "id": "s9",
+     "time": "08:55",
+     "system": "QuickBooks",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KRI-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:22",
+     "system": "Spectora",
+     "state": "Write-up complete"
+    },
+    {
+     "id": "s2",
+     "time": "08:23",
+     "system": "Job Queue",
+     "state": "QA: Bo"
+    },
+    {
+     "id": "s3",
+     "time": "17:00",
+     "system": "Smartsheet",
+     "state": "Bulk send to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "17:20",
+     "system": "QA Checklist",
+     "state": "QA cleared"
+    },
+    {
+     "id": "s5",
+     "time": "17:30",
+     "system": "QuickBooks",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KRI-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:29",
+     "system": "Spectora",
+     "state": "Write-up complete"
+    },
+    {
+     "id": "s11",
+     "time": "08:30",
+     "system": "QA Checklist",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s12",
+     "time": "08:44",
+     "system": "QA Checklist",
+     "state": "QA cleared"
+    },
+    {
+     "id": "s13",
+     "time": "09:01",
+     "system": "QuickBooks",
+     "state": "To invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Dale (owner)",
+   "note": "Our buyers are on a contingency clock. A late report can sink a deal, and a missed roof or panel defect can sink us."
+  },
+  {
+   "id": "i2",
+   "speaker": "Home Inspector",
+   "note": "I've gotten in the habit of sending all my finished write-ups over together at 17:00. Nobody requires it, it's just my routine."
+  }
+ ]
+}

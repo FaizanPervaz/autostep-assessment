@@ -1,0 +1,45 @@
+{
+ "id": "O054",
+ "stratum": "E",
+ "kind": "habit",
+ "blocked": {
+  "record": "PVD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Path assigned: Hal",
+  "to_state": "Bulk routed to Hal",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "PVD-104",
+  "PVD-107",
+  "PVD-110",
+  "PVD-113"
+ ],
+ "must_not_blame": [
+  "PVD-104",
+  "PVD-107",
+  "PVD-110",
+  "PVD-113"
+ ],
+ "money": {
+  "units": 10,
+  "revenue": 37900,
+  "ceiling": 20000,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "RESULTS ENTERED - AWAIT PATH": "ready",
+  "Path assigned: Hal": "assigned",
+  "Bulk routed to Hal": "routed",
+  "Signed out - Hal": "approved",
+  "Ready to invoice": "billable",
+  "Sent for path review": "routed"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "O043",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "MFT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker: Bo",
+  "to_state": "Rail load over to Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "MFT-110"
+ ],
+ "smooth": [
+  "MFT-104",
+  "MFT-107",
+  "MFT-113"
+ ],
+ "must_not_blame": [
+  "MFT-104",
+  "MFT-107",
+  "MFT-113"
+ ],
+ "money": {
+  "units": 11,
+  "revenue": 25850,
+  "ceiling": 11220,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Pressed, to go for check": "ready",
+  "Checker: Bo": "assigned",
+  "Rail load over to Bo": "routed",
+  "OK'd by Bo": "approved",
+  "To bill": "billable",
+  "With checker": "routed",
+  "Back to bench": "rework"
+ }
+}

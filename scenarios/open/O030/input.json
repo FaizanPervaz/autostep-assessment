@@ -1,0 +1,244 @@
+{
+ "company": "Brightpile Carpet & Upholstery Care",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Catch missed spots before the customer does",
+  "Get passed jobs invoiced the same week"
+ ],
+ "roles": {
+  "carpet_cleaning_technician": {
+   "expected": "Send each finished job to QC as soon as the clean is done, with after-photos and notes on any stubborn marks."
+  },
+  "quality_inspector": {
+   "expected": "Look over the photos and notes, then pass the job or bounce it with the exact area to redo."
+  },
+  "operations_manager": {
+   "expected": "Name an inspector for any job that lacks one and keep the QC queue covered."
+  }
+ },
+ "policy": {
+  "source": "Ops Handbook s.4 (Job Close-Out)",
+  "qc_handoff_rule": "Once a clean is wrapped up, the tech sends the job sheet and after-photos over to QC straight away. No job skips the QC look.",
+  "qc_unassigned_fallback": "If a job has no QC name against it, take it to the ops manager, who'll pick one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 26,
+  "unit_price": 3790,
+  "unit_cost": 30,
+  "unused_review_slots": 33,
+  "unused_export_slots": 26
+ },
+ "record_samples": [
+  {
+   "record": "BPC-116",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "08:54",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s26",
+     "time": "08:57",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s27",
+     "time": "09:17",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s28",
+     "time": "09:22",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BPC-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:44",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s11",
+     "time": "08:47",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s12",
+     "time": "09:03",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s13",
+     "time": "09:13",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BPC-113",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "08:57",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s22",
+     "time": "08:59",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s23",
+     "time": "09:20",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s24",
+     "time": "09:27",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BPC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:38",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s2",
+     "time": "08:39",
+     "system": "Day Sheet board",
+     "state": "QC: Kit (not sent)"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Google Sheets",
+     "state": "Tech bulk drop > Kit"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BPC-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:38",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s15",
+     "time": "08:40",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s16",
+     "time": "08:58",
+     "system": "CompanyCam",
+     "state": "Re-clean req'd"
+    },
+    {
+     "id": "s17",
+     "time": "11:58",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s18",
+     "time": "12:00",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s19",
+     "time": "12:18",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s20",
+     "time": "12:28",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BPC-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:38",
+     "system": "Jobber",
+     "state": "Clean done"
+    },
+    {
+     "id": "s7",
+     "time": "08:40",
+     "system": "CompanyCam",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s8",
+     "time": "08:54",
+     "system": "CompanyCam",
+     "state": "Passed by Kit"
+    },
+    {
+     "id": "s9",
+     "time": "09:08",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Denise Harrop",
+   "note": "What keeps us alive is repeat bookings. A missed stain we catch same day is a quick revisit; one the customer finds next week is a lost account."
+  },
+  {
+   "id": "i2",
+   "speaker": "Carpet Cleaning Technician",
+   "note": "I usually save my job sheets and send the lot across at 15:00. It's just how I've always done it, no one's told me I have to."
+  }
+ ]
+}

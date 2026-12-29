@@ -1,0 +1,263 @@
+{
+ "company": "Saffron Cart Catering",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "No finished order sits waiting to be checked",
+  "Every van load is verified for allergens and counts"
+ ],
+ "roles": {
+  "prep_cook": {
+   "expected": "Hand each packed order to the expediter as soon as it's finished instead of saving them up. If the docket has no expediter, go to the Head Chef."
+  },
+  "expediter": {
+   "expected": "Check counts, allergen labels and temps, then pass the order or send it back."
+  },
+  "head_chef": {
+   "expected": "Put a named expediter on any docket that's missing one."
+  }
+ },
+ "policy": {
+  "source": "kitchen_ops_handbook",
+  "immediate_pass_check": "Packed orders go to the expediter for checking the moment they're done. Nothing gets loaded on the van unchecked.",
+  "no_checker_fallback": "No expediter on the docket? Grab the Head Chef and they'll put someone on it."
+ },
+ "economics": {
+  "paid_order_backlog_available": 16,
+  "unit_price": 1140,
+  "unit_cost": 940,
+  "unused_review_slots": 7,
+  "unused_export_slots": 36,
+  "asset_blocked_unrelated_orders": 6,
+  "asset_blocked_order_value_each": 1100
+ },
+ "record_samples": [
+  {
+   "record": "SCC-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:12",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s11",
+     "time": "08:13",
+     "system": "SafetyCulture",
+     "state": "Straight to pass"
+    },
+    {
+     "id": "s12",
+     "time": "08:33",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s13",
+     "time": "08:43",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "SCC-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "08:05",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s18",
+     "time": "08:06",
+     "system": "Docket Board",
+     "state": "Pass unassigned"
+    },
+    {
+     "id": "s19",
+     "time": "08:08",
+     "system": "SafetyCulture",
+     "state": "Chef put Nia on pass"
+    },
+    {
+     "id": "s20",
+     "time": "08:09",
+     "system": "SafetyCulture",
+     "state": "Straight to pass"
+    },
+    {
+     "id": "s21",
+     "time": "08:27",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s22",
+     "time": "08:35",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "SCC-119",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "08:12",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s28",
+     "time": "08:13",
+     "system": "SafetyCulture",
+     "state": "Straight to pass"
+    },
+    {
+     "id": "s29",
+     "time": "08:34",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s30",
+     "time": "08:42",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "SCC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:05",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s2",
+     "time": "08:06",
+     "system": "Docket Board",
+     "state": "Nia on pass"
+    },
+    {
+     "id": "s3",
+     "time": "16:00",
+     "system": "Google Sheets",
+     "state": "Tray run handed to Nia"
+    },
+    {
+     "id": "s4",
+     "time": "16:20",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s5",
+     "time": "16:30",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "SCC-116",
+   "source_events": [
+    {
+     "id": "s23",
+     "time": "08:56",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s24",
+     "time": "08:57",
+     "system": "SafetyCulture",
+     "state": "Straight to pass"
+    },
+    {
+     "id": "s25",
+     "time": "09:17",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s26",
+     "time": "09:30",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "SCC-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:05",
+     "system": "Flex Catering",
+     "state": "Held: client headcount TBC"
+    },
+    {
+     "id": "s15",
+     "time": "14:45",
+     "system": "Google Sheets",
+     "state": "OVERDUE"
+    },
+    {
+     "id": "s16",
+     "time": "14:50",
+     "system": "HubSpot",
+     "state": "No final numbers from client"
+    }
+   ]
+  },
+  {
+   "record": "SCC-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:05",
+     "system": "Flex Catering",
+     "state": "Packed & done"
+    },
+    {
+     "id": "s7",
+     "time": "08:08",
+     "system": "SafetyCulture",
+     "state": "Straight to pass"
+    },
+    {
+     "id": "s8",
+     "time": "08:23",
+     "system": "SafetyCulture",
+     "state": "Passed by Nia"
+    },
+    {
+     "id": "s9",
+     "time": "08:37",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Priya (owner)",
+   "note": "Clients remember two things: was the food safe and did it turn up on time. Allergen mix-ups are the one thing I can't wear."
+  },
+  {
+   "id": "i2",
+   "speaker": "Prep Cook",
+   "note": "I usually stack my finished trays and hand the lot over at 16:00. It's only how I've always done it, there's no rule saying I have to."
+  }
+ ]
+}

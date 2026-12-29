@@ -1,0 +1,314 @@
+{
+ "company": "Larkfield Optical Lab",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get Rx jobs back to opticians by the promised date",
+  "Cut remakes caused by errors that slip past inspection"
+ ],
+ "roles": {
+  "glazing_technician": {
+   "expected": "Send each glazed tray to the Final Inspector as soon as it's cleaned and ticketed, instead of saving them up."
+  },
+  "final_inspector": {
+   "expected": "Verify power, axis, PD, heights and cosmetics against the Rx, then pass the job or return it with the fault noted."
+  },
+  "lab_manager": {
+   "expected": "Name an inspector for any tray that lacks one and keep the inspection queue moving."
+  }
+ },
+ "policy": {
+  "source": "Lab Quality Manual s.4.2",
+  "release_to_final_insp": "Once a job is glazed and cleaned, pass the tray to final inspection straight away. Don't hold it back to make up a run. Nothing leaves the lab without that inspection.",
+  "no_inspector_assigned": "If a tray has no inspector against it, take it to the Lab Manager, who will put a name on it. Don't dispatch and don't pick someone yourself."
+ },
+ "economics": {
+  "paid_order_backlog_available": 12,
+  "unit_price": 480,
+  "unit_cost": 310,
+  "unused_review_slots": 13,
+  "unused_export_slots": 9
+ },
+ "record_samples": [
+  {
+   "record": "LKF-122",
+   "source_events": [
+    {
+     "id": "s35",
+     "time": "08:46",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s36",
+     "time": "08:48",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s37",
+     "time": "09:03",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s38",
+     "time": "09:14",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:06",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s11",
+     "time": "09:08",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s12",
+     "time": "09:27",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s13",
+     "time": "09:34",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:38",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s15",
+     "time": "08:39",
+     "system": "Tray Board",
+     "state": "FI unallocated"
+    },
+    {
+     "id": "s16",
+     "time": "08:41",
+     "system": "FocalCheck QC",
+     "state": "Mgr allocated FI: Bo"
+    },
+    {
+     "id": "s17",
+     "time": "08:42",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s18",
+     "time": "09:00",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s19",
+     "time": "09:08",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:38",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s2",
+     "time": "08:39",
+     "system": "Tray Board",
+     "state": "FI: Bo (not yet passed)"
+    },
+    {
+     "id": "s3",
+     "time": "14:00",
+     "system": "Google Sheets",
+     "state": "Tray run to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "14:20",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s5",
+     "time": "14:30",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-119",
+   "source_events": [
+    {
+     "id": "s31",
+     "time": "08:49",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s32",
+     "time": "08:51",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s33",
+     "time": "09:09",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s34",
+     "time": "09:19",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "09:05",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s28",
+     "time": "09:07",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s29",
+     "time": "09:28",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s30",
+     "time": "09:38",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "08:38",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s21",
+     "time": "08:40",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s22",
+     "time": "08:58",
+     "system": "FocalCheck QC",
+     "state": "FI reject - remake/adjust"
+    },
+    {
+     "id": "s23",
+     "time": "11:58",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s24",
+     "time": "12:00",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s25",
+     "time": "12:18",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s26",
+     "time": "12:28",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "LKF-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:38",
+     "system": "LabTrak",
+     "state": "Glazed & cleaned - awaiting FI"
+    },
+    {
+     "id": "s7",
+     "time": "08:40",
+     "system": "FocalCheck QC",
+     "state": "Single tray to FI"
+    },
+    {
+     "id": "s8",
+     "time": "09:00",
+     "system": "FocalCheck QC",
+     "state": "FI pass - Bo"
+    },
+    {
+     "id": "s9",
+     "time": "09:06",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Priya (owner)",
+   "note": "What I care about is opticians getting specs that are right first time and on the day we promised. A tray sitting on a bench helps nobody, and a remake costs us the lens and the goodwill."
+  },
+  {
+   "id": "i2",
+   "speaker": "Glazing Technician",
+   "note": "I tend to walk all my trays over to inspection in one lot at 14:00. It's just how I've always done it, there's no rule saying I have to."
+  }
+ ]
+}

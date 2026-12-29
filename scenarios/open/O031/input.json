@@ -1,0 +1,180 @@
+{
+ "company": "Halide & Hue Retouch Co.",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Hit every promised gallery date",
+  "Keep client revision rounds to one or fewer"
+ ],
+ "roles": {
+  "photo_retoucher": {
+   "expected": "Move each set to proofing the moment edits and exports are complete."
+  },
+  "proofing_editor": {
+   "expected": "Zoom-check color, skin and cloning, then sign off or return with markups."
+  },
+  "production_lead": {
+   "expected": "Fill any empty proofer slot quickly and balance the proofing load."
+  }
+ },
+ "policy": {
+  "source": "Studio SOP 2.3 - Delivery Flow",
+  "proof_pass_rule": "Finished edits move to the proofer right away. Every image set still gets a second set of eyes before it ships.",
+  "no_proofer_step": "No proofer listed on a set? Ping the production lead to name one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 50,
+  "unit_price": 120,
+  "unit_cost": 160,
+  "unused_review_slots": 8,
+  "unused_export_slots": 40
+ },
+ "record_samples": [
+  {
+   "record": "HH-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:13",
+     "system": "Studio Ninja",
+     "state": "Edits complete"
+    },
+    {
+     "id": "s7",
+     "time": "08:14",
+     "system": "Frame.io",
+     "state": "Single set > proofing"
+    },
+    {
+     "id": "s8",
+     "time": "08:32",
+     "system": "Frame.io",
+     "state": "Eli signed off ✔"
+    },
+    {
+     "id": "s9",
+     "time": "08:43",
+     "system": "QuickBooks Online",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "HH-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:13",
+     "system": "Studio Ninja",
+     "state": "Edits complete"
+    },
+    {
+     "id": "s2",
+     "time": "08:14",
+     "system": "Trello",
+     "state": "Proofer = Eli"
+    },
+    {
+     "id": "s3",
+     "time": "17:00",
+     "system": "Airtable",
+     "state": "Bulk push from retoucher to Eli"
+    },
+    {
+     "id": "s4",
+     "time": "17:20",
+     "system": "Frame.io",
+     "state": "Eli signed off ✔"
+    },
+    {
+     "id": "s5",
+     "time": "17:30",
+     "system": "QuickBooks Online",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "HH-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:34",
+     "system": "Studio Ninja",
+     "state": "Edits complete"
+    },
+    {
+     "id": "s11",
+     "time": "08:37",
+     "system": "Frame.io",
+     "state": "Single set > proofing"
+    },
+    {
+     "id": "s12",
+     "time": "08:51",
+     "system": "Frame.io",
+     "state": "Eli signed off ✔"
+    },
+    {
+     "id": "s13",
+     "time": "09:08",
+     "system": "QuickBooks Online",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "HH-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:13",
+     "system": "Studio Ninja",
+     "state": "Edits complete"
+    },
+    {
+     "id": "s15",
+     "time": "08:14",
+     "system": "Trello",
+     "state": "Proofer: blank"
+    },
+    {
+     "id": "s16",
+     "time": "08:16",
+     "system": "Frame.io",
+     "state": "Prod lead picked proofer"
+    },
+    {
+     "id": "s17",
+     "time": "08:17",
+     "system": "Frame.io",
+     "state": "Single set > proofing"
+    },
+    {
+     "id": "s18",
+     "time": "08:35",
+     "system": "Frame.io",
+     "state": "Eli signed off ✔"
+    },
+    {
+     "id": "s19",
+     "time": "08:43",
+     "system": "QuickBooks Online",
+     "state": "Ready to bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marisol Vega",
+   "note": "Our brides and brands pay for skin that still looks like skin, delivered when we said. Both matter, neither is optional."
+  },
+  {
+   "id": "i2",
+   "speaker": "Photo Retoucher",
+   "note": "Honestly I stack up my finished sets and push them all over at 17:00. Habit from my last shop. There's no rule saying to."
+  }
+ ]
+}

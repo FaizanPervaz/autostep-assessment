@@ -1,0 +1,55 @@
+{
+ "id": "O027",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "TLM-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC: Lou (not sent)",
+  "to_state": "Bulk drop to Lou",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "TLM-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [
+  "TLM-113"
+ ],
+ "smooth": [
+  "TLM-104",
+  "TLM-107",
+  "TLM-116"
+ ],
+ "must_not_blame": [
+  "TLM-104",
+  "TLM-107",
+  "TLM-116",
+  "TLM-110"
+ ],
+ "money": {
+  "units": 12,
+  "revenue": 42600,
+  "ceiling": 28920,
+  "binding": [
+   "demand"
+  ],
+  "exposure": 19250
+ },
+ "states": {
+  "Bounced - awaiting QC send": "ready",
+  "QC: Lou (not sent)": "assigned",
+  "Bulk drop to Lou": "routed",
+  "QC pass - Lou": "approved",
+  "OK to invoice": "billable",
+  "Sent solo to QC": "routed",
+  "On hold: need client mixes": "waiting_external",
+  "Past due flag": "late_flag",
+  "Mix files still not in from client": "waiting_external",
+  "Kicked back - redo": "rework"
+ }
+}

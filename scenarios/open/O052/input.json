@@ -1,0 +1,197 @@
+{
+ "company": "Saltmarsh Marine Care",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Relaunch vessels on the booked tide",
+  "Keep comebacks for leaks and missed items to nil"
+ ],
+ "roles": {
+  "marine_technician": {
+   "expected": "Hand each completed work order to the inspector as soon as tools are down."
+  },
+  "inspecting_shipwright": {
+   "expected": "Inspect seacocks, seals, fastenings and finish, then sign off or return with defects noted."
+  },
+  "yard_manager": {
+   "expected": "Nominate an inspector wherever the work order has none and manage hardstand space."
+  }
+ },
+ "policy": {
+  "source": "yard_procedures_manual",
+  "immediate_inspection_handover": "Completed work orders are to be handed to the inspecting shipwright without delay. Sign-off inspection is mandatory before any vessel is released or relaunched.",
+  "no_inspector_escalation": "Where a work order shows no inspector, raise it with the yard manager, who will nominate one."
+ },
+ "economics": {
+  "deposit_paid_jobs_waiting": 55,
+  "charge_per_extra_job": 1880,
+  "parts_labour_per_job": 1890,
+  "open_inspection_slots": 31,
+  "open_tech_slots": 34
+ },
+ "record_samples": [
+  {
+   "record": "SMC-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-08-01T09:23:00",
+     "system": "DockMaster",
+     "state": "Tools down - WO complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-08-01T09:26:00",
+     "system": "SafetyCulture",
+     "state": "Passed to insp"
+    },
+    {
+     "id": "s16",
+     "time": "2025-08-01T09:41:00",
+     "system": "SafetyCulture",
+     "state": "Signed off (Oz)"
+    },
+    {
+     "id": "s17",
+     "time": "2025-08-01T09:55:00",
+     "system": "MYOB",
+     "state": "To Bill"
+    }
+   ]
+  },
+  {
+   "record": "SMC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-08-01T09:01:00",
+     "system": "DockMaster",
+     "state": "Tools down - WO complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-08-01T09:02:00",
+     "system": "Yard Whiteboard app",
+     "state": "Insp: Oz"
+    },
+    {
+     "id": "s3",
+     "time": "2025-08-01T14:00:00",
+     "system": "Excel",
+     "state": "Bulk handover > Oz"
+    },
+    {
+     "id": "s4",
+     "time": "2025-08-01T14:20:00",
+     "system": "SafetyCulture",
+     "state": "Signed off (Oz)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-08-01T14:30:00",
+     "system": "MYOB",
+     "state": "To Bill"
+    }
+   ]
+  },
+  {
+   "record": "SMC-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-08-01T09:23:00",
+     "system": "DockMaster",
+     "state": "Tools down - WO complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-08-01T09:26:00",
+     "system": "SafetyCulture",
+     "state": "Passed to insp"
+    },
+    {
+     "id": "s12",
+     "time": "2025-08-01T09:41:00",
+     "system": "SafetyCulture",
+     "state": "Signed off (Oz)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-08-01T09:58:00",
+     "system": "MYOB",
+     "state": "To Bill"
+    }
+   ]
+  },
+  {
+   "record": "SMC-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-08-01T09:01:00",
+     "system": "DockMaster",
+     "state": "Tools down - WO complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-08-01T09:03:00",
+     "system": "SafetyCulture",
+     "state": "Passed to insp"
+    },
+    {
+     "id": "s8",
+     "time": "2025-08-01T09:26:00",
+     "system": "SafetyCulture",
+     "state": "Signed off (Oz)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-08-01T09:33:00",
+     "system": "MYOB",
+     "state": "To Bill"
+    }
+   ]
+  },
+  {
+   "record": "SMC-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "2025-08-01T09:17:00",
+     "system": "DockMaster",
+     "state": "Tools down - WO complete"
+    },
+    {
+     "id": "s19",
+     "time": "2025-08-01T09:20:00",
+     "system": "SafetyCulture",
+     "state": "Passed to insp"
+    },
+    {
+     "id": "s20",
+     "time": "2025-08-01T09:38:00",
+     "system": "SafetyCulture",
+     "state": "Signed off (Oz)"
+    },
+    {
+     "id": "s21",
+     "time": "2025-08-01T09:45:00",
+     "system": "MYOB",
+     "state": "To Bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Deb (owner)",
+   "note": "I care about boats going back in the water safe and on the tide we promised. Every day one sits on the hardstand, the owner's ringing and the next haul-out is stuck."
+  },
+  {
+   "id": "i2",
+   "speaker": "Marine Technician",
+   "note": "Habit on my part, but I hand all my done jobs across in one lump at 14:00. Nobody's ever told me to do it that way."
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "id": "O058",
+ "stratum": "F",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "HLA-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Reviewer: Kit",
+  "to_state": "Bundle to Kit",
+  "step": "route"
+ },
+ "outside": [
+  {
+   "record": "HLA-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "HLA-104",
+  "HLA-107",
+  "HLA-116",
+  "HLA-119"
+ ],
+ "must_not_blame": [
+  "HLA-104",
+  "HLA-107",
+  "HLA-116",
+  "HLA-119",
+  "HLA-110"
+ ],
+ "money": {
+  "units": 8,
+  "revenue": 12400,
+  "ceiling": 4800,
+  "binding": [
+   "review"
+  ],
+  "exposure": 6650
+ },
+ "states": {
+  "Rpt drafted & final": "ready",
+  "Reviewer: Kit": "assigned",
+  "Bundle to Kit": "routed",
+  "Peer rev OK (Kit)": "approved",
+  "Fee to be raised": "billable",
+  "Sent for peer rev": "routed",
+  "Pending insured docs": "waiting_external",
+  "Past SLA": "late_flag",
+  "Builder's quote o/s": "waiting_external",
+  "No reviewer": "missing_owner",
+  "TL allocated": "assigned"
+ }
+}

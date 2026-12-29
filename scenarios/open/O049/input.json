@@ -1,0 +1,211 @@
+{
+ "company": "Spoke & Sprocket Cycle Works",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Get bikes back to riders by the promised day",
+  "No comebacks within 30 days of service"
+ ],
+ "roles": {
+  "cycle_mechanic": {
+   "expected": "Complete the job card, torque and adjust, log parts used, then put the bike forward for QC."
+  },
+  "qc_mechanic": {
+   "expected": "M-check, brake and shift test, short test ride; pass it or kick it back with notes."
+  },
+  "workshop_manager": {
+   "expected": "Name the QC person, juggle the stand rota and chase late parts."
+  }
+ },
+ "policy": {
+  "source": "Workshop whiteboard rules / staff handbook p.3",
+  "qc_handoff_rule": "Spanners down = bike goes to QC, no sitting on it. Every job still gets a safety check and test ride before collection.",
+  "no_qc_named_rule": "If the job card has no QC name, grab the workshop manager and they'll sort who."
+ },
+ "economics": {
+  "paid_order_backlog_available": 17,
+  "unit_price": 2320,
+  "unit_cost": 710,
+  "unused_review_slots": 11,
+  "unused_export_slots": 17,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 1050
+ },
+ "record_samples": [
+  {
+   "record": "SSW-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:02",
+     "system": "Hubtiger",
+     "state": "Waiting on parts (supplier)"
+    },
+    {
+     "id": "s15",
+     "time": "14:42",
+     "system": "Google Sheets",
+     "state": "Past promise date"
+    },
+    {
+     "id": "s16",
+     "time": "14:47",
+     "system": "Mailchimp",
+     "state": "Parts still not in from distributor"
+    }
+   ]
+  },
+  {
+   "record": "SSW-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:11",
+     "system": "Hubtiger",
+     "state": "Spannering done"
+    },
+    {
+     "id": "s11",
+     "time": "08:12",
+     "system": "QC tick card",
+     "state": "On QC stand"
+    },
+    {
+     "id": "s12",
+     "time": "08:30",
+     "system": "QC tick card",
+     "state": "Test ride OK - Cyd"
+    },
+    {
+     "id": "s13",
+     "time": "08:45",
+     "system": "Lightspeed POS",
+     "state": "Ring up / invoice"
+    }
+   ]
+  },
+  {
+   "record": "SSW-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:02",
+     "system": "Hubtiger",
+     "state": "Spannering done"
+    },
+    {
+     "id": "s7",
+     "time": "08:05",
+     "system": "QC tick card",
+     "state": "On QC stand"
+    },
+    {
+     "id": "s8",
+     "time": "08:21",
+     "system": "QC tick card",
+     "state": "Test ride OK - Cyd"
+    },
+    {
+     "id": "s9",
+     "time": "08:36",
+     "system": "Lightspeed POS",
+     "state": "Ring up / invoice"
+    }
+   ]
+  },
+  {
+   "record": "SSW-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "08:02",
+     "system": "Hubtiger",
+     "state": "Spannering done"
+    },
+    {
+     "id": "s18",
+     "time": "08:04",
+     "system": "QC tick card",
+     "state": "On QC stand"
+    },
+    {
+     "id": "s19",
+     "time": "08:22",
+     "system": "QC tick card",
+     "state": "Back to stand - redo"
+    },
+    {
+     "id": "s20",
+     "time": "11:22",
+     "system": "Hubtiger",
+     "state": "Spannering done"
+    },
+    {
+     "id": "s21",
+     "time": "11:24",
+     "system": "QC tick card",
+     "state": "On QC stand"
+    },
+    {
+     "id": "s22",
+     "time": "11:42",
+     "system": "QC tick card",
+     "state": "Test ride OK - Cyd"
+    },
+    {
+     "id": "s23",
+     "time": "11:52",
+     "system": "Lightspeed POS",
+     "state": "Ring up / invoice"
+    }
+   ]
+  },
+  {
+   "record": "SSW-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:02",
+     "system": "Hubtiger",
+     "state": "Spannering done"
+    },
+    {
+     "id": "s2",
+     "time": "08:03",
+     "system": "Job board",
+     "state": "QC: Cyd"
+    },
+    {
+     "id": "s3",
+     "time": "16:00",
+     "system": "Google Sheets",
+     "state": "Racked for Cyd (batch)"
+    },
+    {
+     "id": "s4",
+     "time": "16:20",
+     "system": "QC tick card",
+     "state": "Test ride OK - Cyd"
+    },
+    {
+     "id": "s5",
+     "time": "16:30",
+     "system": "Lightspeed POS",
+     "state": "Ring up / invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Piet (owner)",
+   "note": "Nobody rides out of here with a loose stem or dodgy brakes. And folk want their bike back when we said, especially the commuters."
+  },
+  {
+   "id": "i2",
+   "speaker": "Cycle Mechanic",
+   "note": "I usually wheel all my finished ones over at 16:00. Habit really, nobody's told me to do it that way."
+  }
+ ]
+}

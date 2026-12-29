@@ -1,0 +1,41 @@
+{
+ "id": "O032",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "FOD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Oz to check",
+  "to_state": "Designer bundle sent to Oz",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "FOD-104",
+  "FOD-107"
+ ],
+ "must_not_blame": [
+  "FOD-104",
+  "FOD-107"
+ ],
+ "money": {
+  "units": 21,
+  "revenue": 79800,
+  "ceiling": 74760,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Priced up - done": "ready",
+  "Oz to check": "assigned",
+  "Designer bundle sent to Oz": "routed",
+  "Cleared by Oz": "approved",
+  "Raise design fee inv": "billable",
+  "Straight to estimator": "routed"
+ }
+}

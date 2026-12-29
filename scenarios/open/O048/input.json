@@ -1,0 +1,197 @@
+{
+ "company": "Larkfield Pay Bureau",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Zero payslip errors reaching client employees",
+  "Every run approved ahead of BACS input day"
+ ],
+ "roles": {
+  "payroll_administrator": {
+   "expected": "Key starters, leavers and variations, reconcile to the prior period, then release the run for checking as soon as it balances."
+  },
+  "senior_payroll_checker": {
+   "expected": "Verify gross-to-net, exceptions and statutory payments, then sign off or bounce back with query notes."
+  },
+  "payroll_manager": {
+   "expected": "Allocate checkers, cover gaps and keep every client inside its BACS cut-off."
+  }
+ },
+ "policy": {
+  "source": "Bureau Ops Manual s.4.2 (Run Release)",
+  "release_to_checker_rule": "Once a pay run is keyed and reconciled, pass it to the checker straight away. No run goes to BACS without a second pair of eyes.",
+  "unassigned_checker_rule": "No checker against the run? Raise it with the Payroll Manager, who'll allocate one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 26,
+  "unit_price": 1030,
+  "unit_cost": 630,
+  "unused_review_slots": 38,
+  "unused_export_slots": 16
+ },
+ "record_samples": [
+  {
+   "record": "LPB-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "2025-01-19T09:06:00",
+     "system": "Star Payroll",
+     "state": "Calc complete - recs balanced"
+    },
+    {
+     "id": "s19",
+     "time": "2025-01-19T09:08:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Sent for 2nd check"
+    },
+    {
+     "id": "s20",
+     "time": "2025-01-19T09:26:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Verified by Ira"
+    },
+    {
+     "id": "s21",
+     "time": "2025-01-19T09:40:00",
+     "system": "Xero",
+     "state": "Add to monthly fee inv"
+    }
+   ]
+  },
+  {
+   "record": "LPB-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-01-19T08:44:00",
+     "system": "Star Payroll",
+     "state": "Calc complete - recs balanced"
+    },
+    {
+     "id": "s11",
+     "time": "2025-01-19T08:46:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Sent for 2nd check"
+    },
+    {
+     "id": "s12",
+     "time": "2025-01-19T09:01:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Verified by Ira"
+    },
+    {
+     "id": "s13",
+     "time": "2025-01-19T09:12:00",
+     "system": "Xero",
+     "state": "Add to monthly fee inv"
+    }
+   ]
+  },
+  {
+   "record": "LPB-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-01-19T08:17:00",
+     "system": "Star Payroll",
+     "state": "Calc complete - recs balanced"
+    },
+    {
+     "id": "s7",
+     "time": "2025-01-19T08:18:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Sent for 2nd check"
+    },
+    {
+     "id": "s8",
+     "time": "2025-01-19T08:33:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Verified by Ira"
+    },
+    {
+     "id": "s9",
+     "time": "2025-01-19T08:46:00",
+     "system": "Xero",
+     "state": "Add to monthly fee inv"
+    }
+   ]
+  },
+  {
+   "record": "LPB-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-01-19T08:47:00",
+     "system": "Star Payroll",
+     "state": "Calc complete - recs balanced"
+    },
+    {
+     "id": "s15",
+     "time": "2025-01-19T08:49:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Sent for 2nd check"
+    },
+    {
+     "id": "s16",
+     "time": "2025-01-19T09:03:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Verified by Ira"
+    },
+    {
+     "id": "s17",
+     "time": "2025-01-19T09:21:00",
+     "system": "Xero",
+     "state": "Add to monthly fee inv"
+    }
+   ]
+  },
+  {
+   "record": "LPB-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-01-19T08:17:00",
+     "system": "Star Payroll",
+     "state": "Calc complete - recs balanced"
+    },
+    {
+     "id": "s2",
+     "time": "2025-01-19T08:18:00",
+     "system": "BrightPay run tracker",
+     "state": "Checker allocated: Ira"
+    },
+    {
+     "id": "s3",
+     "time": "2025-01-19T17:00:00",
+     "system": "Excel",
+     "state": "Bulk release to Ira"
+    },
+    {
+     "id": "s4",
+     "time": "2025-01-19T17:20:00",
+     "system": "Run Checklist in SharePoint",
+     "state": "Verified by Ira"
+    },
+    {
+     "id": "s5",
+     "time": "2025-01-19T17:30:00",
+     "system": "Xero",
+     "state": "Add to monthly fee inv"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Denise (MD)",
+   "note": "What I care about is people getting paid right and on time. One wrong tax code and the client's on the phone, and one missed BACS window is far worse."
+  },
+  {
+   "id": "i2",
+   "speaker": "Payroll Administrator",
+   "note": "I tend to send my runs across in one lump at 17:00. Just how I've always done it, there's no rule saying I have to."
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "id": "O047",
+ "stratum": "D",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "BSW-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Inspector: Fen",
+  "to_state": "Rack released to Fen",
+  "step": "route"
+ },
+ "outside": [
+  {
+   "record": "BSW-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "BSW-104",
+  "BSW-107",
+  "BSW-113",
+  "BSW-116",
+  "BSW-119"
+ ],
+ "must_not_blame": [
+  "BSW-104",
+  "BSW-107",
+  "BSW-113",
+  "BSW-116",
+  "BSW-119",
+  "BSW-110"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 23520,
+  "ceiling": 9730,
+  "binding": [
+   "export"
+  ],
+  "exposure": 25000
+ },
+ "states": {
+  "FAB COMPLETE": "ready",
+  "Inspector: Fen": "assigned",
+  "Rack released to Fen": "routed",
+  "QC Passed - Fen": "approved",
+  "To Be Invoiced": "billable",
+  "Sent to QC": "routed",
+  "Hold: client proof sign-off": "waiting_external",
+  "Past Due": "late_flag",
+  "Still need vector logo from client": "waiting_external"
+ }
+}

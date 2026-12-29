@@ -1,0 +1,49 @@
+{
+ "id": "O030",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "BPC-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC: Kit (not sent)",
+  "to_state": "Tech bulk drop > Kit",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "BPC-110"
+ ],
+ "smooth": [
+  "BPC-104",
+  "BPC-107",
+  "BPC-113",
+  "BPC-116"
+ ],
+ "must_not_blame": [
+  "BPC-104",
+  "BPC-107",
+  "BPC-113",
+  "BPC-116"
+ ],
+ "money": {
+  "units": 26,
+  "revenue": 98540,
+  "ceiling": 97760,
+  "binding": [
+   "demand",
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Clean done": "ready",
+  "QC: Kit (not sent)": "assigned",
+  "Tech bulk drop > Kit": "routed",
+  "Passed by Kit": "approved",
+  "OK to invoice": "billable",
+  "Sent straight to QC": "routed",
+  "Re-clean req'd": "rework"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "id": "O056",
+ "stratum": "F",
+ "kind": "fine",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "ARD-110"
+ ],
+ "smooth": [
+  "ARD-101",
+  "ARD-104"
+ ],
+ "must_not_blame": [
+  "ARD-101",
+  "ARD-104"
+ ],
+ "money": {
+  "units": 5,
+  "revenue": 16200,
+  "ceiling": 10200,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Fab complete": "ready",
+  "Sent to QC": "routed",
+  "QC pass - Pia": "approved",
+  "Ready to bill": "billable",
+  "QC unassigned": "missing_owner",
+  "Mgr assigned Pia": "assigned",
+  "Remake/adjust": "rework"
+ }
+}

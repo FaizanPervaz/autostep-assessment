@@ -1,0 +1,56 @@
+{
+ "id": "O055",
+ "stratum": "E",
+ "kind": "habit",
+ "blocked": {
+  "record": "CLE-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker: Bo",
+  "to_state": "Tray taken to Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "CLE-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "CLE-104",
+  "CLE-107",
+  "CLE-113",
+  "CLE-116",
+  "CLE-119"
+ ],
+ "must_not_blame": [
+  "CLE-104",
+  "CLE-107",
+  "CLE-113",
+  "CLE-116",
+  "CLE-119",
+  "CLE-110"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 13440,
+  "ceiling": 560,
+  "binding": [
+   "review"
+  ],
+  "exposure": 12250
+ },
+ "states": {
+  "Cut & finished": "ready",
+  "Checker: Bo": "assigned",
+  "Tray taken to Bo": "routed",
+  "QC OK (Bo)": "approved",
+  "To invoice": "billable",
+  "Passed to QC": "routed",
+  "Waiting cust - artwork/proof": "waiting_external",
+  "OVERDUE": "late_flag",
+  "Cust still not sent artwork": "waiting_external"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "O034",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "SCC-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Nia on pass",
+  "to_state": "Tray run handed to Nia",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "SCC-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "SCC-104",
+  "SCC-107",
+  "SCC-116",
+  "SCC-119"
+ ],
+ "must_not_blame": [
+  "SCC-104",
+  "SCC-107",
+  "SCC-116",
+  "SCC-119",
+  "SCC-110"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 7980,
+  "ceiling": 1400,
+  "binding": [
+   "review"
+  ],
+  "exposure": 6600
+ },
+ "states": {
+  "Packed & done": "ready",
+  "Nia on pass": "assigned",
+  "Tray run handed to Nia": "routed",
+  "Passed by Nia": "approved",
+  "Ready to bill": "billable",
+  "Straight to pass": "routed",
+  "Held: client headcount TBC": "waiting_external",
+  "OVERDUE": "late_flag",
+  "No final numbers from client": "waiting_external",
+  "Pass unassigned": "missing_owner",
+  "Chef put Nia on pass": "assigned"
+ }
+}

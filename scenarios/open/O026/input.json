@@ -1,0 +1,298 @@
+{
+ "company": "Figura Patent Drafting",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Deliver compliant figure sets ahead of every filing deadline",
+  "Cut drawing objections from patent offices to near zero"
+ ],
+ "roles": {
+  "patent_illustrator": {
+   "expected": "Completes figures to office drawing standards and passes each set on for checking."
+  },
+  "drawing_checker": {
+   "expected": "Verifies numerals, lead lines, margins and shading against the spec, then clears or marks up."
+  },
+  "studio_principal": {
+   "expected": "Fills empty checker slots and juggles priorities around filing deadlines."
+  }
+ },
+ "policy": {
+  "source": "studio_quality_manual",
+  "proof_handoff_rule": "Once a drawing set is inked and complete it goes to the checker immediately. Every set must still be checked before it leaves the studio.",
+  "checker_blank_rule": "Where the checker field is empty, raise it with the studio principal, who decides who checks."
+ },
+ "economics": {
+  "paid_order_backlog_available": 10,
+  "unit_price": 1050,
+  "unit_cost": 600,
+  "unused_review_slots": 38,
+  "unused_export_slots": 23,
+  "asset_blocked_unrelated_orders": 2,
+  "asset_blocked_order_value_each": 400
+ },
+ "record_samples": [
+  {
+   "record": "FPD-116",
+   "source_events": [
+    {
+     "id": "s24",
+     "time": "2025-06-01T09:45:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s25",
+     "time": "2025-06-01T09:46:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s26",
+     "time": "2025-06-01T10:10:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s27",
+     "time": "2025-06-01T10:15:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-122",
+   "source_events": [
+    {
+     "id": "s32",
+     "time": "2025-06-01T09:47:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s33",
+     "time": "2025-06-01T09:50:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s34",
+     "time": "2025-06-01T10:12:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s35",
+     "time": "2025-06-01T10:16:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-06-01T09:09:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s2",
+     "time": "2025-06-01T09:10:00",
+     "system": "Trello docket board",
+     "state": "Checker = Eli"
+    },
+    {
+     "id": "s3",
+     "time": "2025-06-01T15:00:00",
+     "system": "Excel figure log",
+     "state": "Bundle issued to Eli"
+    },
+    {
+     "id": "s4",
+     "time": "2025-06-01T15:20:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s5",
+     "time": "2025-06-01T15:30:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-06-01T09:29:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s11",
+     "time": "2025-06-01T09:32:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s12",
+     "time": "2025-06-01T09:51:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s13",
+     "time": "2025-06-01T10:01:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-06-01T09:09:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s7",
+     "time": "2025-06-01T09:10:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s8",
+     "time": "2025-06-01T09:27:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s9",
+     "time": "2025-06-01T09:38:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-06-01T09:09:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s18",
+     "time": "2025-06-01T09:11:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s19",
+     "time": "2025-06-01T09:29:00",
+     "system": "Bluebeam markup",
+     "state": "Marked up, redo"
+    },
+    {
+     "id": "s20",
+     "time": "2025-06-01T12:29:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s21",
+     "time": "2025-06-01T12:31:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s22",
+     "time": "2025-06-01T12:49:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s23",
+     "time": "2025-06-01T12:59:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "FPD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-06-01T09:09:00",
+     "system": "AutoCAD drawing register",
+     "state": "On hold: attorney sketches"
+    },
+    {
+     "id": "s15",
+     "time": "2025-06-01T15:49:00",
+     "system": "Excel figure log",
+     "state": "Overdue flag"
+    },
+    {
+     "id": "s16",
+     "time": "2025-06-01T15:54:00",
+     "system": "Pipedrive",
+     "state": "Disclosure drawings not yet received"
+    }
+   ]
+  },
+  {
+   "record": "FPD-119",
+   "source_events": [
+    {
+     "id": "s28",
+     "time": "2025-06-01T09:23:00",
+     "system": "AutoCAD drawing register",
+     "state": "Inking done"
+    },
+    {
+     "id": "s29",
+     "time": "2025-06-01T09:25:00",
+     "system": "Bluebeam markup",
+     "state": "Sent direct for check"
+    },
+    {
+     "id": "s30",
+     "time": "2025-06-01T09:39:00",
+     "system": "Bluebeam markup",
+     "state": "Checked OK"
+    },
+    {
+     "id": "s31",
+     "time": "2025-06-01T09:58:00",
+     "system": "Xero",
+     "state": "To be invoiced"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marit (principal owner)",
+   "note": "Filing dates don't move. And an office action over line weight or a missing reference numeral is embarrassing for us and the attorney."
+  },
+  {
+   "id": "i2",
+   "speaker": "Patent Illustrator",
+   "note": "I tend to drop my finished sheets on the checker in one lot at 15:00. It's only my routine, no rule behind it."
+  }
+ ]
+}

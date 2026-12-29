@@ -1,0 +1,215 @@
+{
+ "company": "Marlowe & Finch Tailors",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Every garment fits to the pinned measurements at collection",
+  "Meet fitting and event dates without last-night rushes"
+ ],
+ "roles": {
+  "alterations_tailor": {
+   "expected": "Pass each garment to the checker as soon as it's pressed, ticket pinned on."
+  },
+  "finishing_checker": {
+   "expected": "Check measurements against the ticket, seams, hems and buttons; OK it or send it back to the bench."
+  },
+  "head_cutter": {
+   "expected": "Name a checker for any ticket without one."
+  }
+ },
+ "policy": {
+  "source": "House Rules card, pinned by the pressing table",
+  "finished_garment_handover": "Once a garment is sewn off and pressed, it goes straight to the checker. No sitting on the rail. Every piece still gets looked over before the client is called.",
+  "no_checker_named": "No checker on the ticket? Ask the Head Cutter. They'll name one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 18,
+  "unit_price": 2350,
+  "unit_cost": 1330,
+  "unused_review_slots": 30,
+  "unused_export_slots": 11
+ },
+ "record_samples": [
+  {
+   "record": "MFT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:55",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s2",
+     "time": "08:56",
+     "system": "the rail board",
+     "state": "Checker: Bo"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Excel",
+     "state": "Rail load over to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "ticket checklist",
+     "state": "OK'd by Bo"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "QuickBooks",
+     "state": "To bill"
+    }
+   ]
+  },
+  {
+   "record": "MFT-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:55",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s15",
+     "time": "08:57",
+     "system": "ticket checklist",
+     "state": "With checker"
+    },
+    {
+     "id": "s16",
+     "time": "09:15",
+     "system": "ticket checklist",
+     "state": "Back to bench"
+    },
+    {
+     "id": "s17",
+     "time": "12:15",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s18",
+     "time": "12:17",
+     "system": "ticket checklist",
+     "state": "With checker"
+    },
+    {
+     "id": "s19",
+     "time": "12:35",
+     "system": "ticket checklist",
+     "state": "OK'd by Bo"
+    },
+    {
+     "id": "s20",
+     "time": "12:45",
+     "system": "QuickBooks",
+     "state": "To bill"
+    }
+   ]
+  },
+  {
+   "record": "MFT-113",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "09:09",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s22",
+     "time": "09:11",
+     "system": "ticket checklist",
+     "state": "With checker"
+    },
+    {
+     "id": "s23",
+     "time": "09:34",
+     "system": "ticket checklist",
+     "state": "OK'd by Bo"
+    },
+    {
+     "id": "s24",
+     "time": "09:40",
+     "system": "QuickBooks",
+     "state": "To bill"
+    }
+   ]
+  },
+  {
+   "record": "MFT-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:10",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s11",
+     "time": "09:13",
+     "system": "ticket checklist",
+     "state": "With checker"
+    },
+    {
+     "id": "s12",
+     "time": "09:26",
+     "system": "ticket checklist",
+     "state": "OK'd by Bo"
+    },
+    {
+     "id": "s13",
+     "time": "09:39",
+     "system": "QuickBooks",
+     "state": "To bill"
+    }
+   ]
+  },
+  {
+   "record": "MFT-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:55",
+     "system": "Orderry",
+     "state": "Pressed, to go for check"
+    },
+    {
+     "id": "s7",
+     "time": "08:56",
+     "system": "ticket checklist",
+     "state": "With checker"
+    },
+    {
+     "id": "s8",
+     "time": "09:18",
+     "system": "ticket checklist",
+     "state": "OK'd by Bo"
+    },
+    {
+     "id": "s9",
+     "time": "09:28",
+     "system": "QuickBooks",
+     "state": "To bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Signor Benedetti",
+   "note": "A client remembers the sleeve that hung wrong for ten years. Fit and finish, and ready before the wedding, not after. That is the whole shop."
+  },
+  {
+   "id": "i2",
+   "speaker": "Alterations Tailor",
+   "note": "Honestly I just save them up and walk the lot over at 15:00. It's my habit, nobody's told me to and there's no rule for it."
+  }
+ ]
+}

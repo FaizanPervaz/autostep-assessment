@@ -1,0 +1,297 @@
+{
+ "company": "Northstar Studio (fictional)",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Deliver and bill more approved videos without increasing headcount",
+  "Preserve all required final reviewer sign-offs",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "coordinator": {
+   "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer"
+  },
+  "reviewer": {
+   "expected": "Review assigned edit; record approval or revision"
+  },
+  "lead": {
+   "expected": "Own exceptions, approve rule changes"
+  }
+ },
+ "policy": {
+  "source": "review_policy_v2",
+  "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+  "missing_reviewer": "Route to lead, not a random reviewer"
+ },
+ "economics": {
+  "paid_order_backlog_available": 26,
+  "realized_price_per_incremental_approved_video": 2380,
+  "incremental_cost_per_video": 30,
+  "unused_review_slots": 22,
+  "unused_export_slots": 36
+ },
+ "record_samples": [
+  {
+   "record": "CUT-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:42",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s11",
+     "time": "09:44",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s12",
+     "time": "10:01",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s13",
+     "time": "10:14",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "09:21",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s21",
+     "time": "09:24",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s22",
+     "time": "09:36",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s23",
+     "time": "09:54",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-119",
+   "source_events": [
+    {
+     "id": "s28",
+     "time": "09:46",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s29",
+     "time": "09:49",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s30",
+     "time": "10:07",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s31",
+     "time": "10:15",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:53",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s2",
+     "time": "08:54",
+     "system": "Order book",
+     "state": "Oz assigned reviewer"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Spreadsheet",
+     "state": "Coordinator batch routes to Oz"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:53",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s7",
+     "time": "08:55",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s8",
+     "time": "09:14",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s9",
+     "time": "09:22",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-122",
+   "source_events": [
+    {
+     "id": "s32",
+     "time": "09:14",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s33",
+     "time": "09:16",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s34",
+     "time": "09:36",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s35",
+     "time": "09:45",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-116",
+   "source_events": [
+    {
+     "id": "s24",
+     "time": "09:28",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s25",
+     "time": "09:29",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s26",
+     "time": "09:49",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s27",
+     "time": "09:58",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:53",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s15",
+     "time": "08:54",
+     "system": "Order book",
+     "state": "Reviewer missing"
+    },
+    {
+     "id": "s16",
+     "time": "08:56",
+     "system": "Review",
+     "state": "Lead assigned reviewer"
+    },
+    {
+     "id": "s17",
+     "time": "08:57",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s18",
+     "time": "09:15",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s19",
+     "time": "09:23",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "CEO",
+   "note": "Paid deliveries per month, not clicks or hours, are the objective."
+  },
+  {
+   "id": "i2",
+   "speaker": "Coordinator",
+   "note": "I batch ready edits at 15:00 because it used to be required. No evidence that policy still requires this."
+  }
+ ]
+}

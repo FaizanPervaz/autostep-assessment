@@ -1,0 +1,50 @@
+{
+ "id": "O044",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "HHS-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC alloc: Oz",
+  "to_state": "Tray transfer > Oz",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "HHS-113"
+ ],
+ "smooth": [
+  "HHS-104",
+  "HHS-107",
+  "HHS-116",
+  "HHS-119"
+ ],
+ "must_not_blame": [
+  "HHS-104",
+  "HHS-107",
+  "HHS-116",
+  "HHS-119"
+ ],
+ "money": {
+  "units": 3,
+  "revenue": 7980,
+  "ceiling": 450,
+  "binding": [
+   "demand"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Bench complete / pre-QC": "ready",
+  "QC alloc: Oz": "assigned",
+  "Tray transfer > Oz": "routed",
+  "QC passed (Oz)": "approved",
+  "Release to invoicing": "billable",
+  "In QC": "routed",
+  "QC: none": "missing_owner",
+  "WM allocated Oz": "assigned",
+  "QC reject - redo": "rework"
+ }
+}

@@ -1,0 +1,164 @@
+{
+ "company": "Fernwhistle Clay Studio",
+ "period": "one modeled month",
+ "currency": "CAD",
+ "objectives": [
+  "Ship commissions by the promised date",
+  "Catch glaze and crack faults before the customer does"
+ ],
+ "roles": {
+  "production_potter": {
+   "expected": "Hand each finished piece to the inspector as soon as it's cleaned up."
+  },
+  "finishing_inspector": {
+   "expected": "Check for crazing, pinholes, rough foot rings and order match; sign off or send it back."
+  },
+  "studio_lead": {
+   "expected": "Name an inspector for any ticket that's blank."
+  }
+ },
+ "policy": {
+  "source": "Commission binder, front page",
+  "finished_piece_handover": "When your commission is out of its last firing, sanded and cleaned up, take it over to the inspection shelf person right away. It still has to be looked over before anyone boxes it.",
+  "missing_inspector_step": "If there's nobody written on the ticket to inspect it, go find the studio lead and they'll sort out who."
+ },
+ "economics": {
+  "paid_order_backlog_available": 33,
+  "unit_price": 2670,
+  "unit_cost": 1230,
+  "unused_review_slots": 17,
+  "unused_export_slots": 13,
+  "asset_blocked_unrelated_orders": 9,
+  "asset_blocked_order_value_each": 1150
+ },
+ "record_samples": [
+  {
+   "record": "FW-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:56",
+     "system": "Kiln log",
+     "state": "All fired & cleaned, to hand over"
+    },
+    {
+     "id": "s11",
+     "time": "09:57",
+     "system": "Inspection clipboard app",
+     "state": "Walked straight to inspector"
+    },
+    {
+     "id": "s12",
+     "time": "10:11",
+     "system": "Inspection clipboard app",
+     "state": "Passed by Hal 👍"
+    },
+    {
+     "id": "s13",
+     "time": "10:26",
+     "system": "Wave",
+     "state": "Ready for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FW-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:23",
+     "system": "Kiln log",
+     "state": "All fired & cleaned, to hand over"
+    },
+    {
+     "id": "s2",
+     "time": "09:24",
+     "system": "Trello",
+     "state": "Hal will inspect"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Airtable",
+     "state": "Tray load going to Hal"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "Inspection clipboard app",
+     "state": "Passed by Hal 👍"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Wave",
+     "state": "Ready for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FW-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "09:23",
+     "system": "Kiln log",
+     "state": "All fired & cleaned, to hand over"
+    },
+    {
+     "id": "s7",
+     "time": "09:26",
+     "system": "Inspection clipboard app",
+     "state": "Walked straight to inspector"
+    },
+    {
+     "id": "s8",
+     "time": "09:39",
+     "system": "Inspection clipboard app",
+     "state": "Passed by Hal 👍"
+    },
+    {
+     "id": "s9",
+     "time": "09:51",
+     "system": "Wave",
+     "state": "Ready for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "FW-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "09:23",
+     "system": "Kiln log",
+     "state": "Stalled - need customer's logo art"
+    },
+    {
+     "id": "s15",
+     "time": "16:03",
+     "system": "Airtable",
+     "state": "Behind date"
+    },
+    {
+     "id": "s16",
+     "time": "16:08",
+     "system": "Square Customers",
+     "state": "Still no artwork from customer"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Margit, studio owner",
+   "note": "People are paying for something they'll eat off and give as gifts. I care that it's sound, food safe and in their hands when we said."
+  },
+  {
+   "id": "i2",
+   "speaker": "Production Potter",
+   "note": "I usually carry everything over together at 15:00. No reason really, it's not a rule, it's just how I've fallen into doing it."
+  }
+ ]
+}
