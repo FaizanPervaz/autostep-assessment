@@ -1,0 +1,32 @@
+{
+ "company": "Example Bureau (ILLUSTRATIVE figures, invented to show change_costs)",
+ "period": "one modeled month",
+ "currency": "USD",
+ "roles": {
+  "clerk": {"expected": "Send each ready file to the checker at once", "loaded_hourly_cost": 40},
+  "checker": {"expected": "Check and approve", "loaded_hourly_cost": 60},
+  "manager": {"expected": "Approve rule changes", "loaded_hourly_cost": 90}
+ },
+ "policy": {"source": "office_rules_v1", "ready_routing": "A file is routed to the checker as soon as it is ready"},
+ "economics": {"paid_order_backlog_available": 10, "unused_check_slots": 8, "unit_price": 500, "unit_cost": 200},
+ "change_costs": {
+  "route": {
+   "setup": {"hours": {"manager": 2}, "amount": 0},
+   "training": {"hours": {"clerk": 1, "checker": 1}},
+   "recurring": {"hours": {"clerk": 2}, "amount": 20},
+   "days_to_value": 14
+  }
+ },
+ "record_samples": [
+  {"record": "FILE-1", "source_events": [
+   {"id": "a1", "time": "09:00", "system": "Inbox", "state": "Ready"},
+   {"id": "a2", "time": "15:00", "system": "Sheet", "state": "Clerk routes the bundle"},
+   {"id": "a3", "time": "15:30", "system": "Desk", "state": "Approved"}
+  ]},
+  {"record": "FILE-2", "source_events": [
+   {"id": "a4", "time": "09:00", "system": "Inbox", "state": "Ready"},
+   {"id": "a5", "time": "09:05", "system": "Desk", "state": "Routed to checker"},
+   {"id": "a6", "time": "09:40", "system": "Desk", "state": "Approved"}
+  ]}
+ ]
+}

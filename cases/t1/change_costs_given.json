@@ -1,0 +1,17 @@
+{
+ "name": "change costs given",
+ "proves": ["implementation and recurring cost, setup, training and time to value"],
+ "base": "fixtures/t1/change_costs_illustrative.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "worked_out": "setup 2x90=180, training 40+60=100, one-off 280; recurring 2x40+20=100; 8x(500-200)=2400; 2400-100=2300; 280/2300=0.12",
+ "expect": {
+  "findings[rank=1].change_cost.one_off": 280,
+  "findings[rank=1].change_cost.recurring_per_period": 100,
+  "findings[rank=1].change_cost.net_per_period.at_floor": -100,
+  "findings[rank=1].change_cost.net_per_period.at_ceiling": 2300,
+  "findings[rank=1].change_cost.payback_periods.at_floor": null,
+  "findings[rank=1].action.cost.time_to_value.value": 14
+ }
+}

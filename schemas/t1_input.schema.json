@@ -14,6 +14,13 @@
     "policy": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
     "economics": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "object", "null"]}},
     "capacities": {"type": "object", "additionalProperties": {"type": ["number", "null"], "minimum": 0}},
+    "change_costs": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "properties": {
+      "development": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
+      "setup": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
+      "training": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
+      "recurring": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
+      "days_to_value": {"type": "number", "minimum": 0}
+    }}},
     "times_may_cross_midnight": {"type": "boolean"},
     "vocabulary": {"type": "object"},
     "record_samples": {"type": "array", "items": {

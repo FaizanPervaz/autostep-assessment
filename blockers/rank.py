@@ -9,7 +9,7 @@ import hashlib
 
 import re
 
-from blockers import actions, economics
+from blockers import actions, costs, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
@@ -234,5 +234,8 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         best["rank"] = len(ranked) + 1
         best["consequence"] = _say(best, money)
         _note(best, money, data)
+        costs.apply(best, str(next((c.get("step") for c in causes
+                                     if finding_id(c.get("cause_type", "unknown"), str(c.get("step"))) == best["id"]),
+                                    "")), data)
         ranked.append(best)
     return ranked
