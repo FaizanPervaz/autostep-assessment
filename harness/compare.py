@@ -70,6 +70,29 @@ def _numbers(finding, *path):
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def _walk(value, name=None):
+    """Every (field name, value) in the result."""
+    yield name, value
+    for key, item in value.items() if isinstance(value, dict) else ((name, x) for x in value) \
+            if isinstance(value, list) else ():
+        yield from _walk(item, key)
+
+
+def page_rules(data, page):
+    """Every amount the page states stands as a number in the result of the same run."""
+    currency = data.get("currency") or "USD"
+    figure = r"(\d[\d,]*(?:\.\d+)?)"
+    shape = rf"\${figure}" if currency == "USD" else rf"{figure} {re.escape(currency)}\b"
+    numbers = {abs(round(v, 2)) for _, v in _walk(data) if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    stated = [round(float(x.rstrip(",").replace(",", "")), 2) for x in re.findall(shape, page)]
+    broken = [("every amount on the page stands in the result", f"{x:g}") for x in stated if x not in numbers]
+    contributions = [v for k, v in _walk(data.get("findings", [])) if k in ("contribution", "ceiling")]
+    if contributions and all(v is None for v in contributions):
+        broken += [("no contribution is stated where the field is null", line[:100]) for line in page.splitlines()
+                   if "of contribution" in line and re.search(shape, line)]
+    return broken
+
+
 def rules(data, given):
     """What must hold in every first-part result, whatever the case: [(rule, broken how)]."""
     known = {e.get("id") for r in given.get("record_samples", []) for e in r.get("source_events", [])}

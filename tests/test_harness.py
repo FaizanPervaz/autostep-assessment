@@ -80,3 +80,22 @@ class NoQuietPassTest(unittest.TestCase):
         (other / "lost.json").write_text(json.dumps(SAMPLE | {"name": "lost", "expect": {"a": 1}}), encoding="utf-8")
         out = Path(self.folder.name) / "out"
         self.assertEqual(main(["--cases", self.folder.name, "--out", str(out)]), 1)
+
+
+class AmountRuleTest(unittest.TestCase):
+    DATA = {"currency": "USD", "findings": [], "scenarios": [],
+            "questions": [{"swing": {"from": 0, "to": 19200, "unit": "contribution"}}]}
+
+    def broken(self, page, data=None):
+        return [rule for rule, _ in compare.page_rules(data or self.DATA, page)]
+
+    def test_an_amount_that_is_not_in_the_result_is_reported(self):
+        self.assertEqual(self.broken("Worth $19,200 of contribution."), [])
+        self.assertTrue(self.broken("Worth $35,200."))
+        self.assertTrue(self.broken("Worth 1,600 GBP.", self.DATA | {"currency": "GBP"}))
+
+    def test_a_contribution_beside_a_null_field_is_reported(self):
+        data = self.DATA | {"questions": [], "findings": [{"potential": {"contribution": None, "ceiling": None},
+                                                           "exposure": {"value": 16000}}]}
+        self.assertTrue(self.broken("At most $16,000 of contribution.", data))
+        self.assertEqual(self.broken("$16,000 is exposed.", data), [])

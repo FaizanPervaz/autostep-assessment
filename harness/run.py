@@ -51,7 +51,11 @@ def run_case(path, root=ROOT):
                 got = compare.lookup(output, where)
                 checks.append(check(where, want, got, compare.matches(want, got)))
             if tool == "blockers" and done.returncode == 0:
+                page = out / "t1.md"
                 broken = compare.rules(output, json.loads(text))
+                changed = out / "scenarios.json"  # the page's table of changed figures comes from this file
+                whole = output | {"scenarios": json.loads(changed.read_text(encoding="utf-8")) if changed.exists() else []}
+                broken += compare.page_rules(whole, page.read_text(encoding="utf-8") if page.exists() else "")
                 checks += [check(f"rule: {rule}", "holds", how, False) for rule, how in broken]
                 if not broken:
                     checks.append(check("rules of every result", "hold", "hold", True))

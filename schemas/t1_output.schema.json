@@ -18,6 +18,7 @@
         "t1/1"
       ]
     },
+    "unit_contribution": {"type": ["number", "null"]},
     "currency": {
       "type": "string"
     },

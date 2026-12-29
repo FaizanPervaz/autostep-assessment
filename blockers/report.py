@@ -93,6 +93,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     return {
         "schema_version": SCHEMA_VERSION,
         "currency": money.currency,
+        "unit_contribution": money.per_unit(),  # price less variable cost; the page states a loss per unit from it
         "limits": money.limits(),
         "flags": _flags(findings, data, traces),
         "context": context(data, money) | {"derived": traced.get("context") or []},
