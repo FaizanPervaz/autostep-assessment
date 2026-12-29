@@ -53,12 +53,19 @@ def judge(groups: list[list[dict]], config: dict) -> None:
             own = signature(member)
             missing = [s for s in core if s not in own]
             member["group"] = f"g{number}"
+            shared = len(set(own) & set(core))
+            member["confidence"] = "low" if len(members) == 1 or shared < 2 else \
+                "high" if shared >= 3 and not missing else "medium"
+            member["why"] = f"only run of its kind" if len(members) == 1 else \
+                f"shares {shared} of {len(core)} common steps" + \
+                ("" if shared >= 2 else ": one step cannot show that it is the same work")
             member["differences"] = {"missing": [_named(s) for s in missing],
                                      "extra": [_named(s) for s in dict.fromkeys(own) if s not in core],
                                      "other_order": [s for s in dict.fromkeys(own) if s in core] !=
                                                     [s for s in core if s in own]}
             if len(members) > 1:
-                member["status"] = "incomplete" if missing else "complete"
+                # "Done" is what can be seen: the last common step. A skipped step on the way is a difference.
+                member["status"] = "complete" if core and core[-1] in own else "incomplete"
             elif number > 1 and {a for _, a in own} & {a for _, a in main} | ({a for a, _ in own} & {a for a, _ in main}):
                 member["status"] = "lookalike"
             else:
@@ -73,8 +80,17 @@ def _uses(members: list[dict], step: tuple) -> list[tuple]:
     return [(m, s) for m in members for s in m["steps"] if (s["app"].lower(), s["action"]) == step]
 
 
+def _after(uses: list[tuple]) -> list[str]:
+    """The page most runs were on after this step, when it was another page than before."""
+    seen = [s["after"] for _, s in uses if s.get("after")]
+    return [max(sorted(set(seen)), key=seen.count)] if len(seen) * 2 > len(uses) else []
+
+
 def _title(members: list[dict], step: tuple) -> str:
     uses = _uses(members, step)
+    known = [s["title"] for _, s in uses if s.get("title")]
+    if known:
+        return max(sorted(set(known)), key=known.count)
     return words.title(step[1], uses[0][1]["app"], [words.template(s["text"], m["id"]) for m, s in uses])
 
 
@@ -92,9 +108,12 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         addresses = sorted({words.template(s["url"], m["id"]) for m, s in uses if s["url"]})
         steps.append({
             "number": number, "app": app, "action": step[1], "title": titles[step],
-            "inputs": [t.format(app=app) for t in effect.get("inputs", [])] + addresses,
-            "outputs": [t.format(app=app) for t in effect.get("outputs", [])] or ["not recorded"],
-            "screen": screens, "check": words.check(step[1], screens),
+            "inputs": [t.format(app=app) for t in effect.get("inputs", [])] + addresses
+                      + sorted({f'the value "{s["value"]}" in {m["id"]}' for m, s in uses if s.get("value")}),
+            "outputs": [t.format(app=app) for t in effect.get("outputs", [])]
+                       or [f'the page "{page}"' for page in _after(uses)] or ["not recorded"],
+            "screen": screens, "check": words.check(step[1], screens)
+                      or (f'the screen changes to "{after[0]}"' if (after := _after(uses)) else ""),
             "decisions": _decisions(step, core, members, titles),
             "exceptions": _exceptions(step, core, members),
             "evidence": [{"instance": m["id"], "event_id": s["event_id"], "start_s": s["start_s"],
@@ -122,6 +141,7 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
         left_out.append({"instance": other["id"], "score": round(best, 3), "status": other["status"],
+                         "confidence": "high" if not best else "low",
                          "why": ("the same application and action, but its screens are about something else: "
                                  + ", ".join(sorted(subject(other))[:4]) if elsewhere else "it shares the action " + ", ".join(verbs) + " but in another application"
                                  if verbs and not best else "too few steps in the same application and action"
@@ -137,6 +157,8 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "done_when": (steps[-1]["title"] + (f": {steps[-1]['check']}" if steps[-1]["check"] else
                       ": no screen confirms it")) if steps else "no step is common to most runs",
         "common": steps, "variants": variants,
+        "matches": [{"instance": m["id"], "status": m["status"], "confidence": m["confidence"], "why": m["why"],
+                     "missing": m["differences"]["missing"]} for m in members],
         "other_order": [m["id"] for m in members if m["differences"]["other_order"]],
         "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
         "similarity": scores, "similar_at_least": config["similar_at_least"], "left_out": left_out,
@@ -163,7 +185,7 @@ def _exceptions(step, core, members) -> list[str]:
     out = []
     for member in members:
         own = signature(member)
-        if member["status"] == "incomplete" and step in own \
+        if member["status"] == "incomplete" and step in own and step != core[-1] \
                 and not any(s in core[core.index(step) + 1:] for s in own) \
                 and not any(s not in core for s in own[own.index(step) + 1:]):
             out.append(f"{member['id']} stopped after this step.")

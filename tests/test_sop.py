@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sop import cli, clean, ingest_trace, pipeline, report
+from sop import cli, clean, ingest_trace, ingest_wonderbread, pipeline, report
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "fixtures" / "t2" / "activity_trace.json"
@@ -148,6 +148,68 @@ class Faults(unittest.TestCase):
         result = analyse(events)
         self.assertGreater(len(result["instances"]), 1)
         self.assertTrue(any("name no record" in w for w in result["warnings"]))
+
+
+class Doubt(unittest.TestCase):
+    def test_one_shared_step_is_low_confidence_and_says_why(self):
+        runs = by_id(analyse(raw()))
+        self.assertEqual("low", runs["CL-104"]["confidence"])
+        self.assertIn("one step cannot show", runs["CL-104"]["why"])
+        self.assertEqual("high", runs["CL-101"]["confidence"])
+
+    def test_two_events_under_one_id_are_told_apart_and_said(self):
+        events = raw() + [step(0, 900, "open", "Ledger page AB-1") | {"event_id": "e04"}]
+        result = analyse(events)
+        self.assertTrue(any("share an id (e04)" in w for w in result["warnings"]))
+
+    def test_estimated_is_said_per_run(self):
+        events = raw()
+        del events[0]["end_s"]
+        runs = by_id(analyse(events))
+        self.assertEqual(("estimated", "observed"), (runs["CL-101"]["active_basis"], runs["CL-103"]["active_basis"]))
+
+    def test_a_chat_between_two_steps_is_an_interruption_and_not_a_run(self):
+        events = raw() + [step("c", 56, "reply", "lunch at one?", app="Chat")]
+        events += [step("d", 2327, "reply", "yes", app="Chat")]
+        result = analyse(events)
+        self.assertIn("work in Chat that names no record",
+                      [by for s in by_id(result)["CL-102"]["interruptions"] for by in s["by"]])
+        self.assertEqual(1, sum(i["id"].startswith("unnamed-") for i in result["instances"]))
+
+
+class Demonstrations(unittest.TestCase):
+    """The adapter on small made-up demonstrations in the dataset's layout, with labels beside them."""
+
+    def demo(self, folder, name, minute, clicks, label):
+        items = []
+        for n, (page, target) in enumerate(clicks):
+            at = f"2024-01-01T10:{minute:02d}:{n:02d}"
+            items.append({"type": "state", "data": {"tab": f"{page} / Shop Admin", "url": "http://shop.invalid/a"}})
+            items.append({"type": "action", "data": {"type": "mouseup", "timestamp": at, "secs_from_start": n * 3,
+                          "element_attributes": {"element": {"text": target, "tag": "a"}}}})
+        (folder / name).mkdir()
+        (folder / name / f"{name}.json").write_text(json.dumps({"trace": items, "webarena": {"intent": label}}))
+        (folder / name / f"SOP - {name}.txt").write_text(label)
+
+    def analyse(self, label):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            path = [("Home", "Reports"), ("Reports", "Sales"), ("Sales", "Show")]
+            self.demo(folder, "7 @ a", 1, path, label)
+            self.demo(folder, "7 @ b", 2, path[:2], label)
+            self.demo(folder, "9 @ c", 3, [("Stores", "Settings"), ("Settings", "Save")], label)
+            return pipeline.analyse(ingest_wonderbread.load(folder), cli.load_config())
+
+    def test_labels_change_nothing(self):
+        first, second = self.analyse("find the best seller"), self.analyse("something else entirely")
+        self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
+        self.assertNotIn("best seller", json.dumps(first))
+
+    def test_runs_are_numbered_by_time_and_told_apart(self):
+        result = self.analyse("x")
+        self.assertEqual([("demo-01", "complete"), ("demo-02", "incomplete"), ("demo-03", "lookalike")],
+                         [(i["id"], i["status"]) for i in result["instances"]])
+        self.assertEqual('Click "Reports" on Home', result["workflows"][0]["common"][0]["title"])
 
 
 class Broken(unittest.TestCase):
