@@ -199,8 +199,9 @@ def _worth(finding: dict, cur: str) -> str:
         return units + "Their value is unknown: see the questions below."
     if top["contribution"] < 0:
         each = -top["contribution"] / top["units"]
-        return (f"A loss: each extra unit costs {amount(each, cur)} more than it brings, "
-                f"{amount(-top['contribution'], cur)} on {count(top['units'])} units. Do not add them.")
+        whose = (f"each extra unit costs {amount(each, cur)} more than it brings" if finding["controllable"]
+                 else f"each order held outside is worth {amount(each, cur)} less than it costs to make")
+        return (f"A loss: {whose}, {amount(-top['contribution'], cur)} on {count(top['units'])} units. Do not add them.")
     if not top["units"]:
         return "No extra unit as things stand."
     return (f"Between {amount(0, cur)} and {amount(top['contribution'], cur)} of contribution. At most "
@@ -312,6 +313,19 @@ def _cost(action: dict) -> str:
                      for k, v in action["cost"].items())
 
 
+def _loss(finding: dict, result: dict) -> str:
+    """Why more volume is no gain, naming whose units are meant."""
+    cur, potential = result["currency"], finding["potential"]
+    more = -potential["contribution"] / potential["units"]
+    if not finding["controllable"]:  # held orders are worth their own value, not the price of another order
+        value = potential["revenue"] / potential["units"]
+        cost = result["context"]["order_book"]["unit_cost"]["value"]
+        return (f"each order held outside is worth {amount(value, cur)} and costs {amount(cost, cur)} to make")
+    if not more:
+        return "each extra unit brings no more than it costs"
+    return f"each extra unit costs {amount(more, cur)} more than it brings"
+
+
 def _decision(result: dict) -> tuple:
     """The finding the page leads with, and the one sentence that says what to do."""
     findings, cur = result["findings"], result["currency"]
@@ -324,11 +338,10 @@ def _decision(result: dict) -> tuple:
         if not backed and top["controllable"]:
             return top, (f"Change nothing yet: {', '.join(top['records'])} is one record and nothing else supports it. "
                          f"{top['action']['next_step']}")
-    loses = next((f["potential"] for f in findings if (f["potential"] or {}).get("contribution") is not None
+    loser = next((f for f in findings if (f["potential"] or {}).get("contribution") is not None
                   and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
-    if loses:
-        more = -loses["contribution"] / loses["units"]
-        warning = f"each extra unit costs {amount(more, cur)} more than it brings"
+    if loser:
+        warning = _loss(loser, result)
         if _gain(top) <= 0:
             return top, f"Do not add volume now: {warning}. Settle price or cost first."
         return top, (f"{top['action']['next_step']} Do not add other volume: {warning}.")
@@ -336,7 +349,8 @@ def _decision(result: dict) -> tuple:
     none = sorted(name for name, value in (top.get("limits") or {}).items()
                   if value == 0 and name != "orders held outside")
     if units == 0 and none and not any(_gain(f) > 0 for f in findings):
-        return top, f"Nothing adds units as things stand: {' and '.join(none)} allows none. Fix that first."
+        verb = "allows" if len(none) == 1 else "allow"
+        return top, f"Nothing adds units as things stand: {' and '.join(none)} {verb} none. Fix that first."
     return top, top["action"]["next_step"]
 
 
@@ -572,12 +586,20 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     # Only a finding about work of ours, from states that were read, can be decided on.
     blind = bool(unread) and not any(f["controllable"] and f["cause"]["type"] != "unknown" for f in findings)
     for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
-        if warning.startswith(("answered with this run", "the answer for")) or " left out: " in warning:
+        if warning.startswith(("answered with this run", "the answer for")):
             out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
+    skipped = [w for w in result["warnings"] if " left out: " in w]
+    out += [line for w in skipped[:3] for line in (f"**{w}**", "")]
+    if len(skipped) > 3:
+        out += [f"**{len(skipped) - 3:,} more records are left out; each is named in the JSON.**", ""]
+    none_judged = bool(result["traces"]) and len(skipped) >= len(result["traces"])
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
     if blind:
         out += ["## The one decision", "", f"**{words}**", ""]
+    elif none_judged and not findings:  # nothing was looked at, so nothing is said to be free or unexplained
+        out[2:2] = [f"**No record could be judged:** not one of {len(result['traces']):,} has times that can be read and "
+                    f"agree. Settle the times, then run again.", ""]
     elif not findings and _doubtful(result):
         out += ["Nothing can be judged until the times are settled.", ""]
     elif not findings and result.get("required_time") and not unread:

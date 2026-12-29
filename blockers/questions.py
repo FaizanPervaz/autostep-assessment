@@ -18,9 +18,12 @@ def _question(ident: str, ask: str, why: str, low, high, unit: str, answer_with:
 
 def ask(findings: list, money: Money, billed_after: bool = False) -> list:
     """The questions for this input, most decisive first; none when nothing that matters is missing."""
-    found = [_question(f"q-{key.rsplit('.', 1)[-1]}", f"What is {what}?",
+    unread = {f"economics.{key}" for key in money.unread}
+    found = [_question(f"q-{key.rsplit('.', 1)[-1]}",
+                       f"How many units does {key} still allow?" if key in unread else f"What is {what}?",
                        "Without it the value of every finding stays unknown.", None, None, "the whole estimate",
-                       f"--set {key}=<number>") for what, key in money.missing()]
+                       "--set economics.unused_<step>_slots=<number>" if key in unread else f"--set {key}=<number>")
+             for what, key in money.missing()]
     # Only a finding the team can act on makes capacity and orders worth asking about.
     ours = next((f for f in findings if f["controllable"] and (f["potential"] or {}).get("units")), None)
     units = money.units() if ours else None

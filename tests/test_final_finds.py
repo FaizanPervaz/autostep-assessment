@@ -70,6 +70,27 @@ class Page(unittest.TestCase):
                              text.count("\n## The one decision\n"))
             self.assertNotIn("\n# B", text)
 
+    def test_a_loss_on_held_orders_names_them(self):
+        page = report.page(analysed(changed(incremental_cost_per_video=2000, asset_blocked_order_value_each=300,
+                                            unused_review_slots=16, paid_order_backlog_available=0)))
+        self.assertIn("each order held outside is worth $300 and costs $2,000 to make", page)
+        self.assertNotIn("$1,700 more than it brings", page)
+        self.assertNotIn("each extra unit costs $1,700", page)
+
+    def test_an_unread_limit_is_asked_about_in_words(self):
+        asked = [q["question"] for q in analysed(changed(total_review_slots=208))["questions"]]
+        self.assertFalse(any("What is what" in q for q in asked), asked)
+
+    def test_where_no_time_can_be_read_nothing_is_called_free_or_unexplained(self):
+        data = changed()
+        for record in data["record_samples"]:
+            for event in record["source_events"]:
+                event["time"] = "noon"
+        page = report.page(analysed(data))
+        self.assertIn("No record could be judged", page)
+        for said in ("nothing here explains", "No blocker is visible", "traced step by step", "4 records judged)**\n\n**CUT-07"):
+            self.assertNotIn(said, page)
+
     def test_the_details_say_how_the_findings_are_ordered(self):
         self.assertIn("ordered by strength of proof, since money cannot tell them apart",
                       report.details(analysed(SAMPLE)))
