@@ -34,6 +34,8 @@
   "holding_words": ["until", "wait", "waits", "waiting", "keep", "keeps", "hold", "holds", "because"],
   "order_words": ["after", "when", "for the", "so that"],
   "money_words": ["price", "prices", "cost", "costs", "revenue", "cash", "margin", "invoice", "billed", "billing"],
+  "still_to_come": ["to be", "to get", "will", "waiting", "awaiting", "need", "needs", "pending", "partly", "almost", "not yet", "before"],
+  "only_asked": ["asked", "request", "requested", "question", "open"],
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],
   "stale_rule_phrases": ["used to", "no longer", "always have", "no evidence", "old rule", "habit"],

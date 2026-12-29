@@ -1025,6 +1025,12 @@ def analyse(data, vocabulary_path=None):
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
     finished = _answered(data, vocabulary, finished, required, warnings)
+    if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
+        for cause in finished:
+            cause["status"] = "withheld"
+            cause["withheld"] = (f"the event times of {len(bad)} of {len(traced)} records contradict the order of work: "
+                                 "settle the times first")
+            cause["obsolete_rule_suspected"] = False
     if bad and finished and len(bad) <= len(judged):  # named with its events, and no longer a reason to decide nothing
         warnings[:] = [w for w in warnings if not (w.split(":")[0] in bad and "times contradict" in w)]
         warnings += [f"{name} left out: {tracing.CONTRADICTIONS.get(name, 'the times do not fit')}; it is not judged "
