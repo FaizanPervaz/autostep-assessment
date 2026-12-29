@@ -4,6 +4,7 @@ A cause is one cause type at one step. Notes and policy only support or weaken i
 """
 
 import re
+from bisect import bisect_left
 
 from blockers import trace as tracing
 from blockers.vocabulary import Vocabulary, words
@@ -164,9 +165,23 @@ def _scheduled(data, vocabulary, step, phrases, event):
 class _Record:
     def __init__(self, entry, events, result):
         self.name, self.events, self.trace = entry["record"], events, result
+        self._first = None
 
     def first(self, state):
-        return next((e for e in self.events if e["kind"] == state and e["at"] is not None), None)
+        if self._first is None:  # asked for every pair of records: looked up once
+            self._first = {}
+            for event in self.events:
+                if event["at"] is not None:
+                    self._first.setdefault(event["kind"], event)
+        return self._first.get(state)
+
+
+class _Records(list):
+    """All records of a run, with what has been worked out across them, so that no question is asked of every pair."""
+
+    def __init__(self):
+        super().__init__()
+        self.quickest, self.left = {}, {}
 
 
 def _sentences(text):
@@ -319,28 +334,45 @@ def _decided_outside(data, vocabulary, state):
 
 def _leaves_with(record, records, end):
     """Whether a finished record took the same step at the same time of day: a departure they share."""
-    return any(other is not record and other.trace["outcome"] == "completed"
-               and any(e["kind"] == end["kind"] and e["at"] is not None and abs(e["at"] - end["at"]) <= 2
-                       for e in other.events) for other in records)
+    kind = end["kind"]
+    if kind not in records.left:
+        records.left[kind] = sorted((e["at"], other.name) for other in records if other.trace["outcome"] == "completed"
+                                    for e in other.events if e["kind"] == kind and e["at"] is not None)
+    times = records.left[kind]
+    for position in range(bisect_left(times, (end["at"] - 2,)), len(times)):
+        at, name = times[position]
+        if at > end["at"] + 2:
+            break
+        if name != record.name:
+            return True
+    return False
 
 
 def _peers(record, records, states, target):
     """The quickest other record over the same stretch: from the latest state both have, to ``target``."""
-    best = None
     end = record.first(states[target])
-    for other in records:
-        there = other.first(states[target])
-        if other is record or not there:
-            continue
-        for index in range(target - 1, -1, -1):
-            mine, theirs = record.first(states[index]), other.first(states[index])
-            if mine and theirs and end and there["at"] >= theirs["at"]:
-                took = there["at"] - theirs["at"]
-                if best is None or took < best["took"]:
-                    best = {"record": other.name, "took": took, "own": end["at"] - mine["at"],
-                            "from": theirs, "to": there}
-                break
-    return best
+    if not end:
+        return None
+    # Which stretch is compared depends only on which earlier states this record has, so the two quickest
+    # records for each such set answer every record: the second one is for the quickest asking about itself.
+    held = tuple(index for index in range(target - 1, -1, -1) if record.first(states[index]))
+    if (target, held) not in records.quickest:
+        found = []
+        for order, other in enumerate(records):
+            there = other.first(states[target])
+            if not there:
+                continue
+            for index in held:
+                theirs = other.first(states[index])
+                if theirs and there["at"] >= theirs["at"]:
+                    found.append((there["at"] - theirs["at"], order, index, other, theirs, there))
+                    break
+        records.quickest[target, held] = sorted(found, key=lambda item: item[:2])[:2]
+    for took, _, index, other, theirs, there in records.quickest[target, held]:
+        if other is not record:
+            return {"record": other.name, "took": took, "own": end["at"] - record.first(states[index])["at"],
+                    "from": theirs, "to": there}
+    return None
 
 
 def _finding(found, cause_type, step, record, events, controllable):
@@ -618,7 +650,7 @@ def _feeds(data, vocabulary, step):
 def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
-    warnings, unmapped, records = [], [], []
+    warnings, unmapped, records = [], [], _Records()
     midnight = data.get("times_may_cross_midnight")
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
     if not midnight and any("contradict" in w for w in warnings):
