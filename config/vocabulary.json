@@ -1,0 +1,24 @@
+{
+  "version": "vocabulary/1",
+  "flow": [
+    {"state": "ready", "step": "prepare", "phrases": ["ready"]},
+    {"state": "assigned", "step": "assign", "phrases": ["assigned", "assigns", "owner set", "allocated"]},
+    {"state": "routed", "step": "route", "phrases": ["routed", "routes", "sent to", "forwarded", "dispatched"]},
+    {"state": "approved", "step": "review", "phrases": ["approved", "signed off"], "work": true, "completes": true},
+    {"state": "billable", "step": "bill", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
+  ],
+  "conditions": {
+    "waiting_external": {
+      "phrases": ["waiting for", "awaiting", "not supplied", "has not supplied", "not received", "not sent", "has not sent", "pending from"],
+      "parties": ["client", "customer", "supplier", "vendor", "partner", "agency", "carrier", "bank"]
+    },
+    "missing_owner": {"phrases": ["missing reviewer", "reviewer missing", "owner missing", "no owner", "unassigned", "no reviewer", "nobody assigned"]},
+    "rework": {"phrases": ["revision", "revise", "rework", "rejected", "returned", "changes requested", "sent back"]},
+    "late_flag": {"phrases": ["overdue", "late", "escalated", "past due"]}
+  },
+  "external_step": "receive_input",
+  "negations": ["not", "no", "never", "un"],
+  "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],
+  "stale_rule_phrases": ["used to", "no longer", "always have", "no evidence", "old rule", "habit"],
+  "thresholds": {"long_wait_minutes": 30, "benchmark_multiple": 3}
+}
