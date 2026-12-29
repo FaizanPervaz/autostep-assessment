@@ -1,0 +1,27 @@
+# Unseen tests, as they fell
+
+Inputs and expected answers written by someone else and sealed before the code saw them. The first result is what
+counts here; "since" says what happened afterwards. "Wrong delete" means advising to remove a wait that had to stay.
+
+| Test | First result | Since |
+|---|---|---|
+| Business 1, order desk | wrong action, one false finding | mended, now a case |
+| Business 2, veterinary lab | **wrong delete** of a required four-hour incubation | mended, now a case |
+| Six short policy and note cases | 2 of 6 wrong, one of them a **wrong delete** | mended |
+| Six more of those | 0 wrong, 1 cautious | |
+| Five more businesses | 1 passed, 4 failed: money missing where due in 3, four false statements, one invented blocker; no wrong delete or wrong figure | mended, now cases |
+| Three more businesses | failed: a false statement on every page; leading figures right; no wrong delete | being mended |
+| 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 204 passed, 96 cautious, 0 failed |
+| Five new action traces | 3 passed, 2 failed | mended |
+| 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
+| Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | mended, checked by the test's author (decision given, false statement gone); no longer unseen |
+| Last judges: three more businesses, without answers | 1 passed, 1 cautious (figures right), 1 failed: two false statements and a wrong waiting figure; no wrong delete | mended, checked by the test's author (figure right, both statements gone); no longer unseen |
+| The same three, with answers | 2 passed, 1 failed: the same two false statements; no wrong delete | mended, checked by the test's author (figure right, both statements gone); no longer unseen |
+| Three more businesses by a team member who had read the code earlier, without answers | 2 passed (figures exact where shown), 1 failed: one step's wording unread, then "nothing inside the team is blocked"; no wrong delete or wrong figure | the unread state is now named and nothing is claimed (still no advice for it) |
+| The same three, with answers | after "no", one page advises removing a wait no policy speaks of: differs from the sealed expectation (a question or a trial); kept, because the policy is silent, the answer was "not required" and the same day's records contradict the note, which the page quotes; after "yes", one page points to questions it does not show | the two faults after "yes" mended; "no" kept as said |
+
+Reading and trying the code found more that no sealed test had: a wrong delete when a note names neither step nor thing, one when a business uses its own state names, and a state
+such as "Waiting to be approved" read as approved (mended).
+
+The demonstration figures are by the dataset's task template; the thresholds were chosen on the other 9. Scored by
+task number, which changes with the dates asked for, precision is 0.30 and recall 0.73.
