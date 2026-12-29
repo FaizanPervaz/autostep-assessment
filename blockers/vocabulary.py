@@ -37,7 +37,13 @@ class Vocabulary:
             if path:
                 table = _merge(table, json.loads(Path(path).read_text(encoding="utf-8-sig")))
             table = _merge(table, data.get("vocabulary") or {})
-            self.flow = table["flow"]
+            # "hands_over": after this state somebody has the thing. A state of ours in a given list keeps our mark;
+            # a state of their own without one is not known.
+            ours = {e["state"]: e["hands_over"] for e in json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]}
+            self.flow = [dict(e) for e in table["flow"]]
+            for entry in self.flow:
+                if "hands_over" not in entry and entry["state"] in ours:
+                    entry["hands_over"] = ours[entry["state"]]
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]

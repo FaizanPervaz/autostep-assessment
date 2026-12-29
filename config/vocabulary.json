@@ -1,11 +1,11 @@
 {
   "version": "vocabulary/1",
   "flow": [
-    {"state": "ready", "step": "prepare", "do": "get the work ready", "noun": "being made ready", "phrases": ["ready"]},
-    {"state": "assigned", "step": "assign", "do": "name who does the work", "noun": "getting an owner", "phrases": ["assigned", "assigns", "owner set", "allocated"]},
-    {"state": "routed", "step": "route", "do": "send ready work to {who}", "noun": "being sent to {who}", "phrases": ["routed", "routes", "sent to", "forwarded", "dispatched"]},
-    {"state": "approved", "step": "review", "do": "do the sign-off", "noun": "the sign-off", "phrases": ["approved", "signed off"], "work": true, "completes": true},
-    {"state": "billable", "step": "bill", "do": "bill the finished work", "noun": "being billed", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
+    {"state": "ready", "hands_over": false, "step": "prepare", "do": "get the work ready", "noun": "being made ready", "phrases": ["ready"]},
+    {"state": "assigned", "hands_over": true, "step": "assign", "do": "name who does the work", "noun": "getting an owner", "phrases": ["assigned", "assigns", "owner set", "allocated"]},
+    {"state": "routed", "hands_over": true, "step": "route", "do": "send ready work to {who}", "noun": "being sent to {who}", "phrases": ["routed", "routes", "sent to", "forwarded", "dispatched"]},
+    {"state": "approved", "hands_over": false, "step": "review", "do": "do the sign-off", "noun": "the sign-off", "phrases": ["approved", "signed off"], "work": true, "completes": true},
+    {"state": "billable", "hands_over": false, "step": "bill", "do": "bill the finished work", "noun": "being billed", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
   ],
   "conditions": {
     "waiting_external": {

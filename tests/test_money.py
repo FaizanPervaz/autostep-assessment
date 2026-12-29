@@ -91,3 +91,13 @@ class MissingCapacityTest(unittest.TestCase):
                 potential = finding["potential"] or {}
                 self.assertIsNone(potential.get("units"), finding["title"])
                 self.assertIsNone((potential.get("marginal_after_higher_ranks") or {}).get("units"), finding["title"])
+
+
+class UntiedRuleMoneyTest(unittest.TestCase):
+    def test_no_amount_in_the_finding_only_beside_it_with_its_condition(self):
+        data = load(SAMPLE)
+        data["policy"]["parcels"] = "Every parcel lies until 18:00 before it leaves the house"
+        found = inside(report.analyse(data, analyse(data), economics.read(data)))
+        self.assertEqual((found["potential"]["contribution"], found["potential"]["revenue"]), (None, None))
+        self.assertEqual(found["if_the_rule_means_another_step"]["contribution"], 19200)
+        self.assertNotIn("$", found["consequence"])
