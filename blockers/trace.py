@@ -160,7 +160,11 @@ def trace(record, events, vocabulary):
             unsure = not works and bool(before) and states.index(kind) > 0 and "hands_over" not in before \
                 and not entry.get("work")
             # Handed to one and then handed on: the first had it, and may have been working on it.
-            unsure = unsure or bool(not works and before and before.get("hands_over") and after["kind"] == kind)
+            # The same where one role was given it and the next hand-over names another.
+            if not works and before and before.get("hands_over") and entry.get("hands_over"):
+                given, sent = ({" ".join(role) for role in vocabulary.roles if vocabulary.has(e["state"], " ".join(role), False)}
+                               for e in (event, after))
+                unsure = unsure or after["kind"] == kind or bool(given and sent and not given & sent)
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))
