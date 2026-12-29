@@ -98,8 +98,10 @@ Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
 
 ## When something is wrong
 
-- A broken or missing file, or an unknown field: one sentence, exit 2. An unknown option: the usage text and the
-  error, exit 2.
+- A broken or missing file, one without its records or their states, records or a section of the wrong type, an
+  unknown key under `answers` or `change_costs`, or `--set` on a field that is not there: one sentence, exit 2. An
+  unknown option: the usage text and the error, exit 2.
+- Any other unknown field in the file is ignored; an `economics` figure that is not used is listed in the details.
 - A missing or unusable price, cost, demand or capacity: the figure stays empty with the reason, exit 0. An unread
   state, or times that contradict each other: named, the state or the record left out. A failed check: `run.py`
   exits 1.
@@ -118,7 +120,8 @@ The full list is in `docs/how-it-works.md`.
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 23 s on an idle
-PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (replies stored), the model trials 135,869.
+PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (replies stored), the model trials
+135,869.
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). All other data is fictional.
