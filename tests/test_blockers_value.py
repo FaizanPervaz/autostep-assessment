@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from blockers import economics, questions, report, scenarios
+from blockers import causes, economics, questions, report, scenarios
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -132,12 +132,39 @@ class Sample(unittest.TestCase):
         self.assertIn("No blocker is visible", text)
         self.assertIn("16 review", text)
 
+    def test_a_wait_the_policy_asks_for_is_questioned_never_deleted(self):
+        traced = json.loads(json.dumps(self.traced))
+        traced["causes"][0]["rule_status"] = "the policy requires it"
+        first = report.analyse(self.data, traced)["findings"][0]
+        self.assertEqual(first["action"]["chosen"], "question")
+        self.assertNotIn("stop holding", first["action"]["next_step"])
+
+    def test_an_unknown_state_is_said_in_a_sentence(self):
+        traced = dict(self.traced, unmapped_states=[{"record": "R1", "event": "e1", "state": "zorped"}])
+        said = " ".join(report.analyse(self.data, traced)["warnings"])
+        self.assertIn("'zorped'", said)
+        self.assertNotIn("{", said)
+
     def test_the_page_names_the_hour_the_goal_and_the_step_in_words(self):
-        text = report.page(self.analyse())
-        self.assertIn("ended at 16:00", text)
-        self.assertIn("sending ready work on", text)
+        data = dict(self.data, record_samples=self.data["record_samples"])
+        text = report.page(report.analyse(data, causes.analyse(data)))
+        self.assertIn("until 16:00", text)
+        self.assertIn("6 h 58 min", text)
+        self.assertIn("batch", text)
+        self.assertIn("start sending work to the reviewer", text)
         self.assertIn("without increasing headcount", text)
         self.assertNotIn("before route", text)
+
+    def test_a_limit_that_cannot_be_read_never_raises_the_estimate(self):
+        for value in (-3, "a few"):
+            with self.subTest(value=value):
+                result = self.analyse(unused_review_slots=value)
+                potential = result["findings"][0]["potential"]
+                self.assertEqual((potential["units"], potential["revenue"], potential["ceiling"]), (None, None, None))
+                outside = result["findings"][1]["potential"]["marginal_after_higher_ranks"]
+                self.assertIsNone(outside["units"])
+                self.assertIn("unused_review_slots", result["questions"][0]["question"])
+        self.assertNotIn("What is how", json.dumps(report.analyse({}, self.traced)["questions"]))
 
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))

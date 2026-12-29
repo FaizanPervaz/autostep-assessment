@@ -33,9 +33,19 @@ def plan(cause: dict, data: dict, label: str) -> dict:
     software = _known(0, "assumed: no software is built")
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
-    if kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
-        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back: do {label} as soon as "
-                                       f"the record is ready.")
+    if kind == "internal_wait" and str(cause.get("rule_status") or "").startswith("the policy requires"):
+        chosen, next_step = "question", (f"Ask the {owner} whether the rule that holds work back before {label} can be "
+                                         f"changed; the policy asks for this wait today.")
+        reasons = {
+            "question": "The wait is the policy. Only the person who owns the rule can change it.",
+            "delete": "Not before the rule is changed.",
+            "simplify": "Nothing to simplify while the rule stands.",
+            "accelerate": "A faster hand-over would still follow the rule's timing.",
+            "automate": "Automating the hand-over would keep the wait.",
+        }
+    elif kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
+        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back: start {label} as soon "
+                                       f"as each record is ready.")
         reasons = {
             "question": f"Ask the {owner} whether anything still requires the delay; the person doing it says it used to.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
