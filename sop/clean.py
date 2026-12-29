@@ -27,7 +27,8 @@ def split(event: Event, config: dict) -> list[Event]:
     """Two actions named at once are two steps of one interval; the interval is counted once (see ``union``)."""
     pattern = "|".join(re.escape(s) for s in config["compound_separators"])
     parts = [p.strip() for p in re.split(pattern, event.action, flags=re.I) if p.strip()]
-    return [replace(event, action=part.lower()) for part in parts] or [event]
+    together = event.action.lower() if len(parts) > 1 else ""
+    return [replace(event, action=part.lower(), combined=together) for part in parts] or [event]
 
 
 def union(spans: list[tuple[float, float]]) -> float:
