@@ -30,7 +30,7 @@ With the lead's approval, end the 16:00 batch: send ready work to its reviewer a
 CUT-06 is marked late (s11) but waits on client footage, not on us.
 ```
 
-`out/` also holds details, JSON, procedures and `scorecard.md`.
+`out/` also holds the rest, with `scorecard.md`.
 
 ## Your input, questions and answers
 
@@ -39,8 +39,7 @@ python -m blockers fixtures/t1/business_context.json --out out/mine
 python -m sop fixtures/t2/activity_trace.json --out out/mine
 ```
 
-Inputs and outputs: `schemas/`; sample results: `examples/`. The page asks at most three questions and prints how to
-answer: `--set` changes a figure, `--answer` settles a wait:
+Inputs and outputs: `schemas/`; sample results: `examples/`. At most three questions, each with how to answer: `--set` changes a figure, `--answer` settles a wait.
 
 ```
 python -m blockers fixtures/t1/business_context.json --set economics.paid_orders_ready_for_review=5 --out out/ready
@@ -48,7 +47,7 @@ python -m blockers fixtures/t1/business_context.json --set economics.backlog_pre
 python -m blockers fixtures/t1/business_context.json --answer wait_required.route=no --out out/answered
 ```
 
-In the input the same answer is `{"answers": {"wait_required": {"route": "no"}}}`. The cost of a change goes in as
+In the input the answer is `{"answers": {"wait_required": {"route": "no"}}}`. The cost of a change goes in as
 `change_costs`:
 
 ```
@@ -75,7 +74,7 @@ Zenodo); `--vision live` also reads screenshots with a signed-in `claude`.
    the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the
    wait is not required and another record went without it. **It reads cues, not meaning: in doubt it asks.**
 
-More: `docs/how-it-works.md`, `docs/procedures.md`, `docs/prior-art.md`.
+More in `docs/`, prior art in `docs/prior-art.md`.
 
 ## What was tested
 
@@ -98,17 +97,16 @@ Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
 
 ## When something is wrong
 
-- A broken or missing file, one without its records or their states, records or a section of the wrong type, an
-  unknown key under `answers` or `change_costs`, or `--set` on a field that is not there: one sentence, exit 2. An
-  unknown option: the usage text and the error, exit 2.
-- Any other unknown field in the file is ignored; an `economics` figure that is not used is listed in the details.
+- A broken or missing file, missing records or states, a section of the wrong type, or an unknown name under
+  `answers`, `change_costs` or `--set`: one sentence, exit 2 (an unknown option also shows the usage). Other extra
+  fields are ignored.
 - A missing or unusable price, cost, demand or capacity: the figure stays empty with the reason, exit 0. An unread
   state, or times that contradict each other: named, the state or the record left out. A failed check: `run.py`
   exits 1.
 
 ## Limits
 
-The full list is in `docs/how-it-works.md`.
+Full list: `docs/how-it-works.md`.
 
 - State words are matched as written.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
@@ -120,8 +118,7 @@ The full list is in `docs/how-it-works.md`.
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 23 s on an idle
-PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (replies stored), the model trials
-135,869.
+PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (stored), model trials 135,869.
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). All other data is fictional.
