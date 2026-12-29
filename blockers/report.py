@@ -95,7 +95,6 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "currency": money.currency,
         "limits": money.limits(),
         "flags": _flags(findings, data, traces),
-        "capacity_waits": list(traced.get("capacity_waits") or []),
         "context": context(data, money) | {"derived": traced.get("context") or []},
         "traces": traces,
         "contrast": [{"blocked": f["records"], "worked": [c.get("record") for c in traced.get("working_controls") or []],
@@ -271,9 +270,6 @@ def page(result: dict, changed: list | None = None) -> str:
             out += [f"The policy it breaks ({policy['id']}): \"{policy['fact']}\"", ""]
         out += [f"- {line}" for line in filter(None, (
             _who(top, result), _why_rung(top), f"Worth: {_worth(top, cur)}", _why_units(result),
-            *[f"{w.get('record')} waited {duration(w.get('minutes'))} before {str(w.get('step')).replace('_', ' ')} for "
-              f"room, not because it was held back: {w.get('capacity')} is the limit."
-              for w in result.get("capacity_waits") or []],
             f"Only delayed, so no extra revenue now: {', '.join(top['records_delayed_only'])}."
             if top["records_delayed_only"] else None,
             f"Cost: {_cost(top['action'])}.",

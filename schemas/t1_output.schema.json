@@ -1,25 +1,223 @@
 {
   "type": "object",
-  "required": ["schema_version", "currency", "context", "traces", "contrast", "findings", "questions", "not_findings", "warnings"],
+  "required": [
+    "schema_version",
+    "currency",
+    "context",
+    "traces",
+    "contrast",
+    "findings",
+    "questions",
+    "not_findings",
+    "warnings"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "enum": ["t1/1"]},
-    "currency": {"type": "string"},
-    "context": {"type": "object", "required": ["objectives", "role_expectations", "order_book", "spare_capacity"]},
-    "traces": {"type": "array", "items": {"type": "object"}},
-    "contrast": {"type": "array", "items": {"type": "object", "required": ["blocked", "worked", "finding"]}},
-    "findings": {"type": "array", "items": {"type": "object",
-      "required": ["id", "rank", "title", "consequence", "records", "records_delayed_only", "steps", "cause", "evidence",
-                   "exposure", "potential", "labor", "realized", "billed", "collected", "value_confidence", "binding",
-                   "next_constraint", "assumptions", "unknowns", "action", "verification"],
-      "properties": {
-        "id": {"type": "string"}, "rank": {"type": "integer"}, "title": {"type": "string"},
-        "consequence": {"type": "string"}, "records": {"type": "array"}, "evidence": {"type": "array"},
-        "realized": {"type": "null"}, "billed": {"type": "null"}, "collected": {"type": "null"}
-      }}},
-    "questions": {"type": "array", "items": {"type": "object",
-      "required": ["id", "question", "why_it_matters", "swing", "answer_with"]}},
-    "not_findings": {"type": "array"},
-    "warnings": {"type": "array", "items": {"type": "string"}},
-    "run": {"type": "object"}
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "t1/1"
+      ]
+    },
+    "currency": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "objectives",
+        "role_expectations",
+        "order_book",
+        "spare_capacity"
+      ]
+    },
+    "traces": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "contrast": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "blocked",
+          "worked",
+          "finding"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "rank",
+          "title",
+          "consequence",
+          "records",
+          "records_delayed_only",
+          "steps",
+          "cause",
+          "evidence",
+          "exposure",
+          "potential",
+          "labor",
+          "realized",
+          "billed",
+          "collected",
+          "value_confidence",
+          "binding",
+          "next_constraint",
+          "assumptions",
+          "unknowns",
+          "action",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "consequence": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array"
+          },
+          "evidence": {
+            "type": "array"
+          },
+          "realized": {
+            "type": "null"
+          },
+          "billed": {
+            "type": "null"
+          },
+          "collected": {
+            "type": "null"
+          },
+          "what_happened": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "how long ready work waited, until when, and what the note says"
+          },
+          "symptoms": {
+            "type": "array",
+            "description": "event ids that report the delay and do not explain it",
+            "items": {
+              "type": "string"
+            }
+          },
+          "step_noun": {
+            "type": "string",
+            "description": "the step in plain words"
+          },
+          "rule_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "what the policy and notes say about the rule behind the wait"
+          },
+          "contradiction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "where a note and the policy disagree"
+          },
+          "wait_ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HH:MM at which the wait ended"
+          },
+          "avoidable_minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "longest avoidable wait of one record"
+          },
+          "records_traced": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "records looked at, for 'seen in 1 of 4'"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed"
+            ]
+          },
+          "controllable": {
+            "type": "boolean"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "why_it_matters",
+          "swing",
+          "answer_with"
+        ]
+      }
+    },
+    "not_findings": {
+      "type": "array"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "run": {
+      "type": "object"
+    },
+    "limits": {
+      "type": "object",
+      "description": "what bounds the extra units, by name: paid demand and each spare capacity",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "flags": {
+      "type": "array",
+      "description": "late flags, said to be signs and not causes",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }

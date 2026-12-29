@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from blockers import causes, economics, questions, report, scenarios
+from common import schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -266,6 +267,16 @@ class Sample(unittest.TestCase):
             with self.subTest(relation=relation, benchmark=bool(benchmark)):
                 cause.update(policy_relation=relation, benchmark=benchmark)
                 self.assertEqual(report.analyse(self.data, traced)["findings"][0]["action"]["chosen"], rung)
+
+    def test_every_field_of_the_output_is_described_in_its_schema(self):
+        result = report.analyse(self.data, causes.analyse(self.data))
+        described = load("schemas/t1_output.schema.json")
+        self.assertEqual(schema.validate(result, described), [])
+        self.assertEqual(set(result) - set(described["properties"]), set())
+        finding = described["properties"]["findings"]["items"]["properties"]
+        missing = {name for f in result["findings"] for name in f} - set(finding)
+        self.assertEqual(missing - {"cause", "exposure", "potential", "labor", "value_confidence", "binding",
+                                    "next_constraint", "action", "verification", "steps", "records_delayed_only"}, set())
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))
