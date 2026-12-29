@@ -14,6 +14,8 @@ _BLOCKED_COUNT = re.compile(r"^.*blocked.*orders$")
 _BLOCKED_VALUE = re.compile(r"^.*blocked.*value_each$")
 _BILLED = re.compile(r"^.*billed.*$")
 _READY = re.compile(r"^(?:paid_orders_ready_for_review|ready_for_review|orders_ready)$")
+# A key that is not read but looks like it matters is named, never silently left out.
+_LOOKS_LIKE = re.compile(r"demand|capacit|slot|price|cost|value|revenue|orders|backlog|margin|budget")
 
 
 @dataclass
@@ -90,8 +92,11 @@ class Money:
 
 
 def _number(value, key: str, warnings: list):
-    if value is None:
+    if value is None or isinstance(value, str) and value.strip().lower() in ("", "unknown", "n/a"):
         return None
+    if isinstance(value, str) and re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", value):
+        warnings.append(f"economics.{key} is written as text; it is read as the number it spells")
+        value = float(value) if "." in value else int(value)
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value:
         warnings.append(f"economics.{key} is not a number of zero or more, so it is treated as unknown")
         return None
@@ -133,6 +138,13 @@ def read(data: dict) -> Money:
     for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire")):
         if isinstance(given.get(key), bool):
             setattr(money, attribute, given[key])
+        elif key in given:
+            money.warnings.append(f"economics.{key} is not true or false, so it is treated as not answered")
+    read_keys = {source.split(".", 1)[1].split(".")[0] for source in money.sources.values()}
+    read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution"}
+    for key in sorted(given):
+        if key not in read_keys and _LOOKS_LIKE.search(key):
+            money.warnings.append(f"economics.{key} is not used in the estimate")
     return money
 
 

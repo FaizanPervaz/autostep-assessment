@@ -101,6 +101,14 @@ class Sample(unittest.TestCase):
         self.assertEqual((money.price, money.unit_cost, money.demand), (None, None, None))
         self.assertEqual(len(money.warnings), 3)
 
+    def test_a_number_written_as_text_is_read_and_warned_about(self):
+        money = economics.read({"economics": {"demand": "24", "unit_price": "unknown", "unit_cost": "-3",
+                                              "unused_review_slots": "about ten", "cost_of_delay": 5, "backlog_prepaid": "yes"}})
+        self.assertEqual((money.demand, money.price, money.unit_cost, money.capacities), (24, None, None, {}))
+        said = " ".join(money.warnings)
+        for key in ("demand", "unit_cost", "unused_review_slots", "cost_of_delay", "backlog_prepaid"):
+            self.assertIn(key, said)
+
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))
         ceilings = {s["name"]: s["findings"][0]["contribution_ceiling"] for s in found}

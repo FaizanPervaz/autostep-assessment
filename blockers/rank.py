@@ -31,8 +31,8 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
     plan = actions.plan(cause, data)
     titles = {
-        "internal_wait": f"Ready work waits before {step}",
-        "external_wait": f"Work is held until {step} happens outside the team",
+        "internal_wait": f"Ready work waits before the '{step}' step",
+        "external_wait": f"Work is held by an outside party at the '{step}' step",
         "missing_owner": f"Work stops at {step} without an owner",
         "rework": f"Work goes round again at {step}",
         "slow_step": f"{step.capitalize()} itself takes long",

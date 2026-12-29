@@ -34,8 +34,8 @@ def plan(cause: dict, data: dict) -> dict:
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
     if kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
-        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back before {step}: do it as "
-                                       f"soon as the record is ready.")
+        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back before the '{step}' step: "
+                                       f"do it as soon as the record is ready.")
         reasons = {
             "question": f"Ask the {owner} whether anything still requires the delay; the person doing it says it used to.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
@@ -53,8 +53,8 @@ def plan(cause: dict, data: dict) -> dict:
             "automate": "Only if the one trigger is still missed.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Ask whether {step} is really required before work can start, and give the "
-                                         f"outside party a date and one named person who follows it up.")
+        chosen, next_step = "question", (f"Ask whether what '{step}' supplies is really required before work can start, "
+                                         f"and give the outside party a date and one named person who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
             "question": "The wait is outside the team: first find out whether the input is needed at all.",
