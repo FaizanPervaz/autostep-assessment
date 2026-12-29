@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sop import cli, clean, ingest_trace, pipeline
+from sop import cli, clean, ingest_trace, pipeline, report
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "fixtures" / "t2" / "activity_trace.json"
@@ -52,6 +52,20 @@ class Sample(unittest.TestCase):
         self.assertTrue(all(s["evidence"] for s in flow["common"]))
         self.assertEqual(["e14"], flow["variants"][0]["events"])
 
+    def test_steps_are_titled_from_what_the_screens_share(self):
+        [flow] = self.result["workflows"]
+        self.assertEqual(["Open Monday report <record> in Analytics", "Export <record> CSV in Analytics",
+                          "Paste Processor report <record> in Spreadsheet",
+                          "Save Processor report <record> in Spreadsheet"], [s["title"] for s in flow["common"]])
+        self.assertIn("Saved <record> report", flow["common"][-1]["check"])
+
+    def test_the_document_reads_as_a_procedure(self):
+        said = report.text(self.result)
+        for part in ("Finished when:", "the work is not done: CL-104 stopped there", "IN-77 is left out",
+                     "Paste and save in one action", "e01 0-12s"):
+            self.assertIn(part, said)
+        self.assertNotIn("none observed", said)
+
     def test_video_is_said_to_be_untested(self):
         self.assertIn("video inference not tested", self.result["video"]["note"])
 
@@ -89,6 +103,51 @@ class Changed(unittest.TestCase):
     def test_moments_without_an_end_are_marked_as_estimated(self):
         events = [{k: v for k, v in e.items() if k != "end_s"} for e in raw()]
         self.assertEqual("estimated", analyse(events)["active_basis"])
+
+
+def step(number, at, action, text, app="Desk"):
+    return {"event_id": f"x{number}", "start_s": at, "end_s": at + 5, "app": app, "action": action,
+            "screen_text": text}
+
+
+class Faults(unittest.TestCase):
+    """Cases that once came out wrong."""
+
+    def test_runs_that_broke_off_do_not_vote_the_last_step_away(self):
+        events = [e for e in raw() if e["event_id"] != "e12"]
+        runs = by_id(analyse(events))
+        self.assertEqual("incomplete", runs["CL-103"]["status"])
+        [flow] = analyse(events)["workflows"]
+        self.assertEqual(["open", "export", "paste", "save"], [s["action"] for s in flow["common"]])
+
+    def test_one_extra_step_in_one_run_does_not_make_the_others_broken_off(self):
+        events = [step(f"{run}-{n}", run * 500 + n * 10, action, f"order AB-{run}")
+                  for run in range(4) for n, action in enumerate(["open", "save"] + (["send"] if run == 0 else []))]
+        self.assertEqual({"complete"}, {i["status"] for i in analyse(events)["instances"]})
+
+    def test_a_lookalike_in_the_same_application_is_not_an_unfinished_run(self):
+        events = raw()
+        for event in events:
+            if event["app"] == "Billing":
+                event["app"], event["url"] = "Analytics", "https://example.invalid/billing/invoice"
+        self.assertEqual("lookalike", by_id(analyse(events))["IN-77"]["status"])
+
+    def test_a_chat_that_names_no_record_is_not_part_of_the_task(self):
+        events = raw() + [step("c", 56, "reply", "lunch at one?", app="Chat")]
+        result = analyse(events)
+        self.assertEqual(55, by_id(result)["CL-101"]["active_s"])
+        self.assertTrue(any("name no record" in w for w in result["warnings"]))
+
+    def test_records_written_in_other_ways_are_read_whole(self):
+        for record in ("INV/2026/3301", "Case 101", "#4471"):
+            runs = analyse([step(1, 0, "open", f"Ticket {record}"), step(2, 10, "save", f"Ticket {record}")])
+            self.assertEqual([record], [i["id"] for i in runs["instances"]])
+
+    def test_no_readable_record_at_all_is_said(self):
+        events = [{k: v for k, v in e.items() if k not in ("screen_text", "record_hint", "url")} for e in raw()]
+        result = analyse(events)
+        self.assertGreater(len(result["instances"]), 1)
+        self.assertTrue(any("name no record" in w for w in result["warnings"]))
 
 
 class Broken(unittest.TestCase):
