@@ -1,0 +1,23 @@
+{
+ "name": "bakery",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/bakery.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/bakery_words.json"
+ ],
+ "exit": 0,
+ "expect": {},
+ "absent": [
+  "text:stop holding work back",
+  "text:anyone may ice",
+  "text:anyone may start icing",
+  "text:57 min before"
+ ],
+ "worked_out": "3 h cooling is required and met; only the outside wait (CAKE-3) exists: nothing of ours is blocked"
+}

@@ -1,0 +1,148 @@
+{
+ "company": "Calder and Finch Brokers (fictional)",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Issue and bill more certificates without hiring",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "assistant": {
+   "expected": "Draft certificates and send issued ones",
+   "loaded_hourly_cost": 25
+  },
+  "underwriter": {
+   "expected": "Release certificates",
+   "loaded_hourly_cost": 80
+  },
+  "partner": {
+   "expected": "Approve rule changes",
+   "loaded_hourly_cost": 120
+  }
+ },
+ "policy": {
+  "source": "carrier_agreement_annex",
+  "release": "A certificate may be issued only after the underwriter's release, given once a day at 14:00. This is a condition of the carrier agreement.",
+  "sending": "Send an issued certificate the same day"
+ },
+ "economics": {
+  "paid_order_backlog_available": 30,
+  "unused_drafting_slots": 18,
+  "unused_issue_slots": 11,
+  "unit_price": 60,
+  "unit_cost": 20
+ },
+ "record_samples": [
+  {
+   "record": "CERT-9",
+   "source_events": [
+    {
+     "id": "b51",
+     "time": "09:00",
+     "system": "Portal",
+     "state": "Certificate drafted"
+    },
+    {
+     "id": "b52",
+     "time": "14:00",
+     "system": "Portal",
+     "state": "Underwriter released it"
+    },
+    {
+     "id": "b53",
+     "time": "14:10",
+     "system": "Portal",
+     "state": "Certificate issued"
+    },
+    {
+     "id": "b54",
+     "time": "17:40",
+     "system": "Email",
+     "state": "Sent to the client"
+    },
+    {
+     "id": "b55",
+     "time": "17:45",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "CERT-10",
+   "source_events": [
+    {
+     "id": "b56",
+     "time": "11:00",
+     "system": "Portal",
+     "state": "Certificate drafted"
+    },
+    {
+     "id": "b57",
+     "time": "14:00",
+     "system": "Portal",
+     "state": "Underwriter released it"
+    },
+    {
+     "id": "b58",
+     "time": "14:08",
+     "system": "Portal",
+     "state": "Certificate issued"
+    },
+    {
+     "id": "b59",
+     "time": "14:12",
+     "system": "Email",
+     "state": "Sent to the client"
+    },
+    {
+     "id": "b510",
+     "time": "14:20",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "CERT-11",
+   "source_events": [
+    {
+     "id": "b511",
+     "time": "13:45",
+     "system": "Portal",
+     "state": "Certificate drafted"
+    },
+    {
+     "id": "b512",
+     "time": "14:00",
+     "system": "Portal",
+     "state": "Underwriter released it"
+    },
+    {
+     "id": "b513",
+     "time": "14:05",
+     "system": "Portal",
+     "state": "Certificate issued"
+    },
+    {
+     "id": "b514",
+     "time": "14:09",
+     "system": "Email",
+     "state": "Sent to the client"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "b5n1",
+   "speaker": "Assistant",
+   "note": "Everything waits for two o'clock. The carrier insists on it and they audit us on it."
+  },
+  {
+   "id": "b5n2",
+   "speaker": "Partner",
+   "note": "Certificates billed per month is the number."
+  }
+ ]
+}
