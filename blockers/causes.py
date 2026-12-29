@@ -24,6 +24,23 @@ _BOUND = re.compile(r"\bwithin\s+(\d+|a|an|one|two|three|four|five)\s+(?:working
 _UNIT = {"minute": 1, "hour": 60, "day": 1440}
 
 
+_SPAN = r"(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[\s-]+(minute|hour|day)s?"
+_MINIMUM = re.compile(rf"\b(?:at least|a minimum of|minimum of|minimum|no (?:sooner|earlier|less) than|not before)\s+{_SPAN}"
+                      rf"|\b{_SPAN}[\s-]+(?:minimum|at least|incubation|holding|hold|cooling|curing|waiting period)", re.I)
+
+
+def _minimum(data, vocabulary, step, phrases, state):
+    """The longest minimum wait a policy entry about this step demands, in minutes, with that entry."""
+    found = None
+    for entry in _policies(data, vocabulary, step, [*phrases, state], False):
+        for hit in _MINIMUM.finditer(entry["fact"]):
+            count, unit = (hit[1], hit[2]) if hit[1] else (hit[3], hit[4])
+            length = _number(count) * _UNIT[unit.lower()]
+            if not found or length > found[0]:
+                found = (length, entry)
+    return found
+
+
 def _number(word):
     word = word.lower()
     return int(word) if word.isdigit() else 1 if word in ("a", "an") else _HOURS.index(word) + 1
@@ -149,6 +166,12 @@ def _condition_causes(found, controls, record, data, vocabulary):
     sign_off = next((e["step"] for e in vocabulary.flow if e.get("completes")), vocabulary.flow[-1]["step"])
     reached = [vocabulary.states.index(e["kind"]) for e in events if e["kind"] in vocabulary.states]
     held = vocabulary.flow[min(max(reached, default=-1) + 1, len(vocabulary.flow) - 1)]["step"]
+    redone = next((i for i, e in enumerate(events) if e["kind"] == "rework"), None)
+    if redone is not None:  # what was in progress when it came back, not the last step of the process
+        before = [vocabulary.states.index(e["kind"]) for e in events[:redone] if e["kind"] in vocabulary.states]
+        following = vocabulary.flow[min(max(before, default=-1) + 1, len(vocabulary.flow) - 1)]
+        sign_off = next((e["step"] for e in vocabulary.flow[max(before, default=-1) + 1:] if e.get("work")),
+                        following["step"])
     for kind, step, cause_type, controllable in (("waiting_external", vocabulary.external_step, "external_wait", False),
                                                  ("waiting_unknown", held, "unknown", False),
                                                  ("missing_owner", owner_step, "missing_owner", True),
@@ -199,6 +222,13 @@ def _wait_causes(found, normal, record, records, data, vocabulary):
         notes = _notes(data, vocabulary, step, end)
         scheduled = _scheduled(data, vocabulary, step, entry_words, end)
         asked, kept = _expected(data, vocabulary, step, entry_words, start["at"], end["at"])
+        demanded = _minimum(data, vocabulary, step, entry_words, end["state"])
+        if demanded and minutes <= demanded[0] + vocabulary.long_wait:
+            normal.setdefault((step, f"the policy demands at least {demanded[0]} minutes here; not a blocker"),
+                              []).append((record.name, end, minutes))
+            continue
+        if demanded:  # only what runs past the minimum could be removed, and the minimum itself stays
+            scheduled, asked, own = [demanded[1]], [], minutes - demanded[0]
         if working:  # work that took far longer than the same work elsewhere
             if peer is None or own < vocabulary.multiple * max(peer["took"], 1):
                 continue
@@ -273,6 +303,9 @@ def _finish(entry, total, has_policy):
         reasons = ["an event, a statement and the policy agree"] if level == 2 else \
             ["the policy asks for it at once" if asked else "another record did the same step quickly"
              if entry["benchmark"] else "one more source agrees" if notes or policies else "the order of events only"]
+    elif entry["cause_type"] == "rework" and len(entry["records"]) < 2:
+        entry["controllable"] = False
+        level, reasons = 0, ["done again once: one case shows no pattern, and why it came back is not shown"]
     elif entry["cause_type"] == "unknown":
         level, reasons = 0, ["a state in the data could not be read, so the cause is not known"]
         entry.pop("unmapped")
@@ -340,12 +373,11 @@ def analyse(data, vocabulary_path=None):
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
     if not midnight and any("contradict" in w for w in warnings):
         # One record shows that the clock passes something it does not say. A record whose states cannot show it
-        # (a wait with no steps) is then not trusted either, if its list and its times disagree.
+        # (a wait with no steps) is then not trusted either when its times lie half a day apart. Order in the list
+        # plays no part.
         for index, entry in enumerate(data["record_samples"]):
-            given = {e["id"]: e for e in prepared[index]}
-            listed = [given[e["id"]] for e in entry["source_events"] if e["id"] in given]
-            if tracing.runs_backwards(listed):
-                prepared[index] = tracing.untimed(entry["record"], listed, warnings)
+            if tracing.spans_half_a_day(prepared[index]):
+                prepared[index] = tracing.untimed(entry["record"], prepared[index], warnings)
     for entry, events in zip(data["record_samples"], prepared):
         result = tracing.trace(entry, events, vocabulary)
         unmapped += [{"record": entry["record"], "event": e["id"], "state": e["state"]}

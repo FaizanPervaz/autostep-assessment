@@ -354,3 +354,51 @@ class ContradictingTimesTest(unittest.TestCase):
 
     def test_a_shift_within_the_day_changes_no_length(self):
         self.assertEqual([s["minutes"] for s in self.shifted(3)["traces"][0]["segments"]], [1, 419, 20, 10])
+
+
+class ShuffledMidnightTest(unittest.TestCase):
+    def test_the_order_of_the_list_decides_nothing_when_times_contradict(self):
+        def shape(seed):
+            data = sample()
+            for entry in data["record_samples"]:
+                for event in entry["source_events"]:
+                    h, m = event["time"].split(":")
+                    event["time"] = f"{(int(h) + 9) % 24:02d}:{m}"
+                if seed is not None:
+                    random.Random(seed).shuffle(entry["source_events"])
+            result = analyse(data)
+            return (sorted((c["cause_type"], c["step"], tuple(c["records"])) for c in result["causes"]),
+                    {t["record"]: sorted(str(s["minutes"]) for s in t["segments"]) for t in result["traces"]})
+        for seed in (1, 7, 23):
+            self.assertEqual(shape(seed), shape(None), seed)
+
+
+class RequiredMinimumTest(unittest.TestCase):
+    def lab(self, policy, ready="08:00", read="15:00"):
+        words = {"flow": [{"state": "set", "step": "set_up", "phrases": ["plate set up"]},
+                          {"state": "seen", "step": "examine", "phrases": ["plate examined"], "completes": True}]}
+        return business(record("a", (ready, "Plate set up"), (read, "Plate examined")),
+                        record("b", ("08:00", "Plate set up"), ("09:00", "Plate examined")),
+                        vocabulary=words, policy={"bench": policy})
+
+    def test_a_wait_the_policy_demands_is_never_a_finding_to_delete(self):
+        for text in ("Plates are examined after at least six hours", "A plate is examined no sooner than 6 hours",
+                     "Examine plates with a minimum of 6 hours of growth", "Plates get a 6 hour incubation before examined"):
+            result = analyse(self.lab(text, read="14:10"))  # 370 minutes against 360 demanded
+            self.assertEqual(result["causes"], [], text)
+            self.assertTrue(any("at least" in o["meaning"] for o in result["observations"]), text)
+
+    def test_what_runs_far_past_the_demanded_minimum_is_questioned_not_deleted(self):
+        found = causes(analyse(self.lab("Plates are examined after at least two hours")))[("internal_wait", "examine")]
+        self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("requires", False))
+
+
+class ReworkTest(unittest.TestCase):
+    def test_one_redo_is_no_pattern_and_names_the_step_that_was_running(self):
+        data = business(record("a", ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Rejected, new one from the customer"),
+                               ("16:00", "Approved")))
+        found = causes(analyse(data))[("rework", "review")]
+        self.assertEqual((found["confidence"]["level"], found["controllable"]), ("low", False))
+        twice = business(*[record(n, ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Revision"), ("10:00", "Approved"))
+                           for n in ("a", "b")])
+        self.assertTrue(causes(analyse(twice))[("rework", "review")]["controllable"])

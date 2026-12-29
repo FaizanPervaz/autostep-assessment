@@ -72,10 +72,10 @@ def untimed(name, events, warnings):
     return events
 
 
-def runs_backwards(events):
-    """Whether the list order and the clock disagree."""
-    clock = [e["at"] for e in events if e["at"] is not None]
-    return clock != sorted(clock)
+def spans_half_a_day(events):
+    """Whether the times of one record lie so far apart that a passed midnight would explain them as well."""
+    clock = [e["at"] % 1440 for e in events if e["at"] is not None]
+    return bool(clock) and max(clock) - min(clock) > 720
 
 
 def trace(record, events, vocabulary):
