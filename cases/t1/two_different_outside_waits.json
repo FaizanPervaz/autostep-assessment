@@ -1,0 +1,15 @@
+{
+ "name": "two records wait for different things outside",
+ "proves": [8],
+ "input": "cases/inputs/two_outside.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].cause.type": "internal_wait",
+  "findings[rank=2].records": ["CUT-06", "CUT-60"],
+  "findings[rank=2].waits_for.CUT-06": "client footage",
+  "findings[rank=2].waits_for.CUT-60": "client signature on the contract",
+  "findings[rank=2].title": "Work waits on others outside the team: client footage (CUT-06); client signature on the contract (CUT-60)"
+ }
+}
