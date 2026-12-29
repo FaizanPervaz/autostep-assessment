@@ -81,37 +81,37 @@ Zenodo). Add `--vision live` to have screenshots read through a signed-in `claud
 Procedures: rarer and later steps count more; typed and picked values are parameters. See `docs/`; related work: `docs/prior-art.md`. Broken input
 gives one sentence and exit code 2.
 
-## Cautious answers are counted openly
-
-Cases end as **pass**, **cautious**, **fail** or **not shown**. Cautious: it asked where removing was right; that
-does not turn `run.py` red. Removing where asking or keeping was right is always a fail. Now: 32 pass, 2 cautious,
-0 fail, 2 claims not shown (counted again at the freeze).
-
 ## How often it asks, and the unseen tests
 
-Of 18 short policy and note cases written by hand, in this version it advises removing a
-wait that had to stay in none of the 13 such cases. Of the 5 where removing was right it **said so in none and asked in all 5**. Of 300 made-up businesses: 157
-pass, 143 cautious, 0 fail.
+Cases end as **pass**, **cautious** (it asked where removing was right), **fail** or **not shown**. Removing where
+asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 32 pass, 2 cautious, 0 fail
+(counted again at the freeze). Of 300 made-up businesses: 157 pass, 143 cautious, 0 fail. Of 18 short cases written
+by hand, this version advises removing a wait that had to stay in none of the 13 such cases.
 
-Tests written by others and sealed before the code **mostly failed at first**: one business with a wrong action and one with a wrong "remove", a set of short
-cases with another, four of five further businesses, then three of three, mostly on statements that were not true.
-Each first result, and what followed, is in `docs/unseen-tests.md`. On 15 demonstrations held back from the matching
-rule: precision 1.00, recall 0.80.
+Tests written by others and sealed before the code **mostly failed at first**: wrong "remove" advice twice, wrong
+actions, and statements that were not true. Each first result, and what followed, is in `docs/unseen-tests.md`. On
+15 demonstrations held back from the matching rule: precision 1.00, recall 0.80.
 
 ## A model that reads: tried, left out
 
-A model reading policy and notes (two tries) and one suggesting what new state words mean were measured against
-bars set beforehand and met none, so neither is part of the tool: `docs/reader.md`. What would have to change first:
-more sealed cases, and a rule for reasons a person would not count.
+A model reading policy and notes, and one suggesting what new state words mean, met none of the bars set beforehand,
+so neither is in the tool: `docs/reader.md`.
 
 ## Limits
 
+- State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names every state
+  it could not read.
+- A time a rule sets is printed as the length of the wait ('6 h 0 min before being sent'), also where the rule names
+  an hour.
+- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+  rule.
+- After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
+- In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
 - Three held-back runs that reach the same screen by a clearly different way are listed as similar, not the same.
 - The weight of a step depends on which runs lie beside it, so adding a recording can move a borderline case.
 - **Screenshots, not video:** for three demonstrations, key frames were read by a model; the `.mp4` files were
   not. The other runs rest on their action traces.
-- Demonstrations record moments, so their active time is an estimate.
-- State words are matched; new ones must be listed by a person.
+- Active time of demonstrations is an estimate.
 
 ## Run time and cost
 
