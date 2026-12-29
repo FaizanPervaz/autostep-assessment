@@ -246,7 +246,7 @@ class Sample(unittest.TestCase):
         self.assertNotIn("allows none", self.real(realized_price_per_incremental_approved_video=None))
         text = self.real(realized_price_per_incremental_approved_video=700, paid_order_backlog_available=10)
         self.assertNotIn("$0 of contribution", text)
-        self.assertIn("A loss", text)
+        self.assertIn("$100 more than it brings", text.split("## The one decision")[1].split("\n\n")[1])
 
     def test_the_second_finding_has_its_own_reasons_and_the_flag_is_said(self):
         data = self.data

@@ -228,8 +228,10 @@ def _decision(result: dict) -> tuple:
                   and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
     if loses:
         more = -loses["contribution"] / loses["units"]
-        return top, (f"Do not add volume now: each extra unit costs {amount(more, cur)} more than it brings. "
-                     f"Settle price or cost first.")
+        warning = f"each extra unit costs {amount(more, cur)} more than it brings"
+        if _gain(top) <= 0:
+            return top, f"Do not add volume now: {warning}. Settle price or cost first."
+        return top, (f"{top['action']['next_step']} Do not add other volume: {warning}.")
     if (top["potential"] or {}).get("units") == 0 and not any(_gain(f) > 0 for f in findings) and top["binding"]:
         return top, f"Nothing adds units as things stand: {' and '.join(top['binding'])} allows none. Fix that first."
     return top, top["action"]["next_step"]
