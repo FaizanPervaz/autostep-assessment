@@ -8,7 +8,8 @@
 "tab": "Dashboard / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/admin/dashboard/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/0.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/0.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -23,7 +24,8 @@
 "text": "SALES",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[1]/nav[1]/ul/li[2]/a[1]"
 }
 }
 }
@@ -36,7 +38,8 @@
 "tab": "Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/1.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/1.png",
+"html": ""
 }
 },
 {
@@ -51,7 +54,8 @@
 "text": "Orders",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[1]/nav[1]/ul/li[2]/div[1]/ul[1]/li/div[1]/ul/li[1]/a"
 }
 }
 }
@@ -64,7 +68,8 @@
 "tab": "Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/2.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/2.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -79,7 +84,8 @@
 "text": "Purchase Date",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/thead[1]/tr/th[4]/span"
 }
 }
 }
@@ -92,7 +98,8 @@
 "tab": "Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/3.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/3.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -107,7 +114,8 @@
 "text": "Purchase Date",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/thead[1]/tr/th[4]/span"
 }
 }
 }
@@ -120,7 +128,8 @@
 "tab": "#000000299 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/299/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/4.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/4.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -135,7 +144,8 @@
 "text": "View",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/tbody[1]/tr[1]/td[10]/a"
 }
 }
 }
@@ -148,7 +158,8 @@
 "tab": "Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/index/order_id/299/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/5.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/5.png",
+"html": ""
 }
 },
 {
@@ -163,7 +174,8 @@
 "text": "Back",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[1]/div[2]/div/div/button[1]/span"
 }
 }
 }
@@ -176,7 +188,8 @@
 "tab": "#000000065 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/65/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/6.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/6.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -191,7 +204,8 @@
 "text": "View",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/tbody[1]/tr[2]/td[10]/a"
 }
 }
 }
@@ -204,7 +218,8 @@
 "tab": "#000000065 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/65/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/7.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/7.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -219,7 +234,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -232,7 +248,8 @@
 "tab": "#000000125 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/125/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/8.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/8.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -247,7 +264,8 @@
 "text": " Back",
 "label": null,
 "placeholder": null,
-"type": "button"
+"type": "button",
+"xpath": "//*[@id='back']"
 }
 }
 }
@@ -260,7 +278,8 @@
 "tab": "#000000125 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/125/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/9.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/9.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -275,7 +294,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -288,7 +308,8 @@
 "tab": "#000000125 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/125/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/10.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/10.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -303,7 +324,8 @@
 "text": "View",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/tbody[1]/tr[3]/td[10]/a"
 }
 }
 }
@@ -316,7 +338,8 @@
 "tab": "#000000125 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/125/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/11.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/11.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -331,7 +354,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -344,7 +368,8 @@
 "tab": "#000000136 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/136/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/12.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/12.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -359,7 +384,8 @@
 "text": " Back",
 "label": null,
 "placeholder": null,
-"type": "button"
+"type": "button",
+"xpath": "//*[@id='back']"
 }
 }
 }
@@ -372,7 +398,8 @@
 "tab": "#000000136 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/136/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/13.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/13.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -387,7 +414,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -400,7 +428,8 @@
 "tab": "#000000136 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/136/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/14.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/14.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -415,7 +444,8 @@
 "text": "View",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[2]/div/div/div/div[4]/table/tbody[1]/tr[4]/td[10]/a"
 }
 }
 }
@@ -428,7 +458,8 @@
 "tab": "#000000136 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/136/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/15.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/15.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -443,7 +474,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -456,7 +488,8 @@
 "tab": "#000000136 / Orders / Operations / Sales / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/sales/order/view/order_id/136/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/16.png"
+"path_to_screenshot": "./outputs/129 @ 2023-12-28-21-41-38/screenshots/16.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 }
 ]

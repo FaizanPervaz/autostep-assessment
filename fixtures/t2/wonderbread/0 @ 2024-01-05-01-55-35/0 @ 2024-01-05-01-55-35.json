@@ -8,7 +8,8 @@
 "tab": "Dashboard / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/admin/dashboard/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/0.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/0.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -23,7 +24,8 @@
 "text": "REPORTS",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[1]/nav[1]/ul/li[7]/a[1]"
 }
 }
 }
@@ -36,7 +38,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/1.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/1.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -51,7 +54,8 @@
 "text": "Bestsellers",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[1]/nav[1]/ul/li[7]/div[1]/ul[1]/li[3]/ul/li[2]/div[1]/ul/li[2]/a"
 }
 }
 }
@@ -64,7 +68,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/2.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/2.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -79,7 +84,8 @@
 "text": "Day\nMonth\nYear",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='sales_report_period_type']"
 }
 }
 }
@@ -92,7 +98,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/3.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/3.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -107,7 +114,8 @@
 "text": "Day\nMonth\nYear",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='sales_report_period_type']"
 }
 }
 }
@@ -120,7 +128,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/4.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/4.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -135,7 +144,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": "text"
+"type": "text",
+"xpath": "//*[@id='sales_report_from']"
 }
 }
 }
@@ -148,7 +158,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/5.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/5.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -164,7 +175,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": "text"
+"type": "text",
+"xpath": "//*[@id='sales_report_from']"
 }
 }
 }
@@ -177,7 +189,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/6.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/6.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -192,7 +205,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": "text"
+"type": "text",
+"xpath": "//*[@id='sales_report_to']"
 }
 }
 }
@@ -205,7 +219,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/7.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/7.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -221,7 +236,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": "text"
+"type": "text",
+"xpath": "//*[@id='sales_report_to']"
 }
 }
 }
@@ -234,7 +250,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9eWVhciZmcm9tPTAxJTJGMDElMkYyMDIyJnRvPTEyJTJGMzElMkYyMDIyJnNob3dfZW1wdHlfcm93cz0w/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/8.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/8.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -249,7 +266,8 @@
 "text": "Show Report",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[1]/div[3]/div/div/button/span"
 }
 }
 }
@@ -262,7 +280,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9eWVhciZmcm9tPTAxJTJGMDElMkYyMDIyJnRvPTEyJTJGMzElMkYyMDIyJnNob3dfZW1wdHlfcm93cz0w/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/9.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/9.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -277,7 +296,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -290,7 +310,8 @@
 "tab": "Bestsellers Report / Products / Reports / Magento Admin",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9eWVhciZmcm9tPTAxJTJGMDElMkYyMDIyJnRvPTEyJTJGMzElMkYyMDIyJnNob3dfZW1wdHlfcm93cz0w/",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/10.png"
+"path_to_screenshot": "./outputs/0 @ 2024-01-05-01-55-35/screenshots/10.png",
+"html": "<label for=\"sales_report_period_type\">Period</label><input id=\"sales_report_period_type\" name=\"period_type\" title=\"Period\" id=\"grid-filter-form-fieldset-element-select-period-type\"><label for=\"sales_report_from\">From</label><input name=\"from\" id=\"sales_report_from\" title=\"From\"><label for=\"sales_report_to\">To</label><input name=\"to\" id=\"sales_report_to\" title=\"To\"><tr></tr><tr></tr><tr></tr>"
 }
 }
 ]

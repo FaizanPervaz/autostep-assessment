@@ -8,7 +8,8 @@
 "tab": "List of forums",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/0.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/0.png",
+"html": ""
 }
 },
 {
@@ -23,7 +24,8 @@
 "text": "Forums",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/nav[2]/div/div[1]/ul[1]/li[1]/a"
 }
 }
 }
@@ -36,7 +38,8 @@
 "tab": "All forums",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums/all",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/1.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/1.png",
+"html": ""
 }
 },
 {
@@ -51,7 +54,8 @@
 "text": "Alphabetical",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/nav[1]/ul[1]/li[3]/a"
 }
 }
 }
@@ -64,7 +68,8 @@
 "tab": "books",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/2.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/2.png",
+"html": ""
 }
 },
 {
@@ -79,7 +84,8 @@
 "text": "books",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/div[1]/div[2]/ul[1]/li[2]/a"
 }
 }
 }
@@ -92,7 +98,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/3.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/3.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -107,7 +114,8 @@
 "text": "Submit",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/nav[2]/div/ul[1]/li[2]/a/span[2]"
 }
 }
 }
@@ -120,7 +128,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/4.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/4.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -135,7 +144,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='submission_title']"
 }
 }
 }
@@ -148,7 +158,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/5.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/5.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -164,7 +175,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='submission_title']"
 }
 }
 }
@@ -177,7 +189,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/6.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/6.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -192,7 +205,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='submission_body']"
 }
 }
 }
@@ -205,7 +219,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/7.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/7.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -221,7 +236,8 @@
 "text": "",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "//*[@id='submission_body']"
 }
 }
 }
@@ -234,7 +250,8 @@
 "tab": "Create submission",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/8.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/8.png",
+"html": "<label for=\"submission_title\">Title *</label><input id=\"submission_title\" name=\"submission[title]\"><label for=\"submission_body\">Body</label><input id=\"submission_body\" name=\"submission[body]\"><tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -249,7 +266,8 @@
 "text": null,
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": null
 }
 }
 }
@@ -262,7 +280,8 @@
 "tab": "Love Story",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books/27/love-story",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/9.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/9.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 },
 {
@@ -277,7 +296,8 @@
 "text": "Create submission",
 "label": null,
 "placeholder": null,
-"type": null
+"type": null,
+"xpath": "/html/body[1]/div[2]/main[1]/form[1]/div[7]/button"
 }
 }
 }
@@ -290,7 +310,8 @@
 "tab": "Love Story",
 "url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books/27/love-story",
 "active_application_name": "Google Chrome",
-"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/10.png"
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/10.png",
+"html": "<tr></tr><tr></tr><tr></tr>"
 }
 }
 ]
