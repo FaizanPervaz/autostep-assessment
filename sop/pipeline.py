@@ -6,28 +6,45 @@ SCHEMA_VERSION = "1.0"
 
 
 def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
-    """Each source (file) is its own recording with its own clock; runs are compared across all of them."""
+    """Each source (file) is its own recording with its own clock; runs are compared across all of them.
+
+    Where the source names who acts, each person's events are cut into runs on their own: what one person does
+    never interrupts another.
+    """
     sources: dict = {}
     for event in events:
-        sources.setdefault(event.source, []).append(event)
+        sources.setdefault((event.source, event.who), []).append(event)
     found, dropped, gaps, rows, estimated = [], [], [], [], False
-    for source, own in sources.items():
+    for (source, who), own in sources.items():
         kept, doubled = clean.clean(own, config)
         timed, guessed = clean.timed(kept, config)
         part = segment.segment(timed, config)
-        found += instances.build(part, config)
+        found += [run | ({"person": who} if who else {}) for run in instances.build(part, config)]
         gaps += [gap | {"source": source} for gap in instances.idle_gaps(part, config)]
         dropped += doubled
         rows += part
         estimated = estimated or guessed
+    ids = [run["id"] for run in found]
+    for run in found:  # two people on one record are two runs, and evidence must say whose
+        if ids.count(run["id"]) > 1 and run.get("person"):
+            run["id"] = f"{run['id']} ({run['person']})"
     groups = similar.group(found, config)
     procedure.judge(groups, config)
     workflows = [procedure.procedure(members, [i for i in found if i not in members], config)
                  for members in groups if len(members) > 1]
+    for number, flow in enumerate(workflows):  # the same steps on another subject are another procedure
+        if flow["id"] in [other["id"] for other in workflows[:number]]:
+            flow["id"] += f"-{number + 1}"
     for instance in found:
         instance.pop("weights", None)
         instance["steps"] = [{k: v for k, v in step.items() if k != "text"} for step in instance["steps"]]
     warnings = [] if workflows else ["no two runs were alike enough to make a procedure"]
+    named = sum(bool(event.who) for event in events)
+    if not named and len({event.source for event in events}) == 1:
+        warnings.append("the source names no person, so people cannot be told apart: if several worked at once, "
+                        "one's work may show as an interruption of another's")
+    elif 0 < named < len(events):
+        warnings.append(f"{len(events) - named} of {len(events)} events name no person; they are read on their own")
     if nameless := segment.unread(rows):
         warnings.append(f"{nameless} of {len(rows)} events name no record that could be read (see record_pattern); "
                         "such runs may be joined or split wrongly")

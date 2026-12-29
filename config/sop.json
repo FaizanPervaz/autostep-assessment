@@ -1,5 +1,7 @@
 {
   "record_pattern": "\\b[A-Z]{1,8}(?:[-_#/]\\d{1,10})+\\b|\\b[A-Z]{2,8}\\d{3,10}\\b|\\b[A-Z][a-z]{2,} \\d{3,}\\b|#\\d{3,}\\b",
+  "person_fields": ["user", "actor", "person", "machine", "session"],
+  "thing_at_least": 0.6,
   "idle_gap_s": 60,
   "point_gap_cap_s": 30,
   "compound_separators": [" and ", " + ", " then "],
