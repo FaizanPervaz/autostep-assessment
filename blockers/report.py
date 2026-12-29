@@ -108,6 +108,8 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
                  for s in traced.get("unmapped_states") or []]
     result = {
         "schema_version": SCHEMA_VERSION,
+        "unread_states": list(dict.fromkeys(str(s.get("state")) if isinstance(s, dict) else str(s)
+                                            for s in traced.get("unmapped_states") or [])),
         "changed_for_this_run": rank.changed(data, money),
         "currency": money.currency,
         "unit_contribution": money.per_unit(),  # price less variable cost; the page states a loss per unit from it
@@ -380,7 +382,12 @@ def _required(result: dict, full: bool = False) -> list:
         if source == "answered with this run":
             said.append(f"Answered for this run: the wait before {step} is required; left as it is.")
             continue
-        if rule and isinstance(waited, (int, float)):
+        text = str(entry.get("text") or "")
+        hours = re.findall(r"\b\d{1,2}:\d{2}\b", re.split(r"(?i)\b(?:because|since)\b", text)[0])
+        if not rule and len(set(hours)) == 1:
+            daily = "once a day " if re.search(r"(?i)\bonce a day\b|\bdaily\b|\bevery day\b", text) else ""
+            line = f"Required, left as it is: {step} {daily}at {hours[0]}, as {source} sets it."
+        elif rule and isinstance(waited, (int, float)):
             over = f", waited {duration(waited)}" if waited > rule else ""
             line = f"Required, left as it is: {duration(rule)} before {step} ({source}){over}."
         else:
@@ -519,23 +526,36 @@ def _change_cost(finding: dict, cur: str) -> list:
             f"{cost.get('payback') or 'payback unknown'}."]
 
 
+def _words_to_add(unread: list) -> str:
+    """What could not be read and what to do about it, said once."""
+    named = ", ".join(f'"{state}"' for state in unread[:5])
+    more = f" and {len(unread) - 5} more (all in the JSON)" if len(unread) > 5 else ""
+    states = f"{len(unread)} state{'s' if len(unread) != 1 else ''}"
+    return f"Not everything could be read: {states}. Add these words to the word list, then run again: {named}{more}."
+
+
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     cur, findings = result["currency"], result["findings"]
     out = _head(result, brief=True)
-    unread = [w for w in result["warnings"] if w.startswith("The state '") or "could not be read" in w]
-    if unread:
-        out += [f"**Part of the records could not be read.** {unread[0]} Add the word to the word list and run again.", ""]
+    unread = result["unread_states"]
+    words = _words_to_add(unread)
+    left_out = any(" left out: " in warning for warning in result["warnings"])
+    judged = " in the records judged" if left_out else ""
+    # Only a finding about work of ours, from states that were read, can be decided on.
+    blind = bool(unread) and not any(f["controllable"] and f["cause"]["type"] != "unknown" for f in findings)
     for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
         if warning.startswith(("answered with this run", "the answer for")) or " left out: " in warning:
             out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
-    if not findings and _doubtful(result):
+    if blind:
+        out += ["## The one decision", "", f"**{words}**", ""]
+    elif not findings and _doubtful(result):
         out += ["Nothing can be judged until the times are settled.", ""]
-    elif not findings and result.get("required_time"):
+    elif not findings and result.get("required_time") and not unread:
         traced = len(result["traces"])
-        out[2:2] = [f"**No blocker is visible:** {traced} record{'s' if traced != 1 else ''} traced, and nothing is "
+        out[2:2] = [f"**No blocker is visible{judged}:** {traced} record{'s' if traced != 1 else ''} traced, and nothing is "
                     f"proposed. The time a rule sets is left as it is.", ""]
         out += _required(result)[:3] + [""]
     elif not findings:
@@ -544,7 +564,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             out += ["The input has no records, so nothing could be traced. Nothing is proposed.", ""]
         else:
             traced = len(result["traces"])
-            out[2:2] = [f"**No blocker is visible:** {traced} record{'s' if traced != 1 else ''} traced step by step "
+            out[2:2] = [f"**No blocker is visible{judged}:** {traced} record{'s' if traced != 1 else ''} traced step by step "
                         f"against the policy, and nothing is proposed.", ""]
             if free:
                 out += [f"Spare slots ({free}) are free and nothing here explains why.", ""]
@@ -554,14 +574,14 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision = (f"Settle the times first: for {_few(doubtful, result)} they contradict the order of work. "
                         f"Change nothing until the records are right.")
         ending = re.search(r'until (\S+) \([^():]*: "([^"]*)"\)', top.get("what_happened") or "")
-        if ending and "batch" not in decision and not decision.startswith("Settle"):
+        if ending and "batch" not in decision and not decision.startswith(("Settle", "Do not add")):
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
         if not decision.startswith("Settle"):
             out += _answer(top)
-        if not any(f["controllable"] for f in findings):
-            out[2:2] = ["**Nothing inside the team is blocked:** what waits, waits on others or on a rule.", ""]
+        if not unread and not any(f["controllable"] for f in findings):
+            out[2:2] = [f"**Nothing inside the team is blocked{judged}:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith("Settle the times first"):
             said = top["what_happened"].replace(" longer than it needed to", " too long") \
                 .replace("From the interview", "Note").replace(" ready work waited", " work waited")
@@ -589,7 +609,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         rest = [f for f in findings if f is not top]
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
-    if result["questions"] and not _doubtful(result):
+    if unread and not blind:
+        out[2:2] = [f"**{words}**", ""]
+    if result["questions"] and not _doubtful(result) and not blind:
         asked = result["questions"] if any(q["id"] != "q-decision" for q in result["questions"]) else []
         out += ["## Ask before acting", ""] if asked else []
         for n, q in enumerate(asked, 1):
@@ -601,7 +623,10 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))
         out.append("")
     out += [f"Details: {details}", ""]
-    return "\n".join(out)
+    text = "\n".join(out)
+    if "## Ask before acting" not in text:
+        text = text.replace(": see the questions below.", ".")
+    return text
 
 
 def details(result: dict, changed: list | None = None) -> str:
@@ -621,7 +646,8 @@ def details(result: dict, changed: list | None = None) -> str:
         top = _decision(result)[0]
         if changed:
             out += ["## If the figures were different (first change only)", ""] + _scenario_table(changed, cur) + [""]
-        out += ["## Why this change", "", _why_rung(top), ""]
+        if top["controllable"]:  # nothing is changed, so nothing to argue, where the wait is others'
+            out += ["## Why this change", "", _why_rung(top), ""]
         policy = next((e for e in top["evidence"] if e.get("system") == "policy"), None)
         if policy and top["action"]["chosen"] == "delete":
             out += [f"The policy it breaks ({policy['id']}): \"{policy['fact']}\"", ""]

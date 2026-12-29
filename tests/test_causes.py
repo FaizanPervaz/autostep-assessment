@@ -971,3 +971,26 @@ class MoneyWordsNeverHideAReasonTest(unittest.TestCase):
             route = causes(analyse(data))[("internal_wait", "route")]
             self.assertEqual((route["obsolete_rule_suspected"], [x["source"] for x in route["in_the_way"]]),
                              (False, ["n9"]), speaker)
+
+
+class NotYetDoneTest(unittest.TestCase):
+    def test_a_step_to_come_a_request_or_a_question_is_not_read_as_done(self):
+        words = Vocabulary({})
+        for state in ("Waiting to be approved", "To be approved", "Needs to be approved by Friday", "Partly approved",
+                      "Asked to have it approved", "Will be billed next month", "Waiting to be billed",
+                      "Almost ready to go, approved soon?" if False else "Almost approved", "Approved? question open",
+                      "Billable requested", "Pending: assigned later", "Not yet routed", "To get approved tomorrow"):
+            self.assertNotIn(words.classify(state), words.states, state)
+        for state, read in (("Approved", "approved"), ("Billable", "billable"), ("Ready to be approved", "ready"),
+                            ("Routed to reviewer before noon", "routed"), ("Jo assigned reviewer", "assigned")):
+            self.assertEqual(words.classify(state), read, state)
+
+
+class WithheldTest(unittest.TestCase):
+    def test_what_the_times_withhold_is_withheld_in_the_result(self):
+        data = sample()
+        for name in ("B1", "B2", "B3", "B4", "B5"):
+            data["record_samples"].append(record(name, ("14:00", "Ready"), ("08:00", "Approved")))
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual(route["status"], "withheld")
+        self.assertIn("contradict", route["withheld"])
