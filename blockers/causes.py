@@ -283,6 +283,20 @@ def _context(data, vocabulary):
     return context
 
 
+def _feeds(data, vocabulary, step):
+    """The work step a change at ``step`` delivers into, and the words a capacity of it could be named by."""
+    steps = [entry["step"] for entry in vocabulary.flow]
+    start = steps.index(step) if step in steps else 0
+    entry = next((e for e in vocabulary.flow[start:] if e.get("work")), None)
+    if not entry:
+        return None
+    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"]]))
+    for role, told in (data.get("roles") or {}).items():
+        if _stems(told.get("expected") or "") & stems:  # who does that work: a capacity may carry their name
+            stems = stems | _stems(role)
+    return {"step": entry["step"], "stems": sorted(stems)}
+
+
 def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/contract.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
@@ -322,6 +336,7 @@ def analyse(data, vocabulary_path=None):
         "traces": [record.trace for record in records],
         "causes": [_finish(finding, len(records))
                    | dict(zip(("step_do", "step_label"), vocabulary.step_words(finding["step"])))
+                   | {"feeds": _feeds(data, vocabulary, finding["step"])}
                    for finding in found.values()],
         "working_controls": sorted(controls, key=lambda c: [r.name for r in records].index(c["record"])),
         "observations": observations,

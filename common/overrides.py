@@ -25,6 +25,8 @@ def apply(data, sets):
             value = raw
         *parents, last = path.split(".")
         node = result
+        if parents[:1] == ["economics"] and isinstance(node, dict):
+            node.setdefault("economics", {})
         for step in parents:
             node = _child(node, step, path)
         if isinstance(node, dict):
@@ -39,7 +41,9 @@ def apply(data, sets):
 
 def _known(name):
     """Names the input may gain: any capacity, demand, price and unit cost."""
-    return name.startswith("unused_") and name.endswith("_slots") or name in ("demand", "unit_price", "unit_cost")
+    answers = ("backlog_prepaid", "paid_orders_ready_for_review", "unused_slots_expire",
+               "blocked_orders_inside_demand", "capacity_fixed")  # what the questions tell the reader to set
+    return name.startswith("unused_") and name.endswith("_slots") or name in ("demand", "unit_price", "unit_cost", *answers)
 
 
 def _child(node, step, path):

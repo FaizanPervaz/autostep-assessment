@@ -9,7 +9,7 @@ import hashlib
 
 import re
 
-from blockers import actions
+from blockers import actions, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
@@ -93,16 +93,6 @@ def _alone(finding: dict, money: Money, group_left: list) -> float | None:
     return None if capacity is None else min(money.blocked_count, capacity)
 
 
-def _held_worth(money: Money, units: float | None) -> dict:
-    """Orders held outside are worth their own value each, not the price of the other orders."""
-    if units is None:
-        return {"units": None, "revenue": None, "contribution": None}
-    revenue = None if money.blocked_value is None else units * money.blocked_value
-    cost = money.unit_cost
-    return {"units": units, "revenue": revenue,
-            "contribution": None if revenue is None or cost is None else units * (money.blocked_value - cost)}
-
-
 def _value(finding: dict, money: Money, used: float, group_left: list) -> dict | None:
     alone = _alone(finding, money, group_left)
     if not finding["controllable"] and (finding["cause"]["type"] != "external_wait" or not group_left):
@@ -114,7 +104,10 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
     marginal = None if alone is None or left is None else min(alone, left)
     if marginal and not finding["controllable"] and money.blocked_inside:
         marginal = 0  # they are among the waiting orders already counted above
-    worth = money.worth(alone) if finding["controllable"] else _held_worth(money, alone)
+    worth_of = money.worth if finding["controllable"] else money.worth_group
+    if money.demand is None:
+        alone, marginal = None, None
+    worth = worth_of(alone)
     # A unit that brings in less than it costs is no gain: the ceiling is nothing, and the advice says so.
     ceiling = None if worth["contribution"] is None else max(worth["contribution"], 0)
     return worth | {
@@ -122,7 +115,7 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
         "ceiling": ceiling,
         "point": None,
         "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
-        "marginal_after_higher_ranks": money.worth(marginal) if finding["controllable"] else _held_worth(money, marginal),
+        "marginal_after_higher_ranks": worth_of(marginal),
         "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
         "basis": "modelled",
     }
@@ -218,6 +211,7 @@ def _note(finding: dict, money: Money, data: dict) -> None:
 
 def rank(causes: list, data: dict, money: Money, total: int) -> list:
     """The findings in order. Capacity and demand are shared: a unit given to one finding is gone for the next."""
+    economics.need(money, causes)
     waiting = [_finding(cause, data, money, total) for cause in causes]
     group_left = [True] if money.blocked_count is not None else []
     ranked, used = [], 0
