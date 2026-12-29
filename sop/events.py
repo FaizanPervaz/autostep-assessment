@@ -1,0 +1,20 @@
+"""The one shape every adapter returns."""
+
+from dataclasses import dataclass
+
+
+class InputError(ValueError):
+    """The input cannot be used; the message says what to change."""
+
+
+@dataclass(frozen=True)
+class Event:
+    id: str
+    start: float
+    end: float | None  # None: the source gives a moment, not an interval
+    app: str
+    action: str
+    text: str = ""
+    url: str = ""
+    record: str = ""  # a record the source itself names
+    source: str = ""  # file the event came from
