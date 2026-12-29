@@ -247,3 +247,19 @@ class StepWordsTest(unittest.TestCase):
                         record("b", ("08:00", "Received"), ("08:10", "Packed")), vocabulary=words)
         found = causes(analyse(data))[("internal_wait", "pack_order")]
         self.assertEqual(found["step_do"], "start the step 'pack order'")
+
+
+class UnknownStateTest(unittest.TestCase):
+    def test_a_long_wait_behind_an_unknown_word_stays_a_finding(self):
+        data = sample()
+        event = data["record_samples"][0]["source_events"][2]
+        event["state"] = "Coordinator frobnicates the edit"
+        result = analyse(data)
+        found = causes(result)[("unknown", "route")]
+        self.assertEqual((found["records"], found["confidence"]["level"], found["controllable"]), (["CUT-04"], "low", False))
+        self.assertIn(event["id"], [e["id"] for e in found["evidence"]])
+
+    def test_a_short_one_is_only_listed(self):
+        result = analyse(business(record("a", ("09:00", "Ready"), ("09:05", "Frobnicated"), ("09:10", "Approved"))))
+        self.assertEqual(result["causes"], [])
+        self.assertEqual(len(result["unmapped_states"]), 1)

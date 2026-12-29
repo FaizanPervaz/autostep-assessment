@@ -151,9 +151,14 @@ def _wait_causes(found, record, records, data, vocabulary):
     states, events = vocabulary.states, record.events
     for segment in record.trace["segments"]:
         minutes = segment["minutes"]
-        if segment["kind"] not in ("waiting", "elapsed_work") or minutes is None:
+        if segment["kind"] not in ("waiting", "elapsed_work", "unknown") or minutes is None:
             continue
         end = next(e for e in events if e["id"] == segment["to"])
+        start = next(e for e in events if e["id"] == segment["from"])
+        # A long stretch beside a state nobody can read is not explained away: it is kept, as unknown.
+        if minutes >= vocabulary.long_wait and "unmapped" in (start["kind"], end["kind"]):
+            _finding(found, "unknown", segment["step"], record, events[:events.index(end) + 1], False)
+            continue
         if end["kind"] not in states or states.index(end["kind"]) == 0:
             continue
         target = states.index(end["kind"])
@@ -233,6 +238,10 @@ def _finish(entry, total):
                    [support]]
         if not support and entry["benchmark"]:
             reasons = ["another record did the same step quickly"]
+    elif entry["cause_type"] == "unknown":
+        level, reasons = 0, ["a state in the data could not be read, so the cause is not known"]
+        entry.pop("unmapped")
+        entry["unmapped"] = False
     else:
         systems = {e["system"] for e in events if e["system"]}
         level = 2 if len(systems) >= 2 or notes else 1
