@@ -18,5 +18,6 @@
   "findings[rank=1].potential.revenue": null,
   "findings[rank=1].potential.ceiling": null
  },
- "absent": []
+ "absent": [],
+ "worked_out": "min(24, 16, 20) = 16 units still; 16 x unknown price = unknown revenue and contribution"
 }

@@ -21,5 +21,6 @@
    "contains": "review"
   }
  },
- "absent": []
+ "absent": [],
+ "worked_out": "min(24, 4, 20) = 4; 4 x 2000 = 8,000; 4 x 1200 = 4,800"
 }

@@ -48,5 +48,6 @@
  "absent": [
   "text:35200",
   "text:384000"
- ]
+ ],
+ "worked_out": "min(demand 24, review 16, export 20) = 16; 16 x 2000 = 32,000 revenue; 16 x (2000 - 800) = 19,200; next limit export 20; blocked orders 8 x 2000 = 16,000 exposed, adding 0 on top of the 16"
 }

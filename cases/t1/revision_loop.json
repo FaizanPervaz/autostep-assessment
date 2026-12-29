@@ -37,5 +37,6 @@
   ],
   "traces[record=CUT-05].segments[kind=rework].kind": "rework"
  },
- "absent": []
+ "absent": [],
+ "worked_out": "CUT-05 09:10 revision to 09:20 approval is rework, not waiting to be routed; CUT-04 unchanged, so min(24, 16, 20) = 16, 32,000, 19,200"
 }

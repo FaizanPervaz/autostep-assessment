@@ -18,5 +18,6 @@
   "findings[rank=1].potential.revenue": 0,
   "findings[rank=1].potential.ceiling": 0
  },
- "absent": []
+ "absent": [],
+ "worked_out": "min(0, 16, 20) = 0; 0 x 2000 = 0; 0 x 1200 = 0"
 }

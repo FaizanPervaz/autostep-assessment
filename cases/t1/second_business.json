@@ -28,5 +28,6 @@
  "absent": [
   "text:CUT-",
   "text:video"
- ]
+ ],
+ "worked_out": "min(demand 30, proof 25, press 6) = 6; 6 x 120 = 720; 6 x (120 - 45) = 450; JOB-11 waits 08:31 to 15:00 = 6 h 29 min"
 }

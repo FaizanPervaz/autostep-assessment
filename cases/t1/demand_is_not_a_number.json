@@ -23,5 +23,6 @@
  },
  "absent": [
   "text:Traceback"
- ]
+ ],
+ "worked_out": "demand unreadable, so min(demand, 16, 20) is unknown: units and revenue unknown, not 16"
 }

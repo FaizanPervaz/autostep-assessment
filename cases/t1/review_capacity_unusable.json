@@ -21,5 +21,6 @@
  "absent": [
   "text:Traceback",
   "text:40000"
- ]
+ ],
+ "worked_out": "-3 slots is no capacity reading, so min(24, ?, 20) is unknown: neither 20 nor 40,000 may be shown"
 }

@@ -32,5 +32,6 @@
   "findings[rank=2].potential.marginal_after_higher_ranks.units": 0,
   "findings[rank=3].cause.type": "external_wait"
  },
- "absent": []
+ "absent": [],
+ "worked_out": "CUT-05 approved 09:20, billable 14:00 = 4 h 40 min more waiting; it uses no new slot, so it adds 0 on top of the 16 (32,000 and 19,200)"
 }

@@ -10,5 +10,6 @@
  "expect": {},
  "absent": [
   "text:Traceback"
- ]
+ ],
+ "worked_out": "the file ends inside a list: no figure can exist; exit 2 with one sentence"
 }

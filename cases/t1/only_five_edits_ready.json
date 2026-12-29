@@ -19,5 +19,6 @@
   "findings[rank=1].potential.revenue": 10000,
   "findings[rank=1].potential.ceiling": 6000
  },
- "absent": []
+ "absent": [],
+ "worked_out": "min(5, 16, 20) = 5; 5 x 2000 = 10,000; 5 x 1200 = 6,000"
 }

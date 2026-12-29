@@ -20,5 +20,6 @@
    "CUT-04"
   ]
  },
- "absent": []
+ "absent": [],
+ "worked_out": "CUT-06 waits from 09:00 for client footage (s10, s12); 'overdue' at 16:00 (s11) is a flag, not a cause"
 }

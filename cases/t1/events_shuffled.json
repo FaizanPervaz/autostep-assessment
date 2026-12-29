@@ -46,5 +46,6 @@
   ],
   "findings.length": 2
  },
- "absent": []
+ "absent": [],
+ "worked_out": "order in the file only; min(24, 16, 20) = 16; 32,000 and 19,200 as before"
 }

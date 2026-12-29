@@ -18,5 +18,6 @@
   "findings[rank=1].potential.revenue": 20000,
   "findings[rank=1].potential.ceiling": 12000
  },
- "absent": []
+ "absent": [],
+ "worked_out": "min(10, 16, 20) = 10; 10 x 2000 = 20,000; 10 x (2000 - 800) = 12,000"
 }
