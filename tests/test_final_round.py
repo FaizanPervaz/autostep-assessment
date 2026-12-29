@@ -106,6 +106,17 @@ class LastCommit(unittest.TestCase):
             self.assertNotIn("see the questions below", text)
 
 
+class Withheld(unittest.TestCase):
+    def test_what_is_withheld_is_withheld_in_the_json_too(self):
+        cause = {"cause_type": "internal_wait", "step": "route", "records": ["C-1", "C-2"], "status": "withheld",
+                 "withheld": "6 of 10 records are left out", "policy_relation": "contradicts",
+                 "policy_clause": "at once", "benchmark": {"record": "C-3"}}
+        finding = page(cause)[0]["findings"][0]
+        self.assertEqual((finding["status"], finding["withheld"]), ("withheld", "6 of 10 records are left out"))
+        self.assertEqual(finding["action"]["chosen"], "question")
+        self.assertNotIn("delete", [r["rung"] for r in finding["action"]["ladder"] if r["verdict"] == "chosen"])
+
+
 class Unread(unittest.TestCase):
     """A business run without its word list: what was not read cannot be called not blocked."""
 

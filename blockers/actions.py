@@ -99,6 +99,16 @@ def tied_note(cause: dict) -> dict | None:
 
 
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
+    """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
+    found = _plan(cause, data, do, noun)
+    if cause.get("status") != "withheld":
+        return found
+    reason = str(cause.get("withheld") or "too little of the data could be judged").strip(" .")
+    return found | {"chosen": "question", "next_step": f"Nothing is proposed: {reason}.",
+                    "ladder": _ladder("question", {rung: reason for rung in RUNGS})}
+
+
+def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})

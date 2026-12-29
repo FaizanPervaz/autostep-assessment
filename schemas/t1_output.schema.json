@@ -216,7 +216,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "proposed"
+              "proposed",
+              "withheld"
             ]
           },
           "controllable": {
@@ -624,6 +625,13 @@
             "items": {
               "type": "object"
             }
+          },
+          "withheld": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "why nothing is proposed for this finding"
           }
         }
       }
