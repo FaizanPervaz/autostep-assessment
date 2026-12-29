@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from sop import ingest_trace, ingest_wonderbread, pipeline, report
+from sop import evaluate, ingest_trace, ingest_wonderbread, pipeline, report
 from sop.events import InputError
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "sop.json"
@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"input not usable: the data or config holds something unexpected ({type(error).__name__})",
               file=sys.stderr)
         return 2
+    result["evaluation"] = evaluate.evaluate(result)  # last: the labels never reach what is above
     result["run"] = {"duration_s": round(time.perf_counter() - started, 3), "model_calls": 0, "tokens": 0,
                      "connector_calls": 0, "cost_usd": 0.0, "source": args.trace.name}
     try:

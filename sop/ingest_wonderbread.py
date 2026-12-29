@@ -143,7 +143,17 @@ def _key(data: dict, element: dict) -> str:
     """The typed characters, left out for anything that looks like a secret."""
     if str(element.get("type")).lower() == "password" or _SECRET.search(f"{element.get('label')} {element.get('placeholder')}"):
         return ""
-    key = str(data.get("key") or "")
-    if len(key) == 3 and key[0] == key[-1] == "'":
-        key = key[1:-1]
-    return " " if key == "Key.space" else "" if key.startswith("Key.") else key
+    return _typed(str(data.get("key") or ""))
+
+
+_KEY = re.compile(r"'(.)'|\"(.)\"|Key\.(\w+)")
+
+
+def _typed(recorded: str) -> str:
+    """The recorder writes each key as ``'a'`` or ``Key.space``; this is the text they made."""
+    if not _KEY.search(recorded):
+        return recorded
+    text = ""
+    for single, double, named in _KEY.findall(recorded):
+        text = text[:-1] if named == "backspace" else text + (" " if named == "space" else single or double)
+    return text
