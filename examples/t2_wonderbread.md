@@ -1,5 +1,7 @@
 # Procedure from recorded work
 
+Read here: every run's action trace, and key frames (screenshots taken at the actions) of 3 recordings. The video files were not read.
+
 ## Procedure sop-b0416ab6bb
 
 - Purpose: Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To.
@@ -54,10 +56,10 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - demo-07: unrelated (lookalike, confidence high), similarity 0.0: no step in the same application and action.
 - demo-08: unrelated (lookalike, confidence low), similarity 0.087: too few steps in the same application and action.
 - demo-09: unrelated (lookalike, confidence high), similarity 0.0: no step in the same application and action.
-- demo-18: similar workflow (part of another workflow, confidence low), similarity 0.387: it shares the way there but ends somewhere else.
-- demo-19: similar workflow (part of another workflow, confidence low), similarity 0.472: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
-- demo-23: similar workflow (part of another workflow, confidence low), similarity 0.613: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
-- demo-24: similar workflow (part of another workflow, confidence low), similarity 0.373: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-18: similar workflow (the only run of its kind, confidence low), similarity 0.387: it shares the way there but ends somewhere else.
+- demo-19: similar workflow (grouped with demo-23 in a procedure of their own, confidence low), similarity 0.472: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-23: similar workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-24: similar workflow (the only run of its kind, confidence low), similarity 0.373: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
 - 5 more runs are unrelated (listed in the JSON).
 
 ## Checked against the dataset's labels afterwards

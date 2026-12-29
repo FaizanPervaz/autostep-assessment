@@ -4160,6 +4160,7 @@
         {
           "instance": "demo-07",
           "score": 0.0,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "high",
@@ -4168,6 +4169,7 @@
         {
           "instance": "demo-08",
           "score": 0.087,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "low",
@@ -4176,6 +4178,7 @@
         {
           "instance": "demo-09",
           "score": 0.0,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "high",
@@ -4184,7 +4187,10 @@
         {
           "instance": "demo-10",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-17"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4192,6 +4198,7 @@
         {
           "instance": "demo-11",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4200,6 +4207,7 @@
         {
           "instance": "demo-15",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4208,6 +4216,7 @@
         {
           "instance": "demo-16",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4216,7 +4225,10 @@
         {
           "instance": "demo-17",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-10"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4224,7 +4236,8 @@
         {
           "instance": "demo-18",
           "score": 0.387,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it shares the way there but ends somewhere else"
@@ -4232,7 +4245,10 @@
         {
           "instance": "demo-19",
           "score": 0.472,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-23"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -4240,7 +4256,10 @@
         {
           "instance": "demo-23",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-19"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -4248,7 +4267,8 @@
         {
           "instance": "demo-24",
           "score": 0.373,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -4573,7 +4593,20 @@
         {
           "instance": "demo-01",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4581,7 +4614,20 @@
         {
           "instance": "demo-02",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4589,7 +4635,20 @@
         {
           "instance": "demo-03",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4597,7 +4656,20 @@
         {
           "instance": "demo-04",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4605,7 +4677,20 @@
         {
           "instance": "demo-05",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4613,7 +4698,20 @@
         {
           "instance": "demo-06",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4621,6 +4719,7 @@
         {
           "instance": "demo-07",
           "score": 0.114,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "low",
@@ -4629,6 +4728,7 @@
         {
           "instance": "demo-08",
           "score": 0.178,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "low",
@@ -4637,6 +4737,7 @@
         {
           "instance": "demo-09",
           "score": 0.492,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "similar workflow",
           "confidence": "low",
@@ -4645,6 +4746,7 @@
         {
           "instance": "demo-11",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4653,7 +4755,20 @@
         {
           "instance": "demo-12",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4661,7 +4776,20 @@
         {
           "instance": "demo-13",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4669,7 +4797,20 @@
         {
           "instance": "demo-14",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4677,6 +4818,7 @@
         {
           "instance": "demo-15",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4685,6 +4827,7 @@
         {
           "instance": "demo-16",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -4693,7 +4836,8 @@
         {
           "instance": "demo-18",
           "score": 0.172,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "unrelated",
           "confidence": "low",
           "why": "too few steps in the same application and action"
@@ -4701,7 +4845,10 @@
         {
           "instance": "demo-19",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-23"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4709,7 +4856,20 @@
         {
           "instance": "demo-20",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4717,7 +4877,20 @@
         {
           "instance": "demo-21",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4725,7 +4898,20 @@
         {
           "instance": "demo-22",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4733,7 +4919,10 @@
         {
           "instance": "demo-23",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-19"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -4741,7 +4930,8 @@
         {
           "instance": "demo-24",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -5015,7 +5205,20 @@
         {
           "instance": "demo-01",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5023,7 +5226,20 @@
         {
           "instance": "demo-02",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5031,7 +5247,20 @@
         {
           "instance": "demo-03",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5039,7 +5268,20 @@
         {
           "instance": "demo-04",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5047,7 +5289,20 @@
         {
           "instance": "demo-05",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5055,7 +5310,20 @@
         {
           "instance": "demo-06",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5063,6 +5331,7 @@
         {
           "instance": "demo-07",
           "score": 0.0,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "high",
@@ -5071,6 +5340,7 @@
         {
           "instance": "demo-08",
           "score": 0.07,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "low",
@@ -5079,6 +5349,7 @@
         {
           "instance": "demo-09",
           "score": 0.0,
+          "grouped_with": [],
           "status": "lookalike",
           "relation": "unrelated",
           "confidence": "high",
@@ -5087,7 +5358,10 @@
         {
           "instance": "demo-10",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-17"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -5095,6 +5369,7 @@
         {
           "instance": "demo-11",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -5103,7 +5378,20 @@
         {
           "instance": "demo-12",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5111,7 +5399,20 @@
         {
           "instance": "demo-13",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-14",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5119,7 +5420,20 @@
         {
           "instance": "demo-14",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-20",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5127,6 +5441,7 @@
         {
           "instance": "demo-15",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -5135,6 +5450,7 @@
         {
           "instance": "demo-16",
           "score": 0.0,
+          "grouped_with": [],
           "status": "seen once",
           "relation": "unrelated",
           "confidence": "high",
@@ -5143,7 +5459,10 @@
         {
           "instance": "demo-17",
           "score": 0.0,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-10"
+          ],
+          "status": "complete",
           "relation": "unrelated",
           "confidence": "high",
           "why": "no step in the same application and action"
@@ -5151,7 +5470,8 @@
         {
           "instance": "demo-18",
           "score": 0.387,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it shares the way there but ends somewhere else"
@@ -5159,7 +5479,20 @@
         {
           "instance": "demo-20",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-21",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5167,7 +5500,20 @@
         {
           "instance": "demo-21",
           "score": 0.613,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-22"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5175,7 +5521,20 @@
         {
           "instance": "demo-22",
           "score": 0.48,
-          "status": "part of another workflow",
+          "grouped_with": [
+            "demo-01",
+            "demo-02",
+            "demo-03",
+            "demo-04",
+            "demo-05",
+            "demo-06",
+            "demo-12",
+            "demo-13",
+            "demo-14",
+            "demo-20",
+            "demo-21"
+          ],
+          "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5183,7 +5542,8 @@
         {
           "instance": "demo-24",
           "score": 0.545,
-          "status": "part of another workflow",
+          "grouped_with": [],
+          "status": "similar",
           "relation": "similar workflow",
           "confidence": "low",
           "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
@@ -5544,7 +5904,7 @@
     }
   },
   "run": {
-    "duration_s": 1.934,
+    "duration_s": 3.691,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

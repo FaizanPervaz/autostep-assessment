@@ -252,7 +252,8 @@ class TheReasonGiven(unittest.TestCase):
         result = analyse(run(0, common) + run(1, common) + run(2, ["Home", "Alpha", "Beta", "Sales", "Show"]))
         [flow] = result["workflows"]
         [other] = flow["left_out"]
-        self.assertEqual("similar workflow", other["relation"])
+        self.assertEqual(("similar workflow", "similar", []), (other["relation"], other["status"], other["grouped_with"]))
+        self.assertIn("the only run of its kind", report.text(result))
         self.assertIn("ends on the same screen", other["why"])
 
 

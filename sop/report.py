@@ -8,6 +8,12 @@ def _order(name: str) -> list:
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
 
 
+def _where(other: dict) -> str:
+    if with_ := other["grouped_with"]:
+        return f"grouped with {', '.join(sorted(with_, key=_order))} in a procedure of their own"
+    return "lookalike" if other["status"] == "lookalike" else "the only run of its kind"
+
+
 def _s(value) -> str:
     return f"{value:.1f}".removesuffix(".0")
 
@@ -56,7 +62,7 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
               "## Left out, and why", ""]
     close = sorted((o for o in flow["left_out"] if o["relation"] != "unrelated" or o["status"] == "lookalike"),
                    key=lambda o: _order(o["instance"]))
-    lines += [f"- {o['instance']}: {o['relation']} ({o['status']}, confidence {o['confidence']}), similarity "
+    lines += [f"- {o['instance']}: {o['relation']} ({_where(o)}, confidence {o['confidence']}), similarity "
               f"{o['score']}: {o['why']}." for o in close]
     if len(flow["left_out"]) > len(close):
         lines.append(f"- {len(flow['left_out']) - len(close)} more runs are unrelated (listed in the JSON).")
@@ -119,6 +125,9 @@ def _notes(result: dict) -> list[str]:
 def text(result: dict) -> str:
     """The chosen workflow (the one seen most): the procedure first, then its runs and what was left out."""
     lines = ["# Procedure from recorded work", ""]
+    if demos := result["video"].get("demos"):
+        lines += [f"Read here: every run's action trace, and key frames (screenshots taken at the actions) of "
+                  f"{len(demos)} recordings. The video files were not read.", ""]
     by_id = {i["id"]: i for i in result["instances"]}
     if result["workflows"]:
         chosen = result["workflows"][0]

@@ -172,9 +172,9 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         close = "similar workflow" if any(kind == "similar" for kind, _ in kinds) else "unrelated"
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
-        left_out.append({"instance": other["id"], "score": round(best, 3),
-                         "status": other["status"] if other["status"] in ("lookalike", "seen once")
-                         else "part of another workflow",
+        together = [i["id"] for i in others if i["group"] == other["group"] and i["id"] != other["id"]]
+        left_out.append({"instance": other["id"], "score": round(best, 3), "grouped_with": together,
+                         "status": other["status"],
                          "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
                          "why": (("it ends on the same screen, but too little of the way there is shared to count it as "
                                   "the same workflow" if any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
