@@ -39,6 +39,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
     do = cause.get("step_do") or f'start the step "{step}"'
     noun = cause.get("step_label") or f'the step "{step}"'
+    if kind == "external_wait":  # their words for what is waited for, not a word of ours
+        noun = actions.outside_thing(cause) or "an answer from outside"
+        do = f"follow up {noun}"
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
@@ -74,6 +77,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "policy_relation": cause.get("policy_relation"),
         "policy_clause": cause.get("policy_clause"),
         "proof": _proof(cause),
+        "set_hour": (actions.set_hour_missed(cause) or (None,))[0] if plan["chosen"] == "question" else None,
         "compared_with": (cause.get("benchmark") or {}).get("record"),
         "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
@@ -297,7 +301,8 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
                 "contribution": None}
         best["consequence"] = _say(best, money)
         if best["conditional"] and (best["potential"] or {}).get("ceiling"):
-            best["consequence"] = "If the wait is not required: " + best["consequence"][0].lower() + best["consequence"][1:]
+            unless = "If the set hour is kept: " if best["set_hour"] else "If the wait is not required: "
+            best["consequence"] = unless + best["consequence"][0].lower() + best["consequence"][1:]
         _note(best, money, data)
         _bounds(best)
         costs.apply(best, str(next((c.get("step") for c in causes

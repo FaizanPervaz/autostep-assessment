@@ -71,6 +71,30 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
+def outside_thing(cause: dict) -> str | None:
+    """What is waited for from outside, in the input's words: "Waiting for client footage" gives "client footage"."""
+    for entry in cause.get("evidence") or []:
+        if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
+                             str(entry.get("fact"))):
+            return found[1]
+    return None
+
+
+def set_hour_missed(cause: dict) -> tuple | None:
+    """``(set hour, hour it happened, minutes late)`` where the policy names an hour and the step came after it."""
+    ended = str(cause.get("wait_ended_at") or "")
+    began = next((str(e["time"]) for e in cause.get("evidence") or [] if e.get("time")), "")
+    said = " ".join(str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "policy")
+    hours = sorted(f"{int(h):02d}:{m}" for h, m in re.findall(r"\b(\d{1,2}):(\d{2})\b", said))
+    if not (re.fullmatch(r"\d{2}:\d{2}", ended) and hours) or ended in hours:
+        return None
+    due = next((h for h in hours if h >= began[-5:]), None)
+    if not due or ended <= due:
+        return None
+    minutes = lambda hour: int(hour[:2]) * 60 + int(hour[3:])
+    return due, ended, minutes(ended) - minutes(due)
+
+
 def tied_note(cause: dict) -> dict | None:
     """The one note that may be quoted for this wait: what stands in the way, what doubts the rule, or what names
     the hour the wait ended or the step itself. A note that only shares a word with the business is not quoted."""
@@ -98,7 +122,11 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
                                          f"{owner} whether the rule is still needed.")
-        if both := _two_rules(cause, data):
+        if missed := set_hour_missed(cause):
+            record = next(iter(cause.get("records") or []), "the record")
+            next_step = (f"The policy sets {missed[0]}; {record} went at {missed[1]}, {duration(missed[2])} later. "
+                         f"Ask the {owner} why.")
+        elif both := _two_rules(cause, data):
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
@@ -162,8 +190,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "After the answer.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Ask whether {noun} is really needed before work can start, and give the "
-                                         f"outside party a date and one named person who follows it up.")
+        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date for {noun} and name one person "
+                                         f"who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
             "question": "The wait is outside the team: first find out whether the input is needed at all.",
