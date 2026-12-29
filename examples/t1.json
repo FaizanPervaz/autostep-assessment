@@ -597,7 +597,7 @@
         "establishes_roi": "Additional billed units against the baseline, less the cost of the change, with the cash received recorded separately."
       },
       "waits_for": {},
-      "flagged": [],
+      "flagged": {},
       "limits": {
         "paid demand": 24,
         "export": 20,
@@ -801,9 +801,11 @@
       "waits_for": {
         "CUT-06": "client footage"
       },
-      "flagged": [
-        "CUT-06"
-      ],
+      "flagged": {
+        "CUT-06": [
+          "s11"
+        ]
+      },
       "limits": {
         "orders held outside": 8,
         "export": 4,

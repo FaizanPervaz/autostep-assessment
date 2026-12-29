@@ -641,11 +641,8 @@
             }
           },
           "flagged": {
-            "type": "array",
-            "description": "records that carry an overdue flag",
-            "items": {
-              "type": "string"
-            }
+            "type": "object",
+            "description": "per record, the ids of its own overdue flags"
           }
         }
       }

@@ -119,6 +119,17 @@ class OutsideWaits(unittest.TestCase):
         self.assertIn("CUT-06 is marked late", text)
 
 
+class OverdueMarks(unittest.TestCase):
+    def test_each_mark_stays_with_the_record_whose_event_it_is(self):
+        data = ingest.load(ROOT / "cases/inputs/four_outside.json", [])
+        result = report.analyse(data, causes.analyse(data))
+        text, details = report.page(result), report.details(result)
+        self.assertIn("CUT-06 is marked late (s11) but waits on client footage; CUT-62 (CUT-621) on the bank: "
+                      "not on us.", text)
+        self.assertNotIn("CUT-06 (CUT-621)", details)
+        self.assertIn('"Marked overdue" of CUT-62 (CUT-621)', details)
+
+
 class Withheld(unittest.TestCase):
     def test_what_is_withheld_is_withheld_in_the_json_too(self):
         cause = {"cause_type": "internal_wait", "step": "route", "records": ["C-1", "C-2"], "status": "withheld",

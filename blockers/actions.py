@@ -74,7 +74,7 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
 def outside_thing(cause: dict) -> str | None:
     """What is waited for from outside, in the input's words: the rest of "waiting for ..."."""
     for entry in cause.get("evidence") or []:
-        if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
+        if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(.+?)[\s.]*$",
                              str(entry.get("fact"))):
             waited = found[1]
             if re.match(r"(?i)(?!(?:the|a|an|his|her|their|our)\b)\S+(?: \S+)? to ", waited):
