@@ -94,7 +94,7 @@ def rules(data, given):
     capacities = dict(given.get("capacities") or {})
     capacities |= {k: v for k, v in (given.get("economics") or {}).items()
                    if k.startswith("unused_") and k.endswith("_slots")}
-    limits = [v for v in capacities.values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    limits = [v for v in capacities.values() if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0]
     on_top = [_numbers(f, "potential", "marginal_after_higher_ranks", "units") or 0 for f in findings]
     if limits and sum(on_top) > min(limits):
         broken.append(("capacity is given out once", f"{sum(on_top)} units on a capacity of {min(limits)}"))

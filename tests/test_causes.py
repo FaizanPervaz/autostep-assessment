@@ -222,6 +222,28 @@ class RequiredRuleTest(unittest.TestCase):
 
     def test_a_step_has_words_an_executive_can_read(self):
         found = causes(analyse(sample()))
-        self.assertEqual(found[("internal_wait", "route")]["step_label"], "sending work to the reviewer")
+        self.assertEqual(found[("internal_wait", "route")]["step_label"], "being sent to its reviewer")
         self.assertEqual(found[("internal_wait", "route")]["wait_ended_at"], "16:00")
         self.assertEqual(found[("external_wait", "receive_input")]["step_label"], "the material from outside")
+
+
+class StepWordsTest(unittest.TestCase):
+    def test_each_step_has_words_for_doing_it_and_for_naming_it(self):
+        route = causes(analyse(sample()))[("internal_wait", "route")]
+        self.assertEqual((route["step_do"], route["step_label"]),
+                         ("send ready work to its reviewer", "being sent to its reviewer"))
+
+    def test_another_trade_gets_no_words_of_the_sample(self):
+        data = business(record("a", ("09:00", "Ready"), ("15:00", "Dispatched to Sam"), ("15:30", "Approved")),
+                        policy={"dispatch": "Dispatch as soon as ready"}, roles={"baker": {}, "driver": {}})
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual(route["step_do"], "send ready work to whoever works on it next")
+        self.assertNotIn("review", json.dumps([route["step_do"], route["step_label"]]))
+
+    def test_a_step_nobody_worded_is_named_by_its_id(self):
+        words = {"flow": [{"state": "received", "step": "receive", "phrases": ["received"]},
+                          {"state": "packed", "step": "pack_order", "phrases": ["packed"], "completes": True}]}
+        data = business(record("a", ("08:00", "Received"), ("14:00", "Packed")),
+                        record("b", ("08:00", "Received"), ("08:10", "Packed")), vocabulary=words)
+        found = causes(analyse(data))[("internal_wait", "pack_order")]
+        self.assertEqual(found["step_do"], "start the step 'pack order'")

@@ -41,8 +41,8 @@ class Vocabulary:
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]
-            self.labels = {entry["step"]: entry.get("label") or entry["step"].replace("_", " ") for entry in self.flow}
-            self.labels[self.external_step] = table.get("external_label") or self.external_step.replace("_", " ")
+            self.next_person = table["next_person"]
+            self.outside = (table.get("external_do"), table.get("external_noun"))
             self.negations = set(table["negations"])
             self.timing = table["timing_expectations"]
             self.stale = table["stale_rule_phrases"]
@@ -54,6 +54,21 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+
+    def step_words(self, step):
+        """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
+        plain = step.replace("_", " ")
+        do, noun = f"start the step '{plain}'", f"the step '{plain}'"
+        if step == self.external_step:
+            return self.outside[0] or do, self.outside[1] or noun
+        for index, entry in enumerate(self.flow):
+            if entry["step"] == step:
+                following = self.flow[index + 1]["step"][:4] if index + 1 < len(self.flow) else None
+                role = next((" ".join(r) for r in self.roles if following and " ".join(r).startswith(following)), None)
+                who = f"its {role}" if role else self.next_person
+                return ((entry.get("do") or do).replace("{who}", who),
+                        (entry.get("noun") or noun).replace("{who}", who))
+        return do, noun
 
     def has(self, text, phrase, negatable=True):
         """Whether the phrase's words stand together in the text, not just after "not" or "no"."""
