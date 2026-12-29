@@ -158,7 +158,7 @@ class Unread(unittest.TestCase):
                 self.assertNotIn("is blocked:**", text)
                 self.assertNotIn("No blocker is visible", text)
                 self.assertNotIn("Record when work", text)
-                said = 'Not everything could be read: 2 states. Add these words to the word list, then run again: "Glaze set", "Kiln free".'
+                said = 'Not everything could be read: 2 states: "Glaze set", "Kiln free". Say what they mean with the line below, then run again.'
                 self.assertEqual(text.count(said), 1)
 
 

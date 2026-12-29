@@ -189,9 +189,28 @@ counted again), and the three delete proofs in `blockers/causes.py` 450 and 144,
 All 105 were then compared with the code on 12,394 inputs: 5 could give a wrong delete, and tests now catch those 5.
 The rest are not shown to be harmless. `sop/segment.py` and the other files were not run.
 
+## Teaching a state word for one run
+
+`--word "Repair done=ready"` (repeatable; `"words": {"Repair done": "ready"}` in the input) says what a whole state
+text means. Case, spacing, punctuation and numbers do not count. The meanings are `ready`, `assigned`, `handed over`,
+`approved`, `billed`, `waiting outside`, `sent back`, `late mark`, `no owner`, `waiting inside` and the states of an
+own word list. A word no record has, or an unknown meaning, stops the run with one sentence. The command line wins
+over the input. A taught word only classifies the state: it ties no policy sentence or note to a step.
+
+When states cannot be read, the page and the screen print the command to run again with `=?` for each of at most
+twelve, most frequent first; nothing is guessed, and `=?` left unfilled means still unread. The screen and
+`t1_details.md` add the meanings and each state in its record. A state holding anything but letters, digits, spaces
+and `. , : / ( ) -` is not put into a shell line; it is printed as an input entry. `--teach` asks for each state at a
+terminal; without one it asks nothing.
+
+A delete never rests on a taught word alone. When a record it uses shows a taught state at or before the end of the
+wait, the advice is a question about the work: was all of it finished? `--answer work_done.RECORD=yes` lifts that
+block and nothing else: the policy, the quick record and the absence of anything asking for the wait still have to
+stand. `=no` keeps the question and says to check the word. Records not confirmed are named and not counted.
+
 ## Limits in full
 
-- State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five
+- Listed state words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five
   states it could not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.

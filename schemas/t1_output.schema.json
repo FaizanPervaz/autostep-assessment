@@ -548,6 +548,27 @@
               "minimum": 0
             }
           },
+          "confirm": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "a delete held back until the person says the work of one record was finished"
+          },
+          "confirmed": {
+            "type": "array",
+            "description": "records whose work the person confirmed, with the time it was said of",
+            "items": {
+              "type": "object"
+            }
+          },
+          "not_confirmed": {
+            "type": "array",
+            "description": "records left out of this finding because their work is not confirmed",
+            "items": {
+              "type": "string"
+            }
+          },
           "policy_relation": {
             "type": [
               "string",
@@ -715,6 +736,20 @@
     "reader": {
       "type": "object",
       "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
+    },
+    "taught": {
+      "type": "array",
+      "description": "the words the person gave for this run, their meaning and the records that have them",
+      "items": {
+        "type": "object"
+      }
+    },
+    "words_to_teach": {
+      "type": "array",
+      "description": "each unread state once, with its first record, time and neighbours",
+      "items": {
+        "type": "object"
+      }
     },
     "unread_states": {
       "type": "array",
