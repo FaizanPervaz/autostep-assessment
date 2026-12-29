@@ -5,6 +5,7 @@ A cause is one cause type at one step. Notes and policy only support or weaken i
 
 import re
 from bisect import bisect_left
+from itertools import accumulate
 
 from blockers import trace as tracing
 from blockers.vocabulary import Vocabulary, words
@@ -254,7 +255,7 @@ class _Records(list):
 
     def __init__(self):
         super().__init__()
-        self.quickest, self.left = {}, {}
+        self.quickest, self.left, self.work = {}, {}, {}
 
 
 def _sentences(text):
@@ -421,6 +422,33 @@ def _decided_outside(data, vocabulary, state):
     roles = {word for role in data.get("roles") or {} for word in words(role)}
     return len(said) > 1 and said[0] in set(vocabulary.conditions["waiting_external"]["parties"]) - roles \
         and said[1] in vocabulary.outside_decides
+
+
+def _worked(record, actor) -> list:
+    """``(from, to)`` of each stretch of work in a record that this role started."""
+    by_id = {e["id"]: e for e in record.events}
+    return [(by_id[part["from"]]["at"], by_id[part["to"]]["at"]) for part in record.trace["segments"]
+            if part["kind"] == "elapsed_work" and part["minutes"] is not None
+            and set(words(actor)) <= set(words(by_id[part["from"]]["state"]))]
+
+
+def _busy(records, record, actor, start, end) -> float:
+    """Minutes of this role's work on other records that fall inside ``start`` to ``end``."""
+    if actor not in records.work:
+        spans = [span for other in records for span in _worked(other, actor) if span[1] > span[0]]
+        sides = []
+        for side in (0, 1):
+            times = sorted(span[side] for span in spans)
+            sides.append((times, [0, *accumulate(times)]))
+        records.work[actor] = sides
+
+    def before(moment):  # minutes of all that work lying before the moment
+        (starts, begun), (ends, ended) = records.work[actor]
+        a, b = bisect_left(starts, moment), bisect_left(ends, moment)
+        return (a * moment - begun[a]) - (b * moment - ended[b])
+
+    own = sum(max(0, min(last, end) - max(first, start)) for first, last in _worked(record, actor))
+    return before(end) - before(start) - own
 
 
 def _leaves_with(record, records, end):
@@ -630,16 +658,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
         actor = next((role for role in data.get("roles") or {} if set(words(role)) <= set(words(end["state"]))), None)
         finding["not_in_the_data"] = (f"Not in the data: whether {'the ' + actor if actor else 'whoever does this step'}"
                                       " was busy or away.")
-        busy_minutes = 0
-        for other in records if actor and not working else ():
-            if other is record:
-                continue
-            by_id = {e["id"]: e for e in other.events}
-            for part in other.trace["segments"]:
-                first, last = by_id[part["from"]], by_id[part["to"]]
-                if part["kind"] == "elapsed_work" and part["minutes"] is not None \
-                        and set(words(actor)) <= set(words(first["state"])):
-                    busy_minutes += max(0, min(last["at"], end["at"]) - max(first["at"], start["at"]))
+        busy_minutes = _busy(records, record, actor, start["at"], end["at"]) if actor and not working else 0
         if busy_minutes * 2 > minutes:
             busy = {"source": "events", "kind": "not_understood", "by": "busy",
                     "text": f"other records show the {actor} at work for {busy_minutes} of these {minutes} minutes"}

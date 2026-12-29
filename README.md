@@ -9,3 +9,5 @@ Run on Windows 11 with Python 3.12; not yet run on Linux, macOS or Python 3.11. 
 differs between them (syntax, console encoding, line ends, ordering, working folder).
 
 Work in progress.
+Speed: 10,000 records in about 10 seconds, 1,000 runs in about 5 (`python -m harness.scale`; table in [how it works](docs/how-it-works.md#how-it-scales)).
+

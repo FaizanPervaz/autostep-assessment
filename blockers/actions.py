@@ -26,7 +26,7 @@ def _ladder(chosen: str, reasons: dict) -> list:
 
 def _owner(roles: dict) -> str:
     """Who can approve a change of the rule: the lead if the business names one."""
-    return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "process owner")
+    return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "")
 
 
 def _batch(cause: dict) -> str | None:
@@ -98,6 +98,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})
+    who = f"the {owner}" if owner else "whoever set the rule"  # never a role the input does not have
     software = _known(0, "assumed: no software is built")
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
@@ -105,14 +106,14 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     required = relation == "requires" or str(cause.get("rule_status") or "").startswith("the policy requires")
     if kind == "internal_wait" and required:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
-        chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
-                                         f"{owner} whether the rule is still needed.")
+        chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask "
+                                         f"{who} whether the rule is still needed.")
         if missed := cause.get("rule_missed"):
             record = next(iter(cause.get("records") or []), "the record")
             next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
-                         f"{duration(missed['late_minutes'])} later. Ask the {owner} why.")
+                         f"{duration(missed['late_minutes'])} later. Ask {who} why.")
         elif both := _two_rules(cause, data):
-            next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
+            next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -127,7 +128,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         # Where somebody has already said why, asking who and why would ignore it.
         said = next(iter(cause.get("in_the_way") or []), None) or tied_note(cause)
         if said:
-            next_step = (f'Ask the {owner} whether this still holds: "{str(said.get("text")).strip(" .")}" '
+            next_step = (f'Ask {who} whether this still holds: "{str(said.get("text")).strip(" .")}" '
                          f'({said.get("source")}).{shows}')
         reasons = {
             "question": "No policy in the input asks for the wait and none forbids it: whoever keeps it can say why.",
@@ -142,9 +143,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         # "requires"), and a comparable record went through without it.
         hour = _batch(cause)
         stop = f"end the {hour} batch" if hour else "stop holding work back"
-        chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
+        chosen, next_step = "delete", (f"With the {owner}'s approval" if owner else "If whoever set the rule agrees") + f", {stop}: {do} as soon as it is ready."
         reasons = {
-            "question": f"Ask the {owner} whether anything still requires the delay; no policy in the input does.",
+            "question": f"Ask {who} whether anything still requires the delay; no policy in the input does.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
             "simplify": "Nothing is left to simplify once the delay is removed.",
             "accelerate": "A faster batch would still be a batch.",
@@ -166,7 +167,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
-        chosen, next_step = "question", f"Ask the {owner} whether anything requires a wait before anyone may {do}: {said}."
+        chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
@@ -186,7 +187,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automatic reminders come last; they do not supply the missing input.",
         }
     elif kind == "missing_owner":
-        chosen, next_step = "simplify", (f"Set a default owner, so work does not stop while {noun}; the {owner} is the "
+        chosen, next_step = "simplify", (f"Set a default owner, so work does not stop while {noun}; {who} is the "
                                          f"fallback.")
         reasons = {"question": "Ask why the owner was missing.", "delete": "An owner is required.",
                    "simplify": "A default owner removes the gap.", "accelerate": "Not needed with a default owner.",
@@ -204,7 +205,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         chosen, next_step = "question", f"Record when work on {step} starts and ends, then decide."
         cost["recurring"] = UNKNOWN
         reasons = {rung: "The data do not show the cause, so no change is proposed yet." for rung in RUNGS}
-    return {"ladder": _ladder(chosen, reasons), "chosen": chosen, "next_step": next_step, "approval_from": owner,
+    return {"ladder": _ladder(chosen, reasons), "chosen": chosen, "next_step": next_step, "approval_from": owner or "whoever set the rule",
             "cost": cost}
 
 

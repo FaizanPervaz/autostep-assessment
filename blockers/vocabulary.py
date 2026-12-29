@@ -2,6 +2,7 @@
 
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from blockers.ingest import InputError
@@ -9,8 +10,13 @@ from blockers.ingest import InputError
 DEFAULT = Path(__file__).resolve().parent.parent / "config" / "vocabulary.json"
 
 
+@lru_cache(maxsize=65536)
+def _split(text):  # the same phrases are asked about for every record
+    return tuple(re.findall(r"[a-z0-9]+", text.lower()))
+
+
 def words(text):
-    return re.findall(r"[a-z0-9]+", str(text).lower())
+    return list(_split(str(text)))
 
 
 def _merge(base, extra):

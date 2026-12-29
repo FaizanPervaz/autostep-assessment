@@ -41,6 +41,13 @@ class Page(unittest.TestCase):
         with self.assertRaises(overrides.OverrideError):
             overrides.apply(data, ["economics.paid_order_backlog=5"])
 
+    def test_no_role_the_input_lacks_is_named(self):
+        cause = {"cause_type": "internal_wait", "step": "route", "records": ["C-1"], "policy_relation": "silent"}
+        for roles in ({}, {"clerk": {}}):
+            said = json.dumps(actions.plan(cause, {"roles": roles}, "send it", "being sent"))
+            self.assertNotIn("owner", said)
+            self.assertIn("whoever set the rule", said)
+
     def test_the_outside_wait_is_named_by_its_own_event(self):
         cause = {"evidence": [{"fact": "Waiting for customer design confirmation"}]}
         self.assertEqual(actions.outside_thing(cause), "customer design confirmation")
