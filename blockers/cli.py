@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from blockers import report, scenarios
+from blockers import readers
 
 DEFAULT_SCENARIOS = Path(__file__).resolve().parents[1] / "config" / "scenarios.json"
 
@@ -23,7 +24,9 @@ def _run(args, started: float) -> int:
     data = ingest.load(args.input, args.set)
     if args.set:
         data["changed_for_this_run"] = [change.split("=", 1)[0] for change in args.set]
-    traced = causes.analyse(data, args.vocabulary)
+    # The rules read unless a reader is asked for; then its report says who read what, or why it did not run.
+    reader = None if args.reader == "rules" else readers.read(data, args.reader, args.vocabulary)
+    traced = causes.analyse(data, args.vocabulary, reader)
     result = report.analyse(data, traced)
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
@@ -48,6 +51,8 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--out", default="out", help="folder, or a path ending in .json")
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="change one input value")
     parser.add_argument("--vocabulary", help="JSON file with the state words of this business")
+    parser.add_argument("--reader", choices=readers.NAMES, default="rules",
+                        help="who reads the policy and notes: claude sends them to Anthropic; the default sends nothing")
     parser.add_argument("--scenarios", default=DEFAULT_SCENARIOS, help="JSON file of changes to compare")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

@@ -734,8 +734,11 @@ def _feeds(data, vocabulary, step):
     return {"step": entry["step"], "stems": sorted(stems)}
 
 
-def analyse(data, vocabulary_path=None):
-    """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
+def analyse(data, vocabulary_path=None, reader=None):
+    """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest.
+
+    ``reader`` is the report of blockers.readers.read; without one, the rules alone read the policy and notes.
+    """
     vocabulary = Vocabulary(data, vocabulary_path)
     warnings, unmapped, records = [], [], []
     midnight = data.get("times_may_cross_midnight")
@@ -805,7 +808,7 @@ def analyse(data, vocabulary_path=None):
         if flags and not any(record.name in finding["records"] for finding in found.values()):
             observations.append({"record": record.name, "what": "marked as late",
                                  "meaning": "no cause of delay is visible in its events", "evidence": flags})
-    return {
+    result = {
         "schema_version": "traces/1",
         "traces": [record.trace for record in records],
         "causes": [_finish(finding, len(records), has_policy, vocabulary)
@@ -823,3 +826,8 @@ def analyse(data, vocabulary_path=None):
                            "worth_asking": asking.get((step, source, text))}
                           for (step, source, text), waits in required.items()],
     }
+    if reader is not None:
+        from blockers import combine  # the readers use this module's sentences, so it is imported here
+        combine.apply(data, result["causes"], reader)
+        result["reader"] = reader
+    return result
