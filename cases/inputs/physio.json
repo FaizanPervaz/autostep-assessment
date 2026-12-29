@@ -1,0 +1,117 @@
+{
+ "company": "Oakhurst Physiotherapy (fictional)",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Bill more completed referrals without more staff",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "reception": {
+   "expected": "Send signed letters",
+   "loaded_hourly_cost": 22
+  },
+  "therapist": {
+   "expected": "Write and sign letters",
+   "loaded_hourly_cost": 55
+  },
+  "lead": {
+   "expected": "Approve rule changes",
+   "loaded_hourly_cost": 75
+  }
+ },
+ "policy": {
+  "source": "clinic_manual_v5",
+  "letters": "Send a signed letter the same day"
+ },
+ "economics": {
+  "paid_order_backlog_available": 12,
+  "unused_therapist_slots": 8,
+  "unused_reception_slots": 20,
+  "unit_price": 80,
+  "unit_cost": 35
+ },
+ "record_samples": [
+  {
+   "record": "REF-1",
+   "source_events": [
+    {
+     "id": "b61",
+     "time": "10:00",
+     "system": "Records",
+     "state": "Letter signed"
+    },
+    {
+     "id": "b62",
+     "time": "16:30",
+     "system": "Insurer portal",
+     "state": "Reception uploads the letters in the afternoon batch"
+    },
+    {
+     "id": "b63",
+     "time": "16:40",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "REF-2",
+   "source_events": [
+    {
+     "id": "b64",
+     "time": "11:15",
+     "system": "Records",
+     "state": "Letter signed"
+    },
+    {
+     "id": "b65",
+     "time": "16:30",
+     "system": "Insurer portal",
+     "state": "Reception uploads the letters in the afternoon batch"
+    },
+    {
+     "id": "b66",
+     "time": "16:41",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "REF-3",
+   "source_events": [
+    {
+     "id": "b67",
+     "time": "16:05",
+     "system": "Records",
+     "state": "Letter signed"
+    },
+    {
+     "id": "b68",
+     "time": "16:08",
+     "system": "Insurer portal",
+     "state": "Uploaded at once"
+    },
+    {
+     "id": "b69",
+     "time": "16:15",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "b6n1",
+   "speaker": "Reception",
+   "note": "I upload the letters in one go in the afternoon. It began with the old fax line. The fax is gone, but the insurer's portal only accepts files between four and five."
+  },
+  {
+   "id": "b6n2",
+   "speaker": "Lead",
+   "note": "Referrals billed per month is what counts."
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "lettings",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/lettings.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/lettings_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].records": [
+   "TCK-5"
+  ],
+  "findings[rank=1].potential.units": null,
+  "findings[rank=1].potential.revenue": null
+ },
+ "absent": [],
+ "worked_out": "no paid demand in the input: units and money unknown"
+}
