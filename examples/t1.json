@@ -1,5 +1,6 @@
 {
   "schema_version": "t1/1",
+  "unread_states": [],
   "changed_for_this_run": [],
   "currency": "USD",
   "unit_contribution": 1200,
@@ -469,6 +470,7 @@
       "billed": null,
       "collected": null,
       "status": "proposed",
+      "withheld": null,
       "rule_status": "no policy found that requires it",
       "policy_relation": "contradicts",
       "policy_clause": "assignment should happen as soon as ready",
@@ -672,6 +674,7 @@
       "billed": null,
       "collected": null,
       "status": "proposed",
+      "withheld": null,
       "rule_status": null,
       "policy_relation": "silent",
       "policy_clause": null,

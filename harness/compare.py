@@ -95,6 +95,8 @@ def page_rules(data, page):
     numbers = {abs(round(v, 2)) for _, v in _walk(data) if isinstance(v, (int, float)) and not isinstance(v, bool)}
     stated = [round(float(x.rstrip(",").replace(",", "")), 2) for x in re.findall(shape, page)]
     broken = too_many_questions(data, page)
+    if "see the questions below" in page and "## Ask before acting" not in page:
+        broken.append(("every section the page points to is there", "questions"))
     broken += [("every amount on the page stands in the result", f"{x:g}") for x in stated if x not in numbers]
     contributions = [v for k, v in _walk(data.get("findings", [])) if k in ("contribution", "ceiling")]
     if contributions and all(v is None for v in contributions):

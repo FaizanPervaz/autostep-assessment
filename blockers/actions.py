@@ -99,6 +99,16 @@ def tied_note(cause: dict) -> dict | None:
 
 
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
+    """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
+    found = _plan(cause, data, do, noun)
+    if cause.get("status") != "withheld":
+        return found
+    reason = str(cause.get("withheld") or "too little of the data could be judged").strip(" .")
+    return found | {"chosen": "question", "next_step": f"Nothing is proposed: {reason}.",
+                    "ladder": _ladder("question", {rung: reason for rung in RUNGS})}
+
+
+def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})
@@ -241,7 +251,8 @@ def verification(cause: dict, money, noun: str) -> dict:
     external = cause.get("cause_type") == "external_wait"
     name = str(cause.get("step") or "next").replace("_", " ")
     limit = OUR_THRESHOLD if within is None else within
-    metric = (f"records with {noun} there by the agreed date" if external
+    metric = ("share of records sent back a second time" if cause.get("cause_type") == "rework"
+              else f"records with {noun} there by the agreed date" if external
               else f"share of ready records {noun.removeprefix('being ')} within {limit} minute{'' if limit == 1 else 's'}"
               if noun.startswith("being ")  # "sent to its reviewer"; any other name does not make a sentence here
               else f'share of ready records whose wait before the step "{name}" is at most {limit} minute{"" if limit == 1 else "s"}')
