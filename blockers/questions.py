@@ -61,7 +61,8 @@ def ask(findings: list, money: Money) -> list:
                 f"{amount(0, cur)}.", 0, best, "contribution",
                 "--set economics.unused_slots_expire=<true|false>"))
         above = money.next_constraint()
-        if above and best and money.binding() and "paid demand" not in money.binding() and money.capacity_fixed is None:
+        if above and best and set(money.binding()) & set(money.capacities) and "paid demand" not in money.binding() \
+                and money.capacity_fixed is None:
             more = (above["units"] - units) * each
             found.append(_question(
                 "q-capacity", f"Can the {constraint} capacity be raised above {count(units)}, and at what cost?",

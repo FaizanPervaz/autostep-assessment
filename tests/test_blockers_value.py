@@ -448,6 +448,11 @@ class Sample(unittest.TestCase):
         self.assertIn("Worth, if the wait is not required:", text)
         self.assertIn("Worth: ", self.brief()[0])
 
+    def test_no_capacity_question_when_no_capacity_binds(self):
+        asked = self.analyse(paid_orders_ready_for_review=5, backlog_prepaid=False, unused_slots_expire=True)["questions"]
+        self.assertNotIn("q-capacity", [q["id"] for q in asked])
+        self.assertNotIn("the the", " ".join(q["question"] for q in asked))
+
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))
 
