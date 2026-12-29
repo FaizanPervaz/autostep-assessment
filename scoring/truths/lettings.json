@@ -1,0 +1,24 @@
+{
+ "kind": "habit",
+ "blocked": {
+  "record": "TCK-5",
+  "step": "assign"
+ },
+ "smooth": [
+  "TCK-6"
+ ],
+ "states": {
+  "Landlord approved the ticket": "ready",
+  "Coordinator hands out the jobs at five": "assigned",
+  "Handed to the contractor straight away": "assigned",
+  "Repair finished": "none",
+  "Billed": "billable"
+ },
+ "money": {
+  "units": null,
+  "revenue": null,
+  "ceiling": null,
+  "exposure": null,
+  "binding": []
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "kind": "habit",
+ "blocked": {
+  "record": "JOB-41",
+  "step": "route"
+ },
+ "smooth": [
+  "JOB-44"
+ ],
+ "outside": [
+  {
+   "record": "JOB-43",
+   "party": "supplier"
+  }
+ ],
+ "states": {
+  "Estimate written": "ready",
+  "Service desk sends the estimates after lunch": "routed",
+  "Estimate sent straight away": "routed",
+  "Customer approved the estimate": "approved",
+  "Repair done": "none",
+  "Invoiced": "billable",
+  "Waiting for the supplier to deliver the part": "waiting_external",
+  "Marked overdue": "late_flag",
+  "Supplier has not supplied the part": "waiting_external"
+ },
+ "money": {
+  "units": 6,
+  "revenue": 2700,
+  "ceiling": 900,
+  "exposure": null,
+  "binding": [
+   "lift"
+  ]
+ }
+}

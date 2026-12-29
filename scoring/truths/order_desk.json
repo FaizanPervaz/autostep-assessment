@@ -1,0 +1,38 @@
+{
+ "kind": "habit",
+ "blocked": {
+  "record": "PO-5521",
+  "step": "route"
+ },
+ "smooth": [
+  "PO-5522",
+  "PO-5524"
+ ],
+ "outside": [
+  {
+   "record": "PO-5523",
+   "party": "customer"
+  }
+ ],
+ "states": {
+  "Owner named": "assigned",
+  "Clerk end-of-day bundle sent to pricing": "routed",
+  "Sent straight to pricing": "routed",
+  "Price and date confirmed": "approved",
+  "Invoiced": "billable",
+  "Awaiting customer delivery address": "waiting_external",
+  "Flagged past due": "late_flag",
+  "No reply from customer on delivery address": "waiting_external",
+  "Price list not attached": "missing_owner",
+  "Supervisor attached price list": "assigned"
+ },
+ "money": {
+  "units": 12,
+  "revenue": 10200,
+  "ceiling": 2880,
+  "exposure": 4250,
+  "binding": [
+   "carrier pickup"
+  ]
+ }
+}

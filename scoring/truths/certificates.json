@@ -1,0 +1,14 @@
+{
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "CERT-9",
+  "step": "release"
+ },
+ "smooth": [],
+ "states": {
+  "Certificate drafted": "ready",
+  "Underwriter released it": "approved",
+  "Billed": "billable"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "kind": "habit",
+ "blocked": {
+  "record": "JOB-11",
+  "step": "route"
+ },
+ "smooth": [
+  "JOB-12"
+ ],
+ "states": {
+  "Ready": "ready",
+  "Mia assigned reviewer": "assigned",
+  "Planner batch routes to Mia": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed"
+ },
+ "money": {
+  "units": 6,
+  "revenue": 720,
+  "ceiling": 450,
+  "exposure": null,
+  "binding": [
+   "press"
+  ]
+ }
+}
