@@ -397,7 +397,10 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                     + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
     else:
         top, decision = _decision(result)
-        against = decision.startswith("Do not add volume now")
+        if doubtful := sorted(_doubtful(result)):
+            decision = (f"Settle the times first: for {', '.join(doubtful)} they contradict the order of work. "
+                        f"Change nothing until the records are right.")
+        against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
         if top["what_happened"]:
             said = top["what_happened"].replace(" longer than it needed to", " too long").replace("From the interview", "Note") \

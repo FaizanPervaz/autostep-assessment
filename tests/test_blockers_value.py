@@ -328,6 +328,9 @@ class Sample(unittest.TestCase):
         result = report.analyse(self.data, traced)
         self.assertIn("Check the times first", report.page(result).split("## The one decision")[0])
         self.assertIn("| CUT-04 | times contradict |", report.details(result))
+        decision = report.page(result).split("## The one decision")[1].split("\n\n")[1]
+        self.assertIn("Settle the times first", decision)
+        self.assertNotIn("Who:", report.page(result))
 
     def test_no_orders_held_outside_is_not_blamed_on_room(self):
         text = self.brief(asset_blocked_unrelated_orders=0)[0]
