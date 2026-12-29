@@ -1005,3 +1005,33 @@ class UnknownAnswerKeyTest(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaises(InputError):
                 load(path)
+
+
+class SureOnlyWhenNothingStandsInTheWayTest(unittest.TestCase):
+    def test_a_note_that_speaks_for_the_wait_does_not_make_the_cause_sure(self):
+        data = sample()
+        data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
+        data["interview_notes"].append({"id": "n9", "speaker": "Coordinator",
+                                        "note": "The review room is no longer free in the morning, so ready edits go over at 4 PM."})
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertNotEqual(route["confidence"]["level"], "high")
+        self.assertNotIn("agree", " ".join(route["confidence"]["reasons"]))
+
+
+class UnreadableTimeTest(unittest.TestCase):
+    def broken(self, *records):
+        data = sample()
+        for entry in data["record_samples"]:
+            if entry["record"] in records:
+                entry["source_events"][-1]["time"] = "a quarter past"
+        return analyse(data)
+
+    def test_a_record_with_an_unreadable_time_is_left_out_and_named(self):
+        result = self.broken("CUT-04")
+        self.assertNotIn("CUT-04", [name for c in result["causes"] for name in c["records"]])
+        said = [w for w in result["warnings"] if w.startswith("CUT-04 left out")]
+        self.assertTrue(said and "a quarter past" in said[0], result["warnings"])
+
+    def test_no_finding_stands_when_more_cannot_be_read_than_can(self):
+        for cause in self.broken("CUT-04", "CUT-05", "CUT-07")["causes"]:
+            self.assertEqual(cause["status"], "withheld")
