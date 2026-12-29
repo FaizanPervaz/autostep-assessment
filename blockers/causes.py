@@ -10,6 +10,7 @@ from itertools import accumulate
 from blockers import binding
 from blockers import trace as tracing
 from blockers.ingest import InputError
+from blockers import teach
 from blockers.vocabulary import Vocabulary, words
 
 _PLAIN = set("this that with from have been were will must should could would they them their there when what which "
@@ -929,6 +930,73 @@ def _answered(data, vocabulary, causes, required, warnings):
     return kept
 
 
+def _clock(event):
+    return event.get("time") or "an unknown time"
+
+
+def _confirmed(data, vocabulary, causes, records):
+    """No delete rests on a word the person taught without a second look at the work itself.
+
+    A record that shows a taught state at or before the end of the wait counts towards a delete only once the
+    person says its work was finished ("work_done.RECORD=yes"). That answer says nothing about whether anybody
+    asks for the wait: it lifts this block and no other, and every proof still has to stand by itself.
+    """
+    done = (data.get("answers") or {}).get("work_done") or {}
+    by_name = {record.name: record for record in records}
+    for name, answer in done.items():
+        if name not in by_name:
+            raise InputError(f"there is no record '{name}' to answer for")
+        if answer not in ("yes", "no"):
+            raise InputError(f"the answer for the work on '{name}' is yes or no")
+    if not vocabulary.taught:
+        return
+    for cause in causes:
+        if cause["cause_type"] != "internal_wait" or not cause.get("obsolete_rule_suspected"):
+            continue
+
+        def waited(name, step=cause["step"]):
+            """(minutes, first event, last event, the taught event it rests on) of this record's wait."""
+            record = by_name[name]
+            found = [s for s in record.trace["segments"] if s["step"] == step and s["minutes"] is not None]
+            if not found:
+                return None
+            segment = max(found, key=lambda s: s["minutes"])
+            ids = [e["id"] for e in record.events]
+            first, last = ids.index(segment["from"]), ids.index(segment["to"])
+            taught = [e for e in record.events[:last + 1] if teach.key(e["state"]) in vocabulary.taught]
+            return (segment["minutes"], record.events[first], record.events[last], taught[-1]) if taught else None
+
+        waits = {name: waited(name) for name in cause["records"] if name in by_name}
+        sure = [name for name, wait in waits.items() if wait is None or done.get(name) == "yes"]
+        pending = [name for name in waits if name not in sure]
+        quick = (cause.get("benchmark") or {}).get("record")
+        quick_wait = waited(quick) if quick in by_name else None
+        quick_sure = quick_wait is None or done.get(quick) == "yes"
+        cause["confirmed"] = [{"record": n, "at": _clock((waits.get(n) or quick_wait)[1])}
+                              for n in dict.fromkeys([*sure, quick]) if n and done.get(n) == "yes"
+                              and (waits.get(n) or n == quick and quick_wait)]
+        if sure and quick_sure:
+            if pending:
+                cause["records"] = [n for n in cause["records"] if n in sure]
+                cause["records_completed_anyway"] = [n for n in cause["records_completed_anyway"] if n in sure]
+                cause["avoidable_minutes"] = {n: v for n, v in cause["avoidable_minutes"].items() if n in sure}
+                cause["not_confirmed"] = pending
+            continue
+        if sure and not quick_sure:
+            asked, wait, more = quick, quick_wait, 0
+        else:  # the longest that has not been answered; one answered "no" only when nothing else is left
+            asked = max(pending, key=lambda n: (done.get(n) != "no", waits[n][0]))
+            wait, more = waits[asked], len(pending) - 1
+        _, first, last, word = wait
+        meaning = teach.plain(vocabulary.taught[teach.key(word["state"])])
+        cause["confirm"] = {
+            "record": asked, "more": more, "state": word["state"], "meaning": meaning,
+            "refused": done.get(asked) == "no",
+            "question": f'Was all work on {asked} finished at {_clock(first)}, with nothing left to do or to wait for '
+                        f'until {_clock(last)}?' + (f" The same is open for {more} more." if more else "")}
+        cause["obsolete_rule_suspected"] = False
+
+
 def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
@@ -1010,7 +1078,7 @@ def analyse(data, vocabulary_path=None):
         found = {key: finding for key, finding in found.items() if key[0] == "unknown"}
         controls = []
         warnings.append(f"{len(unmapped)} of {total_events} states could not be read, so no cause is claimed; add "
-                        "their words to the word list (vocabulary)")
+                        "say what they mean with --word")
     has_policy = any(text for key, text in (data.get("policy") or {}).items() if key != "source")
     some_billed = any(r.trace["billable_observed"] for r in records)
     for record in records:
@@ -1030,6 +1098,7 @@ def analyse(data, vocabulary_path=None):
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
     finished = _answered(data, vocabulary, finished, required, warnings)
+    _confirmed(data, vocabulary, finished, records)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
         for cause in finished:
             cause["status"] = "withheld"

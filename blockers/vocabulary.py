@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from blockers import teach
 from blockers.ingest import InputError
 
 DEFAULT = Path(__file__).resolve().parent.parent / "config" / "vocabulary.json"
@@ -79,6 +80,7 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+        self.taught = teach.taught(data, self.states)
 
     def step_words(self, step):
         """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
@@ -122,6 +124,8 @@ class Vocabulary:
     def classify(self, state):
         """A flow state, a condition (missing_owner, waiting_external, waiting_internal, waiting_unknown, rework,
         late_flag) or "unmapped"."""
+        if said_so := self.taught.get(teach.key(state)):  # the person's word wins over every list
+            return said_so
         if self._missing_owner(state):
             return "missing_owner"
         external = self.conditions["waiting_external"]

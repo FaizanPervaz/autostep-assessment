@@ -3,7 +3,7 @@
 import re
 
 from common.text import cell, one_line
-from blockers import economics, questions, rank
+from blockers import economics, questions, rank, teach
 from blockers.actions import count, duration
 from blockers.economics import amount
 
@@ -102,6 +102,37 @@ def _flags(findings: list, data: dict, traces: list) -> list:
     return said
 
 
+def _taught(data: dict, traces: list) -> list:
+    """The words the person gave for this run: what they mean and in which records they stand."""
+    found = []
+    states = [str(e.get("state")) for r in data.get("record_samples") or [] for e in r.get("source_events") or []]
+    for text, name in (data.get("words") or {}).items():
+        if name == teach.BLANK:
+            continue
+        cls = teach.class_of(name, [name]) or name
+        records = [r["record"] for r in data.get("record_samples") or []
+                   if any(teach.key(e.get("state")) == teach.key(text) for e in r.get("source_events") or [])]
+        shown = next((s for s in states if teach.key(s) == teach.key(text)), text)
+        found.append({"state": shown, "meaning": teach.plain(cls), "records": records})
+    return found
+
+
+def _your_words(taught: list) -> str:
+    said = ", ".join(f'"{t["state"]}" = {t["meaning"]}' for t in taught[:4])
+    return f"Your words in this run: {said}" + (f" and {len(taught) - 4} more (all in the JSON)." if len(taught) > 4 else ".")
+
+
+def _blamed(result: dict) -> str | None:
+    """A word the person gave stands in a record whose order of work does not fit: the word is checked first."""
+    bad = _doubtful(result) | {w.split(" left out: ")[0] for w in result["warnings"]
+                               if " left out: " in w and "times" in w}
+    for word in result.get("taught") or []:
+        if records := sorted(bad & set(word["records"])):
+            return (f'With "{word["state"]}" = {word["meaning"]} the order of work does not fit in '
+                    f'{records[0]}; check that word first.')
+    return None
+
+
 def analyse(data: dict, traced: dict, money=None) -> dict:
     """The whole result for one input and what was traced in it. ``money``: the figures, when changed."""
     money = money or economics.read(data)
@@ -136,6 +167,8 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "questions": questions.ask(findings, money, any(t.get("billable_observed") for t in traces)),
         "not_findings": _not_findings(traced),
         "warnings": warnings,
+        "taught": _taught(data, traces),
+        "words_to_teach": teach.unread(data, traced),
     }
     _keep_required_time(result)
     _count_the_decision(result)
@@ -495,6 +528,14 @@ def _answer(finding: dict) -> list:
     """Under a question that a person can answer: the option that answers it. After "no": that it was answered."""
     if finding["cause"]["type"] != "internal_wait":
         return []
+    if confirm := finding.get("confirm"):
+        if confirm["refused"]:
+            return []
+        name = confirm["record"]
+        if not teach.pasteable(name):  # a record's name is somebody else's text: never part of a command
+            return ["If it was, add the record under \"answers\": {\"work_done\": ...} in the input, with \"yes\".", ""]
+        name = f'"work_done.{name}=yes"' if " " in name else f"work_done.{name}=yes"
+        return [f"If it was, run again with `--answer {name}` (`=no` if not).", ""]
     if finding.get("answered") == "no":
         who = finding["action"]["approval_from"]
         who = who if who.startswith("whoever") else f"the {who}"
@@ -571,10 +612,11 @@ def _words_to_add(unread: list) -> str:
     named = ", ".join(f'"{state}"' for state in unread[:5])
     more = f" and {len(unread) - 5} more (all in the JSON)" if len(unread) > 5 else ""
     states = f"{len(unread)} state{'s' if len(unread) != 1 else ''}"
-    return f"Not everything could be read: {states}. Add these words to the word list, then run again: {named}{more}."
+    return (f"Not everything could be read: {states}: {named}{more}. Say what they mean with the line below, "
+            "then run again.")
 
 
-def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
+def page(result: dict, changed: list | None = None, details: str = "t1_details.md", ready: list | None = None) -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     result = one_line(result)
     cur, findings = result["currency"], result["findings"]
@@ -588,16 +630,27 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
         if warning.startswith(("answered with this run", "the answer for")):
             out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
+    for finding in findings:  # what a delete stands on, and what it leaves out
+        for told in finding.get("confirmed") or []:
+            out += [f"Confirmed by you: all work on {told['record']} was finished at {told['at']}.", ""]
+        if left := finding.get("not_confirmed"):
+            out += [f"Not confirmed as finished, so not counted: {_few(left, result)}.", ""]
     skipped = [w for w in result["warnings"] if " left out: " in w]
     out += [line for w in skipped[:3] for line in (f"**{w}**", "")]
     if len(skipped) > 3:
         more = len(skipped) - 3
         out += [f"**{more:,} more record{'s are' if more != 1 else ' is'} left out, named in the JSON.**", ""]
     none_judged = bool(result["traces"]) and len(skipped) >= len(result["traces"])
-    if _doubtful(result):
+    blamed = _blamed(result)
+    if result.get("taught"):
+        out += [_your_words(result["taught"]), ""]
+    if blamed:
+        out += [f"**{blamed}**", ""]
+    elif _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
+    lines = list(ready or [])
     if blind:
-        out += ["## The one decision", "", f"**{words}**", ""]
+        out += ["## The one decision", "", f"**{words}**", "", *lines]
     elif none_judged and not findings:  # nothing was looked at, so nothing is said to be free or unexplained
         out[2:2] = [f"**No record could be judged:** not one of {len(result['traces']):,} has times that can be read and "
                     f"agree. Settle the times, then run again.", ""]
@@ -658,7 +711,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
     if unread and not blind:
-        out[2:2] = [f"**{words}**", ""]
+        out[2:2] = [f"**{words}**", "", *lines]
     if result["questions"] and not _doubtful(result) and not blind:
         asked = result["questions"] if any(q["id"] != "q-decision" for q in result["questions"]) else []
         out += ["## Ask before acting", ""] if asked else []

@@ -232,6 +232,12 @@
     "vocabulary": {
       "type": "object"
     },
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "record_samples": {
       "type": "array",
       "items": {
@@ -313,6 +319,16 @@
       "type": "object",
       "properties": {
         "wait_required": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "work_done": {
           "type": "object",
           "additionalProperties": {
             "type": "string",
