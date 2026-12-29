@@ -880,3 +880,33 @@ class ConditionalHourTest(unittest.TestCase):
 
     def test_the_rule_does_not_cover_what_was_ready_before_the_hour(self):
         self.assertTrue(analyse(self.office("16:00"))["causes"])
+
+
+class LastThreeTest(unittest.TestCase):
+    def test_a_note_about_prices_never_makes_a_wait_required(self):
+        data = business(record("a", ("09:00", "Ready"), ("09:50", "Routed"), ("10:00", "Approved")),
+                        roles={"manager": {"expected": "Approve rule changes and set the hours"}},
+                        interview_notes=[{"id": "n2", "speaker": "Manager", "note": "Price and cost are approved assumptions."}])
+        result = analyse(data)
+        self.assertEqual(result["required_time"], [])
+        self.assertNotIn("n2", [x["source"] for c in result["causes"] for x in c["in_the_way"]])
+
+    def test_no_against_a_set_hour_is_answered_not_dropped(self):
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are routed at 16:00"
+        data["answers"] = {"wait_required": {"route": "no"}}
+        said = " ".join(analyse(data)["warnings"])
+        self.assertIn("review_policy_v2", said)
+        self.assertIn("answered with this run", said)
+
+    def test_a_met_minimum_is_not_quoted_for_the_rest(self):
+        data = business(record("a", ("08:00", "Ready"), ("13:10", "Routed"), ("13:30", "Approved")),
+                        policy={"routing": "Items are routed after at least two hours"})
+        texts = [x["text"] for x in causes(analyse(data))[("internal_wait", "route")]["in_the_way"]]
+        self.assertFalse([t for t in texts if "at least two hours" in t])
+
+    def test_a_note_that_names_no_step_of_someone_else_is_not_called_the_reason(self):
+        data = sample()
+        data["interview_notes"].append({"id": "n9", "speaker": "Reviewer", "note": "I hold tubes until the tray is full."})
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual([x.get("by") for x in route["in_the_way"] if x["source"] == "n9"], ["unnamed"])
