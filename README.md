@@ -92,7 +92,7 @@ gives one sentence and exit code 2.
 ## How often it asks, and the unseen tests
 
 Cases end as **pass**, **cautious** (it asked where removing was right), **fail** or **not shown**. Removing where
-asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 44 pass, 2 cautious, 0 fail,
+asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 45 pass, 2 cautious, 0 fail,
 2 claims not shown.
 Of 300 made-up businesses: 204 pass, 96 cautious, 0 fail; told the answer, 96 of 96 cautious ones reach the right
 advice. Of 18 short cases written
