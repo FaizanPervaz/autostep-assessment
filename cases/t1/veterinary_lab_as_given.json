@@ -40,6 +40,7 @@
   "required_time[0].required_minutes": 240
  },
  "absent": [
+  "text:material from outside",
   "text:read the culture as soon"
  ],
  "worked_out": "min(7 paid, 30, 18) = 7; 7 x 96 = 672; 7 x (96 - 38) = 406; blocked 3 x 96 = 288; the 4 h incubation is required, not a finding",
@@ -52,5 +53,10 @@
     "contains": "single tubes"
    }
   }
- }
+ },
+ "present": [
+  "text:4 h 0 min before reading the culture (lab_sop_v7)",
+  "text:takes single tubes",
+  "text:5 h 28 min"
+ ]
 }

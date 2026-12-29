@@ -1,0 +1,23 @@
+{
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "edits": [],
+ "exit": 0,
+ "expect": {},
+ "absent": [
+  "text:send the signed report: \"I hold tubes"
+ ],
+ "name": "veterinary lab as sealed",
+ "input": "cases/inputs/veterinary_lab_as_sealed.json",
+ "args": [
+  "--vocabulary",
+  "cases/inputs/veterinary_lab_words.json"
+ ],
+ "present": [
+  "text:4 h 0 min before reading the culture (lab_sop_v7)"
+ ],
+ "worked_out": "the tray note never gives the reason for the report wait"
+}

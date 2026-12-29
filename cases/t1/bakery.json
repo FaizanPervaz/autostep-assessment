@@ -19,10 +19,15 @@
   "required_time[0].required_minutes": 180
  },
  "absent": [
-  "text:stop holding work back",
+  "text:57 min before",
   "text:anyone may ice",
   "text:anyone may start icing",
-  "text:57 min before"
+  "text:material from outside",
+  "text:stop holding work back"
  ],
- "worked_out": "3 h cooling is required and met; only the outside wait (CAKE-3) exists: nothing of ours is blocked"
+ "worked_out": "3 h cooling is required and met; only the outside wait (CAKE-3) exists: nothing of ours is blocked",
+ "present": [
+  "text:Nothing inside the team is blocked",
+  "text:3 h 0 min before icing"
+ ]
 }

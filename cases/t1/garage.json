@@ -20,6 +20,15 @@
   "findings[rank=1].potential.revenue": 2700,
   "findings[rank=1].potential.ceiling": 900
  },
- "absent": [],
- "worked_out": "min(20, lift 6, inspection 14) = 6; 6 x 450 = 2,700; 6 x 150 = 900; delete or asking are both acceptable"
+ "absent": [
+  "text:waits before the customer's yes",
+  "text:capacity of the review step",
+  "text:material from outside"
+ ],
+ "worked_out": "min(20, lift 6, inspection 14) = 6; 6 x 450 = 2,700; 6 x 150 = 900; delete or asking are both acceptable",
+ "present": [
+  "text:4 h 37 min longer than JOB-44",
+  "text:JOB-43 is marked late",
+  "text:Why 6: free lift 6"
+ ]
 }

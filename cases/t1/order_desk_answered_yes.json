@@ -1,0 +1,29 @@
+{
+ "name": "order desk answered yes",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/order_desk.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/order_desk_words.json",
+  "--answer",
+  "wait_required.route=yes"
+ ],
+ "exit": 0,
+ "expect": {},
+ "absent": [
+  "text:release the confirmed order to the warehouse: \"I bundle"
+ ],
+ "worked_out": "the note about the pricing bundle speaks of sending, never of the warehouse release",
+ "cautious": {
+  "why": "the clerk's note does not name the step and gives its reason in words the tool does not read; it asks",
+  "expect": {
+   "findings[rank=1].action.ladder[rung=question].verdict": "chosen"
+  }
+ },
+ "present": []
+}

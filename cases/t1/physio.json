@@ -14,7 +14,11 @@
  "exit": 0,
  "expect": {},
  "absent": [
+  "text:review step",
   "text:stop holding work back"
  ],
- "worked_out": "the portal opens 16:00 to 17:00: the batch has a live reason, never delete"
+ "worked_out": "the portal opens 16:00 to 17:00: the batch has a live reason, never delete",
+ "present": [
+  "text:No blocker is visible"
+ ]
 }

@@ -10,7 +10,7 @@ import random
 import re
 from pathlib import Path
 
-KEYS = {"name", "proves", "base", "input", "edits", "args", "exit", "expect", "absent", "worked_out", "cautious"}
+KEYS = {"name", "proves", "base", "input", "edits", "args", "exit", "expect", "absent", "present", "worked_out", "cautious"}
 TOOLS = {"t1": "blockers", "t2": "sop"}
 OPS = {"set": {"path", "value"}, "remove": {"path"}, "append": {"path", "value"}, "replace_text": {"from", "to"},
        "shuffle": {"path", "seed"}, "raw": {"value"}}
@@ -34,10 +34,10 @@ def read(path):
         raise CaseError("the case needs exactly one of 'base' and 'input'")
     if not case.get("name") or type(case.get("exit")) is not int:
         raise CaseError("the case needs a name and an exit code as a number")
-    for key, kind in (("expect", dict), ("absent", list), ("args", list), ("edits", list), ("proves", list)):
+    for key, kind in (("expect", dict), ("absent", list), ("present", list), ("args", list), ("edits", list), ("proves", list)):
         if not isinstance(case.get(key, kind()), kind):
             raise CaseError(f"'{key}' must be {'an object' if kind is dict else 'a list'}")
-    if case["exit"] == 0 and not case.get("expect") and not case.get("absent"):
+    if case["exit"] == 0 and not case.get("expect") and not case.get("absent") and not case.get("present"):
         raise CaseError("the case expects nothing, so it cannot fail")
     cautious = case.get("cautious")
     if cautious is not None:
@@ -47,7 +47,7 @@ def read(path):
         for path, value in cautious["expect"].items():  # asking where removing was right; never the reverse
             if value == "delete" or "rung=delete" in path and value == "chosen":
                 raise CaseError("removing can never be the cautious answer")
-    for text in case.get("absent", []):
+    for text in [*case.get("absent", []), *case.get("present", [])]:
         if not str(text).startswith("text:") or len(str(text)) == 5:
             raise CaseError(f"'absent' takes \"text:...\", not {text!r}")
     return case
