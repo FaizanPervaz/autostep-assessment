@@ -1,5 +1,8 @@
 # From recorded work to a procedure
 
+From each recording its action trace and, for three demonstrations, key frames (screenshots taken at the
+actions) are read; the `.mp4` video files are not.
+
     python -m sop fixtures/t2/activity_trace.json --out out        # action trace
     python -m sop fixtures/t2/wonderbread --out out                # five cut-down demonstrations
     python -m sop PATH/debug_demos.zip --out out                   # all 24 (download it from Zenodo first)

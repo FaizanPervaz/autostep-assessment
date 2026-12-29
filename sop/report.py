@@ -1,5 +1,12 @@
 """The result in plain English."""
 
+import re
+
+
+def _order(name: str) -> list:
+    """Run names in the order a person counts them: CL-9 before CL-10."""
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
+
 
 def _s(value) -> str:
     return f"{value:.1f}".removesuffix(".0")
@@ -36,7 +43,7 @@ def _workflow(flow: dict) -> list[str]:
 def _runs(flow: dict, instances: dict, cap) -> list[str]:
     lines = ["## The runs", "", "| Run | Status | Confidence | Active (s) | Elapsed (s) | Did not do |",
              "|---|---|---|---|---|---|"]
-    for match in flow["matches"]:
+    for match in sorted(flow["matches"], key=lambda m: _order(m["instance"])):
         run = instances[match["instance"]]
         mark = " estimated" if run["active_basis"] == "estimated" else ""
         lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {_s(run['active_s'])}{mark} "
@@ -47,7 +54,8 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
     lines += ["", f"Counted as one workflow: the telling steps are shared and the runs end in the same place "
                   f"(similarity {min(scores)} to {max(scores)}, grouped from {flow['similar_at_least']}).", "",
               "## Left out, and why", ""]
-    close = [o for o in flow["left_out"] if o["relation"] != "unrelated" or o["status"] == "lookalike"]
+    close = sorted((o for o in flow["left_out"] if o["relation"] != "unrelated" or o["status"] == "lookalike"),
+                   key=lambda o: _order(o["instance"]))
     lines += [f"- {o['instance']}: {o['relation']} ({o['status']}, confidence {o['confidence']}), similarity "
               f"{o['score']}: {o['why']}." for o in close]
     if len(flow["left_out"]) > len(close):
@@ -59,7 +67,7 @@ def _sources(result: dict) -> list[str]:
     lines = ["## Where each run comes from", "",
              "For checking against the dataset. Nothing here was used to build or group anything.", "",
              "| Run | Trace file | Recording | Started |", "|---|---|---|---|"]
-    for run in result["instances"]:
+    for run in sorted(result["instances"], key=lambda r: _order(r["id"])):
         source = run["steps"][0]["source"]
         lines.append(f"| {run['id']} | {source} | {run.get('recording') or '-'} | {run.get('started') or '-'} |")
     return lines + [""]
@@ -70,7 +78,7 @@ def _time(result: dict) -> list[str]:
     lines = [f"## Active time per run ({result['active_basis']})", ""]
     if result["active_basis"] == "estimated":
         lines += [f"The source gives moments, not intervals: each action counts until the next, at most {cap} s.", ""]
-    for run in result["instances"]:
+    for run in sorted(result["instances"], key=lambda r: _order(r["id"])):
         stops = "".join(f"; interrupted by {', '.join(s['by'])}" for s in run["interruptions"])
         lines.append(f"- {run['id']}: {run['status']}, active {_s(run['active_s'])} s of {_s(run['elapsed_s'])} s{stops}")
     return lines + ["", f"Doubled events left out: {len(result['removed_duplicates'])}. "

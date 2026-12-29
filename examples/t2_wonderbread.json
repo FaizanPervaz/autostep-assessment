@@ -5544,7 +5544,7 @@
     }
   },
   "run": {
-    "duration_s": 2.04,
+    "duration_s": 2.157,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

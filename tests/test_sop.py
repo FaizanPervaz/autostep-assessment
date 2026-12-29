@@ -340,6 +340,9 @@ class ReadableProcedure(unittest.TestCase):
         self.assertIn("/a/<id>/b", self.flow["common"][0]["inputs"])
         self.assertNotIn("host.invalid", report.text(self.result))
 
+    def test_runs_are_listed_in_ascending_order(self):
+        self.assertEqual(["CL-9", "CL-10", "IN-2"], sorted(["CL-10", "IN-2", "CL-9"], key=report._order))
+
     def test_the_ending_and_purpose_come_from_the_screens(self):
         self.assertIn('the message "Saved for you" is shown', self.flow["done_when"])
         self.assertTrue(self.flow["purpose"].startswith("Derived, not stated in the source"))

@@ -32,18 +32,18 @@
 
 | Run | Status | Confidence | Active (s) | Elapsed (s) | Did not do |
 |---|---|---|---|---|---|
-| demo-21 | complete | high | 10.2 estimated | 12.8 | - |
-| demo-20 | complete | high | 9.8 estimated | 12.9 | - |
-| demo-06 | complete | high | 13.4 estimated | 15.9 | - |
-| demo-05 | complete | high | 11.5 estimated | 14.2 | - |
-| demo-04 | complete | high | 19.4 estimated | 22.6 | - |
-| demo-22 | complete | high | 16.8 estimated | 22.3 | - |
-| demo-14 | complete | high | 11.5 estimated | 18.5 | - |
-| demo-13 | complete | high | 11.8 estimated | 14.9 | - |
-| demo-03 | complete | high | 15.1 estimated | 18.1 | - |
-| demo-02 | complete | high | 17.8 estimated | 20.5 | - |
 | demo-01 | complete | high | 25.5 estimated | 28.5 | - |
+| demo-02 | complete | high | 17.8 estimated | 20.5 | - |
+| demo-03 | complete | high | 15.1 estimated | 18.1 | - |
+| demo-04 | complete | high | 19.4 estimated | 22.6 | - |
+| demo-05 | complete | high | 11.5 estimated | 14.2 | - |
+| demo-06 | complete | high | 13.4 estimated | 15.9 | - |
 | demo-12 | complete | high | 13.8 estimated | 16.8 | - |
+| demo-13 | complete | high | 11.8 estimated | 14.9 | - |
+| demo-14 | complete | high | 11.5 estimated | 18.5 | - |
+| demo-20 | complete | high | 9.8 estimated | 12.9 | - |
+| demo-21 | complete | high | 10.2 estimated | 12.8 | - |
+| demo-22 | complete | high | 16.8 estimated | 22.3 | - |
 
 Estimated: the source gives moments, so each action counts until the next, at most 30 s.
 
