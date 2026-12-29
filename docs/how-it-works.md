@@ -9,7 +9,7 @@ or newer, nothing to install, no network. `python run.py` runs both on the sampl
 |---|---|---|
 | Read | `blockers/ingest.py` | checks the input against `schemas/t1_input.schema.json`; applies `--set path=value` |
 | Trace | `blockers/vocabulary.py`, `blockers/trace.py` | turns each system's state text into a state, and each gap between two events into a wait, work or an outside wait |
-| Decide | `blockers/causes.py`, `economics.py`, `costs.py`, `rank.py`, `actions.py`, `questions.py` | why records wait, what that is worth, the smallest change, at most three questions |
+| Decide | `blockers/binding.py`, `causes.py`, `economics.py`, `costs.py`, `rank.py`, `actions.py`, `questions.py` | why records wait, what that is worth, the smallest change, at most three questions |
 | Write | `blockers/report.py`, `scenarios.py` | `t1.json` (`schemas/t1_output.schema.json`), the page `t1.md`, `scenarios.json` |
 
 A wait is blamed on the team only when the order of events shows it: the step was possible and did not start,
@@ -17,11 +17,31 @@ and either the policy asks for it at once or another record did it in less than 
 sets a time or a rhythm makes the wait required. Notes from people are quoted, never taken as proof of a rule.
 A figure that is not given stays unknown.
 
-A limit: the policy and the notes are read by short cues (`config/vocabulary.json`), not by meaning. Deleting a
-wait is advised only when the policy asks for the step at once, another record went through without the wait,
-every policy clause
-about the step that speaks of time is understood, so is every note of whoever does or owns the step, and none
-asks for the wait. In doubt it asks.
+A limit: the policy and the notes are read by short cues (`config/vocabulary.json`), not by meaning. Removing a
+wait is advised only when the policy asks for the step at once, another record went through without the wait, and
+nothing stands in the way: a clause or note about the step that asks for the wait or is not understood, a gap that
+may be work, or other work that kept the person for most of the wait. In doubt it asks.
+
+### Which step a clause or note speaks of
+
+One clause, one step (`blockers/binding.py`): the input says so (`"applies_to"` on a note, `policy_applies_to` by
+policy key); the key of the policy entry names the step; or the step's action word stands in the text. A clause
+about another step says nothing here. A clause about no step is never proof; if it holds something back or sets a
+time, the finding asks about it.
+
+### Answering a question
+
+    python -m blockers INPUT --out out --answer wait_required.route=no
+
+or `"answers": {"wait_required": {"route": "no"}}` in the input. `no` is the missing proof that nothing asks for
+the wait; it does not override a time set by a written rule, a gap that may be work, or a busy person. `yes` makes
+the wait required time, with no money. The result says the answer was given with this run.
+
+### What is not judged
+
+A state still to come, asked for or in question ("waiting to be approved", "approval requested") is not read as
+reached; a state the word list does not know is named. A record whose event times contradict the order of work is
+left out and named. When more records are left out than judged, every finding is `withheld` with the reason.
 
 ## The second tool, `sop`
 
@@ -82,7 +102,8 @@ Fields may be added. Renaming or changing the meaning of a field needs agreement
 - `active_minutes`: `null` unless the start of the work itself is recorded. `active_minutes_at_most` is the elapsed time of the work segments.
 - `open_ended`: the wait had not ended when the data stops, so its length is a minimum.
 
-Times are `HH:MM` without a date. An event earlier than the one before it is a warning; it is not silently moved to the next day.
+Times are `HH:MM`, or date and time (`2027-03-01T09:00`). Without a date an event is never silently moved to the next
+day; `times_may_cross_midnight` says that the list order is the truth.
 
 ### causes[]: one per cause type and step, not per record
 - `cause_type`: `internal_wait`, `external_wait`, `missing_owner`, `slow_step`, `rework`, `unknown`.
@@ -92,6 +113,7 @@ Times are `HH:MM` without a date. An event earlier than the one before it is a w
 - `step_do`, `step_label`: the step in words, to do and to name. `feeds`: the work step a change delivers into.
 - `rule_status`: what the policy and notes say about the rule behind the wait.
 - `avoidable_minutes`: compared with `benchmark`, a record in the same data that did the same step quickly. Empty without a benchmark.
+- `in_the_way`: the sentences that keep the advice a question. `answered`, `status`, `withheld`: see above.
 - `symptoms`: events that report the delay (such as an overdue flag) and do not explain it.
 - `confidence`: `level` is about the cause. `scope` says how many records show it. Confidence in the money is a separate matter.
 

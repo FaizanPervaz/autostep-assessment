@@ -994,3 +994,14 @@ class WithheldTest(unittest.TestCase):
         route = causes(analyse(data))[("internal_wait", "route")]
         self.assertEqual(route["status"], "withheld")
         self.assertIn("contradict", route["withheld"])
+
+
+class UnknownAnswerKeyTest(unittest.TestCase):
+    def test_a_key_under_answers_that_means_nothing_is_refused(self):
+        import tempfile
+        data = sample() | {"answers": {"wait_required.route": "yes"}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "in.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(InputError):
+                load(path)
