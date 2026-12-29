@@ -524,6 +524,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     unread = [w for w in result["warnings"] if w.startswith("The state '") or "could not be read" in w]
     if unread:
         out += [f"**Part of the records could not be read.** {unread[0]} Add the word to the word list and run again.", ""]
+    for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
+        if warning.startswith(("answered with this run", "the answer for")):
+            out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
     if not findings and _doubtful(result):
