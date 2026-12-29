@@ -569,6 +569,13 @@
               "null"
             ],
             "description": "the record that did the same step quickly"
+          },
+          "quoted_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the note tied to this wait, quoted on the page"
           }
         }
       }
