@@ -36,6 +36,16 @@ def _merge(base, extra):
     return merged
 
 
+def _later_forms(table, roles):
+    """(pattern, state) for the few forms read only as a whole state text. They say what a state is and are not
+    "phrases", which also decide the step a policy clause or a note belongs to. A flow of one's own has none."""
+    if table["flow"] != json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]:
+        return []
+    role = "|".join(" ".join(role) for role in roles if role)
+    return [(re.compile(form.replace("{role}", f"({role})")), state)
+            for state, forms in table["later_forms"].items() for form in forms if role or "{role}" not in form]
+
+
 class Vocabulary:
     def __init__(self, data, path=None):
         try:
@@ -79,6 +89,7 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+        self.later = _later_forms(table, self.roles)
 
     def step_words(self, step):
         """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
@@ -136,6 +147,10 @@ class Vocabulary:
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
+        said = " ".join(words(state))
+        for pattern, meant in self.later:
+            if pattern.fullmatch(said):
+                return meant
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
                    for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]
         return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state

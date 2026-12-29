@@ -45,6 +45,7 @@ class Money:
     warnings: list = field(default_factory=list)
     unusable: list = field(default_factory=list)  # limits that were given and cannot be read: no estimate without them
     not_given: list = field(default_factory=list)  # (step, key): a capacity the change needs and the input lacks
+    unmatched: list = field(default_factory=list)  # capacity names given that no fed step is called by
     unread: list = field(default_factory=list)  # keys that look like a limit and are not read
     either: dict = field(default_factory=dict)  # "price" or "unit_cost" -> the keys that could each be it
 
@@ -110,7 +111,9 @@ class Money:
                           "economics.demand"))
         if not self.capacities and not self.unusable:
             found.append(("the spare capacity of the next steps", "economics.unused_next_step_slots"))
-        found += [(f"the capacity of the {step} step", key) for step, key in self.not_given]
+        spare = ", ".join(f"economics.unused_{name.replace(' ', '_')}_slots" for name in self.unmatched)
+        note = f" ({spare} is given but is not taken for it)" if spare else ""
+        found += [(f"the capacity of the {step} step{note}", key) for step, key in self.not_given]
         if self.price is None:
             which = self.either.get("price")
             found.append(("the price realised for one more unit" + (f" ({' or '.join(which)})" if which else ""),
@@ -140,6 +143,11 @@ def _number(value, key: str, warnings: list):
 
 def need(money: Money, causes: list) -> None:
     """A change feeds a work step. Without a capacity that is that step's, nothing says how much it can take."""
+    used = {name for name in money.capacities for cause in causes
+            if (fed := cause.get("feeds")) and {word[:4] for word in name.split()} & set(fed["stems"])}
+    money.unmatched = sorted(name for name in money.capacities
+                             if name not in used and f"capacity {name}" in money.sources
+                             and money.sources[f"capacity {name}"].endswith("_slots"))
     for cause in causes:
         fed = cause.get("feeds")
         # An unknown cause has no amount anyway, and its step is only the word list's guess: nothing is asked for it.

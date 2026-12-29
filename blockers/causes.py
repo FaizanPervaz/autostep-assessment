@@ -929,12 +929,43 @@ def _answered(data, vocabulary, causes, required, warnings):
     return kept
 
 
+def _later_forms_break_the_order(data, vocabulary, midnight):
+    """Whether reading the whole-state forms puts a record out of the order of work that was in order without them:
+    a shop that invoices first. They are then unread for the whole run, so no record is lost to them."""
+    def out_of_order(events):
+        def rank(event):
+            return vocabulary.states.index(event[0]) if event[0] in vocabulary.states else -1
+        ordered = events if midnight else sorted((e for e in events if e[1] is not None), key=lambda e: (e[1], rank(e)))
+        owner = next((e["state"] for e in vocabulary.flow if e.get("hands_over")), None)
+        sign_off = {e["state"] for e in vocabulary.flow if e.get("completes")}
+        ranks, done = [], False
+        for event in ordered:
+            done = done or event[0] in sign_off
+            if rank(event) >= 0 and not (event[0] == owner and not done):
+                ranks.append(rank(event))
+        return ranks != sorted(ranks) and not any(e[0] == "rework" for e in ordered)
+
+    def read(record, forms):
+        kept, vocabulary.later = vocabulary.later, forms
+        events = [(vocabulary.classify(e["state"]), tracing.minutes_of(e.get("time"))) for e in record["source_events"]]
+        vocabulary.later = kept
+        return events
+
+    for record in data["record_samples"]:
+        with_them, without = read(record, vocabulary.later), read(record, [])
+        if with_them != without and out_of_order(with_them) and not out_of_order(without):
+            return True
+    return False
+
+
 def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
     warnings, unmapped, records = [], [], _Records()
     midnight = data.get("times_may_cross_midnight")
     tracing.UNREADABLE.clear()
+    if vocabulary.later and _later_forms_break_the_order(data, vocabulary, midnight):
+        vocabulary.later = []
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
     if not midnight and any("contradict" in w for w in warnings):
         # One record shows that the clock passes something it does not say. A record whose states cannot show it
