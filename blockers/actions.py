@@ -33,6 +33,13 @@ def _batch(cause: dict) -> str | None:
     return at if at and any("batch" in str(e.get("fact")).lower() for e in said) else None
 
 
+def count(units) -> str:
+    """A number of units as a person reads it."""
+    if units is None:
+        return "an unknown number of"
+    return f"{units:,.0f}" if float(units).is_integer() else f"{units:,.1f}"
+
+
 def duration(minutes) -> str:
     if minutes is None:
         return "an unknown time"
@@ -57,7 +64,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     software = _known(0, "assumed: no software is built")
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
-    if kind == "internal_wait" and str(cause.get("rule_status") or "").startswith("the policy requires"):
+    relation = cause.get("policy_relation") or cause.get("relation")
+    required = relation == "requires" or str(cause.get("rule_status") or "").startswith("the policy requires")
+    if kind == "internal_wait" and required:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
                                          f"{owner} whether the rule is still needed.")
@@ -68,8 +77,21 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over would still follow the rule's timing.",
             "automate": "Automating the hand-over would keep the wait.",
         }
-    elif kind == "internal_wait" and (cause.get("obsolete_rule_suspected") or _batch(cause)
-                                      and str(cause.get("rule_status") or "").startswith("no policy")):
+    elif kind == "internal_wait" and relation in ("silent", "contradicts") and not (
+            relation == "contradicts" and cause.get("benchmark")):
+        proof = (cause.get("benchmark") or {}).get("record")
+        shows = f" {proof} shows it can go at once." if proof else ""
+        chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
+        reasons = {
+            "question": "No policy in the input asks for the wait and none forbids it: whoever keeps it can say why.",
+            "delete": "If there is no reason, the wait goes.",
+            "simplify": "Only if part of the reason stands.",
+            "accelerate": "A faster hand-over keeps the wait.",
+            "automate": "Automating comes after the reason is known.",
+        }
+    elif kind == "internal_wait" and (relation == "contradicts" and cause.get("benchmark") or relation is None and (
+            cause.get("obsolete_rule_suspected")
+            or _batch(cause) and str(cause.get("rule_status") or "").startswith("no policy"))):
         hour = _batch(cause)
         stop = f"end the {hour} batch" if hour else "stop holding work back"
         chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
@@ -133,7 +155,8 @@ def verification(cause: dict, money, step: str) -> dict:
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",
-        "baseline": {"value": money.billed_now, "basis": "observed" if money.billed_now is not None else "unknown"},
+        "baseline": {"value": money.billed_now,
+                     "basis": "stated in the input" if money.billed_now is not None else "unknown"},
         "period": "two weeks, then one full billing month",
         "control": (f"record {benchmark['record']}, handled in {within} minutes" if benchmark.get("record")
                     else "the month before the change"),
