@@ -772,3 +772,27 @@ class NeverLostTest(unittest.TestCase):
         found = causes(analyse(data))[("internal_wait", "route")]
         self.assertFalse(found["obsolete_rule_suspected"])
         self.assertIn("immediately", found["in_the_way"][-1]["text"] + found["in_the_way"][0]["text"])
+
+
+class UntiedNoteTest(unittest.TestCase):
+    """A note that names neither the step nor the thing is not harmless for that (arch H1)."""
+
+    def shop(self, note):
+        return business(record("a", ("09:00", "Ready"), ("16:00", "Routed"), ("16:20", "Approved")),
+                        record("b", ("09:00", "Ready"), ("09:02", "Routed"), ("09:20", "Approved")),
+                        roles={"runner": {"expected": "Bring finished work to the inspector"}, "inspector": {}},
+                        policy={"rules": "Route ready work as soon as ready"},
+                        interview_notes=[{"id": "h", "speaker": "Runner", "note": note}])
+
+    def test_a_note_that_waits_for_something_is_asked_about(self):
+        for note in ("I keep them until the courier comes.", "I keep them until Jo has the screen back.",
+                     "I hold them until the client signs.", "I keep them until the auditor has been.",
+                     "I collect them for the driver.", "I wait because of the noise."):
+            route = causes(analyse(self.shop(note)))[("internal_wait", "route")]
+            self.assertEqual((route["obsolete_rule_suspected"], [x["source"] for x in route["in_the_way"]]),
+                             (False, ["h"]), note)
+
+    def test_prices_and_goals_stay_out(self):
+        for note in ("Paid deliveries per month are the goal.",
+                     "The price is approved. Orders must be delivered before revenue is claimed."):
+            self.assertTrue(causes(analyse(self.shop(note)))[("internal_wait", "route")]["obsolete_rule_suspected"], note)

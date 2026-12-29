@@ -364,7 +364,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         return bool(named & others) and not named & ending
 
     def touches(sentence):
-        return bool(here & _stems(sentence)) or record.lower() in sentence.lower() \
+        return bool(here & _stems(sentence)) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
             or end["at"] is not None and end["at"] % 1440 in _times(sentence)
 
     found = []
@@ -383,6 +383,16 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
     for number, note in enumerate(data.get("interview_notes") or []):
         whole, speaker = note["note"], str(note.get("speaker") or "").lower()
         if not (touches(whole) or any(said_by(role, speaker) for role in near)):
+            # Not tied is not harmless: "I keep them until the courier comes" names neither step nor thing. A note
+            # that holds something back, or says when, is asked about; talk of prices and goals stays out.
+            holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
+            timed = not set(words(whole)) & vocabulary.money_words \
+                and any(vocabulary.has(whole, p, False) for p in vocabulary.order_words)
+            if (holds or timed) and not of_another_step(whole) \
+                    and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
+                                        True):
+                found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
+                              "kind": "not_understood", "by": "note"})
             continue
         own_name = set(words(speaker))
         waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
@@ -572,7 +582,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             without = f"{peer['record']} went without it" if quick else \
                 "a note doubts it" if any(note["stale"] for note in notes) else None
             if without:  # no money: the requirement is questioned, the first rung
-                asking[key] = f"The rule asks for it ({scheduled[0]['id']}); {without}: worth asking its owner."
+                asking[key] = f"The rule asks for it ({scheduled[0]['id']}); {without}: worth asking who set it."
             continue
         owner = None if working else _owner_asks(data, vocabulary, step, entry_words, end,
                                                  _waiting_here(data, vocabulary, step, target))
