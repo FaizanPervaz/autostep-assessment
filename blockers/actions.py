@@ -71,6 +71,15 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
+def outside_thing(cause: dict) -> str | None:
+    """What is waited for from outside, in the input's words: the rest of "waiting for ..."."""
+    for entry in cause.get("evidence") or []:
+        if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
+                             str(entry.get("fact"))):
+            return found[1]
+    return None
+
+
 def tied_note(cause: dict) -> dict | None:
     """The one note that may be quoted for this wait: what stands in the way, what doubts the rule, or what names
     the hour the wait ended or the step itself. A note that only shares a word with the business is not quoted."""
@@ -98,7 +107,11 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
                                          f"{owner} whether the rule is still needed.")
-        if both := _two_rules(cause, data):
+        if missed := cause.get("rule_missed"):
+            record = next(iter(cause.get("records") or []), "the record")
+            next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
+                         f"{duration(missed['late_minutes'])} later. Ask the {owner} why.")
+        elif both := _two_rules(cause, data):
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
@@ -162,8 +175,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "After the answer.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Ask whether {noun} is really needed before work can start, and give the "
-                                         f"outside party a date and one named person who follows it up.")
+        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date for {noun} and name one person "
+                                         f"who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
             "question": "The wait is outside the team: first find out whether the input is needed at all.",

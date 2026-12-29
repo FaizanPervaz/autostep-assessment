@@ -185,7 +185,7 @@ class Sample(unittest.TestCase):
     def test_the_decision_goes_where_something_is_to_be_gained(self):
         text = self.real(paid_order_backlog_available=0)
         first = text.split("## The one decision")[1].split("## Also")[0]
-        self.assertIn("material from outside", first)
+        self.assertIn("client footage", first)
         self.assertIn("$9,600", first)
         self.assertIn("review allows none", self.real(unused_review_slots=0))
 
@@ -426,7 +426,7 @@ class Sample(unittest.TestCase):
             {"records": ["R1"], "step": "check", "step_label": "waiting for the check", "source": "house_rules",
              "text": "Parts rest four hours", "minutes": 245}]}
         text = report.page(report.analyse(self.data, traced))
-        self.assertIn("Required, left as it is: 4 h 5 min before waiting for the check (house_rules).", text)
+        self.assertIn("Required, left as it is: 4 h 5 min before waiting for the check, set by house_rules.", text)
         self.assertNotIn("nothing here explains", text)
 
     def test_where_demand_is_none_more_orders_are_still_asked_about(self):

@@ -478,6 +478,8 @@
         "note",
         "comparison"
       ],
+      "rule_missed": null,
+      "set_hour": null,
       "compared_with": "CUT-05",
       "quoted_note": "i2",
       "conditional": false,
@@ -598,7 +600,7 @@
     {
       "id": "f-d105d8eb",
       "rank": 2,
-      "title": "Work waits on the material from outside",
+      "title": "Work waits on client footage",
       "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity.",
       "records": [
         "CUT-06"
@@ -610,7 +612,7 @@
       ],
       "cause": {
         "type": "external_wait",
-        "text": "Work waits on the material from outside: 1 of 4 traced records.",
+        "text": "Work waits on client footage: 1 of 4 traced records.",
         "confidence": {
           "level": "high",
           "reasons": [
@@ -672,6 +674,8 @@
       "proof": [
         "events"
       ],
+      "rule_missed": null,
+      "set_hour": null,
       "compared_with": null,
       "quoted_note": null,
       "conditional": false,
@@ -679,7 +683,7 @@
       "symptoms": [
         "s11"
       ],
-      "step_noun": "the material from outside",
+      "step_noun": "client footage",
       "contradiction": null,
       "wait_ended_at": null,
       "avoidable_minutes": null,
@@ -736,7 +740,7 @@
           }
         ],
         "chosen": "question",
-        "next_step": "Ask whether the material from outside is really needed before work can start, and give the outside party a date and one named person who follows it up.",
+        "next_step": "Nothing of ours to remove here: agree a date for client footage and name one person who follows it up.",
         "approval_from": "lead",
         "cost": {
           "one_off": {
@@ -766,7 +770,7 @@
         }
       },
       "verification": {
-        "metric": "records with the material from outside there by the agreed date",
+        "metric": "records with client footage there by the agreed date",
         "business_metric": "approved and billed units in the period",
         "baseline": {
           "value": 192,
@@ -775,7 +779,7 @@
         "period": "two weeks, then one full billing month",
         "control": "the month before the change",
         "usage_indicators": [
-          "records with the material from outside there by the agreed date",
+          "records with client footage there by the agreed date",
           "spare capacity slots that get used"
         ],
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",

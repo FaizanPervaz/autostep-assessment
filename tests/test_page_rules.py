@@ -41,6 +41,28 @@ class Page(unittest.TestCase):
         with self.assertRaises(overrides.OverrideError):
             overrides.apply(data, ["economics.paid_order_backlog=5"])
 
+    def test_the_outside_wait_is_named_by_its_own_event(self):
+        cause = {"evidence": [{"fact": "Waiting for customer design confirmation"}]}
+        self.assertEqual(actions.outside_thing(cause), "customer design confirmation")
+
+    def test_a_missed_hour_is_said_as_missed_not_as_asked_for(self):
+        cause = {"cause_type": "internal_wait", "step": "route", "records": ["CUT-04"], "policy_relation": "requires",
+                 "rule_missed": {"set_at": "10:00", "went_at": "16:00", "late_minutes": 360}}
+        said = actions.plan(cause, {"roles": {"lead": {}}}, "send it", "being sent")["next_step"]
+        self.assertEqual(said, "The policy sets 10:00; CUT-04 went at 16:00, 6 h 0 min later. Ask the lead why.")
+
+    def test_required_time_is_the_time_of_the_rule_and_the_rest_apart(self):
+        traced = {"traces": [{"record": "C-1"}], "causes": [], "required_time": [
+            {"records": ["C-1"], "step": "ice", "step_label": "icing", "source": "house_rules", "minutes": 185,
+             "required_minutes": 180, "text": "Cakes cool for at least 3 h before icing"}]}
+        text = report.page(report.analyse(BAKERY, traced))
+        self.assertIn("Required, left as it is: 3 h 0 min before icing (house_rules), 5 min more.", text)
+
+    def test_thousands_of_records_are_counted_and_the_worst_three_named(self):
+        result = {"traces": [{"record": f"R{n}", "segments": [{"kind": "waiting", "minutes": n}]} for n in range(2000)]}
+        self.assertEqual(report._few([f"R{n}" for n in range(2000)], result),
+                         "2,000 records, the longest waits R1999, R1998, R1997")
+
 
 if __name__ == "__main__":
     unittest.main()
