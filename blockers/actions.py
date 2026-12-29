@@ -122,7 +122,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         asker = cause.get("wait_required_by")
         blocker = next(iter(cause.get("in_the_way") or []), None)
         said = (f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
-                + ("asks for the wait" if blocker.get("kind") == "asks_wait" else "may ask for it: it is not clear")
+                + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")
+                   if blocker.get("kind") == "asks_wait" else "may ask for it: it is not clear")
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")

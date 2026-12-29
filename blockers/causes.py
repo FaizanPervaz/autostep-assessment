@@ -240,8 +240,9 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             kinds = [(sentence, sort(sentence)) for sentence in _sentences(whole)]
             worst = next((x for x in kinds if x[1] == "asks_wait"), None) or next((x for x in kinds if x[1]), None)
             if worst:
-                found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": worst[0],
-                              "kind": worst[1]})
+                # Quoted whole: the next sentence may be the one that takes the reason back.
+                found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
+                              "kind": worst[1], "by": "note"})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":
