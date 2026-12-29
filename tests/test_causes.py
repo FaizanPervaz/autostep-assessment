@@ -434,3 +434,24 @@ class SharedDepartureTest(unittest.TestCase):
 
     def test_one_that_left_at_its_own_time_shows_it_can_go_sooner(self):
         self.assertIn(("internal_wait", "collect"), causes(analyse(self.shop("16:55"))))
+
+
+class ProofFieldsTest(unittest.TestCase):
+    def test_the_cause_carries_the_words_that_prove_or_hold_back(self):
+        route = causes(analyse(sample()))[("internal_wait", "route")]
+        self.assertIn("as soon as ready", route["policy_clause"])
+        self.assertEqual(route["proof_sentence"], {"note": "i2", "text": "I batch ready edits at 4 PM because it used to be required."})
+        self.assertIsNone(route["wait_required_by"])
+
+    def test_a_person_who_asks_for_the_wait_is_named(self):
+        data = sample()
+        data["interview_notes"].append({"id": "i9", "speaker": "Lead", "note": "Edits must wait for the routing run."})
+        self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["wait_required_by"], "i9")
+
+    def test_required_time_is_its_own_list(self):
+        data = business(record("a", ("08:00", "Ready"), ("12:05", "Routed"), ("12:20", "Approved")),
+                        record("b", ("08:00", "Ready"), ("12:05", "Routed"), ("12:30", "Approved")),
+                        policy={"source": "rules", "routing": "Ready items are routed after at least 4 hours"})
+        entry = analyse(data)["required_time"][0]
+        self.assertEqual((entry["records"], entry["source"], entry["minutes"]), (["a", "b"], "rules", 245))
+        self.assertIn("at least 4 hours", entry["text"])

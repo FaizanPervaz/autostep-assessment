@@ -127,6 +127,27 @@ class _Record:
         return next((e for e in self.events if e["kind"] == state and e["at"] is not None), None)
 
 
+def _sentences(text):
+    return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
+
+
+def _clause(vocabulary, entries):
+    """The words of the policy that ask for the step at once."""
+    return next((clause.strip() for entry in entries for clause in re.split(r";|\.\s", entry["fact"])
+                 if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once)), None)
+
+
+def _requirer(data, vocabulary, step, state):
+    """A note or a role's expectation about this step that asks for a wait, by its id."""
+    sought = _stems(f"{step} {state}")
+    told = [(note.get("id") or f"interview_notes[{i}]", note["note"])
+            for i, note in enumerate(data.get("interview_notes") or [])]
+    told += [(f"roles.{role}", about.get("expected") or "") for role, about in (data.get("roles") or {}).items()]
+    return next((source for source, text in told for sentence in _sentences(text)
+                 if sought & _stems(text)
+                 and any(vocabulary.has(sentence, p, False) for p in vocabulary.requirement)), None)
+
+
 def _leaves_with(record, records, end):
     """Whether a finished record took the same step at the same time of day: a departure they share."""
     return any(other is not record and other.trace["outcome"] == "completed"
@@ -206,7 +227,7 @@ def _condition_causes(found, controls, record, data, vocabulary):
         entry["policies"] += _policies(data, vocabulary, step, [said[0]["state"]], False) if controllable else []
 
 
-def _wait_causes(found, normal, record, records, data, vocabulary):
+def _wait_causes(found, normal, required, record, records, data, vocabulary):
     """Waits before a step whose prerequisites were met, and steps that took far longer than elsewhere."""
     states, events = vocabulary.states, record.events
     for segment in record.trace["segments"]:
@@ -236,6 +257,7 @@ def _wait_causes(found, normal, record, records, data, vocabulary):
         if demanded and minutes <= demanded[0] + vocabulary.long_wait:
             normal.setdefault((step, f"required by {demanded[1]['id']}: at least {demanded[0]} minutes; left as it is"),
                               []).append((record.name, end, minutes))
+            required.setdefault((step, demanded[1]["id"], demanded[1]["fact"]), []).append((record.name, minutes))
             continue
         if demanded:  # only what runs past the minimum could be removed, and the minimum itself stays
             scheduled, asked, own = [demanded[1]], [], minutes - demanded[0]
@@ -245,6 +267,7 @@ def _wait_causes(found, normal, record, records, data, vocabulary):
         if scheduled and not asked and not demanded and not working and not quick and not doubted:
             normal.setdefault((step, f"required by {scheduled[0]['id']}: it sets when this happens; left as it is"),
                               []).append((record.name, end, minutes))
+            required.setdefault((step, scheduled[0]["id"], scheduled[0]["fact"]), []).append((record.name, minutes))
             continue
         if not asked and not scheduled and not working and _leaves_with(record, records, end):
             normal.setdefault((step, "every record waits here and they go on together; if that is a fixed time, "
@@ -267,6 +290,8 @@ def _wait_causes(found, normal, record, records, data, vocabulary):
         finding["policies"] += asked + scheduled + _policies(data, vocabulary, step, entry_words, True)
         finding["scheduled"] = finding.get("scheduled", False) or bool(scheduled)
         finding["asked"] = finding.get("asked", False) or bool(asked) and not working
+        finding["policy_clause"] = finding.get("policy_clause") or (None if working else _clause(vocabulary, asked))
+        finding["wait_required_by"] = finding.get("wait_required_by") or _requirer(data, vocabulary, step, end["state"])
         if not working and finding["wait_ended_at"] is None:
             finding["wait_ended_at"] = end.get("time")
         if peer and own > peer["took"] * 2:
@@ -302,14 +327,19 @@ def _unique(items):
     return kept
 
 
-def _finish(entry, total, has_policy):
+def _finish(entry, total, has_policy, vocabulary):
     notes, policies = _unique(entry.pop("notes")), _unique(entry.pop("policies"))
     events = [e for e in _unique(entry["evidence"]) if e["id"] not in entry["symptoms"]]
     entry["symptoms"] = list(dict.fromkeys(entry["symptoms"]))
     entry["doubts"] = [note["id"] for note in notes if note["stale"]]
+    entry["proof_sentence"] = next(({"note": note["id"], "text": sentence} for note in notes if note["stale"]
+                                    for sentence in _sentences(note["fact"])
+                                    if any(vocabulary.has(sentence, p, False) for p in vocabulary.stale)), None)
     for note in notes:
         del note["stale"]
     scheduled, asked = entry.pop("scheduled", False), entry.pop("asked", False)
+    entry.setdefault("policy_clause", None)
+    entry.setdefault("wait_required_by", None)
     entry["policy_relation"] = "requires" if scheduled else "contradicts" if asked else "silent"
     if entry["cause_type"] in ("internal_wait", "slow_step"):
         doubting = [note["id"] for note in notes if note["id"] in entry.pop("doubts", ())]
@@ -317,7 +347,7 @@ def _finish(entry, total, has_policy):
             entry["contradiction"] = (f"the policy asks for this wait, while {', '.join(doubting)} says the rule "
                                       "may no longer be needed")
         # The policy and the events decide; a note is testimony, quoted and not judged.
-        entry["obsolete_rule_suspected"] = entry["policy_relation"] == "contradicts"
+        entry["obsolete_rule_suspected"] = entry["policy_relation"] == "contradicts" and not entry["wait_required_by"]
         entry["rule_status"] = "the policy requires it" if scheduled \
             else "no policy found that requires it" if has_policy else "unknown"
         level = 2 if asked and notes and entry["benchmark"] else 1 if asked or policies or notes or entry["benchmark"] else 0
@@ -404,10 +434,10 @@ def analyse(data, vocabulary_path=None):
         unmapped += [{"record": entry["record"], "event": e["id"], "state": e["state"]}
                      for e in events if e["kind"] in ("unmapped", "waiting_unknown")]
         records.append(_Record(entry, events, result))
-    found, controls, observations, normal = {}, [], [], {}
+    found, controls, observations, normal, required = {}, [], [], {}, {}
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)
-        _wait_causes(found, normal, record, records, data, vocabulary)
+        _wait_causes(found, normal, required, record, records, data, vocabulary)
         _open_waits(found, record, data, vocabulary)
     for finding in found.values():  # the quick record that shows the step can be done at once
         benchmark = finding["benchmark"]
@@ -422,7 +452,8 @@ def analyse(data, vocabulary_path=None):
         if any(step == finding["step"] for finding in found.values()):
             continue
         longest = max(minutes for _, _, minutes in waits)
-        observations.append({"record": ", ".join(dict.fromkeys(name for name, _, _ in waits)),
+        observations.append({"kind": "required" if meaning.startswith("required by") else "normal",
+                             "record": ", ".join(dict.fromkeys(name for name, _, _ in waits)),
                              "what": f"up to {longest} minutes before {vocabulary.step_words(step)[1]}",
                              "meaning": meaning, "evidence": [event["id"] for _, event, _ in waits]})
     blocked = {name for finding in found.values() for name in finding["records"]}
@@ -447,7 +478,7 @@ def analyse(data, vocabulary_path=None):
     return {
         "schema_version": "traces/1",
         "traces": [record.trace for record in records],
-        "causes": [_finish(finding, len(records), has_policy)
+        "causes": [_finish(finding, len(records), has_policy, vocabulary)
                    | dict(zip(("step_do", "step_label"), vocabulary.step_words(finding["step"])))
                    | {"feeds": _feeds(data, vocabulary, finding["step"])}
                    for finding in found.values()],
@@ -456,4 +487,8 @@ def analyse(data, vocabulary_path=None):
         "unmapped_states": unmapped,
         "warnings": warnings,
         "context": _context(data, vocabulary),
+        "required_time": [{"records": list(dict.fromkeys(name for name, _ in waits)), "step": step,
+                           "step_label": vocabulary.step_words(step)[1], "source": source, "text": text,
+                           "minutes": max(minutes for _, minutes in waits)}
+                          for (step, source, text), waits in required.items()],
     }
