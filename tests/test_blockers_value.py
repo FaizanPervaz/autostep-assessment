@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from blockers import causes, economics, questions, report, scenarios
+from blockers import actions, causes, economics, questions, report, scenarios
 from common import schema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -219,12 +219,13 @@ class Sample(unittest.TestCase):
         self.assertIn("7 h 17 min", first["action"]["next_step"])
         self.assertNotIn("extra turn", first["action"]["next_step"])
 
-    def test_a_batch_no_policy_asks_for_is_deleted(self):
+    def test_a_batch_no_policy_speaks_of_is_asked_about_not_deleted(self):
         traced = json.loads(json.dumps(self.traced))
         cause = traced["causes"][0]
-        cause.update(obsolete_rule_suspected=False, rule_status="no policy found that requires it", wait_ended_at="16:00")
+        cause.update(obsolete_rule_suspected=False, rule_status="no policy found that requires it", wait_ended_at="16:00",
+                     policy_relation=None)
         first = report.analyse(self.data, traced)["findings"][0]
-        self.assertEqual(first["action"]["chosen"], "delete")
+        self.assertEqual(first["action"]["chosen"], "question")
 
     def test_more_capacity_is_asked_about_when_it_binds_and_nothing_else_is_asked(self):
         asked = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True,
@@ -264,7 +265,7 @@ class Sample(unittest.TestCase):
     def test_only_a_wait_a_good_record_avoided_is_deleted(self):
         traced = json.loads(json.dumps(self.traced))
         cause = traced["causes"][0]
-        for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "delete"),
+        for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "question"),
                                           ("silent", cause["benchmark"], "question"), ("requires", None, "question")):
             with self.subTest(relation=relation, benchmark=bool(benchmark)):
                 cause.update(policy_relation=relation, benchmark=benchmark)
@@ -391,7 +392,7 @@ class Sample(unittest.TestCase):
 
     def test_the_clause_that_allows_the_delete_and_the_whole_note_are_on_the_page(self):
         text = self.brief()[0]
-        self.assertIn('asks: "assignment should happen as soon as ready".', text)
+        self.assertIn('Policy (review_policy_v2): "assignment should happen as soon as ready".', text)
         self.assertIn("No evidence that policy still requires this.", text)
 
     def test_contradicting_times_carry_no_money(self):
@@ -399,6 +400,16 @@ class Sample(unittest.TestCase):
         traced["warnings"] = ["CUT-04: the event times contradict the order of the process"]
         text = report.page(report.analyse(self.data, traced))
         self.assertNotIn("$", text)
+
+    def test_delete_needs_the_policy_and_a_record_that_went_without_the_wait(self):
+        base = {"cause_type": "internal_wait", "step": "route", "records": ["R1"], "policy_relation": "contradicts",
+                "benchmark": {"record": "R2", "minutes": 2}}
+        chosen = lambda **change: actions.plan(base | change, self.data, "send it", "being sent")["chosen"]
+        self.assertEqual(chosen(), "delete")
+        self.assertEqual(chosen(benchmark=None), "question")
+        self.assertEqual(chosen(policy_relation="silent"), "question")
+        self.assertEqual(chosen(policy_relation="requires"), "question")
+        self.assertEqual(chosen(policy_relation=None, obsolete_rule_suspected=True), "question")
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

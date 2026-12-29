@@ -550,7 +550,7 @@
         }
       },
       "verification": {
-        "metric": "share of ready records that wait no longer than 2 minutes before being sent to its reviewer",
+        "metric": "share of ready records sent to its reviewer within 2 minutes",
         "business_metric": "approved and billed units in the period",
         "baseline": {
           "value": 192,
@@ -559,7 +559,7 @@
         "period": "two weeks, then one full billing month",
         "control": "record CUT-05, handled in 2 minutes",
         "usage_indicators": [
-          "share of ready records that wait no longer than 2 minutes before being sent to its reviewer",
+          "share of ready records sent to its reviewer within 2 minutes",
           "spare capacity slots that get used"
         ],
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",

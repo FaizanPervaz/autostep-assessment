@@ -89,9 +89,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
         }
-    elif kind == "internal_wait" and (relation == "contradicts" or relation is None and (
-            cause.get("obsolete_rule_suspected")
-            or _batch(cause) and str(cause.get("rule_status") or "").startswith("no policy"))):
+    elif kind == "internal_wait" and relation == "contradicts" and (cause.get("benchmark") or {}).get("record"):
+        # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
+        # "requires"), and a comparable record went through without it.
         hour = _batch(cause)
         stop = f"end the {hour} batch" if hour else "stop holding work back"
         chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
@@ -103,13 +103,15 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automating the hand-over would keep a rule that may not be needed.",
         }
     elif kind == "internal_wait":
-        chosen, next_step = "simplify", f"Name one person to {do} as soon as it is ready, with that as the only trigger."
+        said = ("the policy asks for it at once, yet no record is seen going without the wait"
+                if relation == "contradicts" else "nothing in the input shows that the wait may go")
+        chosen, next_step = "question", f"Ask the {owner} whether anything requires a wait before anyone may {do}: {said}."
         reasons = {
-            "question": f"Ask why ready records wait before {step}; the input does not say.",
-            "delete": f"{step.capitalize()} itself looks necessary: working records pass through it too.",
-            "simplify": "One trigger and one owner remove the waiting without new software.",
+            "question": f"Not enough to remove it: {said}.",
+            "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
+            "simplify": "After the answer.",
             "accelerate": "Faster work does not shorten time spent waiting to start.",
-            "automate": "Only if the one trigger is still missed.",
+            "automate": "After the answer.",
         }
     elif kind == "external_wait":
         chosen, next_step = "question", (f"Ask whether {noun} is really needed before work can start, and give the "
@@ -151,8 +153,8 @@ def verification(cause: dict, money, step: str) -> dict:
     within = benchmark.get("minutes")
     external = cause.get("cause_type") == "external_wait"
     metric = (f"records with {step} there by the agreed date" if external
-              else f"share of ready records that wait no longer than {within} minutes before {step}" if within is not None
-              else f"share of ready records that wait no longer than {OUR_THRESHOLD} minutes before {step}")
+              else f"share of ready records {step.replace('being ', '')} within "
+                   f"{OUR_THRESHOLD if within is None else within} minutes")
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",

@@ -302,7 +302,7 @@ def _asks_at_once(finding: dict) -> str | None:
             continue
         clause = next((c.strip(" .") for c in re.split(r";|\.\s", str(entry.get("fact"))) if _AT_ONCE.search(c)), None)
         if clause:
-            return f"The policy ({entry.get('id')}) asks: \"{clause}\"."
+            return f"Policy ({entry.get('id')}): \"{clause}\"."
     return None
 
 
