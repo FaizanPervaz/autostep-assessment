@@ -48,6 +48,33 @@ class Page(unittest.TestCase):
             self.assertNotIn("owner", said)
             self.assertIn("whoever set the rule", said)
 
+    def finding(self, **extra):
+        cause = {"cause_type": "internal_wait", "step": "route", "records": ["C-1", "C-2"], "policy_relation": "silent"}
+        return report.page(report.analyse(BAKERY, {"traces": [{"record": "C-1"}], "causes": [cause | extra]}))
+
+    def test_a_question_prints_the_option_that_answers_it_and_a_no_is_said(self):
+        self.assertIn("--answer wait_required.route=no", self.finding())
+        said = self.finding(answered="no")
+        self.assertIn("Answered for this run: the wait is not required.", said)
+        self.assertNotIn("--answer", said)
+
+    def test_an_answered_required_wait_is_not_given_a_length_of_nothing(self):
+        traced = {"traces": [{"record": "C-1"}], "causes": [], "required_time": [
+            {"records": ["C-1"], "step": "ice", "source": "answered with this run", "minutes": 0, "text": "x"}]}
+        text = report.page(report.analyse(BAKERY, traced))
+        self.assertIn("Answered for this run: the wait before the step \"ice\" is required", text)
+        self.assertNotIn("0 min", text)
+
+    def test_where_only_others_hold_work_that_is_said_first(self):
+        traced = {"traces": [{"record": "C-1"}], "causes": [
+            {"cause_type": "external_wait", "step": "receive_input", "records": ["C-1"]}]}
+        lines = [x for x in report.page(report.analyse(BAKERY, traced)).splitlines() if x and not x.startswith("#")]
+        self.assertIn("Nothing inside the team is blocked", lines[0])
+
+    def test_a_note_about_prices_explains_no_wait(self):
+        note = {"system": "interview", "id": "n2", "fact": "Price and cost are approved for each route."}
+        self.assertIsNone(actions.tied_note({"step": "route", "evidence": [note]}))
+
     def test_the_outside_wait_is_named_by_its_own_event(self):
         cause = {"evidence": [{"fact": "Waiting for customer design confirmation"}]}
         self.assertEqual(actions.outside_thing(cause), "customer design confirmation")

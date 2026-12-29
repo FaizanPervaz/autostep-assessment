@@ -25,11 +25,17 @@ def _what_happened(finding: dict, traces: list) -> str | None:
     facts = {e.get("id"): e for e in finding["evidence"]}
     ended = next((e for e in finding["evidence"] if e.get("time") == at and e.get("system") != "interview"), None)
     waited = finding.get("avoidable_minutes")
+    if waited is None:  # no quicker record to compare with: the length of the wait itself
+        waited = next((s.get("minutes") for t in traces if t.get("record") == record for s in t.get("segments") or []
+                       if str(s.get("step") or "").replace("_", " ") in finding["steps"] and s.get("minutes")), None)
     long = "" if waited is None else f" {waited // 60:g} h {waited % 60:g} min" if waited >= 60 else f" {waited:g} minutes"
     # "Longer than it needed to" is a verdict: only the advice to remove the wait may say it.
     than = (" longer than it needed to" if finding["action"]["chosen"] == "delete"
             else f" longer than {finding['compared_with']}" if finding.get("compared_with") else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
+    if excess := finding.get("excess"):
+        said = (f"In {record} work waited {duration(excess['excess_minutes'])} more than the "
+                f"{duration(excess['required_minutes'])} the rule asks for ({excess['source']}), until {at}")
     if finding.get("set_hour"):
         said = f"In {record} the step came at {at}, after the {finding['set_hour']} the policy sets"
     said += f" ({ended['system']}: \"{ended['fact']}\")." if ended else "."
@@ -329,6 +335,9 @@ def _required(result: dict, full: bool = False) -> list:
         name = str(entry.get("step")).replace("_", " ")
         step = entry.get("step_label") or f'the step "{name}"'
         source, rule = entry.get("source"), entry.get("required_minutes")
+        if source == "answered with this run":
+            said.append(f"Answered for this run: the wait before {step} is required; left as it is.")
+            continue
         if rule and isinstance(waited, (int, float)):
             over = f", {duration(waited - rule)} more" if waited > rule else ""
             line = f"Required, left as it is: {duration(rule)} before {step} ({source}){over}."
@@ -428,6 +437,19 @@ def _few(records: list, result: dict) -> str:
     return f"{len(records):,} records, the longest waits {', '.join(worst)}"
 
 
+def _answer(finding: dict, result: dict) -> list:
+    """Under a question that a person can answer: the option that answers it. After "no": that it was answered."""
+    if finding["cause"]["type"] != "internal_wait":
+        return []
+    if finding.get("answered") == "no":
+        who = finding["action"]["approval_from"]
+        who = who if who.startswith("whoever") else f"the {who}"
+        return [f"Answered for this run: the wait is not required. To be confirmed by {who}.", ""]
+    if finding["action"]["chosen"] != "question" or finding.get("set_hour"):
+        return []
+    return [f"If you know, run again with `--answer wait_required.{finding['step_id']}=no` (or `=yes`).", ""]
+
+
 def _only_late(finding: dict, result: dict) -> str | None:
     """A record that was held up and still completed lost nothing: said apart from what could be added."""
     late = finding["records_delayed_only"]
@@ -510,6 +532,10 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
+        if not decision.startswith("Settle"):
+            out += _answer(top, result)
+        if not any(f["controllable"] for f in findings):
+            out[2:2] = ["**Nothing inside the team is blocked:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith("Settle the times first"):
             said = top["what_happened"].replace(" longer than it needed to", " too long") \
                 .replace("From the interview", "Note").replace(" ready work waited", " work waited")
@@ -584,6 +610,10 @@ def details(result: dict, changed: list | None = None) -> str:
             out += ["Evidence:"] + [
                 f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
                 for e in f["evidence"]] + [""]
+    unjudged = {(u.get("source"), u.get("text")) for f in findings for u in f.get("unjudged") or []}
+    if unjudged:
+        out += ["## May concern a step, not judged", ""] + [f'- {source}: "{text}"' for source, text in sorted(
+            unjudged, key=lambda item: (str(item[0]), str(item[1])))] + [""]
     if result.get("required_time"):
         out += ["## Required, left as it is", ""] + [f"- {line}" for line in _required(result, True)] + [""]
     unknowns = list(dict.fromkeys(u for f in findings for u in f["unknowns"]))
