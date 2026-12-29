@@ -45,6 +45,7 @@ class Vocabulary:
             self.outside = (table.get("external_do"), table.get("external_noun"))
             self.negations = set(table["negations"])
             self.timing = table["timing_expectations"]
+            self.at_once = table["at_once_phrases"]
             self.stale = table["stale_rule_phrases"]
             self.schedule = table["schedule_phrases"]
             self.long_wait = table["thresholds"]["long_wait_minutes"]
