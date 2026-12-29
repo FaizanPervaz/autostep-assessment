@@ -175,6 +175,13 @@ Search over documents (retrieval) is not built: the policy and notes of one busi
 before any model reader once they no longer fit one request. Figures are always computed from the records, never
 retrieved.
 
+## What was mutation-tested
+
+One comparison, min or max, sign, connective or constant changed at a time. Run and unnoticed by the tests at first:
+`blockers/economics.py` 77 and 11, `blockers/rank.py` 177 and 31, `sop/instances.py` 43 and 20 (tests added; not
+counted again), and the three delete proofs in `blockers/causes.py` 450 and 144, of which 105 are still unnoticed.
+Those are not shown to be harmless. `sop/segment.py` and the other files were not run.
+
 ## Limits in full
 
 - State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five
