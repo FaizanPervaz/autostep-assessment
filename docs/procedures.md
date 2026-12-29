@@ -59,6 +59,9 @@ The screenshots missed things too: 3 of 4, 3 of 3 and 5 of 7 clicked labels of t
 
 ## Limits
 
+- A run that reaches the same screen by a clearly different way (a date picker, another period setting, a detour)
+  can be listed as similar instead of the same. Three such runs are among the fifteen held back; they are part of
+  the recall above. The rule was not changed for them, since that would be tuning on the test runs.
 - Why a person chose one way is not in a trace; differences are reported as observed.
 - Purpose and trigger of a workflow are not in the source and are said to be unknown.
 - Demonstrations give moments, not intervals: active time is an estimate from gaps capped at 30 s.

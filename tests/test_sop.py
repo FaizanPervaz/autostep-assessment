@@ -242,6 +242,20 @@ class SameOrSimilar(unittest.TestCase):
         self.assertEqual(["complete", "complete", "similar"], [i["status"] for i in result["instances"]])
 
 
+class TheReasonGiven(unittest.TestCase):
+    def test_a_run_that_ends_on_the_same_screen_is_not_said_to_end_elsewhere(self):
+        def run(number, names):
+            return [step(f"{number}-{n}", number * 900 + n * 10, f"click {name}".lower(), "Result", app="Shop")
+                    | {"record_hint": f"R-{number}"} for n, name in enumerate(names)]
+
+        common = ["Home", "Reports", "Sales", "Orders", "Show"]
+        result = analyse(run(0, common) + run(1, common) + run(2, ["Home", "Alpha", "Beta", "Sales", "Show"]))
+        [flow] = result["workflows"]
+        [other] = flow["left_out"]
+        self.assertEqual("similar workflow", other["relation"])
+        self.assertIn("ends on the same screen", other["why"])
+
+
 class Recording(unittest.TestCase):
     """The vision step with a stand-in model: what is sent, what is kept, and what happens when it fails."""
 
