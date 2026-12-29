@@ -128,6 +128,60 @@ class SecondLookTest(unittest.TestCase):
         self.assertNotIn("--answer work_done", page)
         self.assertIn('"work_done"', page)
 
+    def test_a_record_still_waiting_never_carries_the_delete(self):
+        for state in ("Intake done", "Ready"):
+            with self.subTest(state=state):
+                open_one = record("B-4", ("10:00", state))
+                self.assertEqual(advice(run(shop([SLOW, open_one, QUICK]))), ["question"])
+
+    def test_what_is_said_after_records_are_dropped_belongs_to_the_confirmed_one(self):
+        later = record("B-3", ("09:00", "Intake done"), ("16:40", "Routed"), ("17:00", "Approved"), ("17:20", "Billed"))
+        result = run(shop([later, SLOW, QUICK], answers={"work_done": {"B-1": "yes"}}))
+        found = next(f for f in result["findings"] if f["cause"]["type"] == "internal_wait")
+        self.assertEqual((found["records"], found["wait_ended_at"]), (["B-1"], "15:00"))
+        self.assertNotIn("B-3-", json.dumps(found["evidence"]))
+        self.assertEqual(found["cause"]["confidence"]["scope"]["records"], 1)
+
+    def test_the_question_is_about_the_state_the_wait_starts_from(self):
+        words = {"Intake done": "ready", "Passed on": "handed over"}
+        slow = record("B-1", ("08:30", "Intake done"), ("15:00", "Passed on"), ("15:20", "Approved"), ("15:40", "Billed"))
+        page = report.page(run(shop([slow, QUICK], words=words)))
+        self.assertIn('You said "Intake done" means ready.', page)
+
+    def test_a_set_left_blank_in_the_line_says_nothing(self):
+        data = shop(words=None, economics={"unused_inspection_slots": 7})
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "in.json")
+            source.write_text(json.dumps(data), encoding="utf-8")
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                cli.main([str(source), "--out", str(Path(folder, "o"))])
+            line = next(x.strip() for x in said.getvalue().splitlines() if x.strip().startswith("python -m blockers"))
+            self.assertIn('--set "economics.unused_review_slots=?"', line)
+            self.assertEqual(said.getvalue().count("python -m blockers"), 1)
+            with contextlib.redirect_stdout(io.StringIO()) as again:
+                self.assertEqual(cli.main(shlex.split(line.replace("\\", "/"))[3:]), 0)
+            self.assertNotIn("is not a number", again.getvalue())
+
+    def test_one_unread_state_beside_a_finding_still_gives_a_page_with_the_line(self):
+        other = record("B-7", ("08:00", "Ready"), ("08:05", "Glaze set"))
+        slow = record("B-1", ("08:30", "Ready"), ("15:00", "Routed"), ("15:20", "Approved"), ("15:40", "Billed"))
+        for first, words in ((SLOW, {"Intake done": "ready"}), (slow, None)):
+            with self.subTest(words=words), tempfile.TemporaryDirectory() as folder:
+                source = Path(folder, "in.json")
+                source.write_text(json.dumps(shop([first, QUICK, other], words=words)), encoding="utf-8")
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    self.assertEqual(cli.main([str(source), "--out", str(Path(folder, "o"))]), 0)
+                for name in ("t1.md", "t1_details.md"):
+                    self.assertIn('--word "Glaze set=?"', Path(folder, "o", name).read_text(encoding="utf-8"))
+
+    def test_the_page_stays_short_with_twelve_unread_states(self):
+        many = record("B-9", *((f"{8 + i:02d}:00", f"Odd step {chr(97 + i)}") for i in range(12)))
+        page = report.page(run(shop([SLOW, QUICK, many])), ready=teach.ready_lines(
+            teach.command({"input": "in.json", "out": "out"}, teach.all_states({"record_samples": [many]}))))
+        self.assertLessEqual(len(page.split()), 300)
+
     def test_an_answer_for_a_record_that_does_not_exist_is_refused(self):
         with self.assertRaises(InputError):
             run(shop(answers={"work_done": {"B-9": "yes"}}))
@@ -220,6 +274,20 @@ class TeachTest(unittest.TestCase):
         self.assertEqual((code, advice(result)), (0, ["delete"]))
         self.assertIn('--word "Intake done=ready"', said)
         self.assertIn('--answer "work_done.B-1=yes"', said)
+
+    def test_at_a_terminal_an_open_question_about_the_wait_is_asked_in_the_same_dialogue(self):
+        data = shop(words=None, policy={"source": "rules", "hand": "Give it on as soon as it is finished"})
+        keys, prompts = iter(["1", "", "n", "y"]), []
+
+        def answer(prompt=""):
+            prompts.append(prompt)
+            return next(keys)
+
+        with mock.patch("builtins.input", answer):
+            code, said, result = self.command(mock.Mock(isatty=lambda: True), data)
+        self.assertEqual((code, advice(result)), (0, ["delete"]), said)
+        self.assertIn("require the wait", prompts[2])
+        self.assertIn("finished at 08:30", prompts[3])
 
 
 if __name__ == "__main__":

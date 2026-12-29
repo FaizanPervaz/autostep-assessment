@@ -648,9 +648,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += [f"**{blamed}**", ""]
     elif _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
-    lines = list(ready or [])
+    again = list(ready or [])  # the line to run again, for unread states
     if blind:
-        out += ["## The one decision", "", f"**{words}**", "", *lines]
+        out += ["## The one decision", "", f"**{words}**", "", *again]
     elif none_judged and not findings:  # nothing was looked at, so nothing is said to be free or unexplained
         out[2:2] = [f"**No record could be judged:** not one of {len(result['traces']):,} has times that can be read and "
                     f"agree. Settle the times, then run again.", ""]
@@ -711,7 +711,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
     if unread and not blind:
-        out[2:2] = [f"**{words}**", "", *lines]
+        out[2:2] = [f"**{words}**", "", *again]
     if result["questions"] and not _doubtful(result) and not blind:
         asked = result["questions"] if any(q["id"] != "q-decision" for q in result["questions"]) else []
         out += ["## Ask before acting", ""] if asked else []

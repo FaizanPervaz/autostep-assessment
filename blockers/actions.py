@@ -101,6 +101,17 @@ def tied_note(cause: dict) -> dict | None:
     return {"source": found, "text": notes[found]} if found else None
 
 
+def would_delete(cause: dict) -> bool:
+    """Whether the three proofs stand: asked at once or answered "no", nothing asks for the wait or is unclear
+    about it, and a comparable record went without. The one test, for the plan and for every check on it."""
+    relation = cause.get("policy_relation") or cause.get("relation")
+    required = relation == "requires" or str(cause.get("rule_status") or "").startswith("the policy requires")
+    return (cause.get("cause_type") == "internal_wait" and not required
+            and (cause.get("answered") == "no" or relation == "contradicts" and bool(cause.get("policy_clause")))
+            and not cause.get("wait_required_by") and not cause.get("in_the_way")
+            and bool((cause.get("benchmark") or {}).get("record")))
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
     found = _plan(cause, data, do, noun)
@@ -169,9 +180,7 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over before the work is finished helps nobody.",
             "automate": "Automating comes after that is known.",
         }
-    elif (kind == "internal_wait" and (cause.get("answered") == "no"
-                                       or relation == "contradicts" and cause.get("policy_clause"))
-          and not cause.get("wait_required_by") and not cause.get("in_the_way") and (cause.get("benchmark") or {}).get("record")):
+    elif would_delete(cause):
         # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
         # "requires"), and a comparable record went through without it.
         hour = _batch(cause)

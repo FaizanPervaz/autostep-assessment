@@ -24,50 +24,71 @@ def _yes_no(question: str) -> str | None:
             return {"y": "yes", "n": "no", "": None}[said]
 
 
-def _control(args, data, traced, result, words, causes):
-    """The second look at a delete that would rest on a taught word, asked in the same dialogue.
+def _at_terminal() -> bool:
+    """Whether a person can be asked. Windows calls its empty input (NUL) a terminal too; only a console has a mode."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if sys.platform != "win32":
+        return True
+    handle = sys.stdin.fileno()
+    if not isinstance(handle, int):
+        return True
+    import ctypes
+    import msvcrt
+    mode = ctypes.c_uint32()
+    return bool(ctypes.windll.kernel32.GetConsoleMode(ctypes.c_void_p(msvcrt.get_osfhandle(handle)), ctypes.byref(mode)))
 
-    y: the work is confirmed. n: the state was read wrongly, so it is asked again. Where the wait is still a
-    question after a y, whether anyone requires it is asked as its own, separate question.
+
+def _control(args, data, traced, result, words, causes):
+    """What the page would still ask, asked in the same dialogue: whether anyone requires the wait, and, before a
+    delete that rests on a taught word, whether the work was finished.
+
+    Two separate questions and two separate answers: "finished" never says that nobody asks for the wait. "n" to
+    the second means the state was read wrongly, so it is asked again. Enter leaves the page to ask.
     """
-    asked: set = set()
-    while found := next((f for f in result["findings"] if f.get("confirm")
-                         and f["confirm"]["record"] not in asked), None):
-        confirm = found["confirm"]
-        record = confirm["record"]
-        asked.add(record)
-        print(f'\nYou said "{teach.printable(confirm["state"])}" means {confirm["meaning"]}.')
-        answer = _yes_no(confirm["question"])
-        if answer is None:
-            continue
-        if answer == "no":
-            chosen = teach.ask([s for s in teach.all_states(data) if teach.key(s["state"]) == teach.key(confirm["state"])])
-            data["words"] = {t: n for t, n in data["words"].items() if teach.key(t) != teach.key(confirm["state"])}
-            words[:] = [w for w in words if teach.key(w.rpartition("=")[0]) != teach.key(confirm["state"])]
-            teach.merge(data, chosen)
-            words += [f"{text}={name}" for text, name in chosen.items()]
-            asked.discard(record)
+    records, steps = set(), set()
+    while True:
+        work = next((f for f in result["findings"] if f.get("confirm") and f["confirm"]["record"] not in records), None)
+        wait = next((f for f in result["findings"] if f["cause"]["type"] == "internal_wait" and f["controllable"]
+                     and f["action"]["chosen"] == "question" and f["step_id"] not in steps and not f.get("confirm")
+                     and not f.get("answered") and not f.get("set_hour") and f.get("policy_relation") != "requires"), None)
+        if work:
+            confirm = work["confirm"]
+            record = confirm["record"]
+            records.add(record)
+            print(f'\nYou said "{teach.printable(confirm["state"])}" means {confirm["meaning"]}.')
+            answer = _yes_no(confirm["question"])
+            if answer is None:
+                continue
+            if answer == "yes":
+                data.setdefault("answers", {}).setdefault("work_done", {})[record] = answer
+                args.answer.append(f"work_done.{record}=yes")
+            else:
+                same = teach.key(confirm["state"])
+                chosen = teach.ask([s for s in teach.all_states(data) if teach.key(s["state"]) == same])
+                data["words"] = {t: n for t, n in data["words"].items() if teach.key(t) != same}
+                words[:] = [w for w in words if teach.key(w.rpartition("=")[0]) != same]
+                teach.merge(data, chosen)
+                words += [f"{text}={name}" for text, name in chosen.items()]
+                records.discard(record)
+        elif wait:
+            steps.add(wait["step_id"])
+            answer = _yes_no(f'\nDoes anyone require the wait before the step \'{wait["step_id"]}\'?')
+            if answer is None:
+                continue
+            data.setdefault("answers", {}).setdefault("wait_required", {})[wait["step_id"]] = answer
+            args.answer.append(f"wait_required.{wait['step_id']}={answer}")
         else:
-            data.setdefault("answers", {}).setdefault("work_done", {})[record] = answer
-            args.answer.append(f"work_done.{record}=yes")
+            return result, traced
         traced = causes.analyse(data, args.vocabulary)
         result = report.analyse(data, traced)
-        if answer == "yes":
-            step = next((f["step_id"] for f in result["findings"] if record in f["records"]
-                         and f["cause"]["type"] == "internal_wait" and f["action"]["chosen"] == "question"
-                         and not f.get("confirm") and not f.get("set_hour")), None)
-            if step and (required := _yes_no(f"Does anyone require the wait before the step '{step}'?")):
-                data["answers"].setdefault("wait_required", {})[step] = required
-                args.answer.append(f"wait_required.{step}={required}")
-                traced = causes.analyse(data, args.vocabulary)
-                result = report.analyse(data, traced)
-    return result, traced
 
 
 def _run(args, started: float) -> int:
     from blockers import causes, ingest
     from common import runinfo
 
+    args.set = [change for change in args.set if not change.endswith("=" + teach.BLANK)]  # a blank left unfilled
     data = ingest.load(args.input, args.set)
     if args.set:
         data["changed_for_this_run"] = [change.split("=", 1)[0] for change in args.set]
@@ -81,7 +102,7 @@ def _run(args, started: float) -> int:
     teach.merge(data, teach.read_words(args.word))
     words = [item for item in args.word if not item.rstrip().endswith("=" + teach.BLANK)]
     traced = causes.analyse(data, args.vocabulary)
-    if args.teach and sys.stdin and sys.stdin.isatty() and (states := teach.unread(data, traced)):
+    if args.teach and _at_terminal() and (states := teach.unread(data, traced)):
         try:
             chosen = teach.ask(states)
         except (EOFError, KeyboardInterrupt):
@@ -92,7 +113,7 @@ def _run(args, started: float) -> int:
             words += [f"{text}={name}" for text, name in chosen.items()]
             traced = causes.analyse(data, args.vocabulary)
     result = report.analyse(data, traced)
-    if args.teach and sys.stdin and sys.stdin.isatty():
+    if args.teach and words and _at_terminal():
         try:
             result, traced = _control(args, data, traced, result, words, causes)
         except (EOFError, KeyboardInterrupt):
@@ -108,15 +129,18 @@ def _run(args, started: float) -> int:
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
                  "answer": args.answer, "word": words}
+    if states and (step := teach.unmatched_capacity(data, args.vocabulary)):
+        arguments["set"] = [*args.set, f"economics.unused_{step}_slots={teach.BLANK}"]
     ready = teach.command(arguments, states)
     text = report.page(result, changed, behind.name, teach.ready_lines(ready) if states else None)
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
-    _write(behind, full + ("\n" + teach.help_text(states, ready) if states else ""))
+    _write(behind, full + ("\n" + "\n".join(teach.ready_lines(ready)) + "\n" + teach.help_text(states) if states else ""))
     _write(target.parent / "scenarios.json", json.dumps(changed, indent=2, ensure_ascii=False) + "\n")
     print(text)
     if states:
-        print(teach.help_text(states, ready))
+        print(teach.help_text(states))
+        print("Or be asked one by one: add --teach to the command.")
     elif args.teach and words:
         print("\n".join(["Next time:", "", *teach.ready_lines(ready)[2:]] if ready["line"] else teach.ready_lines(ready)))
     print(f"written: {target}")
