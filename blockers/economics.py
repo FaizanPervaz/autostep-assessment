@@ -1,0 +1,145 @@
+"""Money and capacity read from the input, and what an amount of units is worth.
+
+Every figure is either read from the input or unknown. An unknown stays None with the reason; it is never 0.
+"""
+
+import re
+from dataclasses import dataclass, field
+
+_CAPACITY = re.compile(r"^unused_(.+)_slots$")
+_DEMAND = re.compile(r"^(?:demand|paid_order_backlog_available|paid_demand|paid_.*(?:backlog|orders)_available)$")
+_PRICE = re.compile(r"^(?:unit_price|price|.*price_per_.*)$")
+_COST = re.compile(r"^(?:unit_cost|variable_cost|.*cost_per_.*)$")
+_BLOCKED_COUNT = re.compile(r"^.*blocked.*orders$")
+_BLOCKED_VALUE = re.compile(r"^.*blocked.*value_each$")
+_BILLED = re.compile(r"^.*billed.*$")
+_READY = re.compile(r"^(?:paid_orders_ready_for_review|ready_for_review|orders_ready)$")
+
+
+@dataclass
+class Money:
+    currency: str = "USD"
+    demand: float | None = None
+    demand_source: str | None = None
+    capacities: dict = field(default_factory=dict)  # name -> units still free in the period
+    price: float | None = None
+    unit_cost: float | None = None
+    billed_now: float | None = None
+    blocked_count: float | None = None
+    blocked_value: float | None = None
+    ready: float | None = None  # answered: paid orders finished and ready for the constrained step
+    prepaid: bool | None = None  # answered: the backlog is already paid for
+    slots_expire: bool | None = None  # answered: unused capacity is lost, not carried over
+    sources: dict = field(default_factory=dict)  # what was read -> where in the input
+    warnings: list = field(default_factory=list)
+
+    def per_unit(self) -> float | None:
+        if self.price is None or self.unit_cost is None:
+            return None
+        return self.price - self.unit_cost
+
+    def limits(self) -> dict:
+        """Everything that bounds how many more units can be delivered, by name."""
+        found = {}
+        if self.demand is not None:
+            found["paid demand"] = self.demand
+        found.update(self.capacities)
+        if self.ready is not None:
+            found["orders ready"] = self.ready
+        return found
+
+    def units(self) -> float | None:
+        """The most that can be added: the smallest of paid demand and every capacity. None when not known."""
+        if self.demand is None or not self.capacities:
+            return None
+        return min(self.limits().values())
+
+    def binding(self) -> list:
+        units = self.units()
+        return [] if units is None else [name for name, value in self.limits().items() if value == units]
+
+    def next_constraint(self) -> dict | None:
+        """What binds once the present bottleneck is removed."""
+        units = self.units()
+        above = {name: value for name, value in self.limits().items() if units is not None and value > units}
+        if not above:
+            return None
+        name = min(above, key=above.get)
+        return {"name": name, "units": above[name]}
+
+    def worth(self, units: float | None) -> dict:
+        """Revenue and contribution of ``units`` more. Modelled, never observed."""
+        if units is None:
+            return {"units": None, "revenue": None, "contribution": None}
+        revenue = None if self.price is None else units * self.price
+        each = self.per_unit()
+        return {"units": units, "revenue": revenue, "contribution": None if each is None else units * each}
+
+    def missing(self) -> list:
+        """(what, input key) for each figure the estimate cannot do without."""
+        found = []
+        if self.demand is None:
+            found.append(("how many more paid orders are waiting", "economics.demand"))
+        if not self.capacities:
+            found.append(("how much spare capacity the next steps have", "economics.capacities"))
+        if self.price is None:
+            found.append(("the price realised for one more unit", "economics.unit_price"))
+        if self.unit_cost is None:
+            found.append(("the variable cost of one more unit", "economics.unit_cost"))
+        return found
+
+
+def _number(value, key: str, warnings: list):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value:
+        warnings.append(f"economics.{key} is not a number of zero or more, so it is treated as unknown")
+        return None
+    return value
+
+
+def read(data: dict) -> Money:
+    """The figures of the input object. Unreadable figures are warnings, not errors."""
+    given = data.get("economics") if isinstance(data.get("economics"), dict) else {}
+    money = Money(currency=str(data.get("currency") or "USD"))
+
+    def take(pattern, attribute: str) -> None:
+        keys = sorted(k for k in given if pattern.match(k))
+        if not keys:
+            return
+        if len(keys) > 1:
+            money.warnings.append(f"several inputs could be the {attribute}: {', '.join(keys)}; {keys[0]} is used")
+        setattr(money, attribute, _number(given[keys[0]], keys[0], money.warnings))
+        money.sources[attribute] = f"economics.{keys[0]}"
+
+    for pattern, attribute in ((_DEMAND, "demand"), (_PRICE, "price"), (_COST, "unit_cost"),
+                               (_BLOCKED_COUNT, "blocked_count"), (_BLOCKED_VALUE, "blocked_value"),
+                               (_BILLED, "billed_now"), (_READY, "ready")):
+        take(pattern, attribute)
+    money.demand_source = money.sources.get("demand")
+    group = given.get("blocked_orders")
+    if isinstance(group, dict):
+        money.blocked_count = _number(group.get("count"), "blocked_orders.count", money.warnings)
+        money.blocked_value = _number(group.get("value_each"), "blocked_orders.value_each", money.warnings)
+        money.sources["blocked_count"] = money.sources["blocked_value"] = "economics.blocked_orders"
+    capacities = {m.group(1): (k, given[k]) for k in given if (m := _CAPACITY.match(k))}
+    listed = given.get("capacities")
+    if isinstance(listed, dict):
+        capacities.update({name: (f"capacities.{name}", value) for name, value in listed.items()})
+    for name, (key, value) in sorted(capacities.items()):
+        if (number := _number(value, key, money.warnings)) is not None:
+            money.capacities[name.replace("_", " ")] = number
+            money.sources[f"capacity {name}"] = f"economics.{key}"
+    for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire")):
+        if isinstance(given.get(key), bool):
+            setattr(money, attribute, given[key])
+    return money
+
+
+def amount(value, currency: str) -> str:
+    """A figure as a person reads it; "unknown" for None."""
+    if value is None:
+        return "unknown"
+    sign = "-" if value < 0 else ""
+    body = f"{abs(value):,.0f}" if float(value).is_integer() else f"{abs(value):,.2f}"
+    return f"{sign}${body}" if currency == "USD" else f"{sign}{body} {currency}"

@@ -1,0 +1,112 @@
+"""Money, ranking, questions and the page, on the worked example of the trace structure."""
+
+import json
+import unittest
+from pathlib import Path
+
+from blockers import economics, questions, report, scenarios
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+class Sample(unittest.TestCase):
+    def setUp(self):
+        self.data = load("fixtures/t1/business_context.json")
+        self.traced = load("examples/traces.example.json")
+
+    def analyse(self, **economics_changes):
+        data = json.loads(json.dumps(self.data))
+        data["economics"].update(economics_changes)
+        return report.analyse(data, self.traced)
+
+    def test_first_finding_is_a_ceiling_with_floor_zero_and_no_point(self):
+        first = self.analyse()["findings"][0]
+        self.assertEqual(first["cause"]["type"], "internal_wait")
+        potential = first["potential"]
+        self.assertEqual((potential["units"], potential["revenue"], potential["ceiling"], potential["floor"]),
+                         (16, 32000, 19200, 0))
+        self.assertIsNone(potential["point"])
+        self.assertEqual(first["binding"], ["review"])
+        self.assertEqual(first["next_constraint"], {"name": "export", "units": 20})
+
+    def test_blocked_orders_are_exposure_and_add_nothing_on_top(self):
+        second = self.analyse()["findings"][1]
+        self.assertEqual(second["exposure"]["value"], 16000)
+        self.assertEqual(second["potential"]["contribution"], 9600)
+        self.assertEqual(second["potential"]["marginal_after_higher_ranks"]["units"], 0)
+
+    def test_nothing_is_claimed_as_achieved_and_no_figures_are_summed(self):
+        result = self.analyse()
+        for finding in result["findings"]:
+            self.assertIsNone(finding["realized"])
+            self.assertIsNone(finding["billed"])
+            self.assertIsNone(finding["collected"])
+        text = json.dumps(result) + report.page(result)
+        self.assertNotIn("35200", text)
+        self.assertNotIn("35,200", text)
+
+    def test_the_identifiers_stay_when_the_figures_change(self):
+        ids = [f["id"] for f in self.analyse()["findings"]]
+        self.assertEqual(ids, [f["id"] for f in self.analyse(unused_review_slots=4)["findings"]])
+
+    def test_changed_figures_change_the_estimate(self):
+        for changes, ceiling in (({"unused_review_slots": 4}, 4800), ({"unused_review_slots": 30}, 24000),
+                                 ({"paid_order_backlog_available": 10}, 12000),
+                                 ({"paid_order_backlog_available": 0}, 0),
+                                 ({"unused_review_slots": 0}, 0)):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.analyse(**changes)["findings"][0]["potential"]["ceiling"], ceiling)
+
+    def test_price_below_cost_is_said_to_be_no_gain(self):
+        first = self.analyse(realized_price_per_incremental_approved_video=700)["findings"][0]
+        self.assertEqual((first["potential"]["contribution"], first["potential"]["ceiling"]), (-1600, 0))
+        self.assertIn("no gain", first["consequence"])
+
+    def test_a_missing_price_is_unknown_not_zero(self):
+        result = self.analyse(realized_price_per_incremental_approved_video=None)
+        first = result["findings"][0]
+        self.assertIsNone(first["potential"]["revenue"])
+        self.assertIsNone(first["potential"]["ceiling"])
+        self.assertEqual(first["value_confidence"]["level"], "none")
+        self.assertIn("price", result["questions"][0]["question"])
+
+    def test_at_most_three_questions_and_none_once_answered(self):
+        asked = self.analyse()["questions"]
+        self.assertTrue(0 < len(asked) <= questions.LIMIT)
+        answered = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True)
+        self.assertEqual(answered["questions"], [])
+
+    def test_an_answer_changes_the_result(self):
+        first = self.analyse(paid_orders_ready_for_review=5)["findings"][0]
+        self.assertEqual(first["potential"]["ceiling"], 6000)
+        prepaid = self.analyse(backlog_prepaid=True)["findings"][0]
+        self.assertEqual(prepaid["potential"]["new_cash"], 0)
+
+    def test_no_causes_means_no_finding_and_no_question_about_money(self):
+        result = report.analyse(self.data, {"traces": [], "causes": []})
+        self.assertEqual((result["findings"], result["questions"]), ([], []))
+        self.assertIn("No blocker", report.page(result))
+
+    def test_no_economics_at_all_stays_unknown(self):
+        result = report.analyse({}, self.traced)
+        self.assertIsNone(result["findings"][0]["potential"]["ceiling"])
+        self.assertLessEqual(len(result["questions"]), questions.LIMIT)
+
+    def test_a_figure_that_is_not_a_number_is_warned_about(self):
+        money = economics.read({"economics": {"unit_price": "a lot", "unit_cost": -1, "demand": True}})
+        self.assertEqual((money.price, money.unit_cost, money.demand), (None, None, None))
+        self.assertEqual(len(money.warnings), 3)
+
+    def test_the_scenarios_of_the_config_run(self):
+        found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))
+        ceilings = {s["name"]: s["findings"][0]["contribution_ceiling"] for s in found}
+        self.assertEqual(ceilings, {"as given": 19200, "tighter bottleneck": 4800, "bottleneck opened wide": 24000,
+                                    "demand 10": 12000, "no demand": 0, "price below cost": 0, "price unknown": None})
+
+
+if __name__ == "__main__":
+    unittest.main()

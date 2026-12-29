@@ -1,0 +1,40 @@
+"""The same records with other figures: what the estimate does when demand, price or capacity change.
+
+A change applies to the figures after they are read, so it names no input key and works for any business.
+"""
+
+from blockers import economics, report
+
+CHANGES = ("demand", "price", "unit_cost", "binding_capacity")
+
+
+def apply(money: economics.Money, change: dict) -> economics.Money:
+    for name, value in change.items():
+        if name not in CHANGES:
+            raise ValueError(f"unknown scenario change: {name}")
+        if name == "binding_capacity":
+            for capacity in [c for c in money.capacities if c in money.binding()]:
+                money.capacities[capacity] = value
+        else:
+            setattr(money, name, value)
+    return money
+
+
+def _line(finding: dict) -> dict:
+    potential = finding["potential"] or {}
+    marginal = potential.get("marginal_after_higher_ranks") or {}
+    return {"id": finding["id"], "rank": finding["rank"], "units": marginal.get("units"),
+            "revenue": marginal.get("revenue"), "contribution_ceiling": potential.get("ceiling")
+            if finding["rank"] == 1 else marginal.get("contribution"), "binding": finding["binding"],
+            "consequence": finding["consequence"]}
+
+
+def run(data: dict, traced: dict, scenarios: list) -> list:
+    """One entry per scenario, each with its ranked findings in short."""
+    found = []
+    for scenario in scenarios:
+        money = apply(economics.read(data), scenario.get("change") or {})
+        result = report.analyse(data, traced, money)
+        found.append({"name": scenario.get("name"), "change": scenario.get("change") or {},
+                      "findings": [_line(f) for f in result["findings"]], "questions": len(result["questions"])})
+    return found

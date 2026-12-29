@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": ["schema_version", "currency", "context", "traces", "contrast", "findings", "questions", "not_findings", "warnings"],
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["t1/1"]},
+    "currency": {"type": "string"},
+    "context": {"type": "object", "required": ["objectives", "role_expectations", "order_book", "spare_capacity"]},
+    "traces": {"type": "array", "items": {"type": "object"}},
+    "contrast": {"type": "array", "items": {"type": "object", "required": ["blocked", "worked", "finding"]}},
+    "findings": {"type": "array", "items": {"type": "object",
+      "required": ["id", "rank", "title", "consequence", "records", "records_delayed_only", "steps", "cause", "evidence",
+                   "exposure", "potential", "labor", "realized", "billed", "collected", "value_confidence", "binding",
+                   "next_constraint", "assumptions", "unknowns", "action", "verification"],
+      "properties": {
+        "id": {"type": "string"}, "rank": {"type": "integer"}, "title": {"type": "string"},
+        "consequence": {"type": "string"}, "records": {"type": "array"}, "evidence": {"type": "array"},
+        "realized": {"type": "null"}, "billed": {"type": "null"}, "collected": {"type": "null"}
+      }}},
+    "questions": {"type": "array", "items": {"type": "object",
+      "required": ["id", "question", "why_it_matters", "swing", "answer_with"]}},
+    "not_findings": {"type": "array"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "run": {"type": "object"}
+  }
+}

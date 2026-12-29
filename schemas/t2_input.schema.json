@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["events"],
+  "properties": {
+    "events": {"type": "array", "items": {"type": "object",
+      "required": ["event_id", "start_s", "app", "action"],
+      "properties": {"event_id": {"type": "string"}, "start_s": {"type": "number"}, "end_s": {"type": "number"},
+                     "app": {"type": "string"}, "action": {"type": "string"}, "screen_text": {"type": "string"},
+                     "url": {"type": "string"}, "record_hint": {"type": "string"}}}}
+  }
+}
