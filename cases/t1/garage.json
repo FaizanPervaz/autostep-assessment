@@ -21,7 +21,7 @@
   "findings[rank=1].potential.ceiling": 900
  },
  "absent": [
-  "text:before the customer's yes",
+  "text:waits before the customer's yes",
   "text:capacity of the review step",
   "text:material from outside"
  ],
