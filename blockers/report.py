@@ -113,7 +113,7 @@ def page(result: dict) -> str:
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
     objectives = [o["text"] for o in result["context"]["objectives"]]
     if objectives:
-        out += [f"Goal: {objectives[0]}" + (f" Kept as they are: {' '.join(objectives[1:])}" if objectives[1:] else "")
+        out += [f"Goal: {objectives[0]}" + (f". Kept as they are: {'; '.join(objectives[1:])}" if objectives[1:] else "") + "."
                 + (f" Figures are for {period}." if period else ""), ""]
     if not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
