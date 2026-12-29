@@ -152,5 +152,53 @@ class SecondRowTest(unittest.TestCase):
             self.assertEqual("slow_step" in [c["cause_type"] for c in analyse(data)["causes"]], slow, done)
 
 
+class SafetyEdgeTest(unittest.TestCase):
+    def quick_and_slow(self, slow="12:00", policy=None, notes=(), **more):
+        return shop(record("a", "08:00", slow), record("b", "08:00", "08:05"), policy=policy or AT_ONCE, notes=notes, **more)
+
+    def test_thirty_minutes_is_already_a_wait(self):
+        for sent, finding in (("08:30", True), ("08:29", False)):
+            self.assertEqual("send" in found(self.quick_and_slow(sent)), finding, sent)
+
+    def test_a_wait_within_the_bound_of_the_policy_is_allowed(self):
+        for sent, allowed in (("10:00", True), ("10:01", False)):
+            data = self.quick_and_slow(sent, policy={"sending": "Items are sent within 2 hours"})
+            self.assertEqual(found(data) == {}, allowed, sent)
+
+    def test_a_clause_that_only_names_a_requirement_is_in_the_way(self):
+        data = self.quick_and_slow(policy={"sending": "Send as soon as made; sent items must wait for the checker"})
+        self.assertTrue(found(data)["send"]["in_the_way"])
+
+    def test_a_call_for_speed_beside_a_set_time_is_a_question_never_required_away(self):
+        data = self.quick_and_slow(policy={"sending": "Send as soon as made; items are sent once a day"})
+        route = found(data)["send"]
+        self.assertFalse(route["obsolete_rule_suspected"])
+
+    def test_of_two_hours_named_the_later_one_sets_the_time(self):
+        for sent, required in (("15:00", True), ("15:31", False)):
+            data = self.quick_and_slow(sent, policy={"sending": "Items are sent at 11:00 or at 15:00"})
+            self.assertEqual(found(data) == {}, required, sent)
+
+    def test_a_weekly_round_requires_up_to_a_week(self):
+        data = self.quick_and_slow("2027-03-05T08:00", policy={"sending": "Items are sent weekly"})
+        data["record_samples"] = [record("a", "2027-03-01T08:00", "2027-03-05T08:00"),
+                                  record("b", "2027-03-01T08:00", "2027-03-01T08:05")]
+        self.assertEqual(found(data), {})
+
+    def test_the_owner_who_names_the_hour_the_wait_ends_asks_for_it(self):
+        note = {"id": "n", "speaker": "Boss", "note": "Twelve o'clock is when they go."}
+        data = self.quick_and_slow(notes=[note], roles={"boss": {"expected": "Set the hours and rules"}})
+        self.assertEqual(found(data)["send"]["wait_required_by"], "n")
+
+    def test_the_quickest_record_is_the_comparison(self):
+        data = shop(record("a", "08:00", "12:00"), record("b", "08:00", "08:20"), record("c", "08:00", "08:05"),
+                    record("d", "09:00", "13:00"), policy=AT_ONCE)
+        self.assertEqual(found(data)["send"]["benchmark"]["record"], "c")
+
+    def test_an_approval_needs_no_policy_source_to_be_quoted(self):
+        data = self.quick_and_slow()
+        self.assertEqual([e["id"] for e in found(data)["send"]["evidence"] if e["system"] == "policy"], ["policy.sending"])
+
+
 if __name__ == "__main__":
     unittest.main()
