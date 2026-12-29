@@ -36,7 +36,8 @@ def run_case(path, root=ROOT):
                                   timeout=60)
             checks = result["checks"]
             checks.append(check("exit code", case["exit"], done.returncode, done.returncode == case["exit"]))
-            checks.append(check("no traceback", True, "Traceback" not in done.stderr, "Traceback" not in done.stderr))
+            quiet = "Traceback" not in done.stderr + done.stdout
+            checks.append(check("no traceback", True, quiet, quiet))
             written = "".join(p.read_text(encoding="utf-8") for p in sorted(out.rglob("*")) if p.is_file())
             said = done.stdout.replace(str(folder), "") + done.stderr.replace(str(folder), "") + written
             for item in case.get("absent", []):
@@ -44,6 +45,8 @@ def run_case(path, root=ROOT):
                                     item[5:] not in said))
             name = out / ("t1.json" if tool == "blockers" else "t2.json")
             output = json.loads(name.read_text(encoding="utf-8")) if name.exists() else {}
+            if case["exit"] == 0:  # without a result every "not there" would hold
+                checks.append(check("a result was written", True, bool(output), bool(output)))
             for where, want in case.get("expect", {}).items():
                 got = compare.lookup(output, where)
                 checks.append(check(where, want, got, compare.matches(want, got)))
