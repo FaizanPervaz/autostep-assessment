@@ -1,0 +1,833 @@
+{
+  "schema_version": "t1/1",
+  "currency": "USD",
+  "unit_contribution": 1200,
+  "limits": {
+    "paid demand": 24,
+    "export": 20,
+    "review": 16
+  },
+  "flags": [
+    "The Spreadsheet says \"Marked overdue\" of CUT-06 (s11): a sign, not the cause. It has waited at least 7 h 5 min."
+  ],
+  "answers": {},
+  "context": {
+    "company": "Northstar Studio (fictional)",
+    "period": "one modeled month",
+    "objectives": [
+      {
+        "text": "Deliver and bill more approved videos without increasing headcount",
+        "source": "objectives[0]"
+      },
+      {
+        "text": "Preserve all required final reviewer sign-offs",
+        "source": "objectives[1]"
+      },
+      {
+        "text": "Do not assume demand beyond paid orders",
+        "source": "objectives[2]"
+      }
+    ],
+    "role_expectations": [
+      {
+        "role": "coordinator",
+        "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+        "source": "roles.coordinator"
+      },
+      {
+        "role": "reviewer",
+        "expected": "Review assigned edit; record approval or revision",
+        "source": "roles.reviewer"
+      },
+      {
+        "role": "lead",
+        "expected": "Own exceptions, approve rule changes",
+        "source": "roles.lead"
+      }
+    ],
+    "policy": {
+      "source": "review_policy_v2",
+      "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+      "missing_reviewer": "Route to lead, not a random reviewer"
+    },
+    "notes": [
+      {
+        "id": "i1",
+        "speaker": "CEO",
+        "note": "Paid deliveries per month, not clicks or hours, are the objective."
+      },
+      {
+        "id": "i2",
+        "speaker": "Coordinator",
+        "note": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+      },
+      {
+        "id": "i3",
+        "speaker": "Finance",
+        "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+      }
+    ],
+    "order_book": {
+      "demand": {
+        "value": 24,
+        "source": "economics.paid_order_backlog_available"
+      },
+      "price": {
+        "value": 2000,
+        "source": "economics.realized_price_per_incremental_approved_video"
+      },
+      "unit_cost": {
+        "value": 800,
+        "source": "economics.incremental_cost_per_video"
+      },
+      "billed_now": {
+        "value": 192,
+        "source": "economics.current_monthly_billed_videos"
+      }
+    },
+    "spare_capacity": {
+      "export": 20,
+      "review": 16
+    },
+    "derived": [
+      {
+        "kind": "objective",
+        "text": "Deliver and bill more approved videos without increasing headcount",
+        "sources": [
+          "objectives[0]"
+        ]
+      },
+      {
+        "kind": "objective",
+        "text": "Preserve all required final reviewer sign-offs",
+        "sources": [
+          "objectives[1]"
+        ]
+      },
+      {
+        "kind": "objective",
+        "text": "Do not assume demand beyond paid orders",
+        "sources": [
+          "objectives[2]"
+        ]
+      },
+      {
+        "kind": "objective",
+        "text": "Paid deliveries per month, not clicks or hours, are the objective.",
+        "sources": [
+          "i1"
+        ]
+      },
+      {
+        "kind": "requirement_in_doubt",
+        "text": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this.",
+        "sources": [
+          "i2"
+        ]
+      },
+      {
+        "kind": "role_expectation",
+        "text": "coordinator: Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+        "sources": [
+          "roles.coordinator"
+        ]
+      },
+      {
+        "kind": "role_expectation",
+        "text": "reviewer: Review assigned edit; record approval or revision",
+        "sources": [
+          "roles.reviewer"
+        ]
+      },
+      {
+        "kind": "role_expectation",
+        "text": "lead: Own exceptions, approve rule changes",
+        "sources": [
+          "roles.lead"
+        ]
+      },
+      {
+        "kind": "policy",
+        "text": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+        "sources": [
+          "review_policy_v2"
+        ]
+      },
+      {
+        "kind": "policy",
+        "text": "Route to lead, not a random reviewer",
+        "sources": [
+          "review_policy_v2"
+        ]
+      },
+      {
+        "kind": "order_book",
+        "text": "paid order backlog available: 24",
+        "sources": [
+          "economics.paid_order_backlog_available"
+        ]
+      },
+      {
+        "kind": "order_book",
+        "text": "asset blocked unrelated orders: 8",
+        "sources": [
+          "economics.asset_blocked_unrelated_orders"
+        ]
+      }
+    ]
+  },
+  "traces": [
+    {
+      "record": "CUT-04",
+      "outcome": "completed",
+      "billable_observed": true,
+      "events": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "segments": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "minutes": 1,
+          "kind": "waiting",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "minutes": 419,
+          "kind": "waiting",
+          "step": "route",
+          "basis": "observed"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "minutes": 20,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "minutes": 10,
+          "kind": "waiting",
+          "step": "bill",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 20,
+      "rework": "none observed",
+      "open_ended": false
+    },
+    {
+      "record": "CUT-05",
+      "outcome": "completed",
+      "billable_observed": true,
+      "events": [
+        "s6",
+        "s7",
+        "s8",
+        "s9"
+      ],
+      "segments": [
+        {
+          "from": "s6",
+          "to": "s7",
+          "minutes": 2,
+          "kind": "waiting",
+          "step": "route",
+          "basis": "observed"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "minutes": 18,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "minutes": 10,
+          "kind": "waiting",
+          "step": "bill",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 18,
+      "rework": "none observed",
+      "open_ended": false
+    },
+    {
+      "record": "CUT-06",
+      "outcome": "open",
+      "billable_observed": false,
+      "events": [
+        "s10",
+        "s11",
+        "s12"
+      ],
+      "segments": [
+        {
+          "from": "s10",
+          "to": "s11",
+          "minutes": 420,
+          "kind": "external_wait",
+          "step": "receive_input",
+          "basis": "observed"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "minutes": 5,
+          "kind": "external_wait",
+          "step": "receive_input",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": null,
+      "rework": "none observed",
+      "open_ended": true,
+      "waited_at_least_minutes": 425
+    },
+    {
+      "record": "CUT-07",
+      "outcome": "completed",
+      "billable_observed": false,
+      "events": [
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ],
+      "segments": [
+        {
+          "from": "s13",
+          "to": "s14",
+          "minutes": 1,
+          "kind": "waiting",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "minutes": 2,
+          "kind": "missing_owner",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "minutes": 17,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 17,
+      "rework": "none observed",
+      "open_ended": false
+    }
+  ],
+  "contrast": [
+    {
+      "blocked": [
+        "CUT-04"
+      ],
+      "worked": [
+        "CUT-05",
+        "CUT-07"
+      ],
+      "finding": "f-c28f5e66"
+    },
+    {
+      "blocked": [
+        "CUT-06"
+      ],
+      "worked": [
+        "CUT-05",
+        "CUT-07"
+      ],
+      "finding": "f-d105d8eb"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f-c28f5e66",
+      "rank": 1,
+      "title": "Ready work waits before being sent to its reviewer",
+      "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every freed slot is used; it could also be $0.",
+      "records": [
+        "CUT-04"
+      ],
+      "records_delayed_only": [
+        "CUT-04"
+      ],
+      "records_traced": 4,
+      "steps": [
+        "route"
+      ],
+      "cause": {
+        "type": "internal_wait",
+        "text": "Ready work waits before being sent to its reviewer: 1 of 4 traced records, up to 418 avoidable minutes for one record.",
+        "confidence": {
+          "level": "high",
+          "reasons": [
+            "an event, a statement and the policy agree"
+          ],
+          "scope": {
+            "records": 1,
+            "of": 4
+          }
+        }
+      },
+      "controllable": true,
+      "evidence": [
+        {
+          "id": "s1",
+          "time": "09:00",
+          "system": "Editor",
+          "fact": "Ready"
+        },
+        {
+          "id": "s2",
+          "time": "09:01",
+          "system": "Order book",
+          "fact": "Jo assigned reviewer"
+        },
+        {
+          "id": "s3",
+          "time": "16:00",
+          "system": "Spreadsheet",
+          "fact": "Coordinator batch routes to Jo"
+        },
+        {
+          "id": "i2",
+          "time": null,
+          "system": "interview",
+          "fact": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+        },
+        {
+          "id": "review_policy_v2",
+          "time": null,
+          "system": "policy",
+          "fact": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required"
+        }
+      ],
+      "exposure": {
+        "value": null,
+        "basis": "unknown",
+        "reason": "the input gives no order value tied to this step"
+      },
+      "potential": {
+        "units": 16,
+        "revenue": 32000,
+        "contribution": 19200,
+        "floor": 0,
+        "ceiling": 19200,
+        "point": null,
+        "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
+        "marginal_after_higher_ranks": {
+          "units": 16,
+          "revenue": 32000,
+          "contribution": 19200
+        },
+        "new_cash": null,
+        "basis": "modelled"
+      },
+      "labor": {
+        "value": null,
+        "why": "the data hold no working hours for this step, so no saving in labor is claimed"
+      },
+      "realized": null,
+      "billed": null,
+      "collected": null,
+      "status": "proposed",
+      "rule_status": "no policy found that requires it",
+      "symptoms": [],
+      "step_noun": "being sent to its reviewer",
+      "contradiction": null,
+      "wait_ended_at": "16:00",
+      "avoidable_minutes": 418,
+      "value_confidence": {
+        "level": "low",
+        "reasons": [
+          "the share of this capacity lost to the cause is not measured"
+        ]
+      },
+      "binding": [
+        "review"
+      ],
+      "next_constraint": {
+        "name": "export",
+        "units": 20
+      },
+      "assumptions": [
+        "Price per unit $2,000 as given in economics.realized_price_per_incremental_approved_video.",
+        "Variable cost per unit $800 as given in economics.incremental_cost_per_video.",
+        "About price and cost (i3): The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed.",
+        "Extra units are counted only up to paid orders and the spare capacity given.",
+        "The variable cost per unit is taken to include the work of making it; no labor cost is added on top."
+      ],
+      "unknowns": [
+        "how many of the waiting orders are finished and ready",
+        "whether the waiting orders are already paid, so whether delivery brings new cash",
+        "whether unused capacity is lost or can be used later",
+        "active working time: no event records when work on a step began"
+      ],
+      "action": {
+        "ladder": [
+          {
+            "rung": "question",
+            "verdict": "first step",
+            "reason": "Ask the lead whether anything still requires the delay; no policy in the input does."
+          },
+          {
+            "rung": "delete",
+            "verdict": "chosen",
+            "reason": "If nothing requires it, the delay itself goes. Nothing has to be built."
+          },
+          {
+            "rung": "simplify",
+            "verdict": "not needed",
+            "reason": "Nothing is left to simplify once the delay is removed."
+          },
+          {
+            "rung": "accelerate",
+            "verdict": "not needed",
+            "reason": "A faster batch would still be a batch."
+          },
+          {
+            "rung": "automate",
+            "verdict": "not needed",
+            "reason": "Automating the hand-over would keep a rule that may not be needed."
+          }
+        ],
+        "chosen": "delete",
+        "next_step": "With the lead's approval, end the 16:00 batch: send ready work to its reviewer as soon as it is ready.",
+        "approval_from": "lead",
+        "cost": {
+          "one_off": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "recurring": {
+            "value": 0,
+            "basis": "assumed: nothing new to run"
+          },
+          "development": {
+            "value": 0,
+            "basis": "assumed: no software is built"
+          },
+          "setup": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "training": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "time_to_value": {
+            "value": null,
+            "basis": "unknown"
+          }
+        }
+      },
+      "verification": {
+        "metric": "share of ready records that wait no longer than 2 minutes before being sent to its reviewer",
+        "business_metric": "approved and billed units in the period",
+        "baseline": {
+          "value": 192,
+          "basis": "stated in the input"
+        },
+        "period": "two weeks, then one full billing month",
+        "control": "record CUT-05, handled in 2 minutes",
+        "usage_indicators": [
+          "share of ready records that wait no longer than 2 minutes before being sent to its reviewer",
+          "spare capacity slots that get used"
+        ],
+        "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",
+        "establishes_roi": "Additional billed units against the baseline, less the cost of the change, with the cash received recorded separately."
+      },
+      "limits": {
+        "paid demand": 24,
+        "export": 20,
+        "review": 16
+      },
+      "what_happened": "In CUT-04 ready work waited 6 h 58 min longer than it needed to, until 16:00 (Spreadsheet: \"Coordinator batch routes to Jo\"). From the interview (i2): \"I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this.\""
+    },
+    {
+      "id": "f-d105d8eb",
+      "rank": 2,
+      "title": "Work waits on the material from outside",
+      "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity.",
+      "records": [
+        "CUT-06"
+      ],
+      "records_delayed_only": [],
+      "records_traced": 4,
+      "steps": [
+        "receive input"
+      ],
+      "cause": {
+        "type": "external_wait",
+        "text": "Work waits on the material from outside: 1 of 4 traced records.",
+        "confidence": {
+          "level": "high",
+          "reasons": [
+            "two systems agree"
+          ],
+          "scope": {
+            "records": 1,
+            "of": 4
+          }
+        }
+      },
+      "controllable": false,
+      "evidence": [
+        {
+          "id": "s10",
+          "time": "09:00",
+          "system": "Editor",
+          "fact": "Waiting for client footage"
+        },
+        {
+          "id": "s12",
+          "time": "16:05",
+          "system": "CRM",
+          "fact": "Client has not supplied footage"
+        }
+      ],
+      "exposure": {
+        "value": 16000,
+        "basis": "modelled",
+        "reason": "count and value of blocked orders from the input"
+      },
+      "potential": {
+        "units": 8,
+        "revenue": 16000,
+        "contribution": 9600,
+        "floor": 0,
+        "ceiling": 9600,
+        "point": null,
+        "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
+        "marginal_after_higher_ranks": {
+          "units": 0,
+          "revenue": 0,
+          "contribution": 0
+        },
+        "new_cash": null,
+        "basis": "modelled"
+      },
+      "labor": {
+        "value": null,
+        "why": "the data hold no working hours for this step, so no saving in labor is claimed"
+      },
+      "realized": null,
+      "billed": null,
+      "collected": null,
+      "status": "proposed",
+      "rule_status": null,
+      "symptoms": [
+        "s11"
+      ],
+      "step_noun": "the material from outside",
+      "contradiction": null,
+      "wait_ended_at": null,
+      "avoidable_minutes": null,
+      "value_confidence": {
+        "level": "low",
+        "reasons": [
+          "no record of this input arriving is in the data"
+        ]
+      },
+      "binding": [
+        "review"
+      ],
+      "next_constraint": {
+        "name": "export",
+        "units": 20
+      },
+      "assumptions": [
+        "Price per unit $2,000 as given in economics.realized_price_per_incremental_approved_video.",
+        "Variable cost per unit $800 as given in economics.incremental_cost_per_video.",
+        "About price and cost (i3): The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed.",
+        "The variable cost per unit is taken to hold for the orders held outside."
+      ],
+      "unknowns": [
+        "when the missing input arrives, and whether it arrives at all",
+        "whether the 8 orders held outside are already among the waiting ones",
+        "whether those orders are paid"
+      ],
+      "action": {
+        "ladder": [
+          {
+            "rung": "question",
+            "verdict": "chosen",
+            "reason": "The wait is outside the team: first find out whether the input is needed at all."
+          },
+          {
+            "rung": "delete",
+            "verdict": "not needed",
+            "reason": "Cannot be removed without knowing it is not required."
+          },
+          {
+            "rung": "simplify",
+            "verdict": "not needed",
+            "reason": "A single checklist for the outside party, after the question is answered."
+          },
+          {
+            "rung": "accelerate",
+            "verdict": "not needed",
+            "reason": "A follow-up date is the only lever the team has."
+          },
+          {
+            "rung": "automate",
+            "verdict": "not needed",
+            "reason": "Automatic reminders come last; they do not supply the missing input."
+          }
+        ],
+        "chosen": "question",
+        "next_step": "Ask whether the material from outside is really needed before work can start, and give the outside party a date and one named person who follows it up.",
+        "approval_from": "lead",
+        "cost": {
+          "one_off": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "recurring": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "development": {
+            "value": 0,
+            "basis": "assumed: no software is built"
+          },
+          "setup": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "training": {
+            "value": null,
+            "basis": "unknown"
+          },
+          "time_to_value": {
+            "value": null,
+            "basis": "unknown"
+          }
+        }
+      },
+      "verification": {
+        "metric": "records with the material from outside there by the agreed date",
+        "business_metric": "approved and billed units in the period",
+        "baseline": {
+          "value": 192,
+          "basis": "stated in the input"
+        },
+        "period": "two weeks, then one full billing month",
+        "control": "the month before the change",
+        "usage_indicators": [
+          "records with the material from outside there by the agreed date",
+          "spare capacity slots that get used"
+        ],
+        "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",
+        "establishes_roi": "Additional billed units against the baseline, less the cost of the change, with the cash received recorded separately."
+      },
+      "limits": {
+        "orders held outside": 8,
+        "export": 4,
+        "review": 0
+      },
+      "what_happened": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-prepaid",
+      "question": "Have the waiting orders already been paid for?",
+      "why_it_matters": "If they have, delivering them is revenue recognised and brings no new cash; if not, up to $32,000 could be collected.",
+      "swing": {
+        "from": 0,
+        "to": 32000,
+        "unit": "cash"
+      },
+      "answer_with": "--set economics.backlog_prepaid=<true|false>"
+    },
+    {
+      "id": "q-ready",
+      "question": "How many of the 24 waiting paid orders are finished and ready for review?",
+      "why_it_matters": "Only ready work can use a freed slot: the estimate lies between $0 and $19,200.",
+      "swing": {
+        "from": 0,
+        "to": 19200,
+        "unit": "contribution"
+      },
+      "answer_with": "--set economics.paid_orders_ready_for_review=<number>"
+    },
+    {
+      "id": "q-expire",
+      "question": "Is unused capacity lost at the end of the day, or can it be used later?",
+      "why_it_matters": "If it carries over, the delay may cost no units at all: the $19,200 could be $0.",
+      "swing": {
+        "from": 0,
+        "to": 19200,
+        "unit": "contribution"
+      },
+      "answer_with": "--set economics.unused_slots_expire=<true|false>"
+    }
+  ],
+  "not_findings": [
+    {
+      "record": "CUT-07",
+      "what": "approved, but no billing event in the data",
+      "meaning": "unknown, to be checked; not a loss",
+      "evidence": [
+        "s16"
+      ]
+    },
+    {
+      "record": "CUT-05",
+      "what": "worked as it should",
+      "meaning": "routed 2 minutes after it was ready",
+      "evidence": [
+        "s6",
+        "s7",
+        "s8"
+      ]
+    },
+    {
+      "record": "CUT-07",
+      "what": "worked as it should",
+      "meaning": "the missing owner was set 2 minutes after it was noticed",
+      "evidence": [
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "warnings": [],
+  "run": {
+    "duration_s": null,
+    "python": null,
+    "model": null,
+    "tokens": 0,
+    "connectors": [],
+    "cost_usd": 0.0,
+    "cost_basis": "local computation only; no paid service is called"
+  }
+}

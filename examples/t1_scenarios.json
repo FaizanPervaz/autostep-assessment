@@ -1,0 +1,231 @@
+[
+  {
+    "name": "as given",
+    "change": {},
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 16,
+        "revenue": 32000,
+        "contribution_ceiling": 19200,
+        "contribution": 19200,
+        "binding": [
+          "review"
+        ],
+        "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every freed slot is used; it could also be $0."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 9600,
+        "binding": [
+          "review"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity."
+      }
+    ],
+    "questions": 3
+  },
+  {
+    "name": "review slots 4",
+    "change": {
+      "binding_capacity": 4
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 4,
+        "revenue": 8000,
+        "contribution_ceiling": 4800,
+        "contribution": 4800,
+        "binding": [
+          "review"
+        ],
+        "consequence": "Up to 4 more units, at most $4,800 of contribution ($8,000 revenue) if every freed slot is used; it could also be $0."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 4800,
+        "binding": [
+          "review"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity."
+      }
+    ],
+    "questions": 3
+  },
+  {
+    "name": "review slots 30",
+    "change": {
+      "binding_capacity": 30
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 20,
+        "revenue": 40000,
+        "contribution_ceiling": 24000,
+        "contribution": 24000,
+        "binding": [
+          "export"
+        ],
+        "consequence": "Up to 20 more units, at most $24,000 of contribution ($40,000 revenue) if every freed slot is used; it could also be $0."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 9600,
+        "binding": [
+          "export"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity."
+      }
+    ],
+    "questions": 3
+  },
+  {
+    "name": "demand 10",
+    "change": {
+      "demand": 10
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 10,
+        "revenue": 20000,
+        "contribution_ceiling": 12000,
+        "contribution": 12000,
+        "binding": [
+          "paid demand"
+        ],
+        "consequence": "Up to 10 more units, at most $12,000 of contribution ($20,000 revenue) if every freed slot is used; it could also be $0."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 6,
+        "revenue": 12000,
+        "contribution_ceiling": 7200,
+        "contribution": 9600,
+        "binding": [
+          "paid demand"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them could add at most 6 units, $7,200 of contribution, on top."
+      }
+    ],
+    "questions": 3
+  },
+  {
+    "name": "demand 0",
+    "change": {
+      "demand": 0
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 0,
+        "binding": [
+          "paid demand"
+        ],
+        "consequence": "Changing this adds nothing now: paid demand allows no extra unit."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 8,
+        "revenue": 16000,
+        "contribution_ceiling": 9600,
+        "contribution": 9600,
+        "binding": [
+          "paid demand"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them could add at most 8 units, $9,600 of contribution, on top."
+      }
+    ],
+    "questions": 0
+  },
+  {
+    "name": "price $700",
+    "change": {
+      "price": 700
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 16,
+        "revenue": 11200,
+        "contribution_ceiling": 0,
+        "contribution": -1600,
+        "binding": [
+          "review"
+        ],
+        "consequence": "Each extra unit brings -$100 of contribution, so more volume is no gain: fix price or cost first."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 9600,
+        "binding": [
+          "review"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity."
+      }
+    ],
+    "questions": 1
+  },
+  {
+    "name": "price unknown",
+    "change": {
+      "price": null
+    },
+    "findings": [
+      {
+        "id": "f-c28f5e66",
+        "rank": 1,
+        "units": 16,
+        "revenue": null,
+        "contribution_ceiling": null,
+        "contribution": null,
+        "binding": [
+          "review"
+        ],
+        "consequence": "Up to 16 more units; their value is unknown without price and cost."
+      },
+      {
+        "id": "f-d105d8eb",
+        "rank": 2,
+        "units": 0,
+        "revenue": 0,
+        "contribution_ceiling": 0,
+        "contribution": 9600,
+        "binding": [
+          "review"
+        ],
+        "consequence": "8 orders worth $16,000 are held outside the team; freeing them adds nothing on top if the change above fills the capacity."
+      }
+    ],
+    "questions": 1
+  }
+]
