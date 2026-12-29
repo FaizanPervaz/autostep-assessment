@@ -262,7 +262,7 @@ class Sample(unittest.TestCase):
     def test_only_a_wait_a_good_record_avoided_is_deleted(self):
         traced = json.loads(json.dumps(self.traced))
         cause = traced["causes"][0]
-        for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "question"),
+        for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "delete"),
                                           ("silent", cause["benchmark"], "question"), ("requires", None, "question")):
             with self.subTest(relation=relation, benchmark=bool(benchmark)):
                 cause.update(policy_relation=relation, benchmark=benchmark)

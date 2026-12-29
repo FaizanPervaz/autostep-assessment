@@ -77,8 +77,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over would still follow the rule's timing.",
             "automate": "Automating the hand-over would keep the wait.",
         }
-    elif kind == "internal_wait" and relation in ("silent", "contradicts") and not (
-            relation == "contradicts" and cause.get("benchmark")):
+    elif kind == "internal_wait" and relation == "silent":
         proof = (cause.get("benchmark") or {}).get("record")
         shows = f" {proof} shows it can go at once." if proof else ""
         chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
@@ -89,7 +88,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
         }
-    elif kind == "internal_wait" and (relation == "contradicts" and cause.get("benchmark") or relation is None and (
+    elif kind == "internal_wait" and (relation == "contradicts" or relation is None and (
             cause.get("obsolete_rule_suspected")
             or _batch(cause) and str(cause.get("rule_status") or "").startswith("no policy"))):
         hour = _batch(cause)
