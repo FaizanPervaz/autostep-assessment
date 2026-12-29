@@ -333,7 +333,7 @@ def _feeds(data, vocabulary, step):
 
 
 def analyse(data, vocabulary_path=None):
-    """The traces/1 structure of docs/contract.md for an input that passed blockers.ingest."""
+    """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
     warnings, unmapped, records = [], [], []
     midnight = data.get("times_may_cross_midnight")

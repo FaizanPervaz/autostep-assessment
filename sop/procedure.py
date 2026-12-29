@@ -1,6 +1,7 @@
 """The reusable procedure of a group: common steps, variants, choices and exceptions, each with its evidence."""
 
 import hashlib
+import re
 from statistics import median
 
 from sop import words
@@ -88,8 +89,24 @@ def _after(uses: list[tuple]) -> list[str]:
     return [max(sorted(set(seen)), key=seen.count)] if len(seen) * 2 > len(uses) else []
 
 
+_DATE = re.compile(r"^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}$")
+_AMOUNT = re.compile(r"^[$€£]?\d[\d.,]*%?$")
+
+
+def _kind(values: list[str]) -> str:
+    if all(_DATE.match(v.strip()) for v in values):
+        return "date"
+    return "number" if all(_AMOUNT.match(v.strip()) for v in values) else "text"
+
+
 def _title(members: list[dict], step: tuple) -> str:
     uses = _uses(members, step)
+    values = [s["value"] for _, s in uses if s.get("value")]
+    if values and uses[0][1].get("field"):
+        kind = _kind(values)
+        example = max(sorted(set(values)), key=values.count)
+        shown = f', for example "{example[:40]}"' if kind != "text" or len(example) <= 40 else ""
+        return f'Enter the {kind} in "{uses[0][1]["field"]}" (<{uses[0][1]["field"].lower()}>{shown})'
     known = [s["title"] for _, s in uses if s.get("title")]
     if known:
         return max(sorted(set(known)), key=known.count)
@@ -110,8 +127,7 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         addresses = sorted({words.template(s["url"], m["id"]) for m, s in uses if s["url"]})
         steps.append({
             "number": number, "app": app, "action": step[1], "title": titles[step],
-            "inputs": [t.format(app=app) for t in effect.get("inputs", [])] + addresses
-                      + sorted({f'the value "{s["value"]}" in {m["id"]}' for m, s in uses if s.get("value")}),
+            "inputs": [t.format(app=app) for t in effect.get("inputs", [])] + addresses,
             "outputs": [t.format(app=app) for t in effect.get("outputs", [])]
                        or [f'the page "{page}"' for page in _after(uses)] or ["not recorded"],
             "screen": screens, "check": words.check(step[1], screens)
@@ -132,8 +148,20 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         for step in member["steps"]:
             if step.get("combined"):
                 combined.setdefault((step["app"], step["combined"]), {}).setdefault(member["id"], step["event_id"])
-    variants += [{"step": f"{app.lower()}: {action}", "title": f"{action.capitalize()} in one action in {app}",
+    for variant in variants:
+        uses = [s for m in members for s in m["steps"] if s["event_id"] in variant["events"]]
+        of = f"{len(variant['instances'])} of {len(members)} runs"
+        fields = sorted({s["field"] for s in uses if s.get("field")})
+        variant["words"] = (f'Some runs also set "{", ".join(fields)}" ({of}).' if fields
+                            else f"Some runs pick a value from a list on the way ({of}): {variant['title']}."
+                            if uses and all(s.get("parameter") for s in uses) else f"Also seen: {variant['title']} ({of}).")
+    variants += [{"words": f"{action.capitalize()} done in one action ({len(who)} of {len(members)} runs).",
+                  "step": f"{app.lower()}: {action}", "title": f"{action.capitalize()} in one action in {app}",
                   "instances": list(who), "events": list(who.values())} for (app, action), who in combined.items()]
+    steps = _menu(steps, core, members)
+    values = [{"instance": m["id"], "field": s.get("field") or "not named in the click log", "value": s["value"]}
+              for m in members for s in m["steps"] if s.get("value")]
+    goal = steps[-1]["title"] if steps else ""
     scores = [{"a": a["id"], "b": b["id"], "score": round(score(a, b, config), 3),
         "shared": sorted(_named(s) for s in set(signature(a)) & set(signature(b)))}
         for n, a in enumerate(members) for b in members[n + 1:]]
@@ -158,11 +186,10 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "id": "sop-" + hashlib.sha256("|".join(map(_named, sorted(core))).encode()).hexdigest()[:10],
         "instances": [m["id"] for m in members],
         "complete": [m["id"] for m in complete], "incomplete": [m["id"] for m in members if m not in complete],
-        "purpose": "Not stated in the source. What the runs do: " + "; ".join(s["title"] for s in steps) + ".",
+        "purpose": _purpose(members, steps), "values": values,
         "trigger": "Not visible in the source.",
         "tools": apps, "record": "one run per record, for example " + ", ".join(m["id"] for m in members[:3]),
-        "done_when": (steps[-1]["title"] + (f": {steps[-1]['check']}" if steps[-1]["check"] else
-                      ": no screen confirms it")) if steps else "no step is common to most runs",
+        "done_when": _done(members, complete, steps),
         "common": steps, "variants": variants,
         "matches": [{"instance": m["id"], "status": m["status"], "confidence": m["confidence"], "why": m["why"],
                      "missing": m["differences"]["missing"]} for m in members],
@@ -170,6 +197,49 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
         "similarity": scores, "similar_at_least": config["similar_at_least"], "left_out": left_out,
     }
+
+
+def _menu(steps: list[dict], core: list, members: list[dict]) -> list[dict]:
+    """Leading clicks that every run makes one right after the other are one step: the way through a menu."""
+    while len(steps) > 1 and all(s["action"].startswith("click ") for s in steps[:2]):
+        first, second = core[0], core[1]
+        runs = [signature(m) for m in members]
+        together = all(first not in run or (run.index(first) + 1 < len(run) and run[run.index(first) + 1] == second)
+                       for run in runs)
+        names = [re.match(r'(?:Click|Open) "?(.+?)"? on [^"]*$', steps[0]["title"]),
+                 re.match(r'Click "(.+)" on ', steps[1]["title"])]
+        if not together or not all(names) or " > " in steps[1]["title"]:
+            break
+        opened = steps[0]["title"].removeprefix("Open ") if steps[0]["title"].startswith("Open ") else names[0][1]
+        merged = steps[1] | {"title": f"Open {opened} > {names[1][1]}", "number": 1,
+                             "inputs": steps[0]["inputs"], "exceptions": steps[0]["exceptions"] + steps[1]["exceptions"],
+                             "evidence": [a | {"end_s": b["end_s"], "last_event_id": b["event_id"]}
+                                          for a, b in zip(steps[0]["evidence"], steps[1]["evidence"])]}
+        steps = [merged, *steps[2:]]
+        core = core[1:]
+    return [step | {"number": number} for number, step in enumerate(steps, 1)]
+
+
+def _purpose(members: list[dict], steps: list[dict]) -> str:
+    """Derived from the page the runs end on and the fields they fill: the source states no purpose."""
+    pages = [m["steps"][-1].get("text", "") for m in members if m["steps"][-1].get("text")]
+    fields = list(dict.fromkeys(s["field"] for m in members for s in m["steps"] if s.get("field") and s.get("value")))
+    if fields and pages:
+        return (f'Derived, not stated in the source: use "{max(sorted(set(pages)), key=pages.count)}" '
+                f"for a chosen {', '.join(fields)}.")
+    return "Not stated in the source. What the runs do: " + "; ".join(s["title"] for s in steps) + "."
+
+
+def _done(members: list[dict], complete: list[dict], steps: list[dict]) -> str:
+    if not steps:
+        return "no step is common to most runs"
+    seen = [m["steps"][-1]["outcome"] for m in complete if m["steps"][-1].get("outcome")]
+    if seen:
+        common = max(sorted(set(seen)), key=seen.count)
+        return f"after the last click {common} (seen in {seen.count(common)} of {len(complete)} finished runs)"
+    if steps[-1]["check"]:
+        return f"{steps[-1]['title']}: {steps[-1]['check']}"
+    return f"{steps[-1]['title']}; the recording ends with this action and shows nothing that confirms it"
 
 
 def _decisions(step, core, members, titles) -> list[str]:

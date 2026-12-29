@@ -44,6 +44,7 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
         "removed_duplicates": dropped,
         "idle_gaps": gaps,
         "active_basis": "estimated" if estimated else "observed",
+        "gap_cap_s": config["point_gap_cap_s"],
         "video": {"tested": video_tested,
                   "note": "" if video_tested else "video inference not tested: only the action trace was read"},
         "warnings": warnings,

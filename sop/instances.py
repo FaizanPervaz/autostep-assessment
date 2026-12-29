@@ -18,16 +18,23 @@ def build(rows: list[tuple], config: dict) -> list[dict]:
         others = union([(e.start, end) for r, e, end in rows if r != record and start <= e.start and end <= stop])
         out.append({
             "id": record,
-            "steps": [{"app": e.app, "action": e.action.lower(), "event_id": e.id, "start_s": e.start, "end_s": end,
-                       "source": e.source, "text": e.text, "url": e.url.split("?")[0],
-                       **{name: value for name, value in (("combined", e.combined), ("title", e.title), ("after", e.after), ("parameter", e.parameter),
-                                                                      ("value", e.value)) if value}} for _, e, end in items],
+            "steps": [_step(e, end) for _, e, end in items],
+            "started": next((e.when for _, e, _ in items if e.when), ""),
             "start_s": start, "end_s": stop, "active_s": _round(active), "elapsed_s": _round(stop - start),
             "idle_s": _round(max(0.0, stop - start - active - others)),
             "interruptions": interruptions,
             "active_basis": "estimated" if any(event.end is None for _, event, _ in items) else "observed",
         })
     return out
+
+
+_OPTIONAL = ("combined", "title", "after", "parameter", "value", "field", "field_source", "outcome")
+
+
+def _step(event, end) -> dict:
+    return {"app": event.app, "action": event.action.lower(), "event_id": event.id, "start_s": event.start,
+            "end_s": end, "source": event.source, "text": event.text, "url": event.url.split("?")[0],
+            **{name: getattr(event, name) for name in _OPTIONAL if getattr(event, name)}}
 
 
 def _inside_another(found: dict, record: str) -> bool:

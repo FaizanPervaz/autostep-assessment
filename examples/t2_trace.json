@@ -41,6 +41,7 @@
           "url": "https://example.invalid/sheet/processor"
         }
       ],
+      "started": "",
       "start_s": 0,
       "end_s": 55,
       "active_s": 55,
@@ -100,6 +101,7 @@
           "combined": "paste and save"
         }
       ],
+      "started": "",
       "start_s": 2300,
       "end_s": 2655,
       "active_s": 45,
@@ -153,6 +155,7 @@
           "url": "https://example.invalid/billing/invoice"
         }
       ],
+      "started": "",
       "start_s": 2330,
       "end_s": 2350,
       "active_s": 20,
@@ -212,6 +215,7 @@
           "combined": "paste and save"
         }
       ],
+      "started": "",
       "start_s": 2700,
       "end_s": 2730,
       "active_s": 30,
@@ -251,6 +255,7 @@
           "url": "https://example.invalid/analytics/report"
         }
       ],
+      "started": "",
       "start_s": 2740,
       "end_s": 2760,
       "active_s": 20,
@@ -293,6 +298,7 @@
         "CL-104"
       ],
       "purpose": "Not stated in the source. What the runs do: Open Monday report <record> in Analytics; Export <record> CSV in Analytics; Paste Processor report <record> in Spreadsheet; Save Processor report <record> in Spreadsheet.",
+      "values": [],
       "trigger": "Not visible in the source.",
       "tools": [
         "Analytics",
@@ -492,9 +498,11 @@
           ],
           "events": [
             "e14"
-          ]
+          ],
+          "words": "Also seen: View \"Preview screenshot only; no export\" in Analytics (1 of 4 runs)."
         },
         {
+          "words": "Paste and save done in one action (2 of 4 runs).",
           "step": "spreadsheet: paste and save",
           "title": "Paste and save in one action in Spreadsheet",
           "instances": [
@@ -641,6 +649,7 @@
     }
   ],
   "active_basis": "observed",
+  "gap_cap_s": 30,
   "video": {
     "tested": false,
     "note": "video inference not tested: only the action trace was read"
@@ -648,7 +657,7 @@
   "warnings": [],
   "evaluation": null,
   "run": {
-    "duration_s": 0.009,
+    "duration_s": 0.007,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,
