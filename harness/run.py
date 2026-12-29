@@ -1,0 +1,59 @@
+"""One case: build its input, call the tool as a user would, check the result."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from harness import compare, load
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def check(path, expected, got, passed):
+    return {"check": path, "expected": expected, "got": got, "pass": bool(passed)}
+
+
+def run_case(path, root=ROOT):
+    started = time.monotonic()
+    path = Path(path)
+    result = {"file": path.name, "name": path.stem, "proves": [], "worked_out": None, "checks": []}
+    try:
+        case = load.read(path)
+        result.update(name=case["name"], proves=[str(p) for p in case.get("proves", [])],
+                      worked_out=case.get("worked_out"))
+        tool = load.TOOLS.get(path.parent.name)
+        if not tool:
+            raise load.CaseError("the case must stand in a folder named t1 or t2")
+        text = load.input_text(case, root)
+        with tempfile.TemporaryDirectory() as folder:
+            given, out = Path(folder) / "input.json", Path(folder) / "out"
+            given.write_text(text, encoding="utf-8")
+            done = subprocess.run([sys.executable, "-m", tool, str(given), "--out", str(out), *case.get("args", [])],
+                                  cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  timeout=60)
+            checks = result["checks"]
+            checks.append(check("exit code", case["exit"], done.returncode, done.returncode == case["exit"]))
+            checks.append(check("no traceback", True, "Traceback" not in done.stderr, "Traceback" not in done.stderr))
+            written = "".join(p.read_text(encoding="utf-8") for p in sorted(out.rglob("*")) if p.is_file())
+            said = done.stdout.replace(str(folder), "") + done.stderr.replace(str(folder), "") + written
+            for item in case.get("absent", []):
+                checks.append(check(f"absent {item}", "not there", "there" if item[5:] in said else "not there",
+                                    item[5:] not in said))
+            name = out / ("t1.json" if tool == "blockers" else "t2.json")
+            output = json.loads(name.read_text(encoding="utf-8")) if name.exists() else {}
+            for where, want in case.get("expect", {}).items():
+                got = compare.lookup(output, where)
+                checks.append(check(where, want, got, compare.matches(want, got)))
+            if tool == "blockers" and done.returncode == 0:
+                broken = compare.rules(output, json.loads(text))
+                checks += [check(f"rule: {rule}", "holds", how, False) for rule, how in broken]
+                if not broken:
+                    checks.append(check("rules of every result", "hold", "hold", True))
+    except (load.CaseError, subprocess.TimeoutExpired, OSError, ValueError) as error:
+        result["checks"].append(check("the case itself", "runs", f"{type(error).__name__}: {error}", False))
+    result["pass"] = all(c["pass"] for c in result["checks"])
+    result["duration_s"] = round(time.monotonic() - started, 2)
+    return result
