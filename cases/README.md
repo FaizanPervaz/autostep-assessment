@@ -2,6 +2,9 @@
 
 ## Businesses written before the program was run on them
 
+They were written by separate AI agents that did not look at the code, with the expected figures worked out from the
+input before the first run.
+
 Each was judged once, unseen, before it became a case. That first result is kept here; the case files
 ask only for figures and for no wrong delete, not for the wording of the page.
 

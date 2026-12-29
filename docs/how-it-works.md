@@ -88,7 +88,7 @@ click log, chosen in `sop/cli.py`. `tests/test_proofs.py` runs both tools from a
 ## Between the stages of the first tool
 
 `blockers/trace.py` and `blockers/causes.py` produce this structure; the economics, ranking and report modules read it.
-`examples/traces.example.json` is the full result for `fixtures/t1/business_context.json`, worked out by hand. It shows the shape. It is not an expected result for any other business.
+`examples/traces.example.json` is the full result for `fixtures/t1/business_context.json`, worked out from the input by an AI agent. It shows the shape. It is not an expected result for any other business.
 
 Fields may be added. Renaming or changing the meaning of a field needs agreement on both sides.
 
@@ -163,3 +163,18 @@ records the page gives their number and the worst three; the JSON keeps every on
 Search over documents (retrieval) is not built: the policy and notes of one business fit one reading. It would come
 before any model reader once they no longer fit one request. Figures are always computed from the records, never
 retrieved.
+
+## Limits in full
+
+- State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five
+  states it could not read, `t1.json` all of them.
+- A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
+  names an hour.
+- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+  rule.
+- After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
+- In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
+- Three held-back runs reaching the same screen by another way are listed as similar.
+- The weight of a step depends on which runs lie beside it, so adding a recording can move a borderline case.
+- A model read key frames of three demonstrations; the `.mp4` files were not read.
+- Active time of demonstrations is an estimate, because they record moments.

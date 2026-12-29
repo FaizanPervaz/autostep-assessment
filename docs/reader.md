@@ -1,5 +1,8 @@
 # Tried and left out: a model that reads
 
+The unseen cases used here were written by separate AI agents that did not look at the code, with the expected figures worked out from the
+input before the first run.
+
 The tool reads policy, notes and state words with rules: no model, no account, nothing leaves the machine. Two ways
 of using a model (claude-sonnet-5-6) were built and measured against a bar set beforehand. Neither met it, so
 neither is part of the tool.
@@ -40,16 +43,16 @@ may not overrule that.
 ## A model suggesting what new state words mean
 
 The model suggested a class for each word the tool does not know; a person would read the file and pass it in.
-Scored against hand-written word lists of seven businesses. Bar: no wrong delete or wrong figure through a
+Scored against word lists of seven businesses, written before the run by separate AI agents. Bar: no wrong delete or wrong figure through a
 suggested list, at least 80 percent of the words right.
 
 | Words | Right | Wrong | Unknown |
 |---|---|---|---|
 | 43 | 25 (58%) | 16 | 2 |
 
-Not met. No delete came out that the hand list would not give, but 7 of the wrong words were marked sure, and with
+Not met. No delete came out that the written list would not give, but 7 of the wrong words were marked sure, and with
 the suggested lists findings moved to other records, changed cause or were lost (one business: a finding with
-figures on a record the hand list does not report). 16,200 tokens, about $0.06.
+figures on a record the written list does not report). 16,200 tokens, about $0.06.
 
 A likely reason: many words stand for steps a business has of its own (baked, issued, released), which a closed list
 of common classes cannot name well.
