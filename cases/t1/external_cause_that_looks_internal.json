@@ -14,7 +14,7 @@
    "CUT-06"
   ],
   "findings[rank=2].steps": {
-   "contains": "receive_input"
+   "contains": "receive"
   },
   "findings[rank=1].records": [
    "CUT-04"

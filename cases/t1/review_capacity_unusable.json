@@ -1,0 +1,25 @@
+{
+ "name": "review capacity unusable",
+ "proves": [
+  17,
+  42
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.unused_review_slots",
+   "value": -3
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.revenue": null,
+  "findings[rank=1].potential.ceiling": null
+ },
+ "absent": [
+  "text:Traceback",
+  "text:40000"
+ ]
+}
