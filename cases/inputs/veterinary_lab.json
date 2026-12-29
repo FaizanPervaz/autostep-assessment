@@ -398,5 +398,8 @@
    "speaker": "Finance",
    "note": "Price and unit cost are approved assumptions. An extra report counts only when it is ordered, sent and billed."
   }
- ]
+ ],
+ "policy_applies_to": {
+  "analysis": "route"
+ }
 }

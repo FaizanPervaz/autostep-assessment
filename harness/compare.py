@@ -98,7 +98,7 @@ _INTERNAL = ("internal_wait", "external_wait", "missing_owner", "slow_step", "wa
              "waiting_unknown", "late_flag", "policy_relation", "obsolete_rule", "unmapped_state", "elapsed_work")
 
 
-_PLAIN_ENGLISH = {"check", "order"}  # words the page uses in their everyday sense
+_PLAIN_ENGLISH = {"check", "order", "owner"}  # words the page uses in their everyday sense
 
 
 def business_words(given):
