@@ -1,0 +1,24 @@
+{
+ "name": "external cause that looks internal",
+ "proves": [
+  13,
+  14
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=2].cause.type": "external_wait",
+  "findings[rank=2].records": [
+   "CUT-06"
+  ],
+  "findings[rank=2].steps": {
+   "contains": "receive_input"
+  },
+  "findings[rank=1].records": [
+   "CUT-04"
+  ]
+ },
+ "absent": []
+}

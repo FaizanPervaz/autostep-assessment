@@ -1,0 +1,14 @@
+{
+ "name": "broken JSON",
+ "proves": [
+  42
+ ],
+ "input": "cases/inputs/broken.json",
+ "edits": [],
+ "args": [],
+ "exit": 2,
+ "expect": {},
+ "absent": [
+  "text:Traceback"
+ ]
+}

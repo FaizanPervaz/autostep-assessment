@@ -1,0 +1,50 @@
+{
+ "name": "events shuffled",
+ "proves": [
+  9
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "shuffle",
+   "path": "record_samples[0].source_events",
+   "seed": 7
+  },
+  {
+   "op": "shuffle",
+   "path": "record_samples[1].source_events",
+   "seed": 8
+  },
+  {
+   "op": "shuffle",
+   "path": "record_samples[2].source_events",
+   "seed": 9
+  },
+  {
+   "op": "shuffle",
+   "path": "record_samples[3].source_events",
+   "seed": 10
+  },
+  {
+   "op": "shuffle",
+   "path": "record_samples",
+   "seed": 3
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": 32000,
+  "findings[rank=1].potential.ceiling": 19200,
+  "findings[rank=1].id": "f-c28f5e66",
+  "findings[rank=1].records": [
+   "CUT-04"
+  ],
+  "findings[rank=2].records": [
+   "CUT-06"
+  ],
+  "findings.length": 2
+ },
+ "absent": []
+}

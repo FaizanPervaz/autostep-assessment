@@ -1,0 +1,41 @@
+{
+ "name": "revision loop",
+ "proves": [
+  13
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "append",
+   "path": "record_samples[1].source_events",
+   "value": {
+    "id": "r1",
+    "time": "09:10",
+    "system": "Review",
+    "state": "Revision requested"
+   }
+  },
+  {
+   "op": "append",
+   "path": "record_samples[1].source_events",
+   "value": {
+    "id": "r2",
+    "time": "09:15",
+    "system": "Editor",
+    "state": "Ready"
+   }
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": 32000,
+  "findings[rank=1].potential.ceiling": 19200,
+  "findings[rank=1].records": [
+   "CUT-04"
+  ],
+  "traces[record=CUT-05].segments[kind=rework].kind": "rework"
+ },
+ "absent": []
+}

@@ -1,0 +1,23 @@
+{
+ "name": "only five edits ready",
+ "proves": [
+  11,
+  19
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.paid_order_backlog_available",
+   "value": 5
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 5,
+  "findings[rank=1].potential.revenue": 10000,
+  "findings[rank=1].potential.ceiling": 6000
+ },
+ "absent": []
+}
