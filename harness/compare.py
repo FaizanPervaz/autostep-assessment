@@ -93,6 +93,33 @@ def page_rules(data, page):
     return broken
 
 
+# Names the program uses for itself; a reader must never meet them.
+_INTERNAL = ("internal_wait", "external_wait", "missing_owner", "slow_step", "waiting_external", "waiting_internal",
+             "waiting_unknown", "late_flag", "policy_relation", "obsolete_rule", "unmapped_state", "elapsed_work")
+
+
+_PLAIN_ENGLISH = {"check", "order"}  # words the page uses in their everyday sense
+
+
+def business_words(given):
+    """The words that belong to one business: its roles, what its capacities are of, and its name."""
+    found = {role.lower() for role in given.get("roles") or {}}
+    for key in given.get("economics") or {}:
+        if key.startswith("unused_") and key.endswith("_slots"):
+            found |= set(key[7:-6].split("_"))
+    found |= set(re.findall(r"[a-z]{5,}", str(given.get("company") or "").split("(")[0].lower()))
+    return found
+
+
+def leaks(page, given_text, others):
+    """Internal names on the page, and words of another business that this input never says."""
+    said, given = page.lower(), given_text.lower().replace("_", " ")
+    found = [name for name in _INTERNAL if name in said]
+    found += [word for word in sorted(others - _PLAIN_ENGLISH) if re.search(rf"\b{re.escape(word)}\b", said)
+              and not re.search(rf"\b{re.escape(word)}", given)]
+    return [("nothing on the page that this input does not say", word) for word in found]
+
+
 def rules(data, given):
     """What must hold in every first-part result, whatever the case: [(rule, broken how)]."""
     known = {e.get("id") for r in given.get("record_samples", []) for e in r.get("source_events", [])}
