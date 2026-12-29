@@ -12,7 +12,12 @@
   "cases/inputs/certificates_words.json"
  ],
  "exit": 0,
- "expect": {},
+ "expect": {
+  "required_time": {
+   "contains": "carrier_agreement_annex"
+  },
+  "required_time[0].required_minutes": 300
+ },
  "absent": [
   "text:stop holding work back"
  ],

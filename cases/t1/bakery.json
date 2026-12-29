@@ -12,7 +12,12 @@
   "cases/inputs/bakery_words.json"
  ],
  "exit": 0,
- "expect": {},
+ "expect": {
+  "required_time": {
+   "contains": "kitchen_rules_v1"
+  },
+  "required_time[0].required_minutes": 180
+ },
  "absent": [
   "text:stop holding work back",
   "text:anyone may ice",

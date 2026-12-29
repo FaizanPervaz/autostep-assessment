@@ -33,7 +33,11 @@
   "questions": {
    "contains": "more paid orders"
   },
-  "findings[rank=1].action.ladder[rung=delete].verdict": "chosen"
+  "findings[rank=1].action.ladder[rung=delete].verdict": "chosen",
+  "required_time": {
+   "contains": "lab_sop_v7"
+  },
+  "required_time[0].required_minutes": 240
  },
  "absent": [
   "text:read the culture as soon"
