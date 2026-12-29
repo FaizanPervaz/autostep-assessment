@@ -42,7 +42,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         adapter = ingest_wonderbread if args.trace.is_dir() or args.trace.suffix.lower() == ".zip" else ingest_trace
         config = load_config(args.config)
-        result = pipeline.analyse(adapter.load(args.trace), config)
+        events = (adapter.load(args.trace, config.get("person_fields", [])) if adapter is ingest_trace
+                  else adapter.load(args.trace))
+        result = pipeline.analyse(events, config)
         if adapter is ingest_wonderbread:
             for instance in result["instances"]:
                 instance["recording"] = adapter.recording(args.trace, instance["steps"][0]["source"])

@@ -53,6 +53,33 @@ def goal_reached(first: dict, second: dict) -> bool:
     return bool(a.get("url")) and a.get("url") == b.get("url") or text[0] == text[1]
 
 
+_DATES = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+
+
+def _thing(instance: dict, step: dict) -> set[str]:
+    """What the step works on: the words of its title and screen, without its record, numbers, dates and verbs."""
+    said = f"{step.get('title', '')} {step.get('text', '')}".replace(instance["id"], " ").lower()
+    verbs = {s["action"] for s in instance["steps"]}
+    verbs |= {v + "d" for v in verbs} | {v + "ed" for v in verbs}
+    return set(_WORD.findall(said)) - verbs - _DATES
+
+
+def same_thing(first: dict, second: dict, config: dict) -> bool:
+    """At the last step both runs take, the screens speak of the same thing.
+
+    A run that broke off has no last step of its own to compare, so all the steps the two share are read.
+    """
+    shared = set(signature(first)) & set(signature(second))
+    partial = work(first) != work(second) and broken_off(work(first), work(second))  # equal runs are not broken off
+    ends = []
+    for instance in (first, second):
+        steps = [s for s in reversed(instance["steps"]) if (s["app"].lower(), s["action"]) in shared]
+        ends.append(set().union(*(_thing(instance, s) for s in steps[:None if partial else 1])))
+    a, b = ends
+    return not a or not b or len(a & b) >= config["thing_at_least"] * min(len(a), len(b))
+
+
 def broken_off(first: list, second: list) -> bool:
     """One run is the start of the other, followed at most by one step the other never takes."""
     short, long = sorted((first, second), key=len)
@@ -80,6 +107,8 @@ def relation(first: dict, second: dict, config: dict) -> tuple[str, float]:
         return "unrelated", 0.0
     a, b = work(first), work(second)
     plain, weighted = similarity(a, b, config["order_weight"]), _weighted(first, second, config)
+    if not same_thing(first, second, config) and plain >= config["similar_at_least"]:
+        return "similar", weighted  # the same way, on something else
     if broken_off(a, b):
         return "same", plain
     if weighted >= config["same_at_least"] and goal_reached(first, second):

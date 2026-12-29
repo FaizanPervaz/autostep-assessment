@@ -27,3 +27,4 @@ class Event:
     field_source: str = ""
     outcome: str = ""  # on the last action of a run: what the screen showed afterwards
     when: str = ""  # wall clock of the action, as recorded
+    who: str = ""  # the person or machine that acted, when the source names one

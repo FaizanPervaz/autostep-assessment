@@ -6,7 +6,7 @@ from statistics import median
 
 from sop import words
 
-from sop.similar import goal_reached, relation, score, signature, subject
+from sop.similar import goal_reached, relation, same_thing, score, signature, subject
 
 
 def cut_short(members: list[dict]) -> set[int]:
@@ -176,7 +176,8 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         left_out.append({"instance": other["id"], "score": round(best, 3), "grouped_with": together,
                          "status": other["status"],
                          "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
-                         "why": (("it ends on the same screen, but too little of the way there is shared to count it as "
+                         "why": (("similar: same way, other subject" if not any(
+                                  same_thing(other, m, config) for m in members) else "it ends on the same screen, but too little of the way there is shared to count it as "
                                   "the same workflow" if any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
                                                              if kind == "similar")
                                   else "it shares the way there but ends somewhere else") if close == "similar workflow"

@@ -7,7 +7,7 @@ from pathlib import Path
 from sop.events import Event, InputError
 
 
-def load(path: Path | str) -> list[Event]:
+def load(path: Path | str, person_fields: list | tuple = ()) -> list[Event]:
     path = Path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -18,10 +18,10 @@ def load(path: Path | str) -> list[Event]:
     rows = data.get("events") if isinstance(data, dict) else None
     if not isinstance(rows, list) or not rows:
         raise InputError(f'{path.name} needs a non-empty "events" list')
-    return [_event(row, number, path.name) for number, row in enumerate(rows, 1)]
+    return [_event(row, number, path.name, person_fields) for number, row in enumerate(rows, 1)]
 
 
-def _event(row, number: int, source: str) -> Event:
+def _event(row, number: int, source: str, person_fields) -> Event:
     where = f"{source}, event {number}"
     if not isinstance(row, dict):
         raise InputError(f"{where} is not an object")
@@ -32,7 +32,8 @@ def _event(row, number: int, source: str) -> Event:
     if not _number(start) or end is not None and (not _number(end) or end < start):
         raise InputError(f'{where} needs a number "start_s" and, if given, an "end_s" not before it')
     return Event(row["event_id"].strip(), start, end, row["app"].strip(), row["action"].strip(),
-                 str(row.get("screen_text") or ""), str(row.get("url") or ""), str(row.get("record_hint") or ""), source)
+                 str(row.get("screen_text") or ""), str(row.get("url") or ""), str(row.get("record_hint") or ""), source,
+                 who=next((str(row[name]).strip() for name in person_fields if row.get(name)), ""))
 
 
 def _number(value) -> bool:
