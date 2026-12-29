@@ -15,7 +15,9 @@ def main(argv=None):
     parser.add_argument("--cases", action="append", type=Path, help="a folder with t1/ and t2/; may be repeated")
     parser.add_argument("--out", type=Path, default=Path("out"))
     args = parser.parse_args(argv)
-    files = sorted((p for folder in args.cases or [ROOT / "cases"] for p in folder.glob("t[12]/*.json")),
+    # Every folder but the inputs: a case in a mistyped folder must fail, not vanish.
+    files = sorted((p for folder in args.cases or [ROOT / "cases"] for p in folder.glob("*/*.json")
+                    if p.parent.name != "inputs"),
                    key=lambda p: (p.parent.name, p.name))
     if not files:
         print("no case files found", file=sys.stderr)

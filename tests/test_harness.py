@@ -56,3 +56,27 @@ class ScorecardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoQuietPassTest(unittest.TestCase):
+    setUp, case = ScorecardTest.setUp, ScorecardTest.case
+
+    def test_an_absent_only_case_fails_when_nothing_was_written(self):
+        path = self.case("no output", absent=["text:zzz"], args=["--help"])
+        self.assertFalse(run_case(path)["pass"])
+
+    def test_wrong_types_in_a_case_fail(self):
+        for name, parts in (("exit as text", {"exit": "0", "expect": {"findings.length": 2}}),
+                            ("expect as list", {"expect": ["findings"]}),
+                            ("absent as text", {"expect": {"findings.length": 2}, "absent": "text:x"}),
+                            ("args as text", {"expect": {"findings.length": 2}, "args": "--set"})):
+            result = run_case(self.case(name, **parts))
+            self.assertEqual([c["check"] for c in result["checks"]], ["the case itself"], name)
+
+    def test_a_case_in_a_folder_no_tool_reads_is_not_skipped(self):
+        self.case("right", expect={"findings.length": 2})
+        other = Path(self.folder.name) / "t3"
+        other.mkdir()
+        (other / "lost.json").write_text(json.dumps(SAMPLE | {"name": "lost", "expect": {"a": 1}}), encoding="utf-8")
+        out = Path(self.folder.name) / "out"
+        self.assertEqual(main(["--cases", self.folder.name, "--out", str(out)]), 1)

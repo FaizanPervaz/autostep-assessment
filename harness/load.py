@@ -32,8 +32,11 @@ def read(path):
         raise CaseError(f"unknown key in the case: {', '.join(sorted(unknown))}")
     if ("base" in case) == ("input" in case):
         raise CaseError("the case needs exactly one of 'base' and 'input'")
-    if not case.get("name") or "exit" not in case:
-        raise CaseError("the case needs a name and an exit code")
+    if not case.get("name") or type(case.get("exit")) is not int:
+        raise CaseError("the case needs a name and an exit code as a number")
+    for key, kind in (("expect", dict), ("absent", list), ("args", list), ("edits", list), ("proves", list)):
+        if not isinstance(case.get(key, kind()), kind):
+            raise CaseError(f"'{key}' must be {'an object' if kind is dict else 'a list'}")
     if case["exit"] == 0 and not case.get("expect") and not case.get("absent"):
         raise CaseError("the case expects nothing, so it cannot fail")
     for text in case.get("absent", []):

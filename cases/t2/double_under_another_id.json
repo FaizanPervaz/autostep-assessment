@@ -42,5 +42,6 @@
   "workflows[0].common[2].action": "paste",
   "workflows[0].common[3].app": "Spreadsheet",
   "workflows[0].common[3].action": "save"
- }
+ },
+ "worked_out": "e04 again as x04: with the second e06 that is 2 doubled events; CL-101 stays 12+8+20+15 = 55, not 70."
 }

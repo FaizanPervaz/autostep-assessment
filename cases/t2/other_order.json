@@ -83,5 +83,6 @@
   "workflows[0].common[2].action": "paste",
   "workflows[0].common[3].app": "Spreadsheet",
   "workflows[0].common[3].action": "save"
- }
+ },
+ "worked_out": "CL-106 10+5+7+12 = 34, the spreadsheet opened before the export; 5 runs of the sample + 1 = 6."
 }

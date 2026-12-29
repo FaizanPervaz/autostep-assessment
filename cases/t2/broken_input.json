@@ -11,5 +11,6 @@
   }
  ],
  "exit": 2,
- "expect": {}
+ "expect": {},
+ "worked_out": "the file ends after '{\"events\": [', so it is not JSON: exit 2, nothing to add up."
 }
