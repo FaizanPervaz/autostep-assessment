@@ -35,18 +35,18 @@ def _proof(cause: dict) -> list:
                                                   ("comparison", (cause.get("benchmark") or {}).get("record"))) if there]
 
 
-def _outside(cause: dict, data: dict, records: list) -> tuple[dict, list]:
-    """``({record: what it waits for, in its own words}, [records that carry an overdue flag])``."""
+def _outside(cause: dict, data: dict, records: list) -> tuple[dict, dict]:
+    """``({record: what it waits for, in its own words}, {record: its own overdue flags})``."""
     flags = set(cause.get("symptoms") or cause.get("symptoms_not_causes") or [])
-    waits, flagged = {}, []
+    waits, flagged = {}, {}
     for entry in data.get("record_samples") or []:
         if entry.get("record") not in records:
             continue
         events = entry.get("source_events") or []
         if thing := actions.outside_thing({"evidence": [{"fact": e.get("state")} for e in events]}):
             waits[entry["record"]] = thing
-        if flags & {e.get("id") for e in events}:
-            flagged.append(entry["record"])
+        if own := [e.get("id") for e in events if e.get("id") in flags]:
+            flagged[entry["record"]] = own
     return waits, flagged
 
 
@@ -68,7 +68,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         noun = actions.outside_thing(cause) or "an answer from outside"
         do = f"follow up {noun}"
     records = list(cause.get("records") or [])
-    waits, flagged = _outside(cause, data, records) if kind == "external_wait" else ({}, [])
+    waits, flagged = _outside(cause, data, records) if kind == "external_wait" else ({}, {})
     several = len(set(waits.values())) > 1
     if several:  # one reason for all would ask nobody for the others
         noun, do = "others outside the team", "follow up each"

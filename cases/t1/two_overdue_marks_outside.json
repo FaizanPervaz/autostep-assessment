@@ -1,0 +1,12 @@
+{
+ "name": "an overdue mark stays with its own record",
+ "proves": [8],
+ "input": "cases/inputs/four_outside.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=2].flagged.CUT-06": ["s11"],
+  "findings[rank=2].flagged.CUT-62": ["CUT-621"]
+ }
+}
