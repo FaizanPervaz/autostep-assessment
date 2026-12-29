@@ -1,0 +1,36 @@
+{
+ "name": "wait at another handoff",
+ "proves": [
+  13,
+  23
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "record_samples[1].source_events[3].time",
+   "value": "14:00"
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": 32000,
+  "findings[rank=1].potential.ceiling": 19200,
+  "findings.length": 3,
+  "findings[rank=1].records": [
+   "CUT-04"
+  ],
+  "findings[rank=2].cause.type": "internal_wait",
+  "findings[rank=2].records": [
+   "CUT-05"
+  ],
+  "findings[rank=2].records_delayed_only": [
+   "CUT-05"
+  ],
+  "findings[rank=2].potential.marginal_after_higher_ranks.units": 0,
+  "findings[rank=3].cause.type": "external_wait"
+ },
+ "absent": []
+}

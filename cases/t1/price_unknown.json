@@ -1,0 +1,22 @@
+{
+ "name": "price unknown",
+ "proves": [
+  17
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "remove",
+   "path": "economics.realized_price_per_incremental_approved_video"
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].id": "f-c28f5e66",
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": null,
+  "findings[rank=1].potential.ceiling": null
+ },
+ "absent": []
+}

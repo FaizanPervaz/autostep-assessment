@@ -1,0 +1,32 @@
+{
+ "name": "second business",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/second_business.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 6,
+  "findings[rank=1].potential.revenue": 720,
+  "findings[rank=1].potential.ceiling": 450,
+  "findings[rank=1].records": [
+   "JOB-11"
+  ],
+  "findings[rank=1].records_delayed_only": [
+   "JOB-11"
+  ],
+  "findings[rank=1].cause.type": "internal_wait",
+  "findings[rank=1].binding": {
+   "contains": "press"
+  },
+  "findings[rank=1].next_constraint.units": 25
+ },
+ "absent": [
+  "text:CUT-",
+  "text:video"
+ ]
+}
