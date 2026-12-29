@@ -26,7 +26,14 @@ def _owner(roles: dict) -> str:
     return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "process owner")
 
 
-def plan(cause: dict, data: dict, label: str) -> dict:
+def _batch(cause: dict) -> str | None:
+    """The hour of the batch, when the evidence itself calls the hand-over that ended the wait a batch."""
+    at = cause.get("wait_ended_at")
+    said = [e for e in cause.get("evidence") or [] if e.get("time") == at and e.get("system") != "interview"]
+    return at if at and any("batch" in str(e.get("fact")).lower() for e in said) else None
+
+
+def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})
@@ -34,8 +41,9 @@ def plan(cause: dict, data: dict, label: str) -> dict:
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
     if kind == "internal_wait" and str(cause.get("rule_status") or "").startswith("the policy requires"):
-        chosen, next_step = "question", (f"Ask the {owner} whether the rule that holds work back before {label} can be "
-                                         f"changed; the policy asks for this wait today.")
+        policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
+        chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
+                                         f"{owner} whether the rule is still needed.")
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -44,8 +52,9 @@ def plan(cause: dict, data: dict, label: str) -> dict:
             "automate": "Automating the hand-over would keep the wait.",
         }
     elif kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
-        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back: start {label} as soon "
-                                       f"as each record is ready.")
+        hour = _batch(cause)
+        stop = f"end the {hour} batch" if hour else "stop holding work back"
+        chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
         reasons = {
             "question": f"Ask the {owner} whether anything still requires the delay; the person doing it says it used to.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
@@ -54,7 +63,7 @@ def plan(cause: dict, data: dict, label: str) -> dict:
             "automate": "Automating the hand-over would keep a rule that may not be needed.",
         }
     elif kind == "internal_wait":
-        chosen, next_step = "simplify", f"Give {label} one trigger, the record being ready, and name who acts on it."
+        chosen, next_step = "simplify", f"Name one person to {do} as soon as it is ready, with that as the only trigger."
         reasons = {
             "question": f"Ask why ready records wait before {step}; the input does not say.",
             "delete": f"{step.capitalize()} itself looks necessary: working records pass through it too.",
@@ -63,7 +72,7 @@ def plan(cause: dict, data: dict, label: str) -> dict:
             "automate": "Only if the one trigger is still missed.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Ask whether {label} is really needed before work can start, and give the "
+        chosen, next_step = "question", (f"Ask whether {noun} is really needed before work can start, and give the "
                                          f"outside party a date and one named person who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
@@ -95,10 +104,10 @@ def verification(cause: dict, money, step: str) -> dict:
     """How to see whether it worked, against what, and when to stop."""
     benchmark = cause.get("benchmark") or {}
     within = benchmark.get("minutes")
-    limit = f"within {within} minutes of being ready" if within is not None else "the same day it is ready"
     external = cause.get("cause_type") == "external_wait"
-    metric = (f"records that have {step} by the agreed date" if external
-              else f"share of ready records where {step} happens {limit}")
+    metric = (f"records with {step} there by the agreed date" if external
+              else f"share of ready records that wait no longer than {within} minutes before {step}" if within is not None
+              else f"share of ready records that do not wait overnight before {step}")
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",

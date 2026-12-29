@@ -85,6 +85,11 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     }
 
 
+def _gain(finding: dict) -> float:
+    top = (finding["potential"] or {}).get("marginal_after_higher_ranks") or {}
+    return top.get("contribution") or 0
+
+
 def _worth(finding: dict, cur: str) -> str:
     potential = finding["potential"] or {}
     top = potential.get("marginal_after_higher_ranks") or {}
@@ -111,17 +116,30 @@ def page(result: dict) -> str:
     cur, findings = result["currency"], result["findings"]
     period = result["context"].get("period")
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
-    objectives = [o["text"] for o in result["context"]["objectives"]]
+    objectives = [str(o["text"]).strip().rstrip(".") for o in result["context"]["objectives"]]
     if objectives:
-        out += [f"Goal: {objectives[0]}" + (f". Kept as they are: {'; '.join(objectives[1:])}" if objectives[1:] else "") + "."
-                + (f" Figures are for {period}." if period else ""), ""]
+        kept = [o for o in objectives[1:] if o.split()[0].lower() in ("preserve", "keep", "maintain", "retain")]
+        also = [o for o in objectives[1:] if o not in kept]
+        said = [f"Goal: {objectives[0]}."] + [f"{o}." for o in also] + ([f"Kept as they are: {'; '.join(kept)}."] if kept else [])
+        out += [" ".join(said) + (f" Figures are for {period}." if period else ""), ""]
     if not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
         out += ["No blocker is visible in these records. Nothing is proposed."
                 + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
     else:
-        top = findings[0]
-        out += ["## The one decision", "", f"**{top['action']['next_step']}**", ""]
+        # The decision goes to the first finding that would add something; the order of the list is unchanged.
+        top = next((f for f in findings if _gain(f) > 0), findings[0])
+        loses = next((f["potential"] for f in findings if (f["potential"] or {}).get("contribution") is not None
+                      and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
+        if loses:
+            each = loses["contribution"] / loses["units"]
+            decision = (f"Do not push more volume yet: each extra unit brings {amount(each, cur)} of contribution. "
+                        f"Fix price or cost first.")
+        elif not any(_gain(f) > 0 for f in findings) and top["binding"]:
+            decision = f"Nothing adds units as things stand: {' and '.join(top['binding'])} allows none. Fix that first."
+        else:
+            decision = top["action"]["next_step"]
+        out += ["## The one decision", "", f"**{decision}**", ""]
         out += [" ".join(filter(None, (top["what_happened"], top.get("contradiction")))), ""] \
             if top["what_happened"] or top.get("contradiction") else []
         out += [f"- **Worth:** {_worth(top, cur)}",
@@ -136,9 +154,10 @@ def page(result: dict) -> str:
         out += ["Evidence:", ""] + [
             f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
             for e in top["evidence"]] + [""]
-        if findings[1:]:
+        rest = [f for f in findings if f is not top]
+        if rest:
             out += ["## Also blocked, and what it would add", ""]
-            for f in findings[1:]:
+            for f in rest:
                 exposed = f["exposure"]["value"]
                 out += [f"{f['rank']}. **{f['title']}** ({', '.join(f['records'])}). {f['consequence']}"
                         + (f" The {amount(exposed, cur)} is money exposed: not a gain, and added to nothing."

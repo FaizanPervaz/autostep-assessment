@@ -26,17 +26,18 @@ def _minutes(cause: dict) -> str:
 
 def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
-    label = cause.get("step_label") or f"the '{step}' step"
+    do = cause.get("step_do") or f'start the step "{step}"'
+    noun = cause.get("step_noun") or f'the step "{step}"'
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
-    plan = actions.plan(cause, data, label)
+    plan = actions.plan(cause, data, do, noun)
     titles = {
-        "internal_wait": f"Ready work waits before {label}",
-        "external_wait": f"Work waits on {label}",
-        "missing_owner": f"Work stops without an owner before {label}",
-        "rework": f"Work goes round again at {label}",
-        "slow_step": f"{label[:1].upper()}{label[1:]} itself takes long",
+        "internal_wait": f"Ready work waits before {noun}",
+        "external_wait": f"Work waits on {noun}",
+        "missing_owner": f"Work stops without an owner before {noun}",
+        "rework": f"Work goes round again before {noun}",
+        "slow_step": f"The work itself takes long while {noun}",
     }
     return {
         "id": finding_id(kind, str(cause.get("step"))),
@@ -68,7 +69,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "assumptions": [],
         "unknowns": [],
         "action": plan,
-        "verification": actions.verification(cause, money, label),
+        "verification": actions.verification(cause, money, noun),
     }
 
 
@@ -155,6 +156,9 @@ def _note(finding: dict, money: Money) -> None:
         if money.unit_cost is not None:
             assumptions.append("The variable cost per unit is taken to include the work of making it; "
                                "no labor cost is added on top.")
+        on_top = finding["potential"].get("marginal_after_higher_ranks") or {}
+        if not finding["controllable"] and on_top.get("units") and money.blocked_inside is None and money.demand:
+            unknowns.append(f"whether the {money.blocked_count:g} orders held outside are already among the waiting ones")
         if money.ready is None:
             unknowns.append("how many of the waiting orders are finished and ready")
         if money.prepaid is None:

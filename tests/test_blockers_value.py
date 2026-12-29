@@ -151,7 +151,9 @@ class Sample(unittest.TestCase):
         self.assertIn("until 16:00", text)
         self.assertIn("6 h 58 min", text)
         self.assertIn("batch", text)
-        self.assertIn("start sending work to the reviewer", text)
+        self.assertIn("end the 16:00 batch: send ready work to its reviewer as soon as it is ready", text)
+        self.assertIn("waits before being sent to the reviewer", text)
+        self.assertIn("headcount.", text)
         self.assertIn("without increasing headcount", text)
         self.assertNotIn("before route", text)
 
@@ -165,6 +167,32 @@ class Sample(unittest.TestCase):
                 self.assertIsNone(outside["units"])
                 self.assertIn("unused_review_slots", result["questions"][0]["question"])
         self.assertNotIn("What is how", json.dumps(report.analyse({}, self.traced)["questions"]))
+
+    def real(self, **changes):
+        data = json.loads(json.dumps(self.data))
+        data["economics"].update(changes)
+        return report.page(report.analyse(data, causes.analyse(data)))
+
+    def test_a_loss_on_every_unit_is_the_decision(self):
+        text = self.real(realized_price_per_incremental_approved_video=700)
+        decision = text.split("## The one decision")[1].split("\n\n")[1]
+        self.assertIn("Do not push more volume", decision)
+        self.assertIn("-$100", decision)
+
+    def test_the_decision_goes_where_something_is_to_be_gained(self):
+        text = self.real(paid_order_backlog_available=0)
+        first = text.split("## The one decision")[1].split("## Also")[0]
+        self.assertIn("material from outside", first)
+        self.assertIn("$9,600", first)
+        self.assertIn("review allows none", self.real(unused_review_slots=0))
+
+    def test_orders_that_may_be_counted_twice_are_named_as_unknown(self):
+        self.assertIn("already among the waiting ones", self.real(paid_order_backlog_available=10))
+
+    def test_a_step_without_words_is_still_a_sentence(self):
+        traced = json.loads(json.dumps(self.traced))
+        first = report.analyse(self.data, traced)["findings"][0]
+        self.assertIn('start the step "route"', first["action"]["next_step"])
 
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))

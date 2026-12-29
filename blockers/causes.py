@@ -312,6 +312,7 @@ def analyse(data, vocabulary_path=None):
         "schema_version": "traces/1",
         "traces": [record.trace for record in records],
         "causes": [_finish(finding, len(records)) | {"step_label": vocabulary.labels.get(finding["step"])}
+                   | {f"step_{form}": said for form, said in (vocabulary.phrasing.get(finding["step"]) or {}).items()}
                    for finding in found.values()],
         "working_controls": sorted(controls, key=lambda c: [r.name for r in records].index(c["record"])),
         "observations": observations,

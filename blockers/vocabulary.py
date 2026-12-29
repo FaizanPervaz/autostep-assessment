@@ -43,6 +43,9 @@ class Vocabulary:
             self.external_step = table["external_step"]
             self.labels = {entry["step"]: entry.get("label") or entry["step"].replace("_", " ") for entry in self.flow}
             self.labels[self.external_step] = table.get("external_label") or self.external_step.replace("_", " ")
+            # Each step as a thing to do and as a thing that happens to the work, where the words are given.
+            self.phrasing = {entry["step"]: {"do": entry.get("do"), "noun": entry.get("noun")} for entry in self.flow}
+            self.phrasing[self.external_step] = {"do": table.get("external_do"), "noun": table.get("external_label")}
             self.negations = set(table["negations"])
             self.timing = table["timing_expectations"]
             self.stale = table["stale_rule_phrases"]
