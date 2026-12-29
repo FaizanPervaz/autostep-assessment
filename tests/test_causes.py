@@ -739,3 +739,36 @@ class BusyOrAwayTest(unittest.TestCase):
     def test_work_over_most_of_the_wait_asks(self):
         route = self.with_other_work("15:30")
         self.assertEqual((route["obsolete_rule_suspected"], route["in_the_way"][-1]["by"]), (False, "busy"))
+
+
+class PageFactsTest(unittest.TestCase):
+    def test_required_time_carries_the_rules_own_length(self):
+        data = business(record("a", ("08:00", "Ready"), ("11:05", "Routed"), ("11:20", "Approved")),
+                        record("b", ("08:00", "Ready"), ("11:05", "Routed"), ("11:30", "Approved")),
+                        policy={"routing": "Ready items are routed after at least 3 hours"})
+        entry = analyse(data)["required_time"][0]
+        self.assertEqual((entry["required_minutes"], entry["minutes"]), (180, 185))
+
+    def test_a_missed_set_time_is_named(self):
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are assigned once a day at 10:00"
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual(route["rule_missed"], {"set_at": "10:00", "went_at": "16:00", "late_minutes": 360})
+
+    def test_a_clause_about_the_time_before_another_step_is_not_in_the_way(self):
+        data = sample()
+        data["policy"]["ready_routing"] += "; wait at least one hour before billing"
+        self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["in_the_way"], [])
+
+
+class NeverLostTest(unittest.TestCase):
+    def test_a_call_for_speed_in_words_the_list_does_not_hold_never_loses_the_finding(self):
+        flow = [{"state": "s_one", "step": "prepare", "phrases": ["zelled"]},
+                {"state": "s_two", "step": "route", "phrases": ["krunt over to"]},
+                {"state": "s_three", "step": "review", "phrases": ["plobbed"], "completes": True}]
+        times = (("09:00", "report zelled"), ("14:00", "krunt over to Fen"), ("14:20", "plobbed by Fen"))
+        data = business(record("a", *times), record("b", *times), vocabulary={"flow": flow},
+                        policy={"sending": "Reports are krunt over to the surveyor immediately once ready"})
+        found = causes(analyse(data))[("internal_wait", "route")]
+        self.assertFalse(found["obsolete_rule_suspected"])
+        self.assertIn("immediately", found["in_the_way"][-1]["text"] + found["in_the_way"][0]["text"])
