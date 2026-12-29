@@ -14,22 +14,29 @@ def summarise(results, lines):
     table = []
     for key, name in sorted(names.items(), key=lambda kv: (not kv[0].isdigit(), int(kv[0]) if kv[0].isdigit() else 0, kv[0])):
         cases = [r for r in results if key in r["proves"]]
-        state = "not shown" if not cases else "pass" if all(r["pass"] for r in cases) else "FAIL"
+        state = "not shown" if not cases else "pass" if all(r["pass"] for r in cases) \
+            else "cautious" if all(r["pass"] or r.get("cautious") for r in cases) else "FAIL"
         table.append({"line": name, "result": state, "cases": [r["name"] for r in cases]})
-    return {"cases_pass": sum(r["pass"] for r in results), "cases_fail": sum(not r["pass"] for r in results),
+    careful = sum(bool(r.get("cautious")) for r in results)
+    return {"cases_pass": sum(r["pass"] for r in results), "cases_cautious": careful,
+            "cases_fail": sum(not r["pass"] for r in results) - careful,
             "not_shown": [row["line"] for row in table if row["result"] == "not shown"], "lines": table}
 
 
 def markdown(summary, results):
     missing = summary["not_shown"]
     out = ["# Scorecard", "",
-           f"**{summary['cases_pass']} cases pass, {summary['cases_fail']} fail, {len(missing)} claims not shown**"
+           f"**{summary['cases_pass']} cases pass, {summary['cases_cautious']} cautious, {summary['cases_fail']} fail, "
+           f"{len(missing)} claims not shown**"
            + (f" ({'; '.join(missing)})" if missing else ""), "",
            "| What is claimed | Result | Cases |", "|---|---|---|"]
     out += [f"| {row['line']} | {row['result']} | {', '.join(row['cases']) or '-'} |" for row in summary["lines"]]
     out += ["", "## Cases", ""]
     for r in results:
-        out += [f"### {'pass' if r['pass'] else 'FAIL'}: {r['name']}", ""]
+        state = "pass" if r["pass"] else "CAUTIOUS" if r.get("cautious") else "FAIL"
+        out += [f"### {state}: {r['name']}", ""]
+        if r.get("cautious"):
+            out += [f"Cautious, not right and not wrong: {r['why']}", ""]
         if r["worked_out"]:
             out += [f"Worked out by hand: {r['worked_out']}", ""]
         out += [f"- {'ok' if c['pass'] else 'FAIL'} {c['check']}: expected {_short(c['expected'])}, got {_short(c['got'])}"

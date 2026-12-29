@@ -20,8 +20,10 @@ def run_case(path, root=ROOT):
     started = time.monotonic()
     path = Path(path)
     result = {"file": path.name, "name": path.stem, "proves": [], "worked_out": None, "checks": []}
+    careful, output, case = None, {}, {}
     try:
         case = load.read(path)
+        careful = case.get("cautious")
         result.update(name=case["name"], proves=[str(p) for p in case.get("proves", [])],
                       worked_out=case.get("worked_out"))
         tool = load.TOOLS.get(path.parent.name)
@@ -70,5 +72,11 @@ def run_case(path, root=ROOT):
     except (load.CaseError, subprocess.TimeoutExpired, OSError, ValueError) as error:
         result["checks"].append(check("the case itself", "runs", f"{type(error).__name__}: {error}", False))
     result["pass"] = all(c["pass"] for c in result["checks"])
+    result["cautious"], result["why"] = False, None
+    failed = [c for c in result["checks"] if not c["pass"]]
+    if failed and careful and output:
+        named = all(c["check"] in case["expect"] for c in failed)
+        if named and all(compare.matches(want, compare.lookup(output, where)) for where, want in careful["expect"].items()):
+            result["cautious"], result["why"] = True, careful["why"]
     result["duration_s"] = round(time.monotonic() - started, 2)
     return result

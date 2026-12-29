@@ -199,6 +199,31 @@ def _speaks_of_time(vocabulary, clause, ready):
     return bool(vocabulary.time_words & set(words(clause)))
 
 
+_CUT = re.compile(r"[.;:,!?]|\b(?:but|because|so)\b", re.I)
+
+
+def _understood(vocabulary, note, objects, may_tell):
+    """Whether every clause of a note has one of two forms; anything else is not understood, so it is asked.
+
+    (a) what whoever does the step does, with no reason and nobody else in it; (b) that the rule itself is gone
+    or unproven. ``objects`` are the stems that name what waits; ``may_tell`` is false for who owns the rules,
+    whose own act is a wish for the wait.
+    """
+    for clause in (c.strip().lower() for c in _CUT.split(note)):
+        if not clause:
+            continue
+        for phrase in vocabulary.habit:
+            clause = clause.replace(phrase, " ")
+        said = " ".join(words(clause))
+        if not said or any(form.fullmatch(said) for form in vocabulary.rule_gone):
+            continue
+        if may_tell and all(word.isdigit() or word in vocabulary.bare_act_words or word[:4] in objects
+                            for word in said.split()):
+            continue
+        return False
+    return True
+
+
 def _in_the_way(data, vocabulary, step, target, end, record, ready):
     """Every sentence that touches this step and does not clearly leave the delete open.
 
@@ -232,17 +257,26 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
             if clause and touches(clause) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
+    owners = {role.lower() for role in roles if role.lower() in _APPROVERS}
+    named = {word for role in roles for word in words(role)}  # "to the reviewer" names somebody else
     for number, note in enumerate(data.get("interview_notes") or []):
         whole, speaker = note["note"], str(note.get("speaker") or "").lower()
-        if any(vocabulary.has(whole, p, False) for p in vocabulary.stale):
-            continue  # it speaks against the wait
-        if touches(whole) or any(role in speaker for role in near):
-            kinds = [(sentence, sort(sentence)) for sentence in _sentences(whole)]
-            worst = next((x for x in kinds if x[1] == "asks_wait"), None) or next((x for x in kinds if x[1]), None)
-            if worst:
-                # Quoted whole: the next sentence may be the one that takes the reason back.
-                found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                              "kind": worst[1], "by": "note"})
+        if not (touches(whole) or any(role in speaker for role in near)):
+            continue
+        own_name = set(words(speaker))
+        waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
+        for entry in vocabulary.flow[:target]:
+            waits |= _stems(" ".join([entry["state"], *entry["phrases"]]))
+        for told in (about.get("expected") or "" for role, about in roles.items() if role.lower() in speaker):
+            waits |= _stems(told)
+        waits -= {word[:4] for word in named - own_name if word in words(whole)}
+        if any(word in words(whole) for word in named - own_name) \
+                or not _understood(vocabulary, whole, waits, not any(o in speaker for o in owners)):
+            kind = "asks_wait" if any(sort(sentence) == "asks_wait" for sentence in _sentences(whole)) \
+                else "not_understood"
+            # Quoted whole: the next sentence may be the one that takes the reason back.
+            found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
+                          "kind": kind, "by": "note"})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":

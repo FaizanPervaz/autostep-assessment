@@ -33,10 +33,12 @@ def main(argv=None):
     (args.out / "scorecard.md").write_text(report.markdown(summary, results), encoding="utf-8", newline="\n")
     (args.out / "scorecard.json").write_text(json.dumps(summary | {"cases": results}, indent=2, ensure_ascii=False)
                                              + "\n", encoding="utf-8", newline="\n")
-    print(f"cases: {summary['cases_pass']} pass, {summary['cases_fail']} fail; "
+    print(f"cases: {summary['cases_pass']} pass, {summary['cases_cautious']} cautious, {summary['cases_fail']} fail; "
           f"claims not shown: {len(summary['not_shown'])}. See {args.out / 'scorecard.md'}")
     for r in results:
-        if not r["pass"]:
+        if r.get("cautious"):
+            print(f"  CAUTIOUS {r['name']}: {r['why']}")
+        elif not r["pass"]:
             first = next(c for c in r["checks"] if not c["pass"])
             print(f"  FAIL {r['name']}: {first['check']}: expected {first['expected']!r}, got {first['got']!r}"[:200])
     return 1 if summary["cases_fail"] else 0

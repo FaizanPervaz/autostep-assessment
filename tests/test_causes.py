@@ -527,3 +527,53 @@ class HeldByPersonTest(unittest.TestCase):
         data["policy"]["ready_routing"] += "; ready edits go out after the morning round"
         route = causes(analyse(data))[("internal_wait", "route")]
         self.assertEqual((route["in_the_way"][0]["source"], route["obsolete_rule_suspected"]), ("i9", False))
+
+
+class NoteTurnsTest(unittest.TestCase):
+    """A past cue in one place of a note does not take back the rest of it (arch's probes)."""
+
+    def rung(self, note, speaker="Coordinator", beside=False):
+        data = sample()
+        if not beside:
+            data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
+        data["interview_notes"].append({"id": "n9", "speaker": speaker, "note": note})
+        cause = causes(analyse(data))[("internal_wait", "route")]
+        return cause["obsolete_rule_suspected"], [x["source"] for x in cause["in_the_way"]]
+
+    def test_each_of_these_stands_in_the_way(self):
+        for note, speaker in (
+                ("The review room is no longer free in the morning, so ready edits go over at 4 PM.", "Coordinator"),
+                ("I used to send ready edits at once, but the lead told me to wait for the 4 PM slot.", "Coordinator"),
+                ("There is no evidence that Jo sees messages before 4 PM, so ready edits wait until then.", "Coordinator"),
+                ("Ready edits no longer go out before 4 PM: the client signs the batch then.", "Lead"),
+                ("It used to be required by the old policy, but now the client signs at 4 PM.", "Coordinator"),
+                ("Ready edits stay with me until Jo has the calibrated screen back.", "Coordinator"),
+                ("I hold them until the client signs.", "Coordinator"),
+                ("I hold ready edits.", "Lead")):
+            self.assertEqual(self.rung(note, speaker), (False, ["n9"]), note)
+
+    def test_the_bare_act_of_whoever_does_the_step_is_neither_for_nor_against(self):
+        for note in ("I batch ready edits at 4 PM.", "I hold ready edits."):
+            self.assertEqual(self.rung(note, beside=True), (True, []), note)
+
+
+class ClosedFormsTest(unittest.TestCase):
+    def rung(self, note, speaker="Coordinator"):
+        data = sample()
+        data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
+        data["interview_notes"].append({"id": "n9", "speaker": speaker, "note": note})
+        return causes(analyse(data))[("internal_wait", "route")]["obsolete_rule_suspected"]
+
+    def test_a_reason_behind_harmless_words_is_asked_about(self):
+        for note in ("I no longer send them one by one: the reviewer needs all of them together to compare colours.",
+                     "We used to send them at once, but clients complained, so I collect until 4 PM.",
+                     "I hand the ready edits to the courier at 4 PM.",
+                     "I send them at 4 PM, when the licence server is free."):
+            self.assertFalse(self.rung(note), note)
+
+    def test_the_bare_act_and_a_rule_said_to_be_gone_leave_delete(self):
+        for note in ("I batch ready edits at 4 PM because it used to be required.",
+                     "I collect them until 4 PM out of habit.",
+                     "I send ready edits in one batch. Nobody requires it.",
+                     "I batch them at 4 PM. There is no evidence that the policy still requires this."):
+            self.assertEqual(self.rung(note), "until" not in note, note)
