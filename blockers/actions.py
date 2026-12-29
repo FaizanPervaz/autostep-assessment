@@ -71,6 +71,20 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
+def tied_note(cause: dict) -> dict | None:
+    """The one note that may be quoted for this wait: what stands in the way, what doubts the rule, or what names
+    the hour the wait ended or the step itself. A note that only shares a word with the business is not quoted."""
+    notes = {e.get("id"): str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "interview"}
+    step = str(cause.get("step") or "").replace("_", " ").lower()
+    ended = cause.get("wait_ended_at")
+    ranked = [(b.get("source")) for b in cause.get("in_the_way") or []]
+    ranked.append((cause.get("proof_sentence") or {}).get("note"))
+    ranked += [i for i, text in notes.items() if ended and ended in text]
+    ranked += [i for i, text in notes.items() if step and re.search(rf"\b{re.escape(step)}", text.lower())]
+    found = next((i for i in ranked if i in notes), None)
+    return {"source": found, "text": notes[found]} if found else None
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
@@ -98,9 +112,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         shows = f" {proof} shows it can go at once." if proof else ""
         chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
         # Where somebody has already said why, asking who and why would ignore it.
-        said = next(iter(cause.get("in_the_way") or []), None) \
-            or next(({"source": e.get("id"), "text": e.get("fact")} for e in cause.get("evidence") or []
-                     if e.get("system") == "interview"), None)
+        said = next(iter(cause.get("in_the_way") or []), None) or tied_note(cause)
         if said:
             next_step = (f'Ask the {owner} whether this still holds: "{str(said.get("text")).strip(" .")}" '
                          f'({said.get("source")}).{shows}')
@@ -176,14 +188,17 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "cost": cost}
 
 
-def verification(cause: dict, money, step: str) -> dict:
+def verification(cause: dict, money, noun: str) -> dict:
     """How to see whether it worked, against what, and when to stop."""
     benchmark = cause.get("benchmark") or {}
     within = benchmark.get("minutes")
     external = cause.get("cause_type") == "external_wait"
-    metric = (f"records with {step} there by the agreed date" if external
-              else f"share of ready records {step.replace('being ', '')} within "
-                   f"{OUR_THRESHOLD if within is None else within} minutes")
+    name = str(cause.get("step") or "next").replace("_", " ")
+    limit = OUR_THRESHOLD if within is None else within
+    metric = (f"records with {noun} there by the agreed date" if external
+              else f"share of ready records {noun.removeprefix('being ')} within {limit} minutes"
+              if noun.startswith("being ")  # "sent to its reviewer"; any other name does not make a sentence here
+              else f'share of ready records whose wait before the step "{name}" is at most {limit} minutes')
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",

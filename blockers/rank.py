@@ -75,6 +75,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "policy_clause": cause.get("policy_clause"),
         "proof": _proof(cause),
         "compared_with": (cause.get("benchmark") or {}).get("record"),
+        "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,

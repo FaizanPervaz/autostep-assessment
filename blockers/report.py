@@ -31,7 +31,7 @@ def _what_happened(finding: dict, traces: list) -> str | None:
             else f" longer than {finding['compared_with']}" if finding.get("compared_with") else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
     said += f" ({ended['system']}: \"{ended['fact']}\")." if ended else "."
-    notes = [e for e in facts.values() if e.get("system") == "interview"]
+    notes = [e for e in facts.values() if e.get("system") == "interview" and e.get("id") == finding.get("quoted_note")]
     return said + "".join(f" From the interview ({e['id']}): \"{e['fact']}\"" for e in notes[:1])
 
 
@@ -434,14 +434,20 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     if not findings and _doubtful(result):
         out += ["Nothing can be judged until the times are settled.", ""]
     elif not findings and result.get("required_time"):
-        out += ["Nothing is proposed: the waiting in these records is required.", ""] + _required(result)[:3] + [""]
+        traced = len(result["traces"])
+        out[2:2] = [f"**No blocker is visible:** {traced} record{'s' if traced != 1 else ''} traced, and the waiting in "
+                    f"them is required. Nothing is proposed.", ""]
+        out += _required(result)[:3] + [""]
     elif not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
         if not result["traces"]:
             out += ["The input has no records, so nothing could be traced. Nothing is proposed.", ""]
         else:
-            out += ["No blocker is visible in these records. Nothing is proposed."
-                    + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
+            traced = len(result["traces"])
+            out[2:2] = [f"**No blocker is visible:** {traced} record{'s' if traced != 1 else ''} traced step by step "
+                        f"against the policy, and nothing is proposed.", ""]
+            if free:
+                out += [f"Spare slots ({free}) are free and nothing here explains why.", ""]
     else:
         top, decision = _decision(result)
         if doubtful := sorted(_doubtful(result)):
