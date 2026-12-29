@@ -120,8 +120,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "limits": money.limits(),
         "flags": _flags(findings, data, traces),
         "required_time": list(traced.get("required_time") or []),
-        "reader": {"name": "rules", "model": None, "calls": 0, "tokens": 0, "cost_usd": 0, "fallback": None,
-                   "readings": [], "dropped": []} | (traced.get("reader") or {}),
+        "reader": dict(READER),
         "answers": {name: value for name, value in (("prepaid", money.prepaid), ("ready", money.ready),
                                                     ("slots_expire", money.slots_expire),
                                                     ("capacity_fixed", money.capacity_fixed),
@@ -157,6 +156,9 @@ def _keep_required_time(result: dict) -> None:
         finding["verification"]["usage_indicators"][0] = metric
 
 
+# Who read the policy and the notes. A model was tried and left out (docs/reader.md); the field says so in every result.
+READER = {"name": "rules", "model": None, "calls": 0, "tokens": 0, "cost_usd": 0, "fallback": None,
+          "readings": [], "dropped": []}
 QUESTIONS = 3  # the most the brief allows, the one the decision asks included
 
 
@@ -404,23 +406,6 @@ def _required(result: dict, full: bool = False) -> list:
     return said
 
 
-def _reader(result: dict) -> list:
-    """Who read the policy and the notes. The model only reads; the rules decide."""
-    reader = result["reader"]
-    if reader["name"] == "rules":
-        said = ["Read by the rules, offline: no model was called."]
-    else:
-        cost = "cost unknown" if reader["cost_usd"] is None else f"${reader['cost_usd']:.2f}"
-        said = [f"Read by {reader['model'] or reader['name']} ({reader['name']}): {reader['calls']} calls, "
-                f"{reader['tokens']:,} tokens, {cost}. It only reads; the rules decide."]
-    if reader["fallback"]:
-        said.append(f"The AI reader did not run ({reader['fallback']}).")
-    said += [f"- {r.get('source')}: {r.get('kind')} for {r.get('step') or 'no step'}: \"{r.get('quote')}\""
-             for r in reader["readings"]]
-    said += [f"- Dropped, {d.get('source')}: {d.get('why')}." for d in reader["dropped"]]
-    return ["## Who read what", ""] + said + [""]
-
-
 def _head(result: dict, brief: bool = False) -> list:
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
     objectives = [str(o["text"]).strip().rstrip(".") for o in result["context"]["objectives"]]
@@ -489,7 +474,7 @@ def _few(records: list, result: dict) -> str:
     return f"{len(records):,} records, the longest waits {', '.join(worst)}"
 
 
-def _answer(finding: dict, result: dict) -> list:
+def _answer(finding: dict) -> list:
     """Under a question that a person can answer: the option that answers it. After "no": that it was answered."""
     if finding["cause"]["type"] != "internal_wait":
         return []
@@ -574,8 +559,6 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     cur, findings = result["currency"], result["findings"]
     out = _head(result, brief=True)
-    if result["reader"]["fallback"]:
-        out += [f"**The AI reader did not run ({result['reader']['fallback']}).** Read by the rules.", ""]
     unread = result["unread_states"]
     words = _words_to_add(unread)
     left_out = any(" left out: " in warning for warning in result["warnings"])
@@ -617,7 +600,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
         if not decision.startswith("Settle"):
-            out += _answer(top, result)
+            out += _answer(top)
         if not unread and not any(f["controllable"] for f in findings):
             out[2:2] = [f"**Nothing inside the team is blocked{judged}:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith("Settle the times first"):
@@ -658,9 +641,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
             out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))
         out.append("")
-    reader = result["reader"]
-    by = "" if reader["name"] == "rules" else f"Read by {reader['model'] or reader['name']}. "
-    out += [f"{by}Details: {details}", ""]
+    out += [f"Details: {details}", ""]
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")
@@ -720,5 +701,5 @@ def details(result: dict, changed: list | None = None) -> str:
         out += ["## Looked at and not counted", ""] + missed + [""]
     if result["warnings"]:
         out += ["## Warnings", ""] + [f"- {w}" for w in result["warnings"]] + [""]
-    out += _reader(result)
+    out += ["## Who read what", "", "Read by the rules, offline: no model was called.", ""]
     return "\n".join(out)

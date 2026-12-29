@@ -1,4 +1,4 @@
-"""One clause, one step (arch's table and the sample)."""
+"""One clause speaks of one step: a table of clauses, and the sample."""
 
 import json
 import unittest

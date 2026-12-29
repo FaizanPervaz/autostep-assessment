@@ -3,7 +3,7 @@
 from sop.clean import union
 
 
-def build(rows: list[tuple], config: dict) -> list[dict]:
+def build(rows: list[tuple]) -> list[dict]:
     """Instances in order of their first event. Active time is the union of their own intervals."""
     found: dict[str, list] = {}
     for position, (record, event, end) in enumerate(rows):
@@ -14,7 +14,7 @@ def build(rows: list[tuple], config: dict) -> list[dict]:
             continue  # it interrupted another run: kept there as an interruption, not as a run of a task
         start, stop = items[0][1].start, max(end for _, _, end in items)
         active = union([(event.start, end) for _, event, end in items])
-        interruptions = _interruptions(rows, items, record)
+        interruptions = _interruptions(rows, items)
         others = union([(e.start, end) for r, e, end in rows if r != record and start <= e.start and end <= stop])
         out.append({
             "id": record,
@@ -47,7 +47,7 @@ def _named(record: str, event) -> str:
     return f"work in {event.app} that names no record" if record.startswith("unnamed-") else record
 
 
-def _interruptions(rows, items, record) -> list[dict]:
+def _interruptions(rows, items) -> list[dict]:
     """Work on something else between two events of this instance."""
     out = []
     for (before, earlier, earlier_end), (after, later, _) in zip(items, items[1:]):
