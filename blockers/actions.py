@@ -76,7 +76,10 @@ def outside_thing(cause: dict) -> str | None:
     for entry in cause.get("evidence") or []:
         if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
                              str(entry.get("fact"))):
-            return found[1]
+            waited = found[1]
+            if re.match(r"(?i)(?!(?:the|a|an|his|her|their|our)\b)\S+(?: \S+)? to ", waited):
+                waited = f"the {waited}"  # "client to return the form" names a party
+            return waited
     return None
 
 
@@ -178,8 +181,13 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             # Trying without the wait is for where nobody has; past a minimum, or with a record that already did,
             # it would say nothing new, and might skip time a rule asks for.
             tried = cause.get("excess") or (cause.get("benchmark") or {}).get("record")
-            next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
-                         f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
+            if minimum := (cause.get("excess") or {}).get("required_minutes"):
+                done = (cause.get("benchmark") or {}).get("record")
+                next_step = (f"Begin as soon as the {duration(minimum)} the rule asks for are over"
+                             + (f", as {done} did." if done else "."))
+            else:
+                next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
+                             f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
@@ -188,7 +196,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "After the answer.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date for {noun} and name one person "
+        party = re.match(r"^(the .+?) to (.+)$", noun)
+        date = f"with {party[1]} for: {party[2]}" if party else f"for {noun}"
+        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date {date}, and name one person "
                                          f"who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
@@ -209,7 +219,10 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         cost["recurring"] = UNKNOWN
         reasons = {rung: "Nobody has said why it took this long, so nothing is changed before asking." for rung in RUNGS}
     elif kind == "rework":
-        chosen, next_step = "simplify", f"Look at five recent records at {step} and remove the most common extra turn."
+        records = cause.get("records") or []
+        chosen, next_step = "simplify", (
+            f"Find out why {records[0]} came back: one case shows no pattern." if len(records) == 1 else
+            "Look at five recent records that came back and remove the most common extra turn.")
         reasons = {"question": f"Ask what {step} must check, and who says so.",
                    "delete": "Remove checks nobody uses.", "simplify": "Fewer turns cost less than faster turns.",
                    "accelerate": "After the extra turns are gone.", "automate": "Only a step that is already simple."}

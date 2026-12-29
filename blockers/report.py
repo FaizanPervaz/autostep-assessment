@@ -129,8 +129,26 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
+    _keep_required_time(result)
     _count_the_decision(result)
     return result
+
+
+def _keep_required_time(result: dict) -> None:
+    """A check may not ask for less than a rule requires: the target is what a record that kept the rule took."""
+    for finding in result["findings"]:
+        entries = [e for e in result["required_time"] if str(e.get("step")) == finding["step_id"]]
+        least = (finding.get("excess") or {}).get("required_minutes") \
+            or max((e.get("required_minutes") or 0 for e in entries), default=0)
+        if not least or finding["cause"]["type"] != "internal_wait":
+            continue
+        kept = [e["minutes"] for e in entries if isinstance(e.get("minutes"), (int, float)) and e["minutes"] >= least]
+        name = finding["step_id"].replace("_", " ")
+        noun = finding["step_noun"]
+        before = noun if noun.startswith("being ") else f'the step "{name}"'
+        metric = f"share of ready records whose wait before {before} is at most {duration(min(kept, default=least))}"
+        finding["verification"]["metric"] = metric
+        finding["verification"]["usage_indicators"][0] = metric
 
 
 QUESTIONS = 3  # the most the brief allows, the one the decision asks included
@@ -211,7 +229,8 @@ def _who(finding: dict, result: dict) -> str | None:
         doer = next((r for r in roles if any(_covers(str(r["expected"]), step) for step in finding["steps"])), None)
     changes_rule = kind == "internal_wait" and finding["action"]["chosen"] in ("delete", "question")
     approver = next((r for r in roles if "rule" in str(r["expected"]).lower()), None) if changes_rule else None
-    said = ([f"the {doer['role']}"] if doer else []) + ([f"the {approver['role']} approves"] if approver else [])
+    named = lambda role: str(role["role"]).replace("_", " ")
+    said = ([f"the {named(doer)}"] if doer else []) + ([f"the {named(approver)} approves"] if approver else [])
     return f"Who: {'; '.join(said)}." if said else None
 
 
@@ -360,7 +379,7 @@ def _required(result: dict, full: bool = False) -> list:
             said.append(f"Answered for this run: the wait before {step} is required; left as it is.")
             continue
         if rule and isinstance(waited, (int, float)):
-            over = f", {duration(waited - rule)} more" if waited > rule else ""
+            over = f", waited {duration(waited)}" if waited > rule else ""
             line = f"Required, left as it is: {duration(rule)} before {step} ({source}){over}."
         else:
             long = f"{duration(waited)} " if isinstance(waited, (int, float)) else ""
@@ -588,9 +607,12 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
     if result["questions"] and not _doubtful(result):
-        asked = [q for q in result["questions"] if q["id"] != "q-decision"]  # that one is the decision above
+        asked = result["questions"] if any(q["id"] != "q-decision" for q in result["questions"]) else []
         out += ["## Ask before acting", ""] if asked else []
-        for n, q in enumerate(asked, 1 + len(result["questions"]) - len(asked)):
+        for n, q in enumerate(asked, 1):
+            if q["id"] == "q-decision":  # it is the decision above, and it counts
+                out.append(f"{n}. The question above.")
+                continue
             swing = q["swing"]["to"]
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
             out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))

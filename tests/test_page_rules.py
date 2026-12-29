@@ -92,9 +92,8 @@ class Page(unittest.TestCase):
         result = report.analyse(data, traced)
         page = report.page(result)
         self.assertEqual((len(result["questions"]), result["questions"][0]["id"]), (3, "q-decision"))
-        self.assertIn("\n2. ", page)
+        self.assertIn("\n1. The question above.\n2. ", page)
         self.assertNotIn("\n4. ", page)
-        self.assertNotIn("\n1. ", page)
 
     def test_the_outside_wait_is_named_by_its_own_event(self):
         cause = {"evidence": [{"fact": "Waiting for customer design confirmation"}]}
@@ -118,7 +117,7 @@ class Page(unittest.TestCase):
             {"records": ["C-1"], "step": "ice", "step_label": "icing", "source": "house_rules", "minutes": 185,
              "required_minutes": 180, "text": "Cakes cool for at least 3 h before icing"}]}
         text = report.page(report.analyse(BAKERY, traced))
-        self.assertIn("Required, left as it is: 3 h 0 min before icing (house_rules), 5 min more.", text)
+        self.assertIn("Required, left as it is: 3 h 0 min before icing (house_rules), waited 3 h 5 min.", text)
 
     def test_thousands_of_records_are_counted_and_the_worst_three_named(self):
         result = {"traces": [{"record": f"R{n}", "segments": [{"kind": "waiting", "minutes": n}]} for n in range(2000)]}
