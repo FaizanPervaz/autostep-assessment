@@ -11,6 +11,7 @@
   "flags": [
     "The Spreadsheet says \"Marked overdue\" of CUT-06 (s11): a sign, not the cause. It has waited at least 7 h 5 min."
   ],
+  "required_time": [],
   "answers": {},
   "context": {
     "company": "Northstar Studio (fictional)",
@@ -460,6 +461,13 @@
       "status": "proposed",
       "rule_status": "no policy found that requires it",
       "policy_relation": "contradicts",
+      "policy_clause": "assignment should happen as soon as ready",
+      "proof": [
+        "events",
+        "policy",
+        "note",
+        "comparison"
+      ],
       "symptoms": [],
       "step_noun": "being sent to its reviewer",
       "contradiction": null,
@@ -645,6 +653,10 @@
       "status": "proposed",
       "rule_status": null,
       "policy_relation": "silent",
+      "policy_clause": null,
+      "proof": [
+        "events"
+      ],
       "symptoms": [
         "s11"
       ],

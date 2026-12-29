@@ -3,6 +3,8 @@
 The first rung that removes the cause is chosen. Costs that nobody has stated are unknown, not guessed.
 """
 
+import re
+
 OUR_THRESHOLD = 30  # minutes: a shorter wait is not treated as a blocker
 RUNGS = ("question", "delete", "simplify", "accelerate", "automate")
 
@@ -58,6 +60,17 @@ def _ask_why_slow(cause: dict, step: str) -> str:
     return f"Find out why {step} of {record} took{longer}{against}: ask who does it before changing anything."
 
 
+def _two_rules(cause: dict, data: dict) -> tuple | None:
+    """(at once, at a set time) where the policy says both about the hand-over that was waited for."""
+    ended = cause.get("wait_ended_at")
+    policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
+    said = [c.strip(" .") for v in policy.values() for c in re.split(r";|\.\s", str(v))]
+    seen = " ".join(str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "policy")
+    at_once = next((c for c in said if c and c in seen and re.search(r"(?i)as soon as|immediately|at once", c)), None)
+    timed = next((c for c in said if ended and ended in c and c != at_once), None)
+    return (at_once, timed) if at_once and timed else None
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
@@ -71,6 +84,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
                                          f"{owner} whether the rule is still needed.")
+        if both := _two_rules(cause, data):
+            next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -89,7 +104,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
         }
-    elif kind == "internal_wait" and relation == "contradicts" and (cause.get("benchmark") or {}).get("record"):
+    elif (kind == "internal_wait" and relation == "contradicts" and cause.get("policy_clause")
+          and not cause.get("wait_required_by") and (cause.get("benchmark") or {}).get("record")):
         # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
         # "requires"), and a comparable record went through without it.
         hour = _batch(cause)
@@ -103,7 +119,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automating the hand-over would keep a rule that may not be needed.",
         }
     elif kind == "internal_wait":
-        said = ("the policy asks for it at once, yet no record is seen going without the wait"
+        asker = cause.get("wait_required_by")
+        said = (f"{asker} asks for a wait here" if asker
+                else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
         chosen, next_step = "question", f"Ask the {owner} whether anything requires a wait before anyone may {do}: {said}."
         reasons = {
