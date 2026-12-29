@@ -179,8 +179,9 @@ retrieved.
 
 One comparison, min or max, sign, connective or constant changed at a time. Run and unnoticed by the tests at first:
 `blockers/economics.py` 77 and 11, `blockers/rank.py` 177 and 31, `sop/instances.py` 43 and 20 (tests added; not
-counted again), and the three delete proofs in `blockers/causes.py` 450 and 144, of which 105 are still unnoticed.
-Those are not shown to be harmless. `sop/segment.py` and the other files were not run.
+counted again), and the three delete proofs in `blockers/causes.py` 450 and 144, of which 105 stayed unnoticed.
+All 105 were then compared with the code on 12,394 inputs: 5 could give a wrong delete, and tests now catch those 5.
+The rest are not shown to be harmless. `sop/segment.py` and the other files were not run.
 
 ## Limits in full
 
