@@ -187,7 +187,8 @@ class Sample(unittest.TestCase):
         self.assertIn("review allows none", self.real(unused_review_slots=0))
 
     def test_orders_that_may_be_counted_twice_are_named_as_unknown(self):
-        self.assertIn("orders held outside among the 10 waiting", self.real(paid_order_backlog_available=10))
+        self.assertIn("8 orders held outside are already among the waiting ones",
+                      self.real(paid_order_backlog_available=10))
 
     def test_a_step_without_words_is_still_a_sentence(self):
         traced = json.loads(json.dumps(self.traced))
@@ -228,6 +229,43 @@ class Sample(unittest.TestCase):
         self.assertEqual(asked["questions"], [])
         ids = [q["id"] for q in self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False)["questions"]]
         self.assertIn("q-capacity", ids)
+
+    def test_an_order_held_outside_is_worth_its_own_value(self):
+        outside = self.analyse(asset_blocked_order_value_each=1000, paid_order_backlog_available=0)["findings"]
+        held = next(f for f in outside if f["cause"]["type"] == "external_wait")
+        self.assertEqual(held["exposure"]["value"], 8000)
+        self.assertEqual((held["potential"]["revenue"], held["potential"]["contribution"]), (8000, 1600))
+
+    def test_without_demand_nothing_is_claimed_on_top(self):
+        held = self.analyse(paid_order_backlog_available=None)["findings"]
+        for finding in held:
+            self.assertIsNone(finding["potential"]["marginal_after_higher_ranks"]["units"])
+        self.assertEqual(next(f for f in held if not f["controllable"])["exposure"]["value"], 16000)
+
+    def test_a_missing_price_never_blames_room_and_a_loss_is_said_as_one(self):
+        self.assertNotIn("allows none", self.real(realized_price_per_incremental_approved_video=None))
+        text = self.real(realized_price_per_incremental_approved_video=700, paid_order_backlog_available=10)
+        self.assertNotIn("$0 of contribution", text)
+        self.assertIn("A loss", text)
+
+    def test_the_second_finding_has_its_own_reasons_and_the_flag_is_said(self):
+        data = self.data
+        result = report.analyse(data, causes.analyse(data))
+        first, second = result["findings"]
+        self.assertNotIn("how many of the waiting orders are finished and ready", second["unknowns"])
+        self.assertTrue(any("(i3)" in a for a in first["assumptions"]))
+        text = report.page(result)
+        self.assertIn("(s11): a sign, not the cause", text)
+        self.assertIn("seen in 1 of 4 records", text)
+
+    def test_only_a_wait_a_good_record_avoided_is_deleted(self):
+        traced = json.loads(json.dumps(self.traced))
+        cause = traced["causes"][0]
+        for relation, benchmark, rung in (("contradicts", cause["benchmark"], "delete"), ("contradicts", None, "question"),
+                                          ("silent", cause["benchmark"], "question"), ("requires", None, "question")):
+            with self.subTest(relation=relation, benchmark=bool(benchmark)):
+                cause.update(policy_relation=relation, benchmark=benchmark)
+                self.assertEqual(report.analyse(self.data, traced)["findings"][0]["action"]["chosen"], rung)
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

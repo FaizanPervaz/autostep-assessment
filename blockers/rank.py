@@ -7,7 +7,10 @@ kinds are never added together.
 
 import hashlib
 
+import re
+
 from blockers import actions
+from blockers.actions import count
 from blockers.economics import Money, amount
 
 CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
@@ -90,16 +93,28 @@ def _alone(finding: dict, money: Money, group_left: list) -> float | None:
     return None if capacity is None else min(money.blocked_count, capacity)
 
 
+def _held_worth(money: Money, units: float | None) -> dict:
+    """Orders held outside are worth their own value each, not the price of the other orders."""
+    if units is None:
+        return {"units": None, "revenue": None, "contribution": None}
+    revenue = None if money.blocked_value is None else units * money.blocked_value
+    cost = money.unit_cost
+    return {"units": units, "revenue": revenue,
+            "contribution": None if revenue is None or cost is None else units * (money.blocked_value - cost)}
+
+
 def _value(finding: dict, money: Money, used: float, group_left: list) -> dict | None:
     alone = _alone(finding, money, group_left)
     if not finding["controllable"] and (finding["cause"]["type"] != "external_wait" or not group_left):
         return None
     units = money.units() if finding["controllable"] else _capacity(money)
     left = None if units is None else max(units - used, 0)
+    if not finding["controllable"] and money.demand is None:
+        left = None  # without the demand, nobody can say what the findings above already take
     marginal = None if alone is None or left is None else min(alone, left)
     if marginal and not finding["controllable"] and money.blocked_inside:
         marginal = 0  # they are among the waiting orders already counted above
-    worth = money.worth(alone)
+    worth = money.worth(alone) if finding["controllable"] else _held_worth(money, alone)
     # A unit that brings in less than it costs is no gain: the ceiling is nothing, and the advice says so.
     ceiling = None if worth["contribution"] is None else max(worth["contribution"], 0)
     return worth | {
@@ -107,7 +122,7 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
         "ceiling": ceiling,
         "point": None,
         "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
-        "marginal_after_higher_ranks": money.worth(marginal),
+        "marginal_after_higher_ranks": money.worth(marginal) if finding["controllable"] else _held_worth(money, marginal),
         "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
         "basis": "modelled",
     }
@@ -117,16 +132,19 @@ def _say(finding: dict, money: Money) -> str:
     """The one line an executive reads."""
     cur, potential = money.currency, finding["potential"]
     if finding["cause"]["type"] == "external_wait" and finding["exposure"]["value"] is not None:
-        head = (f"{money.blocked_count:g} orders worth {amount(finding['exposure']['value'], cur)} are held "
+        head = (f"{count(money.blocked_count)} orders worth {amount(finding['exposure']['value'], cur)} are held "
                 f"outside the team")
         on_top = potential["marginal_after_higher_ranks"] if potential else {"units": None}
         if on_top["units"] == 0 and potential["units"]:
             return head + "; freeing them adds nothing on top if the change above fills the capacity."
         if on_top["units"] == 0:
             return head + "; no capacity is free for them."
+        if on_top.get("contribution") is not None and on_top["contribution"] <= 0:
+            return head + (f"; freeing them would add {count(on_top['units'])} units and lose "
+                           f"{amount(-on_top['contribution'], cur)}.")
         if on_top.get("contribution") is not None:
-            return head + (f"; freeing them could add at most {on_top['units']:g} units, "
-                           f"{amount(max(on_top['contribution'], 0), cur)} of contribution, on top.")
+            return head + (f"; freeing them could add at most {count(on_top['units'])} units, "
+                           f"{amount(on_top['contribution'], cur)} of contribution, on top.")
         return head + "; what freeing them would add is unknown."
     if potential is None:
         return "What this is worth is unknown: the input gives no figure for this step."
@@ -140,27 +158,47 @@ def _say(finding: dict, money: Money) -> str:
         return (f"Each extra unit brings {amount(each, cur)} of contribution, so more volume is no gain: "
                 f"fix price or cost first.")
     if potential["ceiling"] is None:
-        return f"Up to {potential['units']:g} more units; their value is unknown without price and cost."
+        return f"Up to {count(potential['units'])} more units; their value is unknown without price and cost."
     if potential["marginal_after_higher_ranks"]["units"] == 0:
         return "Adds nothing on top of the change above, which already fills the capacity."
-    return (f"Up to {potential['marginal_after_higher_ranks']['units']:g} more units, at most "
+    return (f"Up to {count(potential['marginal_after_higher_ranks']['units'])} more units, at most "
             f"{amount(potential['marginal_after_higher_ranks']['contribution'], cur)} of contribution "
             f"({amount(potential['marginal_after_higher_ranks']['revenue'], cur)} revenue) if every freed slot is "
             f"used; it could also be {amount(0, cur)}.")
 
 
-def _note(finding: dict, money: Money) -> None:
+def _sources(data: dict, money: Money) -> list:
+    """Where price and cost come from: the input key, and any note that speaks of them."""
+    said = [f"{what} {amount(value, money.currency)} as given in {money.sources.get(key, 'the input')}."
+            for what, key, value in (("Price per unit", "price", money.price), ("Variable cost per unit", "unit_cost",
+                                                                              money.unit_cost)) if value is not None]
+    notes = [n for n in data.get("interview_notes") or [] if isinstance(n, dict)
+             and re.search(r"(?i)\bprices?\b|\bcosts?\b", str(n.get("note")))]
+    return said + [f"About price and cost ({n.get('id')}): {n.get('note')}" for n in notes]
+
+
+def _note(finding: dict, money: Money, data: dict) -> None:
     """Assumptions and unknowns that belong beside this finding's figures."""
     finding["binding"], finding["next_constraint"] = money.binding(), money.next_constraint()
     assumptions, unknowns = finding["assumptions"], finding["unknowns"]
+    if finding["potential"]:
+        assumptions.extend(_sources(data, money))
+    if finding["cause"]["type"] == "external_wait":
+        unknowns.append("when the missing input arrives, and whether it arrives at all")
+        if money.blocked_count is not None and money.blocked_inside is None:
+            unknowns.append(f"whether the {count(money.blocked_count)} orders held outside are already among the "
+                            f"waiting ones")
+        unknowns.append("whether those orders are paid")
+        if finding["potential"] and money.unit_cost is not None:
+            assumptions.append("The variable cost per unit is taken to hold for the orders held outside.")
+        finding["value_confidence"] = {"level": "low" if finding["potential"] else "none",
+                                       "reasons": ["no record of this input arriving is in the data"]}
+        return
     if finding["potential"] and finding["potential"]["contribution"] is not None:
         assumptions.append("Extra units are counted only up to paid orders and the spare capacity given.")
         if money.unit_cost is not None:
             assumptions.append("The variable cost per unit is taken to include the work of making it; "
                                "no labor cost is added on top.")
-        on_top = finding["potential"].get("marginal_after_higher_ranks") or {}
-        if not finding["controllable"] and on_top.get("units") and money.blocked_inside is None and money.demand:
-            unknowns.append(f"whether the {money.blocked_count:g} orders held outside are already among the waiting ones")
         if money.ready is None:
             unknowns.append("how many of the waiting orders are finished and ready")
         if money.prepaid is None:
@@ -201,6 +239,6 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
             used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
         best["rank"] = len(ranked) + 1
         best["consequence"] = _say(best, money)
-        _note(best, money)
+        _note(best, money, data)
         ranked.append(best)
     return ranked

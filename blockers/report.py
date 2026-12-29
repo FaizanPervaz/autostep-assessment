@@ -1,7 +1,7 @@
 """The result object and the one page an executive reads."""
 
 from blockers import economics, questions, rank
-from blockers.actions import duration
+from blockers.actions import count, duration
 from blockers.economics import amount
 
 SCHEMA_VERSION = "t1/1"
@@ -61,6 +61,24 @@ def _not_findings(traced: dict) -> list:
     return found
 
 
+def _flags(findings: list, data: dict, traces: list) -> list:
+    """A late flag is a sign, not the cause: say which system raised it and how long the record has waited."""
+    events = {e.get("id"): e for r in data.get("record_samples") or [] if isinstance(r, dict)
+              for e in r.get("source_events") or [] if isinstance(e, dict)}
+    said = []
+    for finding in findings:
+        for ident in finding["symptoms"]:
+            event = events.get(ident)
+            record = next((r for r in finding["records"]), "")
+            if event:
+                waited = sum(s.get("minutes") or 0 for t in traces if t.get("record") == record
+                             for s in t.get("segments") or [] if s.get("kind") == "external_wait")
+                long = f" It has waited at least {duration(waited)}." if waited else ""
+                said.append(f"The {event.get('system')} says \"{event.get('state')}\" of {record} ({ident}): a sign, "
+                            f"not the cause.{long}")
+    return said
+
+
 def analyse(data: dict, traced: dict, money=None) -> dict:
     """The whole result for one input and what was traced in it. ``money``: the figures, when changed."""
     money = money or economics.read(data)
@@ -76,6 +94,8 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "schema_version": SCHEMA_VERSION,
         "currency": money.currency,
         "limits": money.limits(),
+        "flags": _flags(findings, data, traces),
+        "capacity_waits": list(traced.get("capacity_waits") or []),
         "context": context(data, money) | {"derived": traced.get("context") or []},
         "traces": traces,
         "contrast": [{"blocked": f["records"], "worked": [c.get("record") for c in traced.get("working_controls") or []],
@@ -101,22 +121,27 @@ def _worth(finding: dict, cur: str) -> str:
     potential = finding["potential"] or {}
     top = potential.get("marginal_after_higher_ranks") or {}
     if potential.get("ceiling") is None or top.get("contribution") is None:
-        return "Unknown: a figure needed for the estimate is missing."
-    high = max(top["contribution"], 0)
-    if not high:
-        return f"{amount(0, cur)} of additional contribution as things stand."
-    return (f"Between {amount(0, cur)} and {amount(high, cur)} of contribution. At most {top['units']:g} more units, "
-            f"{amount(top['revenue'], cur)} revenue. No single figure: nothing has been tried.")
+        units = f"At most {count(top['units'])} more units. " if top.get("units") is not None else ""
+        return units + "Their value is unknown: see the questions below."
+    if top["contribution"] < 0:
+        each = -top["contribution"] / top["units"]
+        return (f"A loss: each extra unit costs {amount(each, cur)} more than it brings, "
+                f"{amount(-top['contribution'], cur)} on {count(top['units'])} units. Do not add them.")
+    if not top["units"]:
+        return "No extra unit as things stand."
+    return (f"Between {amount(0, cur)} and {amount(top['contribution'], cur)} of contribution. At most "
+            f"{count(top['units'])} more units, {amount(top['revenue'], cur)} revenue. No single figure: nothing has "
+            f"been tried.")
 
 
 def _why_units(result: dict) -> str | None:
     """Which limit the estimate stops at, and which one comes next."""
     limits = result.get("limits") or {}
-    if len(limits) < 2:
+    if len(limits) < 2 or result["findings"] and (result["findings"][0]["potential"] or {}).get("units") is None:
         return None
     ordered = sorted(limits.items(), key=lambda item: item[1])
-    named = [f"{name if name == 'paid demand' else 'free ' + name} {value:g}" for name, value in ordered]
-    return f"Why {ordered[0][1]:g}: {' < '.join(named)}. {_sentence(ordered[0][0])[:-1]} runs out first; " \
+    named = [f"{name if name == 'paid demand' else 'free ' + name} {count(value)}" for name, value in ordered]
+    return f"Why {count(ordered[0][1])}: {' < '.join(named)}. {_sentence(ordered[0][0])[:-1]} runs out first; " \
            f"{ordered[1][0]} is the next limit."
 
 
@@ -179,8 +204,10 @@ def _scenario_table(changed: list, cur: str) -> list:
     rows = ["| Change | More units | Most contribution | Limit |", "|---|---|---|---|"]
     for scenario in changed:
         first = scenario["findings"][0] if scenario["findings"] else {}
-        units = "unknown" if first.get("units") is None else f"{first['units']:g}"
-        rows.append(f"| {scenario['name']} | {units} | {amount(first.get('contribution_ceiling'), cur)} | "
+        units = "unknown" if first.get("units") is None else count(first["units"])
+        worth = first.get("contribution")
+        said = "a loss" if worth is not None and worth < 0 else amount(first.get("contribution_ceiling"), cur)
+        rows.append(f"| {scenario['name']} | {units} | {said} | "
                     f"{' and '.join(first.get('binding') or []) or '-'} |")
     return rows
 
@@ -203,7 +230,7 @@ def _decision(result: dict) -> tuple:
         more = -loses["contribution"] / loses["units"]
         return top, (f"Do not add volume now: each extra unit costs {amount(more, cur)} more than it brings. "
                      f"Settle price or cost first.")
-    if not any(_gain(f) > 0 for f in findings) and top["binding"]:
+    if (top["potential"] or {}).get("units") == 0 and not any(_gain(f) > 0 for f in findings) and top["binding"]:
         return top, f"Nothing adds units as things stand: {' and '.join(top['binding'])} allows none. Fix that first."
     return top, top["action"]["next_step"]
 
@@ -221,7 +248,8 @@ def page(result: dict, changed: list | None = None) -> str:
         out += [" ".join(said) + (f" Figures are for {period}." if period else ""), ""]
     unread = [w for w in result["warnings"] if w.startswith("The state '")]
     if unread:
-        out += [f"**Part of the records could not be read.** {unread[0]} A wait beside it may be unexplained.", ""]
+        out += [f"**Part of the records could not be read.** {' '.join(unread[:3])} A wait beside it may be "
+                f"unexplained. Add the words to the word list (vocabulary, flow phrases) and run again.", ""]
     if not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
         if not result["traces"]:
@@ -241,17 +269,22 @@ def page(result: dict, changed: list | None = None) -> str:
             out += [f"The policy it breaks ({policy['id']}): \"{policy['fact']}\"", ""]
         out += [f"- {line}" for line in filter(None, (
             _who(top, result), _why_rung(top), f"Worth: {_worth(top, cur)}", _why_units(result),
+            *[f"{w.get('record')} waited {duration(w.get('minutes'))} before {str(w.get('step')).replace('_', ' ')} for "
+              f"room, not because it was held back: {w.get('capacity')} is the limit."
+              for w in result.get("capacity_waits") or []],
             f"Only delayed, so no extra revenue now: {', '.join(top['records_delayed_only'])}."
             if top["records_delayed_only"] else None,
             f"Cost: {_cost(top['action'])}.",
             "Hours released: unknown, since no working time is recorded. They are not money.",
             f"Check (our proposal): {top['verification']['metric']}, over two weeks, then one billing month.",
             "Stop if the waiting has not fallen or no additional unit is billed.",
-            f"How sure: the cause, {top['cause']['confidence'].get('level')}; the money, "
-            f"{top['value_confidence']['level']}. A proposal, not a return."))]
-        out += [""] + [f"{line}" for line in _look_alikes(findings)] + [""]
+            f"How sure: the cause, {top['cause']['confidence'].get('level')} for {', '.join(top['records'])}, seen in "
+            f"{len(top['records'])} of {top['records_traced']} records. The money, {top['value_confidence']['level']}.",
+            "A proposal, not a return."))]
+        out += [""] + [f"Assumed: {a}" for a in top["assumptions"] if "as given in" in a or a.startswith("About price")]
+        out += [""] + result.get("flags", []) + _look_alikes(findings) + [""]
         out += ["## Record by record", ""] + _records_table(result) + [""]
-        if changed:
+        if changed and findings:
             out += ["## If the figures were different", ""] + _scenario_table(changed, cur) + [""]
         rest = [f for f in findings if f is not top]
         if rest:

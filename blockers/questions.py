@@ -5,6 +5,7 @@ asked again. A question whose answer changes nothing (whether one group of order
 capacity binds either way) is never asked.
 """
 
+from blockers.actions import count
 from blockers.economics import Money, amount
 
 LIMIT = 3
@@ -20,7 +21,9 @@ def ask(findings: list, money: Money) -> list:
     found = [_question(f"q-{key.rsplit('.', 1)[-1]}", f"What is {what}?",
                        "Without it the value of every finding stays unknown.", None, None, "the whole estimate",
                        f"--set {key}=<number>") for what, key in money.missing()]
-    units = money.units()
+    # Only a finding the team can act on makes capacity and orders worth asking about.
+    ours = next((f for f in findings if f["controllable"] and (f["potential"] or {}).get("units")), None)
+    units = money.units() if ours else None
     if money.blocked_inside is not None:
         findings = [f for f in findings if f["cause"]["type"] != "external_wait"]
     if not found and findings and units:
@@ -30,7 +33,7 @@ def ask(findings: list, money: Money) -> list:
                       or "the next step")
         if money.ready is None and best:
             found.append(_question(
-                "q-ready", f"How many of the {money.demand:g} waiting paid orders are finished and ready for "
+                "q-ready", f"How many of the {count(money.demand)} waiting paid orders are finished and ready for "
                            f"{constraint}?",
                 f"Only ready work can use a freed slot: the estimate lies between {amount(0, cur)} and "
                 f"{amount(best, cur)}.", 0, best, "contribution",
@@ -48,7 +51,7 @@ def ask(findings: list, money: Money) -> list:
             if finding["cause"]["type"] == "external_wait" and money.demand and finding["potential"] \
                     and (top.get("contribution") or 0) > 0 and findings[0] is not finding:
                 found.append(_question(
-                    "q-overlap", f"Are the {money.blocked_count:g} orders held outside among the {money.demand:g} "
+                    "q-overlap", f"Are the {count(money.blocked_count)} orders held outside among the {count(money.demand)} "
                                  f"waiting paid orders?", "If they are, they add nothing on top.",
                     0, top["contribution"], "contribution", "--set economics.blocked_orders_inside_demand=<true|false>"))
         if money.slots_expire is None and best:
@@ -61,7 +64,9 @@ def ask(findings: list, money: Money) -> list:
         if above and best and money.binding() and "paid demand" not in money.binding() and money.capacity_fixed is None:
             more = (above["units"] - units) * each
             found.append(_question(
-                "q-capacity", f"Can the {constraint} capacity be raised above {units:g}, and at what cost?",
-                f"Up to {above['units']:g} units could add {amount(more, cur)} more contribution before "
+                "q-capacity", f"Can the {constraint} capacity be raised above {count(units)}, and at what cost?",
+                f"Up to {count(above['units'])} units could add {amount(more, cur)} more contribution before "
                 f"{above['name']} runs out.", 0, more, "contribution", "--set economics.capacity_fixed=true"))
+    # What cannot be computed at all comes first, then by how far the answer would move the result.
+    found.sort(key=lambda item: (item["swing"]["to"] is not None, -(item["swing"]["to"] or 0)))
     return found[:LIMIT]
