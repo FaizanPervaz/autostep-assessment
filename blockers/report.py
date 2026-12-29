@@ -82,11 +82,15 @@ def _flags(findings: list, data: dict, traces: list) -> list:
     """A late flag is a sign, not the cause: say which system raised it and how long the record has waited."""
     events = {e.get("id"): e for r in data.get("record_samples") or [] if isinstance(r, dict)
               for e in r.get("source_events") or [] if isinstance(e, dict)}
+    owners: dict = {}  # a flag belongs to the record whose event it is
+    for entry in data.get("record_samples") or []:
+        for e in entry.get("source_events") or [] if isinstance(entry, dict) else []:
+            owners.setdefault(e.get("id"), set()).add(entry.get("record"))
     said = []
     for finding in findings:
         for ident in finding["symptoms"]:
             event = events.get(ident)
-            record = next((r for r in finding["records"]), "")
+            record = next((r for r in finding["records"] if r in owners.get(ident, ())), "")
             if event:
                 waited = sum(_outside_wait(t) for t in traces if t.get("record") == record)
                 long = f" It has waited at least {duration(waited)}." if waited else ""
@@ -493,6 +497,20 @@ def _only_late(finding: dict, result: dict) -> str | None:
     return f"{_few(late, result)}: only late, not lost, {end}."
 
 
+def _marked_late(findings: list) -> str | None:
+    """The records an overdue mark points at although they wait outside: each with its own mark and reason."""
+    marked = [(record, ", ".join(ids), f["waits_for"].get(record, f["step_noun"]))
+              for f in findings if f["cause"]["type"] == "external_wait" for record, ids in f["flagged"].items()]
+    if not marked:
+        return None
+    record, ids, thing = marked[0]
+    said = [f"{record} is marked late ({ids}) but waits on {thing}"]
+    said += [f"{record} ({ids}) on {thing}" for record, ids, thing in marked[1:3]]
+    if len(marked) > 3:
+        said.append(f"{len(marked) - 3} more likewise")
+    return "; ".join(said) + (", not on us." if len(marked) == 1 else ": not on us.")
+
+
 def _also(finding: dict, result: dict) -> str:
     """One line for what else is blocked."""
     cur, exposed = result["currency"], finding["exposure"]["value"]
@@ -604,11 +622,8 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                  f"Sure: cause {top['cause']['confidence'].get('level')} ({len(top['records'])} of "
                  f"{top['records_traced']} records), money {top['value_confidence']['level']}. Not yet a return."]
         out += [f"- {line}" for line in lines if line] + [""]
-        alike = [f"{record} is marked late ({', '.join(f['symptoms'])}) but waits on "
-                 f"{f['waits_for'].get(record, f['step_noun'])}, not on us."
-                 for f in findings if f["cause"]["type"] == "external_wait" for record in f["flagged"][:1]]
-        if alike:
-            out += [alike[0], ""]
+        if alike := _marked_late(findings):
+            out += [alike, ""]
         out += [line for required in _required(result)[:2] for line in (required, "")]
         rest = [f for f in findings if f is not top]
         if rest and not unsettled:
