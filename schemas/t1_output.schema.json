@@ -18,7 +18,12 @@
         "t1/1"
       ]
     },
-    "unit_contribution": {"type": ["number", "null"]},
+    "unit_contribution": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
     "currency": {
       "type": "string"
     },
@@ -175,6 +180,311 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "records_delayed_only": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "binding": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cause": {
+            "type": "object",
+            "required": [
+              "type",
+              "text",
+              "confidence"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "internal_wait",
+                  "external_wait",
+                  "missing_owner",
+                  "slow_step",
+                  "rework",
+                  "unknown"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "reasons"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "high",
+                      "medium",
+                      "low"
+                    ]
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "exposure": {
+            "type": "object",
+            "required": [
+              "value",
+              "basis",
+              "reason"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "potential": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "units",
+              "revenue",
+              "contribution",
+              "floor",
+              "ceiling",
+              "point",
+              "marginal_after_higher_ranks",
+              "basis"
+            ],
+            "properties": {
+              "units": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "revenue": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "contribution": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "floor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ceiling": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "point": {
+                "type": "null"
+              },
+              "marginal_after_higher_ranks": {
+                "type": "object",
+                "required": [
+                  "units",
+                  "revenue",
+                  "contribution"
+                ],
+                "properties": {
+                  "units": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "revenue": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "contribution": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "new_cash": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": "string"
+              }
+            }
+          },
+          "labor": {
+            "type": "object",
+            "required": [
+              "value",
+              "why"
+            ],
+            "properties": {
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          },
+          "value_confidence": {
+            "type": "object",
+            "required": [
+              "level",
+              "reasons"
+            ],
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "none"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "next_constraint": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "name",
+              "units"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "units": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "action": {
+            "type": "object",
+            "required": [
+              "ladder",
+              "chosen",
+              "next_step",
+              "cost"
+            ],
+            "properties": {
+              "chosen": {
+                "type": "string"
+              },
+              "next_step": {
+                "type": "string"
+              },
+              "ladder": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "rung",
+                    "verdict",
+                    "reason"
+                  ],
+                  "properties": {
+                    "rung": {
+                      "type": "string"
+                    },
+                    "verdict": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "cost": {
+                "type": "object"
+              }
+            }
+          },
+          "verification": {
+            "type": "object",
+            "required": [
+              "metric",
+              "baseline",
+              "period",
+              "stop_rule",
+              "establishes_roi"
+            ],
+            "properties": {
+              "metric": {
+                "type": "string"
+              },
+              "period": {
+                "type": "string"
+              },
+              "stop_rule": {
+                "type": "string"
+              },
+              "establishes_roi": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "object"
+              }
             }
           }
         }
