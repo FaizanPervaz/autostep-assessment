@@ -6002,7 +6002,7 @@
     ]
   },
   "run": {
-    "duration_s": 5.985,
+    "duration_s": 5.102,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,
