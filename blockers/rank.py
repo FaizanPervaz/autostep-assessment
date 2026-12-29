@@ -27,7 +27,7 @@ def _minutes(cause: dict) -> str:
 def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
     do = cause.get("step_do") or f'start the step "{step}"'
-    noun = cause.get("step_noun") or f'the step "{step}"'
+    noun = cause.get("step_label") or f'the step "{step}"'
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}

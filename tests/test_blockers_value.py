@@ -152,7 +152,7 @@ class Sample(unittest.TestCase):
         self.assertIn("6 h 58 min", text)
         self.assertIn("batch", text)
         self.assertIn("end the 16:00 batch: send ready work to its reviewer as soon as it is ready", text)
-        self.assertIn("waits before being sent to the reviewer", text)
+        self.assertIn("waits before being sent to its reviewer", text)
         self.assertIn("headcount.", text)
         self.assertIn("without increasing headcount", text)
         self.assertNotIn("before route", text)
