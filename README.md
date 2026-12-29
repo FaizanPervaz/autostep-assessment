@@ -102,6 +102,11 @@ Inputs written by someone else and sealed before the code saw them.
 The demonstration figures are by the dataset's task template; the thresholds were chosen on the other 9. Scored by
 task number, which changes with the dates asked for, precision is 0.30 and recall 0.73.
 
+## An AI reader: tried, left out
+
+A model reading the policy and notes (code keeping the decision) did not meet the bar set beforehand in two tries,
+so it is not included: see `docs/reader.md`, with both tables. It is the next step, on branch `ai-reader`.
+
 ## Limits
 
 - "High" confidence is about the very few records seen, not the month.
