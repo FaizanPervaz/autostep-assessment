@@ -468,6 +468,7 @@
         "note",
         "comparison"
       ],
+      "conditional": false,
       "symptoms": [],
       "step_noun": "being sent to its reviewer",
       "contradiction": null,
@@ -657,6 +658,7 @@
       "proof": [
         "events"
       ],
+      "conditional": false,
       "symptoms": [
         "s11"
       ],
