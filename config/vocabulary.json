@@ -7,6 +7,11 @@
     {"state": "approved", "hands_over": false, "step": "review", "do": "do the sign-off", "noun": "the sign-off", "phrases": ["approved", "signed off"], "work": true, "completes": true},
     {"state": "billable", "hands_over": false, "step": "bill", "do": "bill the finished work", "noun": "being billed", "phrases": ["billable", "billed", "invoiced"], "completes": true, "billed": true}
   ],
+  "later_forms": {
+    "routed": ["(handed|passed|given|submitted)( over)? to( the)? {role}"],
+    "approved": ["passed( the)? (inspection|review|final check|quality check)", "(inspection|review|final check|quality check) passed"],
+    "billable": ["(final )?invoice (sent|issued)( to( the)? (customer|client))?"]
+  },
   "conditions": {
     "waiting_external": {
       "phrases": ["waiting for", "awaiting", "not supplied", "has not supplied", "not received", "not sent", "has not sent", "pending from"],

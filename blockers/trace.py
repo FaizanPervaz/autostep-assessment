@@ -159,6 +159,8 @@ def trace(record, events, vocabulary):
             # In a list of their own, after a state that is neither the start nor marked: wait or work, not known.
             unsure = not works and bool(before) and states.index(kind) > 0 and "hands_over" not in before \
                 and not entry.get("work")
+            # Handed to one and then handed on: the first had it, and may have been working on it.
+            unsure = unsure or bool(not works and before and before.get("hands_over") and after["kind"] == kind)
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))

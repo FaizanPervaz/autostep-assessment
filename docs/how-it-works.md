@@ -67,6 +67,12 @@ steps, adds a `vocabulary` block to the same file (or passes `--vocabulary FILE`
 "packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for outside
 parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
 
+A few forms are read without being listed, only when they are the whole state text: handed, passed, given or
+submitted to a role of the input; passed inspection, review, final check or quality check; invoice sent or issued.
+If reading them would put a record out of the order of work, as in a shop that invoices first, they stay unread.
+They do not tie a policy sentence or a note to a step. An own list of steps turns them off. A capacity given under a
+name no step is called by is said beside the question for the capacity that is missing.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
