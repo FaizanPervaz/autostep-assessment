@@ -517,7 +517,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             clause = _asks_at_once(top)
             if clause and top["action"]["chosen"] == "delete":
                 out += [clause, ""]
-        if top.get("contradiction") and not decision.startswith("Settle the times first"):
+        if top.get("contradiction") and not top.get("set_hour") and not decision.startswith("Settle the times first"):
             out += [_sentence(top["contradiction"]), ""]
         unsettled = decision.startswith("Settle the times first")
         lines = [] if unsettled else [

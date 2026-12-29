@@ -51,6 +51,13 @@ class Page(unittest.TestCase):
         said = actions.plan(cause, {"roles": {"lead": {}}}, "send it", "being sent")["next_step"]
         self.assertEqual(said, "The policy sets 10:00; CUT-04 went at 16:00, 6 h 0 min later. Ask the lead why.")
 
+    def test_a_missed_hour_is_not_followed_by_the_policy_asks_for_this_wait(self):
+        traced = {"traces": [{"record": "C-1"}], "causes": [
+            {"cause_type": "internal_wait", "step": "route", "records": ["C-1", "C-2"], "policy_relation": "requires",
+             "contradiction": "the policy asks for this wait, while i2 says otherwise",
+             "rule_missed": {"set_at": "10:00", "went_at": "16:00", "late_minutes": 360}}]}
+        self.assertNotIn("asks for this wait", report.page(report.analyse(BAKERY, traced)))
+
     def test_required_time_is_the_time_of_the_rule_and_the_rest_apart(self):
         traced = {"traces": [{"record": "C-1"}], "causes": [], "required_time": [
             {"records": ["C-1"], "step": "ice", "step_label": "icing", "source": "house_rules", "minutes": 185,
