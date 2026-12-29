@@ -431,8 +431,8 @@ def analyse(data, vocabulary_path=None):
     if total_events and len(unmapped) * 2 > total_events:
         found = {key: finding for key, finding in found.items() if key[0] == "unknown"}
         controls = []
-        warnings.append(f"{len(unmapped)} of {total_events} states could not be read, so no cause is claimed; add the "
-                        "words for unmapped_states to the vocabulary")
+        warnings.append(f"{len(unmapped)} of {total_events} states could not be read, so no cause is claimed; add "
+                        "their words to the word list (vocabulary)")
     has_policy = any(text for key, text in (data.get("policy") or {}).items() if key != "source")
     some_billed = any(r.trace["billable_observed"] for r in records)
     for record in records:

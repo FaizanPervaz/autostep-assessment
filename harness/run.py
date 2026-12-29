@@ -55,7 +55,15 @@ def run_case(path, root=ROOT):
                 broken = compare.rules(output, json.loads(text))
                 changed = out / "scenarios.json"  # the page's table of changed figures comes from this file
                 whole = output | {"scenarios": json.loads(changed.read_text(encoding="utf-8")) if changed.exists() else []}
-                broken += compare.page_rules(whole, page.read_text(encoding="utf-8") if page.exists() else "")
+                shown = page.read_text(encoding="utf-8") if page.exists() else ""
+                broken += compare.page_rules(whole, shown)
+                others = {"overnight"}  # said once by the page about a business where nothing waited overnight
+                for other in (*(Path(root) / "fixtures" / "t1").glob("*.json"), *(Path(root) / "cases" / "inputs").glob("*.json")):
+                    try:
+                        others |= compare.business_words(json.loads(other.read_text(encoding="utf-8")))
+                    except (ValueError, AttributeError):
+                        pass  # the deliberately broken input
+                broken += compare.leaks(shown, text + json.dumps(load.read(path).get("args", [])), others)
                 checks += [check(f"rule: {rule}", "holds", how, False) for rule, how in broken]
                 if not broken:
                     checks.append(check("rules of every result", "hold", "hold", True))

@@ -99,3 +99,13 @@ class AmountRuleTest(unittest.TestCase):
                                                            "exposure": {"value": 16000}}]}
         self.assertTrue(self.broken("At most $16,000 of contribution.", data))
         self.assertEqual(self.broken("$16,000 is exposed.", data), [])
+
+
+class LeakRuleTest(unittest.TestCase):
+    def test_an_internal_name_or_a_word_of_another_business_is_reported(self):
+        given = '{"roles": {"baker": {}}, "state": "Dough ready"}'
+        others = {"reviewer", "overnight"}
+        self.assertEqual(compare.leaks("The baker waits; dough ready.", given, others), [])
+        for page in ("This is an internal_wait.", "Ask the reviewer.", "It waited Overnight."):
+            self.assertTrue(compare.leaks(page, given, others), page)
+        self.assertEqual(compare.leaks("Ask the reviewer.", '{"role": "reviewer"}', others), [])
