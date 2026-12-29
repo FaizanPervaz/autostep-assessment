@@ -1,0 +1,48 @@
+"""At most three questions, only those whose answer would move the result, each priced by how far.
+
+A question is asked because the input does not answer it. Its answer can be given as input, after which it is not
+asked again. A question whose answer changes nothing (whether one group of orders lies inside another, when
+capacity binds either way) is never asked.
+"""
+
+from blockers.economics import Money, amount
+
+LIMIT = 3
+
+
+def _question(ident: str, ask: str, why: str, low, high, unit: str, answer_with: str) -> dict:
+    return {"id": ident, "question": ask, "why_it_matters": why,
+            "swing": {"from": low, "to": high, "unit": unit}, "answer_with": answer_with}
+
+
+def ask(findings: list, money: Money) -> list:
+    """The questions for this input, most decisive first; none when nothing that matters is missing."""
+    found = [_question(f"q-{key.rsplit('.', 1)[-1]}", f"What is {what}?",
+                       "Without it the value of every finding stays unknown.", None, None, "the whole estimate",
+                       f"--set {key}=<number>") for what, key in money.missing()]
+    units = money.units()
+    if not found and findings and units:
+        cur, each = money.currency, money.per_unit()
+        best = max(units * each, 0) if each is not None else 0
+        constraint = " and ".join(name for name in money.binding() if name != "orders ready") or "the next step"
+        if money.ready is None and best:
+            found.append(_question(
+                "q-ready", f"How many of the {money.demand:g} waiting paid orders are finished and ready for "
+                           f"{constraint}?",
+                f"Only ready work can use a freed slot: the estimate lies between {amount(0, cur)} and "
+                f"{amount(best, cur)}.", 0, best, "contribution",
+                "--set economics.paid_orders_ready_for_review=<number>"))
+        if money.prepaid is None and money.price:
+            revenue = units * money.price
+            found.append(_question(
+                "q-prepaid", "Have the waiting orders already been paid for?",
+                f"If they have, delivering them is revenue recognised and brings no new cash; if not, up to "
+                f"{amount(revenue, cur)} could be collected.", 0, revenue, "cash",
+                "--set economics.backlog_prepaid=<true|false>"))
+        if money.slots_expire is None and best:
+            found.append(_question(
+                "q-expire", "Is unused capacity lost at the end of the day, or can it be used later?",
+                f"If it carries over, the delay may cost no units at all: the {amount(best, cur)} could be "
+                f"{amount(0, cur)}.", 0, best, "contribution",
+                "--set economics.unused_slots_expire=<true|false>"))
+    return found[:LIMIT]

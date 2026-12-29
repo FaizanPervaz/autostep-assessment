@@ -1,0 +1,184 @@
+"""Findings from causes, ranked, with shared capacity given out once.
+
+No mixed score. Order: can the team act on it itself, then the contribution it could add on top of the findings
+above it, then how sure the cause is. Exposure is shown and never sorted on; exposures and potentials of different
+kinds are never added together.
+"""
+
+import hashlib
+
+from blockers import actions
+from blockers.economics import Money, amount
+
+CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
+_CONFIDENCE = {"high": 0, "medium": 1, "low": 2}
+
+
+def finding_id(cause_type: str, step: str) -> str:
+    """Stable across scenarios: from the kind of cause and the step, never from amounts or record names."""
+    return "f-" + hashlib.sha256(f"{cause_type}|{step}".encode("utf-8")).hexdigest()[:8]
+
+
+def _minutes(cause: dict) -> str:
+    values = [v for v in (cause.get("avoidable_minutes") or {}).values() if v is not None]
+    return f", up to {max(values):g} avoidable minutes for one record" if values else ""
+
+
+def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
+    kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
+    records = list(cause.get("records") or [])
+    controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
+    confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
+    plan = actions.plan(cause, data)
+    titles = {
+        "internal_wait": f"Ready work waits before {step}",
+        "external_wait": f"Work is held until {step} happens outside the team",
+        "missing_owner": f"Work stops at {step} without an owner",
+        "rework": f"Work goes round again at {step}",
+        "slow_step": f"{step.capitalize()} itself takes long",
+    }
+    return {
+        "id": finding_id(kind, str(cause.get("step"))),
+        "rank": None,
+        "title": titles.get(kind, f"Something holds work at {step}; the cause is not shown"),
+        "consequence": "",
+        "records": records,
+        "records_delayed_only": list(cause.get("records_completed_anyway") or []),
+        "records_traced": total,
+        "steps": [step],
+        "cause": {"type": kind, "text": f"{titles.get(kind, 'Cause not shown')}: {len(records)} of {total} traced "
+                                        f"records{_minutes(cause)}.", "confidence": confidence},
+        "controllable": controllable,
+        "evidence": list(cause.get("evidence") or []),
+        "exposure": {"value": None, "basis": "unknown", "reason": "the input gives no order value tied to this step"},
+        "potential": None,
+        "labor": {"value": None, "why": "the data hold no working hours for this step, so no saving in labor is claimed"},
+        "realized": None,
+        "billed": None,
+        "collected": None,
+        "status": "proposed",
+        "value_confidence": {"level": "low", "reasons": []},
+        "binding": [],
+        "next_constraint": None,
+        "assumptions": [],
+        "unknowns": [],
+        "action": plan,
+        "verification": actions.verification(cause, money, step),
+    }
+
+
+def _alone(finding: dict, money: Money, group_left: list) -> float | None:
+    """Units this finding could add if it were the only change made."""
+    units = money.units()
+    if finding["controllable"]:
+        return units
+    if finding["cause"]["type"] != "external_wait" or not group_left or money.blocked_count is None:
+        return None
+    return None if units is None else min(money.blocked_count, units)
+
+
+def _value(finding: dict, money: Money, used: float, group_left: list) -> dict | None:
+    alone = _alone(finding, money, group_left)
+    if not finding["controllable"] and (finding["cause"]["type"] != "external_wait" or not group_left):
+        return None
+    units = money.units()
+    left = None if units is None else max(units - used, 0)
+    marginal = None if alone is None or left is None else min(alone, left)
+    worth = money.worth(alone)
+    # A unit that brings in less than it costs is no gain: the ceiling is nothing, and the advice says so.
+    ceiling = None if worth["contribution"] is None else max(worth["contribution"], 0)
+    return worth | {
+        "floor": None if ceiling is None else 0,
+        "ceiling": ceiling,
+        "point": None,
+        "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
+        "marginal_after_higher_ranks": money.worth(marginal),
+        "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
+        "basis": "modelled",
+    }
+
+
+def _say(finding: dict, money: Money) -> str:
+    """The one line an executive reads."""
+    cur, potential = money.currency, finding["potential"]
+    if finding["cause"]["type"] == "external_wait" and finding["exposure"]["value"] is not None:
+        head = (f"{money.blocked_count:g} paid orders worth {amount(finding['exposure']['value'], cur)} are held "
+                f"outside the team")
+        if potential and potential["marginal_after_higher_ranks"]["units"] == 0:
+            return head + "; freeing them adds nothing on top of the change above, which already fills the capacity."
+        if potential and potential["ceiling"] is not None:
+            return head + f"; freeing them could add at most {amount(potential['ceiling'], cur)} of contribution."
+        return head + "; what freeing them would add is unknown."
+    if potential is None:
+        return "What this is worth is unknown: the input gives no figure for this step."
+    if potential["units"] is None:
+        names = ", ".join(what for what, _ in money.missing()) or "a figure"
+        return f"What this is worth is unknown: missing {names}."
+    if potential["units"] == 0:
+        return f"Changing this adds nothing now: {' and '.join(money.binding())} allows no extra unit."
+    each = money.per_unit()
+    if each is not None and each <= 0:
+        return (f"Each extra unit brings {amount(each, cur)} of contribution, so more volume is no gain: "
+                f"fix price or cost first.")
+    if potential["ceiling"] is None:
+        return f"Up to {potential['units']:g} more units; their value is unknown without price and cost."
+    if potential["marginal_after_higher_ranks"]["units"] == 0:
+        return "Adds nothing on top of the change above, which already fills the capacity."
+    return (f"Up to {potential['marginal_after_higher_ranks']['units']:g} more units, at most "
+            f"{amount(potential['marginal_after_higher_ranks']['contribution'], cur)} of contribution "
+            f"({amount(potential['marginal_after_higher_ranks']['revenue'], cur)} revenue) if every freed slot is "
+            f"used; it could also be {amount(0, cur)}.")
+
+
+def _note(finding: dict, money: Money) -> None:
+    """Assumptions and unknowns that belong beside this finding's figures."""
+    finding["binding"], finding["next_constraint"] = money.binding(), money.next_constraint()
+    assumptions, unknowns = finding["assumptions"], finding["unknowns"]
+    if finding["potential"] and finding["potential"]["units"] is not None:
+        assumptions.append("Extra units are counted only up to paid orders and the spare capacity given.")
+        if money.unit_cost is not None:
+            assumptions.append("The variable cost per unit is taken to include the work of making it; "
+                               "no labor cost is added on top.")
+        if money.ready is None:
+            unknowns.append("how many of the waiting orders are finished and ready")
+        if money.prepaid is None:
+            unknowns.append("whether the waiting orders are already paid, so whether delivery brings new cash")
+        elif money.prepaid:
+            assumptions.append("The orders are already paid: delivering them is revenue recognised, not new cash.")
+        if money.slots_expire is None:
+            unknowns.append("whether unused capacity is lost or can be used later")
+        elif not money.slots_expire:
+            assumptions.append("Unused capacity carries over, so the delay may cost no units at all.")
+        finding["value_confidence"]["reasons"].append("the share of this capacity lost to the cause is not measured")
+    else:
+        finding["value_confidence"] = {"level": "none", "reasons": ["a figure needed for the estimate is missing"]}
+    unknowns.append("active working time: no event records when work on a step began")
+    unknowns.extend(f"{what} ({key})" for what, key in money.missing())
+
+
+def rank(causes: list, data: dict, money: Money, total: int) -> list:
+    """The findings in order. Capacity and demand are shared: a unit given to one finding is gone for the next."""
+    waiting = [_finding(cause, data, money, total) for cause in causes]
+    group_left = [True] if money.blocked_count is not None else []
+    ranked, used = [], 0
+    while waiting:
+        def key(finding):
+            value = _value(finding, money, used, group_left)
+            marginal = value["marginal_after_higher_ranks"] if value else {"contribution": None, "units": None}
+            return (not finding["controllable"], -(marginal["contribution"] or 0), -(marginal["units"] or 0),
+                    _CONFIDENCE.get(finding["cause"]["confidence"].get("level"), 3), finding["id"])
+        best = min(waiting, key=key)
+        waiting.remove(best)
+        best["potential"] = _value(best, money, used, group_left)
+        if best["cause"]["type"] == "external_wait" and group_left:
+            group_left = []  # one group of blocked orders is given: it is counted for one finding only
+            if money.blocked_value is not None:
+                best["exposure"] = {"value": money.blocked_count * money.blocked_value, "basis": "modelled",
+                                    "reason": "count and value of blocked orders from the input"}
+        if best["potential"]:
+            used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
+        best["rank"] = len(ranked) + 1
+        best["consequence"] = _say(best, money)
+        _note(best, money)
+        ranked.append(best)
+    return ranked
