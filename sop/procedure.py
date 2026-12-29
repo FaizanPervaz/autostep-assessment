@@ -194,7 +194,7 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "purpose": _purpose(members, steps), "values": values,
         "trigger": "Not visible in the source.",
         "tools": apps, "record": "one run per record, for example " + ", ".join(m["id"] for m in members[:3]),
-        "done_when": _done(members, complete, steps),
+        "done_when": _done(complete, steps),
         "common": steps, "variants": variants,
         "matches": [{"instance": m["id"], "status": m["status"], "confidence": m["confidence"], "why": m["why"],
                      "missing": m["differences"]["missing"]} for m in members],
@@ -250,7 +250,7 @@ def _purpose(members: list[dict], steps: list[dict]) -> str:
     return "Not stated in the source. What the runs do: " + "; ".join(s["title"] for s in steps) + "."
 
 
-def _done(members: list[dict], complete: list[dict], steps: list[dict]) -> str:
+def _done(complete: list[dict], steps: list[dict]) -> str:
     if not steps:
         return "no step is common to most runs"
     seen = [m["steps"][-1]["outcome"] for m in complete if m["steps"][-1].get("outcome")]
