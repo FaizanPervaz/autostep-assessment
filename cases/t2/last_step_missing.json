@@ -1,0 +1,37 @@
+{
+ "name": "last_step_missing",
+ "proves": [
+  "a run that was never saved is not complete"
+ ],
+ "base": "fixtures/t2/activity_trace.json",
+ "edits": [
+  {
+   "op": "remove",
+   "path": "events[event_id=e12]"
+  }
+ ],
+ "exit": 0,
+ "expect": {
+  "instances.length": 5,
+  "instances[id=CL-101].status": "complete",
+  "instances[id=CL-101].active_s": 55,
+  "instances[id=CL-102].status": "complete",
+  "instances[id=CL-102].active_s": 45,
+  "instances[id=CL-103].status": "incomplete",
+  "instances[id=CL-103].active_s": 18,
+  "instances[id=CL-104].status": "incomplete",
+  "instances[id=CL-104].active_s": 20,
+  "instances[id=IN-77].status": "lookalike",
+  "instances[id=IN-77].active_s": 20,
+  "removed_duplicates.length": 1,
+  "workflows[0].common.length": 4,
+  "workflows[0].common[0].app": "Analytics",
+  "workflows[0].common[0].action": "open",
+  "workflows[0].common[1].app": "Analytics",
+  "workflows[0].common[1].action": "export",
+  "workflows[0].common[2].app": "Spreadsheet",
+  "workflows[0].common[2].action": "paste",
+  "workflows[0].common[3].app": "Spreadsheet",
+  "workflows[0].common[3].action": "save"
+ }
+}
