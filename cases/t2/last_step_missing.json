@@ -33,5 +33,6 @@
   "workflows[0].common[2].action": "paste",
   "workflows[0].common[3].app": "Spreadsheet",
   "workflows[0].common[3].action": "save"
- }
+ },
+ "worked_out": "without e12, CL-103 has 10+8 = 18 and no paste or save, so it is not finished."
 }
