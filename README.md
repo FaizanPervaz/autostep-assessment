@@ -98,9 +98,11 @@ Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
 
 ## When something is wrong
 
-- A broken file or a bad value: one sentence, exit 2. An unknown option: the usage text and the error, exit 2.
-- A missing price, cost or capacity: the figure stays empty with the reason, exit 0. An unread state, or times that
-  contradict each other: named, the state or the record left out. A failed check: `run.py` exits 1.
+- A broken or missing file, or an unknown field: one sentence, exit 2. An unknown option: the usage text and the
+  error, exit 2.
+- A missing or unusable price, cost, demand or capacity: the figure stays empty with the reason, exit 0. An unread
+  state, or times that contradict each other: named, the state or the record left out. A failed check: `run.py`
+  exits 1.
 
 ## Limits
 
