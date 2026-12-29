@@ -12,6 +12,16 @@
     "The Spreadsheet says \"Marked overdue\" of CUT-06 (s11): a sign, not the cause. It has waited at least 7 h 5 min."
   ],
   "required_time": [],
+  "reader": {
+    "name": "rules",
+    "model": null,
+    "calls": 0,
+    "tokens": 0,
+    "cost_usd": 0,
+    "fallback": null,
+    "readings": [],
+    "dropped": []
+  },
   "answers": {},
   "context": {
     "company": "Northstar Studio (fictional)",

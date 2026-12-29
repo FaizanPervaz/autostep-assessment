@@ -637,6 +637,10 @@
       "items": {
         "type": "object"
       }
+    },
+    "reader": {
+      "type": "object",
+      "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
     }
   }
 }
