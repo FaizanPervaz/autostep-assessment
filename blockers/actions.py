@@ -140,9 +140,16 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     elif kind == "internal_wait":
         asker = cause.get("wait_required_by")
         blocker = next(iter(cause.get("in_the_way") or []), None)
-        said = (f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
+        by = (blocker or {}).get("by")
+        if by == "untied":
+            by, blocker = "unnamed", dict(blocker, by="unnamed")
+        said = (f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
+                f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
+                f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
                 + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")
-                   if blocker.get("kind") == "asks_wait" else "may ask for it: it is not clear")
+                   if blocker.get("kind") == "asks_wait"
+                   else "does not name this step, so it is not clear that it is meant" if blocker.get("by") == "unnamed"
+                   else "may ask for it: it is not clear")
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")

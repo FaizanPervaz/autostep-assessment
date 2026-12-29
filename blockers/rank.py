@@ -77,6 +77,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "compared_with": (cause.get("benchmark") or {}).get("record"),
         "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
+        "untied_rule": cause.get("untied_rule"),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,
         "contradiction": cause.get("contradiction"),
@@ -86,7 +87,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "binding": [],
         "next_constraint": None,
         "assumptions": [],
-        "unknowns": [],
+        "unknowns": [x for x in [cause.get("not_in_the_data")] if x],
         "action": plan,
         "verification": actions.verification(cause, money, noun),
     }
@@ -179,6 +180,8 @@ def _say(finding: dict, money: Money) -> str:
             return head + (f"; freeing them could add at most {count(on_top['units'])} units, "
                            f"{amount(on_top['contribution'], cur)} of contribution, on top.")
         return head + "; what freeing them would add is unknown."
+    if finding.get("untied_rule"):
+        return "No figure: a rule of the policy may require this wait. Ask which step it means."
     if potential is None:
         return "What this is worth is unknown: the input gives no figure for this step."
     if potential["units"] is None:
@@ -285,6 +288,13 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         if best["potential"]:
             used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
         best["rank"] = len(ranked) + 1
+        if best.get("untied_rule") and best["potential"]:  # a rule that may mean this wait: no amount up front
+            amounts = ("contribution", "revenue", "floor", "ceiling", "new_cash")
+            best["if_the_rule_means_another_step"] = {k: best["potential"].get(k) for k in amounts}
+            best["potential"] = best["potential"] | {k: None for k in amounts}
+            best["potential"]["marginal_after_higher_ranks"] = {
+                "units": best["potential"]["marginal_after_higher_ranks"]["units"], "revenue": None,
+                "contribution": None}
         best["consequence"] = _say(best, money)
         if best["conditional"] and (best["potential"] or {}).get("ceiling"):
             best["consequence"] = "If the wait is not required: " + best["consequence"][0].lower() + best["consequence"][1:]
