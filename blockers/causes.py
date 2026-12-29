@@ -60,10 +60,16 @@ def _policies(data, vocabulary, step, phrases, timed):
 
 
 def _scheduled(data, vocabulary, step, phrases, event):
-    """Policy entries about this step that themselves set a time or a rhythm for it."""
+    """Policy entries about this step that themselves set a time or a rhythm for it: the wait is then required."""
     at = None if event["at"] is None else event["at"] % 1440
-    return [entry for entry in _policies(data, vocabulary, step, phrases, False)
-            if at in _times(entry["fact"]) or any(vocabulary.has(entry["fact"], p, False) for p in vocabulary.schedule)]
+    found = []
+    for entry in _policies(data, vocabulary, step, phrases, False):
+        for clause in re.split(r";|\.\s", entry["fact"]):
+            sets = at in _times(clause) or any(vocabulary.has(clause, p) for p in vocabulary.schedule)
+            if sets and not any(vocabulary.has(clause, p, False) for p in vocabulary.timing):
+                found.append(entry)
+                break
+    return found
 
 
 class _Record:
@@ -98,7 +104,7 @@ def _finding(found, cause_type, step, record, events, controllable):
         "cause_type": cause_type, "step": step, "records": [], "records_completed_anyway": [],
         "controllable": controllable, "rule_status": None, "obsolete_rule_suspected": False,
         "avoidable_minutes": {}, "benchmark": None, "evidence": [], "symptoms": [], "notes": [], "policies": [],
-        "open": False, "unmapped": False})
+        "open": False, "unmapped": False, "wait_ended_at": None, "contradiction": None})
     if record.name not in entry["records"]:
         entry["records"].append(record.name)
         if record.trace["outcome"] == "completed":
@@ -169,6 +175,8 @@ def _wait_causes(found, record, records, data, vocabulary):
         finding["notes"] += notes
         finding["policies"] += policies + scheduled
         finding["scheduled"] = finding.get("scheduled", False) or bool(scheduled)
+        if not working and finding["wait_ended_at"] is None:
+            finding["wait_ended_at"] = end.get("time")
         if peer and own > peer["took"]:
             finding["avoidable_minutes"][record.name] = own - peer["took"]
             if not finding["benchmark"] or peer["took"] < finding["benchmark"]["minutes"]:
@@ -206,11 +214,18 @@ def _finish(entry, total):
     notes, policies = _unique(entry.pop("notes")), _unique(entry.pop("policies"))
     events = [e for e in _unique(entry["evidence"]) if e["id"] not in entry["symptoms"]]
     entry["symptoms"] = list(dict.fromkeys(entry["symptoms"]))
-    stale = any(note.pop("stale") for note in notes)
+    entry["doubts"] = [note["id"] for note in notes if note["stale"]]
+    stale = bool(entry["doubts"])
+    for note in notes:
+        del note["stale"]
     if entry["cause_type"] in ("internal_wait", "slow_step"):
         scheduled = entry.pop("scheduled", False)  # only the policy text says whether the rule stands
         entry["obsolete_rule_suspected"] = stale and bool(policies) and not scheduled
-        entry["rule_status"] = "a policy sets this schedule" if scheduled \
+        doubting = [note["id"] for note in notes if note["id"] in entry.pop("doubts", ())]
+        if scheduled and doubting:
+            entry["contradiction"] = (f"the policy asks for this wait, while {', '.join(doubting)} says the rule "
+                                      "may no longer be needed")
+        entry["rule_status"] = "the policy requires it" if scheduled \
             else "no policy found that requires it" if policies else "unknown"
         support = bool(notes) + bool(policies)
         level = 2 if support == 2 else 1 if support or entry["benchmark"] else 0
@@ -228,6 +243,8 @@ def _finish(entry, total):
         level, reasons = 0, reasons + ["no later event: the wait may have ended outside the data"]
     if entry.pop("unmapped") and level:
         level, reasons = level - 1, reasons + ["a state of one record could not be read"]
+    entry.pop("doubts", None)
+    entry.pop("scheduled", None)
     entry["evidence"] = events + notes + policies
     entry["confidence"] = {"level": _LEVELS[level], "reasons": reasons,
                            "scope": {"records": len(entry["records"]), "of": total}}
@@ -294,7 +311,8 @@ def analyse(data, vocabulary_path=None):
     return {
         "schema_version": "traces/1",
         "traces": [record.trace for record in records],
-        "causes": [_finish(finding, len(records)) for finding in found.values()],
+        "causes": [_finish(finding, len(records)) | {"step_label": vocabulary.labels.get(finding["step"])}
+                   for finding in found.values()],
         "working_controls": sorted(controls, key=lambda c: [r.name for r in records].index(c["record"])),
         "observations": observations,
         "unmapped_states": unmapped,

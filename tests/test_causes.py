@@ -131,7 +131,7 @@ class RuleTest(unittest.TestCase):
     def test_a_policy_that_sets_the_time_is_not_called_obsolete(self):
         for text in ("Routing happens in one daily run", "Ready items are routed at 4 PM"):
             found = causes(analyse(self.two({"routing": text})))[("internal_wait", "route")]
-            self.assertEqual(found["rule_status"], "a policy sets this schedule", text)
+            self.assertEqual(found["rule_status"], "the policy requires it", text)
             self.assertFalse(found["obsolete_rule_suspected"], text)
 
     def test_words_of_a_note_alone_do_not_say_that_no_policy_requires_it(self):
@@ -200,3 +200,28 @@ class NoSampleWordsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RequiredRuleTest(unittest.TestCase):
+    def with_policy(self, text):
+        data = sample()
+        data["policy"]["ready_routing"] = text
+        return causes(analyse(data))[("internal_wait", "route")]
+
+    def test_a_policy_that_asks_for_the_batch_requires_the_wait(self):
+        for text in ("Ready edits are collected and assigned once a day at 16:00", "Routing runs as one batch",
+                     "Assignment is sent at 4 PM", "Route daily"):
+            found = self.with_policy(text)
+            self.assertEqual(found["rule_status"], "the policy requires it", text)
+            self.assertFalse(found["obsolete_rule_suspected"], text)
+            self.assertIn("i2", found["contradiction"], text)
+
+    def test_a_policy_that_forbids_the_batch_does_not(self):
+        found = self.with_policy("Assign as soon as ready; no batch")
+        self.assertNotEqual(found["rule_status"], "the policy requires it")
+
+    def test_a_step_has_words_an_executive_can_read(self):
+        found = causes(analyse(sample()))
+        self.assertEqual(found[("internal_wait", "route")]["step_label"], "sending work to the reviewer")
+        self.assertEqual(found[("internal_wait", "route")]["wait_ended_at"], "16:00")
+        self.assertEqual(found[("external_wait", "receive_input")]["step_label"], "the material from outside")

@@ -41,6 +41,8 @@ class Vocabulary:
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]
+            self.labels = {entry["step"]: entry.get("label") or entry["step"].replace("_", " ") for entry in self.flow}
+            self.labels[self.external_step] = table.get("external_label") or self.external_step.replace("_", " ")
             self.negations = set(table["negations"])
             self.timing = table["timing_expectations"]
             self.stale = table["stale_rule_phrases"]
