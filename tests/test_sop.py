@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sop import cli, clean, ingest_trace, ingest_wonderbread, pipeline, report
+from sop import cli, clean, evaluate, ingest_trace, ingest_wonderbread, pipeline, report
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "fixtures" / "t2" / "activity_trace.json"
@@ -205,11 +205,21 @@ class Demonstrations(unittest.TestCase):
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
         self.assertNotIn("best seller", json.dumps(first))
 
+    def test_the_score_is_worked_out_after_the_result(self):
+        result = self.analyse("x")
+        score = evaluate.evaluate(result)
+        self.assertEqual((3, 2, 1.0, 1.0), (score["runs"], score["tasks"], score["precision"], score["recall"]))
+
     def test_runs_are_numbered_by_time_and_told_apart(self):
         result = self.analyse("x")
         self.assertEqual([("demo-01", "complete"), ("demo-02", "incomplete"), ("demo-03", "lookalike")],
                          [(i["id"], i["status"]) for i in result["instances"]])
         self.assertEqual('Click "Reports" on Home', result["workflows"][0]["common"][0]["title"])
+
+
+class Keys(unittest.TestCase):
+    def test_recorded_keys_are_read_as_the_text_typed(self):
+        self.assertEqual("hi a", ingest_wonderbread._typed("'h' 'x' Key.backspace 'i' Key.space Key.shift 'a'"))
 
 
 class Broken(unittest.TestCase):
