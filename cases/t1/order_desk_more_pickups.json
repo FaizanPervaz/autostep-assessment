@@ -1,0 +1,28 @@
+{
+ "name": "order desk more pickups",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/order_desk.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.unused_carrier_pickup_slots",
+   "value": 30
+  }
+ ],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/order_desk_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 30,
+  "findings[rank=1].potential.revenue": 25500,
+  "findings[rank=1].potential.ceiling": 7200
+ },
+ "absent": [],
+ "worked_out": "min(40, 35, 30, 30) = 30; 30 x 850 = 25,500; 30 x 240 = 7,200"
+}

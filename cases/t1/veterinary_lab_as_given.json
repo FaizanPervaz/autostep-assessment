@@ -1,0 +1,42 @@
+{
+ "name": "veterinary lab as given",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/veterinary_lab.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/veterinary_lab_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 7,
+  "findings[rank=1].potential.revenue": 672,
+  "findings[rank=1].potential.ceiling": 406,
+  "findings[rank=1].cause.type": "internal_wait",
+  "findings[rank=1].records": [
+   "SMP-301"
+  ],
+  "findings[rank=1].binding": {
+   "contains": "demand"
+  },
+  "findings[rank=1].next_constraint.units": 18,
+  "findings[rank=1].action.ladder[rung=delete].verdict": "chosen",
+  "findings": {
+   "contains": "\"value\": 288"
+  },
+  "not_findings": {
+   "contains": "SMP-305"
+  },
+  "questions": {
+   "contains": "more paid orders"
+  }
+ },
+ "absent": [
+  "text:read the culture as soon"
+ ],
+ "worked_out": "min(7 paid, 30, 18) = 7; 7 x 96 = 672; 7 x (96 - 38) = 406; blocked 3 x 96 = 288; the 4 h incubation is required, not a finding"
+}

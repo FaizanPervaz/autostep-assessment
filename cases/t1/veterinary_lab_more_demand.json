@@ -1,0 +1,28 @@
+{
+ "name": "veterinary lab more demand",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/veterinary_lab.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.paid_order_backlog_available",
+   "value": 20
+  }
+ ],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/veterinary_lab_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 18,
+  "findings[rank=1].potential.revenue": 1728,
+  "findings[rank=1].potential.ceiling": 1044
+ },
+ "absent": [],
+ "worked_out": "min(20, 30, 18) = 18; 18 x 96 = 1,728; 18 x 58 = 1,044"
+}

@@ -1,0 +1,41 @@
+{
+ "name": "order desk as given",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/order_desk.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/order_desk_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 12,
+  "findings[rank=1].potential.revenue": 10200,
+  "findings[rank=1].potential.ceiling": 2880,
+  "findings[rank=1].cause.type": "internal_wait",
+  "findings[rank=1].records": [
+   "PO-5521"
+  ],
+  "findings[rank=1].records_delayed_only": [
+   "PO-5521"
+  ],
+  "findings[rank=1].potential.point": null,
+  "findings[rank=1].binding": {
+   "contains": "carrier"
+  },
+  "findings[rank=1].next_constraint.units": 30,
+  "findings[rank=1].action.ladder[rung=delete].verdict": "chosen",
+  "findings": {
+   "contains": "\"value\": 4250"
+  },
+  "questions": {
+   "contains": "carrier pickup capacity"
+  }
+ },
+ "absent": [],
+ "worked_out": "min(40 paid, 35, 30, 12 pickups) = 12; 12 x 850 = 10,200; 12 x (850 - 610) = 2,880; blocked 5 x 850 = 4,250; next limit picking 30"
+}

@@ -1,0 +1,224 @@
+{
+ "version": "vocabulary/1",
+ "flow": [
+  {
+   "state": "ready",
+   "step": "prepare",
+   "do": "get the work ready",
+   "noun": "being made ready",
+   "phrases": [
+    "ready"
+   ]
+  },
+  {
+   "state": "assigned",
+   "step": "assign",
+   "do": "name who does the work",
+   "noun": "getting an owner",
+   "phrases": [
+    "assigned",
+    "assigns",
+    "owner set",
+    "allocated"
+   ]
+  },
+  {
+   "state": "routed",
+   "step": "route",
+   "do": "send ready work to {who}",
+   "noun": "being sent to {who}",
+   "phrases": [
+    "routed",
+    "routes",
+    "sent to",
+    "forwarded",
+    "dispatched",
+    "started the tray",
+    "put straight on the analyser"
+   ]
+  },
+  {
+   "state": "culture_started",
+   "step": "incubate",
+   "do": "incubate the culture",
+   "noun": "incubation",
+   "phrases": [
+    "culture plated"
+   ]
+  },
+  {
+   "state": "culture_read",
+   "step": "read",
+   "do": "read the culture",
+   "noun": "reading the culture",
+   "phrases": [
+    "culture read"
+   ]
+  },
+  {
+   "state": "result",
+   "step": "analyse",
+   "do": "run the analysis",
+   "noun": "the analysis",
+   "phrases": [
+    "result ready"
+   ]
+  },
+  {
+   "state": "approved",
+   "step": "review",
+   "do": "do the sign-off",
+   "noun": "the sign-off",
+   "phrases": [
+    "approved",
+    "signed off"
+   ],
+   "work": true,
+   "completes": true
+  },
+  {
+   "state": "sent",
+   "step": "send",
+   "do": "send the signed report",
+   "noun": "being sent",
+   "phrases": [
+    "report emailed"
+   ],
+   "completes": true
+  },
+  {
+   "state": "billable",
+   "step": "bill",
+   "do": "bill the finished work",
+   "noun": "being billed",
+   "phrases": [
+    "billable",
+    "billed",
+    "invoiced"
+   ],
+   "completes": true,
+   "billed": true
+  }
+ ],
+ "conditions": {
+  "waiting_external": {
+   "phrases": [
+    "waiting for",
+    "awaiting",
+    "not supplied",
+    "has not supplied",
+    "not received",
+    "not sent",
+    "has not sent",
+    "pending from",
+    "has not confirmed"
+   ],
+   "parties": [
+    "client",
+    "customer",
+    "supplier",
+    "vendor",
+    "partner",
+    "agency",
+    "carrier",
+    "bank",
+    "clinic"
+   ]
+  },
+  "missing_owner": {
+   "phrases": [
+    "missing reviewer",
+    "reviewer missing",
+    "owner missing",
+    "no owner",
+    "unassigned",
+    "no reviewer",
+    "nobody assigned",
+    "no technician"
+   ]
+  },
+  "rework": {
+   "phrases": [
+    "revision",
+    "revise",
+    "rework",
+    "rejected",
+    "returned",
+    "changes requested",
+    "sent back",
+    "new draw requested",
+    "new sample received"
+   ]
+  },
+  "late_flag": {
+   "phrases": [
+    "overdue",
+    "late",
+    "escalated",
+    "past due"
+   ]
+  }
+ },
+ "labels": {
+  "prepare": "getting the work ready",
+  "assign": "assigning the work",
+  "route": "sending ready work on",
+  "review": "the review",
+  "bill": "billing",
+  "receive_input": "the material from outside",
+  "incubate": "incubation",
+  "read": "reading the culture",
+  "analyse": "the analysis",
+  "send": "being sent"
+ },
+ "external_step": "receive_input",
+ "external_do": "get the missing material",
+ "external_noun": "the material from outside",
+ "next_person": "whoever works on it next",
+ "schedule_phrases": [
+  "daily",
+  "once a day",
+  "twice a day",
+  "weekly",
+  "end of day",
+  "end of the day",
+  "scheduled run",
+  "batch",
+  "batches"
+ ],
+ "at_once_phrases": [
+  "as soon as",
+  "immediately",
+  "without delay",
+  "promptly",
+  "at once",
+  "straight away",
+  "right away"
+ ],
+ "negations": [
+  "not",
+  "no",
+  "never",
+  "un"
+ ],
+ "timing_expectations": [
+  "as soon as",
+  "immediately",
+  "without delay",
+  "same day",
+  "within",
+  "promptly"
+ ],
+ "stale_rule_phrases": [
+  "used to",
+  "no longer",
+  "always have",
+  "no evidence",
+  "old rule",
+  "habit"
+ ],
+ "thresholds": {
+  "long_wait_minutes": 30,
+  "benchmark_multiple": 3
+ }
+}
