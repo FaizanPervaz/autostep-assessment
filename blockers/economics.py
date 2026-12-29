@@ -35,6 +35,7 @@ class Money:
     blocked_inside: bool | None = None  # answered: the orders held outside are part of the paid demand
     sources: dict = field(default_factory=dict)  # what was read -> where in the input
     warnings: list = field(default_factory=list)
+    unusable: list = field(default_factory=list)  # limits that were given and cannot be read: no estimate without them
 
     def per_unit(self) -> float | None:
         if self.price is None or self.unit_cost is None:
@@ -53,7 +54,7 @@ class Money:
 
     def units(self) -> float | None:
         """The most that can be added: the smallest of paid demand and every capacity. None when not known."""
-        if self.demand is None or not self.capacities:
+        if self.demand is None or not self.capacities or self.unusable:
             return None
         return min(self.limits().values())
 
@@ -80,11 +81,11 @@ class Money:
 
     def missing(self) -> list:
         """(what, input key) for each figure the estimate cannot do without."""
-        found = []
+        found = [(f"the value of {key}", f"economics.{key}") for key in self.unusable]
         if self.demand is None:
-            found.append(("how many more paid orders are waiting", "economics.demand"))
-        if not self.capacities:
-            found.append(("how much spare capacity the next steps have", "economics.capacities"))
+            found.append(("the number of paid orders waiting", "economics.demand"))
+        if not self.capacities and not self.unusable:
+            found.append(("the spare capacity of the next steps", "economics.capacities.<name>"))
         if self.price is None:
             found.append(("the price realised for one more unit", "economics.unit_price"))
         if self.unit_cost is None:
@@ -123,6 +124,9 @@ def read(data: dict) -> Money:
                                (_BILLED, "billed_now"), (_READY, "ready")):
         take(pattern, attribute)
     money.demand_source = money.sources.get("demand")
+    if (given_ready := next((k for k in given if _READY.match(k)), None)) and money.ready is None \
+            and given[given_ready] is not None:
+        money.unusable.append(given_ready)
     group = given.get("blocked_orders")
     if isinstance(group, dict):
         money.blocked_count = _number(group.get("count"), "blocked_orders.count", money.warnings)
@@ -136,6 +140,8 @@ def read(data: dict) -> Money:
         if (number := _number(value, key, money.warnings)) is not None:
             money.capacities[name.replace("_", " ")] = number
             money.sources[f"capacity {name}"] = f"economics.{key}"
+        else:  # dropping it would lift a limit and raise the estimate
+            money.unusable.append(key)
     for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire"),
                            ("blocked_orders_inside_demand", "blocked_inside")):
         if isinstance(given.get(key), bool):

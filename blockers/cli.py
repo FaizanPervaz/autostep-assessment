@@ -22,7 +22,7 @@ def _run(args, started: float) -> int:
 
     data = ingest.load(args.input, args.set)
     traced = causes.analyse(data, args.vocabulary)
-    result = report.analyse(data, traced, vocabulary_path=args.vocabulary)
+    result = report.analyse(data, traced)
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
     target = out if out.suffix == ".json" else out / "t1.json"

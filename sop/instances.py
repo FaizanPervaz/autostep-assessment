@@ -10,6 +10,8 @@ def build(rows: list[tuple], config: dict) -> list[dict]:
         found.setdefault(record, []).append((position, event, end))
     out = []
     for record, items in found.items():
+        if record.startswith("unnamed-") and _inside_another(found, record):
+            continue  # it interrupted another run: kept there as an interruption, not as a run of a task
         start, stop = items[0][1].start, max(end for _, _, end in items)
         active = union([(event.start, end) for _, event, end in items])
         interruptions = _interruptions(rows, items, record)
@@ -18,12 +20,24 @@ def build(rows: list[tuple], config: dict) -> list[dict]:
             "id": record,
             "steps": [{"app": e.app, "action": e.action.lower(), "event_id": e.id, "start_s": e.start, "end_s": end,
                        "source": e.source, "text": e.text, "url": e.url.split("?")[0],
-                       **({"combined": e.combined} if e.combined else {})} for _, e, end in items],
+                       **{name: value for name, value in (("combined", e.combined), ("title", e.title), ("after", e.after),
+                                                                      ("value", e.value)) if value}} for _, e, end in items],
             "start_s": start, "end_s": stop, "active_s": _round(active), "elapsed_s": _round(stop - start),
             "idle_s": _round(max(0.0, stop - start - active - others)),
             "interruptions": interruptions,
+            "active_basis": "estimated" if any(event.end is None for _, event, _ in items) else "observed",
         })
     return out
+
+
+def _inside_another(found: dict, record: str) -> bool:
+    first, last = found[record][0][0], found[record][-1][0]
+    return any(items[0][0] < first and last < items[-1][0]
+               for other, items in found.items() if other != record and not other.startswith("unnamed-"))
+
+
+def _named(record: str, event) -> str:
+    return f"work in {event.app} that names no record" if record.startswith("unnamed-") else record
 
 
 def _interruptions(rows, items, record) -> list[dict]:
@@ -33,7 +47,7 @@ def _interruptions(rows, items, record) -> list[dict]:
         between = rows[before + 1:after]
         if between:
             out.append({"after_event": earlier.id, "resumed_event": later.id, "from_s": earlier_end,
-                        "to_s": later.start, "by": sorted({r for r, _, _ in between}),
+                        "to_s": later.start, "by": sorted({_named(r, e) for r, e, _ in between}),
                         "events": list(dict.fromkeys(e.id for _, e, _ in between))})
     return out
 

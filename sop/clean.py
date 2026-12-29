@@ -11,7 +11,7 @@ def clean(events: list[Event], config: dict) -> tuple[list[Event], list[dict]]:
 
     The same action at the same moment on the same screen is one action, whatever id it carries.
     """
-    seen, kept, dropped = {}, [], []
+    seen, ids, kept, dropped = {}, {}, [], []
     for event in sorted(events, key=lambda e: (e.start, e.end if e.end is not None else e.start)):
         key = (event.app.lower(), event.action.lower(), event.start, event.end, event.text, event.url)
         if key in seen:
@@ -19,6 +19,11 @@ def clean(events: list[Event], config: dict) -> tuple[list[Event], list[dict]]:
                             "reason": "same action, time and screen"})
             continue
         seen[key] = event.id
+        if event.id in ids:  # one name for two different events: evidence must still point at one
+            ids[event.id] += 1
+            event = replace(event, id=f"{event.id}#{ids[event.id]}")
+        else:
+            ids[event.id] = 1
         kept.extend(split(event, config))
     return kept, dropped
 

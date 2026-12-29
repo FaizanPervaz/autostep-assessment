@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from sop import ingest_trace, pipeline, report
+from sop import ingest_trace, ingest_wonderbread, pipeline, report
 from sop.events import InputError
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "sop.json"
@@ -24,7 +24,9 @@ def load_config(path: Path | str | None = None) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m sop", description="Action trace to a procedure with evidence.")
+    parser = argparse.ArgumentParser(prog="python -m sop",
+                                     description="An action trace (.json), or demonstrations (folder or .zip), "
+                                                 "to a procedure with evidence.")
     parser.add_argument("trace", type=Path)
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--config", type=Path)
@@ -32,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     started = time.perf_counter()
     try:
-        result = pipeline.analyse(ingest_trace.load(args.trace), load_config(args.config))
+        adapter = ingest_wonderbread if args.trace.is_dir() or args.trace.suffix.lower() == ".zip" else ingest_trace
+        result = pipeline.analyse(adapter.load(args.trace), load_config(args.config))
     except InputError as error:
         print(f"input not usable: {error}", file=sys.stderr)
         return 2

@@ -24,15 +24,15 @@ def _minutes(cause: dict) -> str:
     return f", up to {max(values):g} avoidable minutes for one record" if values else ""
 
 
-def _finding(cause: dict, data: dict, money: Money, total: int, labels: dict) -> dict:
+def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
-    label = labels.get(str(cause.get("step"))) or f"the '{step}' step"
+    label = cause.get("step_label") or f"the '{step}' step"
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
     plan = actions.plan(cause, data, label)
     titles = {
-        "internal_wait": f"Ready work waits for {label}",
+        "internal_wait": f"Ready work waits before {label}",
         "external_wait": f"Work waits on {label}",
         "missing_owner": f"Work stops without an owner before {label}",
         "rework": f"Work goes round again at {label}",
@@ -58,6 +58,10 @@ def _finding(cause: dict, data: dict, money: Money, total: int, labels: dict) ->
         "billed": None,
         "collected": None,
         "status": "proposed",
+        "rule_status": cause.get("rule_status"),
+        "contradiction": cause.get("contradiction"),
+        "wait_ended_at": cause.get("wait_ended_at"),
+        "avoidable_minutes": max((v for v in (cause.get("avoidable_minutes") or {}).values() if v is not None), default=None),
         "value_confidence": {"level": "low", "reasons": []},
         "binding": [],
         "next_constraint": None,
@@ -70,7 +74,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int, labels: dict) ->
 
 def _capacity(money: Money) -> float | None:
     """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
-    return min(money.capacities.values()) if money.capacities else None
+    return min(money.capacities.values()) if money.capacities and not money.unusable else None
 
 
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:
@@ -168,9 +172,9 @@ def _note(finding: dict, money: Money) -> None:
     unknowns.extend(f"{what} ({key})" for what, key in money.missing())
 
 
-def rank(causes: list, data: dict, money: Money, total: int, labels: dict | None = None) -> list:
+def rank(causes: list, data: dict, money: Money, total: int) -> list:
     """The findings in order. Capacity and demand are shared: a unit given to one finding is gone for the next."""
-    waiting = [_finding(cause, data, money, total, labels or {}) for cause in causes]
+    waiting = [_finding(cause, data, money, total) for cause in causes]
     group_left = [True] if money.blocked_count is not None else []
     ranked, used = [], 0
     while waiting:

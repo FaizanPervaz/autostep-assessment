@@ -19,3 +19,6 @@ class Event:
     record: str = ""  # a record the source itself names
     source: str = ""  # file the event came from
     combined: str = ""  # the action as recorded, when one event named several
+    title: str = ""  # the step in words, when the adapter knows what was acted on
+    value: str = ""  # what was entered
+    after: str = ""  # the page shown afterwards, when it changed
