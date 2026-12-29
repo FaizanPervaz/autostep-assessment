@@ -45,7 +45,7 @@ python -m blockers fixtures/t1/business_context.json --out out/mine
 python -m sop fixtures/t2/activity_trace.json --out out/mine
 ```
 
-Input and output are described in `schemas/`; results are in `examples/`.
+Formats: `schemas/`. Sample results: `examples/`.
 
 **Answer one of its questions**, or change any figure, with `--set`:
 
@@ -77,17 +77,14 @@ Zenodo). Add `--vision live` to have screenshots read through a signed-in `claud
    read speaks against it. **It reads cues, not meaning: in doubt it asks** the person who owns the rule.
 5. At most three questions, only ones that change the result. Unknown values stay empty, with the reason.
 
-For procedures, a step counts for more the rarer it is and the nearer the end. Typed and picked values are
-parameters. Runs are the same work, similar (same way, other goal) or unrelated. See `docs/`.
-
-Broken input gives one sentence and exit code 2.
+Procedures: rarer and later steps count more; typed and picked values are parameters. See `docs/`. Broken input
+gives one sentence and exit code 2.
 
 ## Cautious answers are counted openly
 
-Each case ends as **pass**, **cautious**, **fail** or **not shown**, each counted on its own line. Cautious means
-the tool asked where removing the wait was right. The expected answer is not changed to suit it, and it does not
-turn `run.py` red. The reverse, delete where a question or a required wait was right, is always a fail. One known
-case: in the lab sample the note gives the reason in words the tool does not read; it asks.
+Cases are counted as **pass**, **cautious**, **fail** or **not shown**. Cautious: it asked where removing the wait
+was right; the expected answer stays, and `run.py` is not red. Delete where asking or keeping was right is always
+a fail. Known case: a lab note gives its reason in words the tool does not read, so it asks.
 
 Now: __ pass, __ cautious, __ fail, __ not shown.
 
@@ -107,13 +104,13 @@ task number, which changes with the dates asked for, precision is 0.30 and recal
 
 ## Limits
 
-- Causes come from very few records. "High" confidence is about those records, not the month.
+- "High" confidence is about the very few records seen, not the month.
 - Three held-back runs that reach the same screen by a clearly different way are listed as similar, not the same.
 - The weight of a step depends on which runs lie beside it, so adding a recording can move a borderline case.
 - **Screenshots, not video:** for three demonstrations, key frames were read by a model; the `.mp4` files were
   not. The other runs rest on their action traces.
-- Demonstrations record moments, so active time there is an estimate from capped gaps.
-- State words are matched; a new vocabulary needs a person to list its words.
+- Demonstrations record moments, so their active time is an estimate.
+- State words are matched; new ones must be listed by a person.
 
 ## Run time and cost
 
