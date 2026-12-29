@@ -3,6 +3,7 @@
 | File | What it is |
 |---|---|
 | `run.py` | one command: both tools on their samples, the tests, the case files |
+| `pyproject.toml` | what is needed to run: the Python version, no dependencies |
 | **First tool** | |
 | `blockers/cli.py`, `__main__.py` | command line |
 | `blockers/ingest.py` | reads and checks the input |

@@ -23,23 +23,33 @@ _PICKED = re.compile(r"(?i)^(?:<number>|\d+|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)
 _SECRET = re.compile(r"\b(?:pass(?:word|code)?|secret|token|api.?key|card|cvv|cvc|pin)\b", re.I)
 
 
-def load(path: Path | str) -> list[Event]:
-    path = Path(path)
+def load(path: Path | str, notes: list | None = None) -> list[Event]:
+    """Every demonstration's events. What is left out is named in ``notes``: a file that is no trace, a
+    demonstration with no action, and a copy of another one."""
+    path, notes = Path(path), [] if notes is None else notes
     found = []
     for source, text in _traces(path):
         try:
-            data = json.loads(text)
-            items = data["trace"]
+            items = json.loads(text)["trace"]
             found.append((_started(items), source, items))
-        except (ValueError, KeyError, TypeError):
-            raise InputError(f'{source} is not a demonstration trace (it needs a "trace" list)') from None
-    if not found:
-        raise InputError(f"no demonstration traces found in {path.name}")
-    events = []
-    for number, (_, source, items) in enumerate(sorted(found, key=lambda f: (f[0], f[1])), 1):
-        events += _events(items, f"demo-{number:02d}", source)
+        except (ValueError, KeyError, TypeError, AttributeError):
+            notes.append(f"{source} is not a demonstration trace and was left out")
+    events, seen, number = [], {}, 0
+    for _, source, items in sorted(found, key=lambda f: (f[0], f[1])):
+        same = json.dumps(items, sort_keys=True)
+        if same in seen:
+            notes.append(f"{source} holds the same actions as {seen[same]} and is counted once")
+            continue
+        seen[same] = source
+        own = _events(items, f"demo-{number + 1:02d}", source)
+        if not own:
+            notes.append(f"{source} holds no action and was left out")
+            continue
+        number += 1
+        events += own
     if not events:
-        raise InputError(f"the traces in {path.name} hold no actions")
+        raise InputError(f"no demonstration with an action found in {path.name}" if found
+                         else f"no demonstration traces found in {path.name}")
     return events
 
 
@@ -162,7 +172,8 @@ def _events(items: list, record: str, source: str) -> list[Event]:
         parts = [p.strip() for p in str(screen.get("tab") or "").split(" / ") if p.strip()]
         app = parts[-1] if len(parts) > 1 else str(screen.get("active_application_name") or "unknown application")
         page = _page(screen)
-        where = page or app
+        # A page titled with nothing but a number is the record's own page.
+        where = page if re.search(r"[A-Za-z]", page.replace("<number>", "")) else "the record's page"
         common = {"id": f"{record}-{index}", "app": app, "url": _address(screen.get("url")), "record": record,
                   "source": source, "text": page, "when": str(data.get("timestamp") or "")}
         start = _seconds(data)
@@ -195,8 +206,11 @@ def _events(items: list, record: str, source: str) -> list[Event]:
             out.append(Event(start=start, end=None, action=f"click {name}".lower(), parameter=True, field=name,
                              field_source=how, title=f'Click the "{name}" field on {where}', **common))
         else:
-            out.append(Event(start=start, end=None, action=f"click {target}".lower(), parameter=bool(_PICKED.match(target)),
-                             title=f'Click "{target}" on {where}', **common))
+            picks = bool(_PICKED.match(target))
+            said = (f"Click a part without a label on {where}" if target == "the page"
+                    else f"Pick a value on {where}" if picks else f'Click "{target}" on {where}')
+            out.append(Event(start=start, end=None, action=f"click {target}".lower(), parameter=picks,
+                             title=said, **common))
     if out:
         seen = page_of.outcome(str(last_state.get("html") or ""), first_page)
         final = _page(last_state)

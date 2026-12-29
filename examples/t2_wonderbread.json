@@ -924,7 +924,7 @@
           "end_s": 13.406102,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>",
+          "title": "Click \"View\" on the record's page",
           "after": "Orders"
         },
         {
@@ -946,7 +946,7 @@
           "end_s": 21.907909,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>"
+          "title": "Click \"View\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -956,7 +956,7 @@
           "end_s": 26.417467,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"Back\" on <number>"
+          "title": "Click \"Back\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -966,7 +966,7 @@
           "end_s": 31.012823,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>"
+          "title": "Click \"View\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -976,7 +976,7 @@
           "end_s": 35.42016,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"Back\" on <number>"
+          "title": "Click \"Back\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -986,7 +986,7 @@
           "end_s": 35.42016,
           "source": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>",
+          "title": "Click \"View\" on the record's page",
           "outcome": "the page \"<number>\": a table of results is shown"
         }
       ],
@@ -1066,7 +1066,7 @@
           "end_s": 25.178211,
           "source": "debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>"
+          "title": "Click \"View\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -1090,7 +1090,7 @@
           "end_s": 43.075471,
           "source": "debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"Notify Customer by Email\" on <number>"
+          "title": "Click \"Notify Customer by Email\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -1100,7 +1100,7 @@
           "end_s": 43.075471,
           "source": "debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"Submit Comment\" on <number>",
+          "title": "Click \"Submit Comment\" on the record's page",
           "outcome": "the page \"<number>\": a table of results is shown"
         }
       ],
@@ -1730,7 +1730,7 @@
           "end_s": 33.84689,
           "source": "debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>"
+          "title": "Click \"View\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -1740,7 +1740,7 @@
           "end_s": 56.513275,
           "source": "debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"View\" on <number>"
+          "title": "Click \"View\" on the record's page"
         },
         {
           "app": "Magento Admin",
@@ -1764,7 +1764,7 @@
           "end_s": 64.084966,
           "source": "debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click the \"Notify Customer by Email\" field on <number>",
+          "title": "Click the \"Notify Customer by Email\" field on the record's page",
           "parameter": true,
           "field": "Notify Customer by Email",
           "field_source": "page label"
@@ -1777,7 +1777,7 @@
           "end_s": 64.084966,
           "source": "debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json",
           "url": "/admin/sales/order/view/order_id/<id>/",
-          "title": "Click \"Submit Comment\" on <number>",
+          "title": "Click \"Submit Comment\" on the record's page",
           "outcome": "the page \"<number>\": a table of results is shown"
         }
       ],
@@ -1943,7 +1943,7 @@
           "end_s": 14.705503,
           "source": "debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json",
           "url": "/admin/reports/report_sales/bestsellers/",
-          "title": "Click \"the page\" on Bestsellers Report"
+          "title": "Click a part without a label on Bestsellers Report"
         },
         {
           "app": "Magento Admin",
@@ -1979,7 +1979,7 @@
           "end_s": 18.913006,
           "source": "debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json",
           "url": "/admin/reports/report_sales/bestsellers/",
-          "title": "Click \"1\" on Bestsellers Report",
+          "title": "Pick a value on Bestsellers Report",
           "parameter": true
         },
         {
@@ -1990,7 +1990,7 @@
           "end_s": 19.971668,
           "source": "debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json",
           "url": "/admin/reports/report_sales/bestsellers/",
-          "title": "Click \"the page\" on Bestsellers Report"
+          "title": "Click a part without a label on Bestsellers Report"
         },
         {
           "app": "Magento Admin",
@@ -2052,7 +2052,7 @@
           "end_s": 27.673858,
           "source": "debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json",
           "url": "/admin/reports/report_sales/bestsellers/",
-          "title": "Click \"<number>\" on Bestsellers Report",
+          "title": "Pick a value on Bestsellers Report",
           "parameter": true
         },
         {
@@ -2392,7 +2392,7 @@
           "end_s": 6.498538,
           "source": "debug_demos/1 @ 2024-01-13-04-50-53/1 @ 2024-01-13-04-50-53.json",
           "url": "/admin/admin/dashboard/",
-          "title": "Click \"the page\" on Dashboard"
+          "title": "Click a part without a label on Dashboard"
         },
         {
           "app": "Magento Admin",
@@ -2488,7 +2488,7 @@
           "end_s": 8.175168,
           "source": "debug_demos/3 @ 2024-02-11-23-39-10/3 @ 2024-02-11-23-39-10.json",
           "url": "/admin/admin/dashboard/",
-          "title": "Click \"the page\" on Dashboard"
+          "title": "Click a part without a label on Dashboard"
         },
         {
           "app": "Magento Admin",
@@ -4251,7 +4251,7 @@
           "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it ends on the same screen, but the weighted share of the way (0.47) is under the 0.5 that counts as the same"
         },
         {
           "instance": "demo-23",
@@ -4260,9 +4260,9 @@
             "demo-19"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-19, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-24",
@@ -4271,7 +4271,7 @@
           "status": "similar",
           "relation": "similar workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it ends on the same screen, but the weighted share of the way (0.37) is under the 0.5 that counts as the same"
         }
       ]
     },
@@ -4390,7 +4390,7 @@
           "number": 3,
           "app": "Magento Admin",
           "action": "click view",
-          "title": "Click \"View\" on <number>",
+          "title": "Click \"View\" on the record's page",
           "inputs": [
             "/admin/sales/order/view/order_id/<id>/"
           ],
@@ -4465,7 +4465,7 @@
           "number": 5,
           "app": "Magento Admin",
           "action": "click notify customer by email",
-          "title": "Click \"Notify Customer by Email\" on <number>",
+          "title": "Click \"Notify Customer by Email\" on the record's page",
           "inputs": [
             "/admin/sales/order/view/order_id/<id>/"
           ],
@@ -4499,7 +4499,7 @@
           "number": 6,
           "app": "Magento Admin",
           "action": "click submit comment",
-          "title": "Click \"Submit Comment\" on <number>",
+          "title": "Click \"Submit Comment\" on the record's page",
           "inputs": [
             "/admin/sales/order/view/order_id/<id>/"
           ],
@@ -4741,7 +4741,7 @@
           "status": "lookalike",
           "relation": "similar workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it ends on the same screen, but the weighted share of the way (0.49) is under the 0.5 that counts as the same"
         },
         {
           "instance": "demo-11",
@@ -5009,7 +5009,7 @@
           "number": 2,
           "app": "Magento Admin",
           "action": "click the page",
-          "title": "Click \"the page\" on Bestsellers Report",
+          "title": "Click a part without a label on Bestsellers Report",
           "inputs": [
             "/admin/admin/dashboard/",
             "/admin/reports/report_sales/bestsellers/"
@@ -5112,14 +5112,14 @@
         },
         {
           "step": "magento admin: click 1",
-          "title": "Click \"1\" on Bestsellers Report",
+          "title": "Pick a value on Bestsellers Report",
           "instances": [
             "demo-19"
           ],
           "events": [
             "demo-19-15"
           ],
-          "words": "Some runs pick a value from a list on the way (1 of 2 runs): Click \"1\" on Bestsellers Report."
+          "words": "Some runs pick a value from a list on the way (1 of 2 runs): Pick a value on Bestsellers Report."
         },
         {
           "step": "magento admin: click select month",
@@ -5135,14 +5135,14 @@
         },
         {
           "step": "magento admin: click <number>",
-          "title": "Click \"<number>\" on Bestsellers Report",
+          "title": "Pick a value on Bestsellers Report",
           "instances": [
             "demo-19"
           ],
           "events": [
             "demo-19-27"
           ],
-          "words": "Some runs pick a value from a list on the way (1 of 2 runs): Click \"<number>\" on Bestsellers Report."
+          "words": "Some runs pick a value from a list on the way (1 of 2 runs): Pick a value on Bestsellers Report."
         },
         {
           "step": "magento admin: enter a value in from",
@@ -5219,9 +5219,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-02, demo-03, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-02",
@@ -5240,9 +5240,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-03, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-03",
@@ -5261,9 +5261,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-04",
@@ -5282,9 +5282,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-05",
@@ -5303,9 +5303,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-06",
@@ -5324,9 +5324,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-07",
@@ -5392,9 +5392,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-13",
@@ -5413,9 +5413,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-14",
@@ -5434,9 +5434,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-15",
@@ -5493,9 +5493,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-21",
@@ -5514,9 +5514,9 @@
             "demo-22"
           ],
           "status": "complete",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-22",
@@ -5537,16 +5537,16 @@
           "status": "complete",
           "relation": "similar workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it ends on the same screen, but the weighted share of the way (0.48) is under the 0.5 that counts as the same"
         },
         {
           "instance": "demo-24",
           "score": 0.545,
           "grouped_with": [],
           "status": "similar",
-          "relation": "similar workflow",
+          "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it ends on the same screen, but too little of the way there is shared to count it as the same workflow"
+          "why": "it matches a run here too; it stands alone, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         }
       ]
     }
@@ -5901,10 +5901,108 @@
       "both": 68,
       "precision": 1.0,
       "recall": 0.642
-    }
+    },
+    "procedures": [
+      {
+        "workflow": "sop-b0416ab6bb",
+        "runs": 12,
+        "written_steps": 105,
+        "found_in_ours": 60,
+        "our_steps": 4,
+        "our_steps_written_too": 4,
+        "ours_never_written": [],
+        "runs_in_the_same_order": 12,
+        "missed": {
+          "demo-21": [
+            "Click on the dropdown button next to 'Period'.",
+            "Click on 'Year' from the dropdown list.",
+            "Report the first 2 products listed, which correspond to the top-2 best selling products"
+          ],
+          "demo-20": [
+            "Count how many products were sold for each brand over the quarter from the sales results.",
+            "Report the brand for which the total was the highest."
+          ],
+          "demo-06": [
+            "Click on the down arrow next to the \"Period\" field.",
+            "Click on \"Year\" in the dropdown.",
+            "Enter the first date of 2022, which is 01/01/2022.",
+            "Enter the last date of 2022, which is 12/31/2022.",
+            "From the table shown, report the top-2 best selling product in 2022."
+          ],
+          "demo-05": [
+            "Enter the first date of Quarter 1 2022, which is 01/01/2022.",
+            "Enter the last date of Quarter 1 2022, which is 03/31/2022.",
+            "From the table shown, report the top-1 best-selling brand in Quarter 1 2022."
+          ],
+          "demo-04": [
+            "Click on the down arrow next to the \"Period\" field.",
+            "Click on \"Year\" in the dropdown.",
+            "Enter the first date of 2022, which is 01/01/2022.",
+            "Enter the last date of 2022, which is 12/31/2022.",
+            "From the table shown, report the top-1 best selling product in 2022."
+          ],
+          "demo-22": [
+            "Type in “1/1/22”.",
+            "Type “12/31/22”.",
+            "Scroll down through each row of the report until you reach the bottom of the page. While scrolling, keep track of which ",
+            "The product that has the greatest total order quantity is the best selling product in 2022."
+          ],
+          "demo-14": [
+            "Navigate to the sidebar located on the left side of the screen",
+            "Locate the \"Period\" section on the page, and click on the dropdown menu, and click on \"Year\" to set the period as Year",
+            "Scroll down to find the report and locate the correct information to answer the question"
+          ],
+          "demo-13": [
+            "Navigate to the sidebar located on the left side of the screen",
+            "Locate the \"Period\" section on the page, and click on the dropdown menu, and click on \"Day\" to set the period as day",
+            "Scroll down to find the report and locate the correct information to answer the question"
+          ],
+          "demo-03": [
+            "Type in the first day of our desired time period, which in this case is \"01/01/2022\"",
+            "Type in the last day of our desired time period, which in this case is \"03/31/2022\"",
+            "The best-selling products will appear in a table at the bottom of the page. Scroll down through each row of the report u",
+            "The product brand that has the greatest total order quantity is the best selling product brand in quarter 1 2022."
+          ],
+          "demo-02": [
+            "Locate the field labeled \"Period\" and click on the dropdown menu to reveal our time options.",
+            "Click on the \"Year\" option to set the reporting period to Year.",
+            "Type in the first day of our desired time period, which in this case is \"01/01/2022\"",
+            "Type in the last day of our desired time period, which in this case is \"12/31/2022\"",
+            "The best-selling products will appear in a table at the bottom of the page. Scroll down to reveal this table. The result"
+          ],
+          "demo-01": [
+            "Locate the field labeled \"Period\" and click on the dropdown menu to reveal our time options.",
+            "Click on the \"Year\" option to set the reporting period to Year.",
+            "Type in the first day of our desired time period, which in this case is \"01/01/2022\"",
+            "Type in the last day of our desired time period, which in this case is \"12/31/2022\"",
+            "The best-selling products will appear in a table at the bottom of the page. Scroll down to reveal this table. The result"
+          ],
+          "demo-12": [
+            "Navigate to the sidebar located on the left side of the screen",
+            "Locate the \"Period\" section on the page, and click on the dropdown menu, and click on \"Year\" to set the period as Year",
+            "Scroll down to find the report and locate the correct information to answer the question"
+          ]
+        }
+      },
+      {
+        "workflow": "sop-51042b8b7b",
+        "runs": 2,
+        "written_steps": 18,
+        "found_in_ours": 17,
+        "our_steps": 6,
+        "our_steps_written_too": 6,
+        "ours_never_written": [],
+        "runs_in_the_same_order": 0,
+        "missed": {
+          "demo-17": [
+            "Scroll through all the matches to identify which order (corresponding to a single row) has the correct value for the Nam"
+          ]
+        }
+      }
+    ]
   },
   "run": {
-    "duration_s": 3.691,
+    "duration_s": 3.555,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

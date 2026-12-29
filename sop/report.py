@@ -1,5 +1,6 @@
 """The result in plain English."""
 
+from common.text import one_line
 import re
 
 
@@ -12,6 +13,25 @@ def _where(other: dict) -> str:
     if with_ := other["grouped_with"]:
         return f"grouped with {', '.join(sorted(with_, key=_order))} in a procedure of their own"
     return "lookalike" if other["status"] == "lookalike" else "the only run of its kind"
+
+
+SHOWN = 20  # runs listed on a page; all of them are in the JSON
+
+
+def _some(lines: list[str], total: int) -> list[str]:
+    return lines[:SHOWN] + ([f"- and {total - SHOWN} more (in the JSON)."] if total > SHOWN else [])
+
+
+def _safe(value):
+    """The result as it may be printed: no text of the input can start a line or open a column. Names that differ
+    stay different."""
+    if isinstance(value, str):
+        return one_line(value).replace("|", "\\|")
+    if isinstance(value, dict):
+        return {_safe(key): _safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_safe(item) for item in value]
+    return value
 
 
 def _s(value) -> str:
@@ -31,13 +51,16 @@ def _workflow(flow: dict) -> list[str]:
              f"{len(flow['complete'])} finished", f"- Finished when: {flow['done_when']}", "", "### Steps", ""]
     for step in flow["common"]:
         lines.append(f"{step['number']}. **{step['title']}.**")
-        lines.append(f"   - Needs: {'; '.join(step['inputs']) or 'not recorded'}")
-        if step["outputs"] != ["not recorded"]:
-            lines.append(f"   - Gives: {'; '.join(step['outputs'])}")
+        none = f"none seen in {len(flow['instances'])} runs."
+        lines.append(f"   - Needs: {'; '.join(step['inputs']) or 'not recorded in the trace'}")
+        gives = "not recorded in the trace" if step["outputs"] == ["not recorded"] else "; ".join(step["outputs"])
+        lines.append(f"   - Gives: {gives}")
         if step["check"]:
             lines.append(f"   - Check: {step['check']}.")
-        lines += [f"   - Decision: {s}" for s in step["decisions"]]
-        lines += [f"   - Exception: {s}" for s in step["exceptions"]]
+        lines += [f"   - Decision: {s}" for s in step["decisions"][:5]] or [f"   - Decision: {none}"]
+        lines += [f"   - Exception: {s}" for s in step["exceptions"][:5]] or [f"   - Exception: {none}"]
+        if len(step["exceptions"]) > 5:
+            lines.append(f"   - and {len(step['exceptions']) - 5} more exceptions (in the JSON).")
         lines.append(f"   - Seen: {_evidence(step['evidence'])}")
     if flow["variants"]:
         lines += ["", "### Variants", ""] + [f"- {v['words']}" for v in flow["variants"]]
@@ -49,11 +72,14 @@ def _workflow(flow: dict) -> list[str]:
 def _runs(flow: dict, instances: dict, cap) -> list[str]:
     lines = ["## The runs", "", "| Run | Status | Confidence | Active (s) | Elapsed (s) | Did not do |",
              "|---|---|---|---|---|---|"]
+    head = len(lines)
     for match in sorted(flow["matches"], key=lambda m: _order(m["instance"])):
         run = instances[match["instance"]]
         mark = " estimated" if run["active_basis"] == "estimated" else ""
         lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {_s(run['active_s'])}{mark} "
                      f"| {_s(run['elapsed_s'])} | {', '.join(match['missing']) or '-'} |")
+    if len(flow["matches"]) > SHOWN:
+        lines[head + SHOWN:] = [f"| and {len(flow['matches']) - SHOWN} more (in the JSON) | | | | | |"]
     if any(instances[m["instance"]]["active_basis"] == "estimated" for m in flow["matches"]):
         lines += ["", f"Estimated: the source gives moments, so each action counts until the next, at most {cap} s."]
     scores = [s["score"] for s in flow["similarity"]]
@@ -62,8 +88,8 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
               "## Left out, and why", ""]
     close = sorted((o for o in flow["left_out"] if o["relation"] != "unrelated" or o["status"] == "lookalike"),
                    key=lambda o: _order(o["instance"]))
-    lines += [f"- {o['instance']}: {o['relation']} ({_where(o)}, confidence {o['confidence']}), similarity "
-              f"{o['score']}: {o['why']}." for o in close]
+    lines += _some([f"- {o['instance']}: {o['relation']} ({_where(o)}, confidence {o['confidence']}), similarity "
+                    f"{o['score']}: {o['why']}." for o in close], len(close))
     if len(flow["left_out"]) > len(close):
         lines.append(f"- {len(flow['left_out']) - len(close)} more runs are unrelated (listed in the JSON).")
     return lines + [""]
@@ -76,6 +102,9 @@ def _sources(result: dict) -> list[str]:
     for run in sorted(result["instances"], key=lambda r: _order(r["id"])):
         source = run["steps"][0]["source"]
         lines.append(f"| {run['id']} | {source} | {run.get('recording') or '-'} | {run.get('started') or '-'} |")
+    if len(result["instances"]) > SHOWN * 2:
+        del lines[-(len(result["instances"]) - SHOWN * 2):]
+        lines.append(f"| and {len(result['instances']) - SHOWN * 2} more (in the JSON) | | | |")
     return lines + [""]
 
 
@@ -87,6 +116,10 @@ def _time(result: dict) -> list[str]:
     for run in sorted(result["instances"], key=lambda r: _order(r["id"])):
         stops = "".join(f"; interrupted by {', '.join(s['by'])}" for s in run["interruptions"])
         lines.append(f"- {run['id']}: {run['status']}, active {_s(run['active_s'])} s of {_s(run['elapsed_s'])} s{stops}")
+    total = len(result["instances"])
+    if total > SHOWN * 2:
+        del lines[-(total - SHOWN * 2):]
+        lines.append(f"- and {total - SHOWN * 2} more (in the JSON).")
     return lines + ["", f"Doubled events left out: {len(result['removed_duplicates'])}. "
                         f"Pauses left out: {len(result['idle_gaps'])}.", ""]
 
@@ -114,6 +147,15 @@ def _score(result: dict) -> list[str]:
             lines.append(f"- By {name}: {found['both']} of {found['pairs_grouped_together']} pairs grouped together "
                          f"share it (precision {found['precision']}); {found['both']} of "
                          f"{found['pairs_with_one_label']} pairs that share it were grouped (recall {found['recall']}).")
+    for item in score.get("procedures", []):
+        lines += ["", f"Against the dataset's written procedures, workflow {item['workflow']} ({item['runs']} runs):",
+                  f"- {item['found_in_ours']} of {item['written_steps']} written steps name a button or field of ours; "
+                  f"{item['our_steps_written_too']} of our {item['our_steps']} steps are written there; same order in "
+                  f"{item['runs_in_the_same_order']} of {item['runs']} runs."]
+        if item["ours_never_written"]:
+            lines.append(f"- Only ours: {'; '.join(item['ours_never_written'])}.")
+        for run, steps in sorted(item["missed"].items(), key=lambda m: _order(m[0]))[:2]:
+            lines.append(f"- Missed in {run}: " + " / ".join(steps[:4]) + (f" (and {len(steps) - 4} more)" if len(steps) > 4 else ""))
     return lines + [""]
 
 
@@ -124,6 +166,7 @@ def _notes(result: dict) -> list[str]:
 
 def text(result: dict) -> str:
     """The chosen workflow (the one seen most): the procedure first, then its runs and what was left out."""
+    result = _safe(result)
     lines = ["# Procedure from recorded work", ""]
     if demos := result["video"].get("demos"):
         lines += [f"Read here: every run's action trace, and key frames (screenshots taken at the actions) of "
@@ -140,6 +183,7 @@ def text(result: dict) -> str:
 
 def appendix(result: dict) -> str:
     """Everything else: other workflows, what the screenshots showed, time and sources of every run."""
+    result = _safe(result)
     lines = ["# Other workflows and detail", ""]
     for flow in result["workflows"][1:]:
         lines += _workflow(flow)

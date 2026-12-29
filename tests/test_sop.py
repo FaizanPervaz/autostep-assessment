@@ -390,3 +390,23 @@ class Broken(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WrittenProcedures(unittest.TestCase):
+    """The comparison with a dataset's written steps: after the result, never part of it."""
+
+    def test_found_missed_and_order_by_the_stated_rule(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "d"
+            folder.mkdir()
+            (folder / "SOP - d.txt").write_text("A task\n1. Click on 'Reports'.\n2. Write '1/1' in the 'From' box.\n"
+                                                "3. Tell the result.\n", encoding="utf-8")
+            result = {"instances": [{"id": "demo-01", "steps": [{"source": "d/d.json"}]}],
+                      "workflows": [{"id": "s", "instances": ["demo-01"], "common": [
+                          {"title": 'Click "Reports" on Home'}, {"title": 'Enter the date in "From" (<from>)'},
+                          {"title": 'Click "Run" on Home'}]}]}
+            [found] = evaluate.compare_procedures(Path(temp), result)
+        self.assertEqual((3, 2, 3, 2, 1), (found["written_steps"], found["found_in_ours"], found["our_steps"],
+                                           found["our_steps_written_too"], found["runs_in_the_same_order"]))
+        self.assertEqual(['Click "Run" on Home'], found["ours_never_written"])
+        self.assertEqual(["Tell the result."], found["missed"]["demo-01"])

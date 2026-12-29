@@ -14,15 +14,27 @@ Read here: every run's action trace, and key frames (screenshots taken at the ac
 
 1. **Open REPORTS > Bestsellers.**
    - Needs: /admin/admin/dashboard/
+   - Gives: not recorded in the trace
+   - Decision: none seen in 12 runs.
+   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-1 2.3-5.8s; demo-20 demo-20-1 2.5-5.7s; demo-06 demo-06-1 2.8-7.9s; and 9 more (in the JSON)
 2. **Enter the date in "From" (<from>, for example "01/01/2022").**
    - Needs: /admin/reports/report_sales/bestsellers/
+   - Gives: not recorded in the trace
+   - Decision: none seen in 12 runs.
+   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-9 7.5-9.4s; demo-20 demo-20-5 5.7-7.5s; demo-06 demo-06-9 10.8-13.3s; and 9 more (in the JSON)
 3. **Enter the date in "To" (<to>, for example "12/31/2022").**
    - Needs: /admin/reports/report_sales/bestsellers/
+   - Gives: not recorded in the trace
+   - Decision: none seen in 12 runs.
+   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-13 10.4-13.4s; demo-20 demo-20-9 8.6-13.3s; demo-06 demo-06-13 14.2-17.1s; and 9 more (in the JSON)
 4. **Click "Show Report" on Bestsellers Report.**
    - Needs: /admin/reports/report_sales/bestsellers/filter
+   - Gives: not recorded in the trace
+   - Decision: none seen in 12 runs.
+   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-17 15.1-15.1s; demo-20 demo-20-13 15.4-15.4s; demo-06 demo-06-17 18.7-18.7s; and 9 more (in the JSON)
 
 ### Variants
@@ -57,9 +69,9 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - demo-08: unrelated (lookalike, confidence low), similarity 0.087: too few steps in the same application and action.
 - demo-09: unrelated (lookalike, confidence high), similarity 0.0: no step in the same application and action.
 - demo-18: similar workflow (the only run of its kind, confidence low), similarity 0.387: it shares the way there but ends somewhere else.
-- demo-19: similar workflow (grouped with demo-23 in a procedure of their own, confidence low), similarity 0.472: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
-- demo-23: similar workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
-- demo-24: similar workflow (the only run of its kind, confidence low), similarity 0.373: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-19: similar workflow (grouped with demo-23 in a procedure of their own, confidence low), similarity 0.472: it ends on the same screen, but the weighted share of the way (0.47) is under the 0.5 that counts as the same.
+- demo-23: also fits this workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it matches a run here too; it is grouped with demo-19, because runs are placed one at a time, the fullest first, each with the closest match found by then.
+- demo-24: similar workflow (the only run of its kind, confidence low), similarity 0.373: it ends on the same screen, but the weighted share of the way (0.37) is under the 0.5 that counts as the same.
 - 5 more runs are unrelated (listed in the JSON).
 
 ## Checked against the dataset's labels afterwards
@@ -67,6 +79,15 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - 24 runs, put into 11 groups.
 - By task number: 19 of 68 pairs grouped together share it (precision 0.279); 19 of 31 pairs that share it were grouped (recall 0.613).
 - By task template: 68 of 68 pairs grouped together share it (precision 1.0); 68 of 106 pairs that share it were grouped (recall 0.642).
+
+Against the dataset's written procedures, workflow sop-b0416ab6bb (12 runs):
+- 60 of 105 written steps name a button or field of ours; 4 of our 4 steps are written there; same order in 12 of 12 runs.
+- Missed in demo-01: Locate the field labeled "Period" and click on the dropdown menu to reveal our time options. / Click on the "Year" option to set the reporting period to Year. / Type in the first day of our desired time period, which in this case is "01/01/2022" / Type in the last day of our desired time period, which in this case is "12/31/2022" (and 1 more)
+- Missed in demo-02: Locate the field labeled "Period" and click on the dropdown menu to reveal our time options. / Click on the "Year" option to set the reporting period to Year. / Type in the first day of our desired time period, which in this case is "01/01/2022" / Type in the last day of our desired time period, which in this case is "12/31/2022" (and 1 more)
+
+Against the dataset's written procedures, workflow sop-51042b8b7b (2 runs):
+- 17 of 18 written steps name a button or field of ours; 6 of our 6 steps are written there; same order in 0 of 2 runs.
+- Missed in demo-17: Scroll through all the matches to identify which order (corresponding to a single row) has the correct value for the Nam
 
 3 recordings read from screenshots taken at the actions, not from the video file; the other runs rest on their action traces.
 Warning: the source gives moments, not intervals: active time is estimated from capped gaps.

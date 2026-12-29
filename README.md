@@ -68,7 +68,8 @@ Zenodo); `--vision live` also reads screenshots with a signed-in `claude`.
 ## How it decides
 
 1. Events become waiting, work, rework or an outside wait. An "overdue" flag is a symptom, not a cause.
-2. More units are the smallest of paid demand and every free capacity, shared by all findings.
+2. More units are the smallest of paid demand and every free capacity, shared by all findings. Changes inside the
+   team share that one ceiling, so the best proven comes first; the rest is ranked by what it adds on top.
 3. Exposure, potential, labor, billed and collected stay separate. A proposal is not a return.
 4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
    the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the
@@ -87,7 +88,7 @@ advice, wrong actions, untrue statements). Every first result is in `docs/unseen
 reviewing agent, this version advises removing a wait that had to stay in none of the 13 such cases. On 15
 demonstrations held back from the matching rule: precision 1.00, recall 0.80.
 
-Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
+Two model uses missed their bars: `docs/reader.md`.
 
 ## Assumptions
 
@@ -97,12 +98,8 @@ Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
 
 ## When something is wrong
 
-- A broken or missing file, missing records or states, a section of the wrong type, or an unknown name under
-  `answers`, `change_costs` or `--set`: one sentence, exit 2 (an unknown option also shows the usage). Other extra
-  fields are ignored.
-- A missing or unusable price, cost, demand or capacity: the figure stays empty with the reason, exit 0. An unread
-  state, or times that contradict each other: named, the state or the record left out. A failed check: `run.py`
-  exits 1.
+Bad input ends in one sentence and exit 2 (among demonstrations a file that is no trace is left out and named); a figure that is missing or unusable stays empty with the reason, exit 0.
+What falls under which is shown case by case in `tests/` and `cases/t1/`.
 
 ## Limits
 
@@ -112,13 +109,14 @@ Full list: `docs/how-it-works.md`.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
 - After an answer it trusts the answer over a note, but not over an hour a written rule sets.
 - A rule's time can be printed as the wait's length.
-- Runs reaching a screen another way can be listed as similar.
+- Same screen, another way: may be listed as similar.
 - **Screenshots, not video:** a model read key frames of three demonstrations, not the `.mp4` files.
 
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 23 s on an idle
-PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (stored), model trials 135,869.
+PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
+stored), model trials 135,869 (about $0.46).
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
