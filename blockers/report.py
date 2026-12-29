@@ -97,8 +97,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
                  for s in traced.get("unmapped_states") or []]
     return {
         "schema_version": SCHEMA_VERSION,
-        "changed_for_this_run": sorted(k for k in data.get("changed_for_this_run") or []
-                                       if re.search(r"price|cost", k)),
+        "changed_for_this_run": rank.changed(data, money),
         "currency": money.currency,
         "unit_contribution": money.per_unit(),  # price less variable cost; the page states a loss per unit from it
         "limits": money.limits(),
@@ -293,6 +292,20 @@ def _doubtful(result: dict) -> set:
     return {w.split(":")[0] for w in result["warnings"] if "times contradict" in w}
 
 
+_AT_ONCE = re.compile(r"(?i)as soon as|immediately|at once|without delay|straight ?away|same day|within \d")
+
+
+def _asks_at_once(finding: dict) -> str | None:
+    """The words of the policy that allow the wait to go, and nothing else of that entry."""
+    for entry in finding["evidence"]:
+        if entry.get("system") != "policy":
+            continue
+        clause = next((c.strip(" .") for c in re.split(r";|\.\s", str(entry.get("fact"))) if _AT_ONCE.search(c)), None)
+        if clause:
+            return f"The policy ({entry.get('id')}) asks: \"{clause}\"."
+    return None
+
+
 def _head(result: dict, brief: bool = False) -> list:
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
     objectives = [str(o["text"]).strip().rstrip(".") for o in result["context"]["objectives"]]
@@ -311,7 +324,7 @@ def _short_worth(finding: dict, cur: str) -> str:
     if top.get("contribution") is None or top["contribution"] <= 0 or not top.get("units"):
         return said
     return (f"Between {amount(0, cur)} and {amount(top['contribution'], cur)} of contribution "
-            f"(at most {count(top['units'])} more units, {amount(top['revenue'], cur)} revenue). Untried.")
+            f"(at most {count(top['units'])} more units, {amount(top['revenue'], cur)} revenue).")
 
 
 def _short_cost(action: dict) -> str:
@@ -321,7 +334,8 @@ def _short_cost(action: dict) -> str:
     free = [name.replace("_", " ") for name, value in cost.items() if value["value"] == 0]
     unknown = [name.replace("_", " ") for name, value in cost.items() if value["value"] is None]
     said = [f"{', '.join(known)} (assumed)" if known else "",
-            "nothing recurring, no software (assumed)" if free else "",
+            ("nothing recurring, no software (assumed)" if cost["recurring"]["value"] == 0 else "no software (assumed)")
+            if free else "",
             f"{', '.join(n for n in unknown if n != 'one off')} unknown" if unknown else ""]
     return "; ".join(filter(None, said))
 
@@ -334,8 +348,8 @@ def _approved(finding: dict, result: dict) -> str | None:
         return None
     note = next((a for a in finding["assumptions"] if a.startswith("About price")), None)
     source = f" (note {note.split('(')[1].split(')')[0]})" if note else ""
-    if result.get("changed_for_this_run"):
-        source = " (changed for this run)"
+    if changed := result.get("changed_for_this_run"):
+        source = f" ({' and '.join(changed)} changed for this run)"
     return f"Price {amount(price, result['currency'])}, cost {amount(cost, result['currency'])} a unit{source}."
 
 
@@ -362,6 +376,10 @@ def _also(finding: dict, result: dict) -> str:
             said += f"; would lose {amount(-top['contribution'], cur)}"
         elif top["contribution"] > 0:
             said += f"; up to {amount(top['contribution'], cur)} on top"
+        elif "paid demand" in full:
+            said += "; no paid order is waiting"
+        elif "orders ready" in full:
+            said += "; no order is ready"
         elif full:
             said += f"; adds nothing while {' and '.join(full)} is full"
     return said + "."
@@ -388,7 +406,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += [f"**Part of the records could not be read.** {unread[0]} Add the word to the word list and run again.", ""]
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {', '.join(sorted(_doubtful(result)))}.", ""]
-    if not findings:
+    if not findings and _doubtful(result):
+        out += ["Nothing can be judged until the times are settled.", ""]
+    elif not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
         if not result["traces"]:
             out += ["The input has no records, so nothing could be traced. Nothing is proposed.", ""]
@@ -402,14 +422,18 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                         f"Change nothing until the records are right.")
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
-        if top["what_happened"]:
-            said = top["what_happened"].replace(" longer than it needed to", " too long").replace("From the interview", "Note") \
-                .replace(" ready work waited", " work waited")
-            # One sentence of the note is testimony enough here; the whole note stands in the details.
-            out += [re.sub(r'(Note \([^)]*\): "[^"]*?[.!?]) [^"]*"', r'\1"', said), ""]
-        if top.get("contradiction"):
+        if top["what_happened"] and not decision.startswith("Settle the times first"):
+            said = top["what_happened"].replace(" longer than it needed to", " too long") \
+                .replace("From the interview", "Note").replace(" ready work waited", " work waited")
+            out += [re.sub(r' \([^()]*: "[^"]*"\)\.', ".", said), ""]
+            clause = _asks_at_once(top)
+            if clause and top["action"]["chosen"] == "delete":
+                out += [clause, ""]
+        if top.get("contradiction") and not decision.startswith("Settle the times first"):
             out += [_sentence(top["contradiction"]), ""]
-        lines = [_only_late(top, result), f"Worth: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
+        unsettled = decision.startswith("Settle the times first")
+        lines = [] if unsettled else [
+                 _only_late(top, result), f"Worth: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
                  *_answered(result),
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
@@ -422,9 +446,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if alike:
             out += [alike[0], ""]
         rest = [f for f in findings if f is not top]
-        if rest:
+        if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
-    if result["questions"]:
+    if result["questions"] and not _doubtful(result):
         out += ["## Ask before acting", ""]
         for n, q in enumerate(result["questions"], 1):
             swing = q["swing"]["to"]

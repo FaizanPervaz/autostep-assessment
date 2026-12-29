@@ -373,7 +373,7 @@ class Sample(unittest.TestCase):
     def test_a_figure_changed_for_this_run_is_not_called_approved(self):
         data = dict(self.data, changed_for_this_run=["economics.realized_price_per_incremental_approved_video"])
         text = report.page(report.analyse(data, causes.analyse(self.data)))
-        self.assertIn("(changed for this run)", text)
+        self.assertIn("(price changed for this run)", text)
         self.assertNotIn("(note i3)", text)
 
     def test_where_demand_binds_more_orders_are_asked_about(self):
@@ -381,6 +381,24 @@ class Sample(unittest.TestCase):
                                              backlog_prepaid=False, unused_slots_expire=True,
                                              blocked_orders_inside_demand=True)["questions"]]
         self.assertEqual(ids, ["q-demand"])
+
+    def test_the_next_limit_of_a_second_finding_is_what_is_left_for_it(self):
+        second = self.analyse()["findings"][1]
+        self.assertEqual(second["binding"], ["review"])
+        self.assertEqual(second["next_constraint"], {"name": "export", "units": 4})
+        self.assertIn("whether the missing input comes", second["potential"]["point_unknown_because"])
+        self.assertEqual(second["exposure"]["basis"], "stated in the input")
+
+    def test_the_clause_that_allows_the_delete_and_the_whole_note_are_on_the_page(self):
+        text = self.brief()[0]
+        self.assertIn('asks: "assignment should happen as soon as ready".', text)
+        self.assertIn("No evidence that policy still requires this.", text)
+
+    def test_contradicting_times_carry_no_money(self):
+        traced = json.loads(json.dumps(self.traced))
+        traced["warnings"] = ["CUT-04: the event times contradict the order of the process"]
+        text = report.page(report.analyse(self.data, traced))
+        self.assertNotIn("$", text)
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

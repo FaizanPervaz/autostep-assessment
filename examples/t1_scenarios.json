@@ -13,7 +13,7 @@
         "binding": [
           "review"
         ],
-        "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every freed slot is used; it could also be $0."
+        "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every free slot is used; it could also be $0."
       },
       {
         "id": "f-d105d8eb",
@@ -46,7 +46,7 @@
         "binding": [
           "review"
         ],
-        "consequence": "Up to 4 more units, at most $4,800 of contribution ($8,000 revenue) if every freed slot is used; it could also be $0."
+        "consequence": "Up to 4 more units, at most $4,800 of contribution ($8,000 revenue) if every free slot is used; it could also be $0."
       },
       {
         "id": "f-d105d8eb",
@@ -79,7 +79,7 @@
         "binding": [
           "export"
         ],
-        "consequence": "Up to 20 more units, at most $24,000 of contribution ($40,000 revenue) if every freed slot is used; it could also be $0."
+        "consequence": "Up to 20 more units, at most $24,000 of contribution ($40,000 revenue) if every free slot is used; it could also be $0."
       },
       {
         "id": "f-d105d8eb",
@@ -112,7 +112,7 @@
         "binding": [
           "paid demand"
         ],
-        "consequence": "Up to 10 more units, at most $12,000 of contribution ($20,000 revenue) if every freed slot is used; it could also be $0."
+        "consequence": "Up to 10 more units, at most $12,000 of contribution ($20,000 revenue) if every free slot is used; it could also be $0."
       },
       {
         "id": "f-d105d8eb",
@@ -122,7 +122,7 @@
         "contribution_ceiling": 7200,
         "contribution": 9600,
         "binding": [
-          "paid demand"
+          "review"
         ],
         "consequence": "8 orders worth $16,000 are held outside the team; freeing them could add at most 6 units, $7,200 of contribution, on top."
       }
@@ -155,7 +155,7 @@
         "contribution_ceiling": 9600,
         "contribution": 9600,
         "binding": [
-          "paid demand"
+          "orders held outside"
         ],
         "consequence": "8 orders worth $16,000 are held outside the team; freeing them could add at most 8 units, $9,600 of contribution, on top."
       }

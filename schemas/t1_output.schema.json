@@ -537,6 +537,13 @@
               "type": "number",
               "minimum": 0
             }
+          },
+          "policy_relation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "contradicts, requires or silent: what the policy says about the wait"
           }
         }
       }

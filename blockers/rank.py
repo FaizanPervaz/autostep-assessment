@@ -63,6 +63,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "collected": None,
         "status": "proposed",
         "rule_status": cause.get("rule_status"),
+        "policy_relation": cause.get("policy_relation"),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,
         "contradiction": cause.get("contradiction"),
@@ -116,7 +117,9 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
         "floor": None if ceiling is None else 0,
         "ceiling": ceiling,
         "point": None,
-        "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
+        "point_unknown_because": ("nothing shows how much of the freed time turns into extra units until it is tried"
+                                  if finding["controllable"]
+                                  else "it is not known whether the missing input comes, and when"),
         "marginal_after_higher_ranks": worth_of(marginal),
         "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
         "basis": "modelled",
@@ -131,6 +134,16 @@ def _limits(finding: dict, money: Money, used: float) -> dict:
         return {name: max(value - used, 0) for name, value in money.limits().items()}
     left = {name: max(value - used, 0) for name, value in money.capacities.items()}
     return {"orders held outside": money.blocked_count} | left
+
+
+def _bounds(finding: dict) -> None:
+    if not finding["limits"]:
+        return
+    low = min(finding["limits"].values())
+    finding["binding"] = [name for name, value in finding["limits"].items() if value == low]
+    above = {name: value for name, value in finding["limits"].items() if value > low and name != "orders held outside"}
+    name = min(above, key=above.get) if above else None
+    finding["next_constraint"] = {"name": name, "units": above[name]} if name else None
 
 
 def _say(finding: dict, money: Money) -> str:
@@ -170,8 +183,14 @@ def _say(finding: dict, money: Money) -> str:
         return "Adds nothing on top of the change above, which already fills the capacity."
     return (f"Up to {count(potential['marginal_after_higher_ranks']['units'])} more units, at most "
             f"{amount(potential['marginal_after_higher_ranks']['contribution'], cur)} of contribution "
-            f"({amount(potential['marginal_after_higher_ranks']['revenue'], cur)} revenue) if every freed slot is "
+            f"({amount(potential['marginal_after_higher_ranks']['revenue'], cur)} revenue) if every free slot is "
             f"used; it could also be {amount(0, cur)}.")
+
+
+def changed(data: dict, money: Money) -> list:
+    """Which of price and cost were given on the command line for this run."""
+    given = set(data.get("changed_for_this_run") or [])
+    return [what for what, key in (("price", "price"), ("cost", "unit_cost")) if money.sources.get(key) in given]
 
 
 def _sources(data: dict, money: Money) -> list:
@@ -181,8 +200,8 @@ def _sources(data: dict, money: Money) -> list:
                                                                               money.unit_cost)) if value is not None]
     notes = [n for n in data.get("interview_notes") or [] if isinstance(n, dict)
              and re.search(r"(?i)\bprices?\b|\bcosts?\b", str(n.get("note")))]
-    if any(re.search(r"price|cost", key) for key in data.get("changed_for_this_run") or []):
-        notes = []  # a figure given for this run is nobody's approved assumption
+    if len(changed(data, money)) == 2:
+        notes = []  # figures given for this run are nobody's approved assumption
     return said + [f"About price and cost ({n.get('id')}): {n.get('note')}" for n in notes]
 
 
@@ -194,10 +213,11 @@ def _note(finding: dict, money: Money, data: dict) -> None:
         assumptions.extend(_sources(data, money))
     if finding["cause"]["type"] == "external_wait":
         unknowns.append("when the missing input arrives, and whether it arrives at all")
-        if money.blocked_count is not None and money.blocked_inside is None:
+        if money.blocked_count and money.blocked_inside is None:
             unknowns.append(f"whether the {count(money.blocked_count)} orders held outside are already among the "
                             f"waiting ones")
-        unknowns.append("whether those orders are paid")
+        if money.blocked_count:
+            unknowns.append("whether those orders are paid")
         if finding["potential"] and money.unit_cost is not None:
             assumptions.append("The variable cost per unit is taken to hold for the orders held outside.")
         finding["value_confidence"] = {"level": "low" if finding["potential"] else "none",
@@ -244,13 +264,14 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         if best["cause"]["type"] == "external_wait" and group_left:
             group_left = []  # one group of blocked orders is given: it is counted for one finding only
             if money.blocked_value is not None:
-                best["exposure"] = {"value": money.blocked_count * money.blocked_value, "basis": "modelled",
+                best["exposure"] = {"value": money.blocked_count * money.blocked_value, "basis": "stated in the input",
                                     "reason": "count and value of blocked orders from the input"}
         if best["potential"]:
             used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
         best["rank"] = len(ranked) + 1
         best["consequence"] = _say(best, money)
         _note(best, money, data)
+        _bounds(best)
         costs.apply(best, str(next((c.get("step") for c in causes
                                      if finding_id(c.get("cause_type", "unknown"), str(c.get("step"))) == best["id"]),
                                     "")), data)

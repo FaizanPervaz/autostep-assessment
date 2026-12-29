@@ -371,7 +371,7 @@
       "id": "f-c28f5e66",
       "rank": 1,
       "title": "Ready work waits before being sent to its reviewer",
-      "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every freed slot is used; it could also be $0.",
+      "consequence": "Up to 16 more units, at most $19,200 of contribution ($32,000 revenue) if every free slot is used; it could also be $0.",
       "records": [
         "CUT-04"
       ],
@@ -459,6 +459,7 @@
       "collected": null,
       "status": "proposed",
       "rule_status": "no policy found that requires it",
+      "policy_relation": "contradicts",
       "symptoms": [],
       "step_noun": "being sent to its reviewer",
       "contradiction": null,
@@ -615,7 +616,7 @@
       ],
       "exposure": {
         "value": 16000,
-        "basis": "modelled",
+        "basis": "stated in the input",
         "reason": "count and value of blocked orders from the input"
       },
       "potential": {
@@ -625,7 +626,7 @@
         "floor": 0,
         "ceiling": 9600,
         "point": null,
-        "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
+        "point_unknown_because": "it is not known whether the missing input comes, and when",
         "marginal_after_higher_ranks": {
           "units": 0,
           "revenue": 0,
@@ -643,6 +644,7 @@
       "collected": null,
       "status": "proposed",
       "rule_status": null,
+      "policy_relation": "silent",
       "symptoms": [
         "s11"
       ],
@@ -661,7 +663,7 @@
       ],
       "next_constraint": {
         "name": "export",
-        "units": 20
+        "units": 4
       },
       "assumptions": [
         "Price per unit $2,000 as given in economics.realized_price_per_incremental_approved_video.",
