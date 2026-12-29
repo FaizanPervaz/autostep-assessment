@@ -56,6 +56,8 @@ class Vocabulary:
             self.next_person = table["next_person"]
             self.outside = (table.get("external_do"), table.get("external_noun"))
             self.negations = set(table["negations"])
+            self.still_to_come = [words(phrase) for phrase in table["still_to_come"]]
+            self.only_asked = set(table["only_asked"])
             self.timing = table["timing_expectations"]
             self.at_once = table["at_once_phrases"]
             self.requirement = table["requirement_phrases"]
@@ -93,6 +95,15 @@ class Vocabulary:
                         (entry.get("noun") or noun).replace("{who}", who))
         return do, noun
 
+    def _not_yet(self, state, phrase):
+        """"Waiting to be approved", "approval requested": the word stands there and the step has not happened."""
+        if set(words(state)) & self.only_asked - set(words(phrase)):  # a request or an open question, on either side
+            return True
+        said, sought = words(state), words(phrase)
+        at = next((i for i in range(len(said) - len(sought) + 1) if said[i:i + len(sought)] == sought), 0)
+        before = said[:at]
+        return any(before[i:i + len(w)] == w for w in self.still_to_come for i in range(len(before)))
+
     def has(self, text, phrase, negatable=True):
         """Whether the phrase's words stand together in the text, not just after "not" or "no"."""
         said, sought = words(text), words(phrase)
@@ -126,5 +137,5 @@ class Vocabulary:
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
-                   for phrase in entry["phrases"] if self.has(state, phrase)]
+                   for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]
         return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state
