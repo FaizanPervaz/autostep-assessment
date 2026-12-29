@@ -2,7 +2,7 @@
 
 import unittest
 
-from blockers import causes
+from blockers import causes, economics, report
 from blockers.causes import analyse
 from blockers.vocabulary import Vocabulary
 
@@ -198,6 +198,46 @@ class SafetyEdgeTest(unittest.TestCase):
     def test_an_approval_needs_no_policy_source_to_be_quoted(self):
         data = self.quick_and_slow()
         self.assertEqual([e["id"] for e in found(data)["send"]["evidence"] if e["system"] == "policy"], ["policy.sending"])
+
+
+def deletes(data):
+    """Each record and step the report advises deleting."""
+    result = report.analyse(data, causes.analyse(data), economics.read(data))
+    return {(r, s) for f in result["findings"] if f["action"]["chosen"] == "delete" for r in f["records"] for s in f["steps"]}
+
+
+def job(name, *events):
+    return {"record": name, "source_events": [{"id": f"{name}-{i}", "time": at, "system": "s", "state": state}
+                                              for i, (at, state) in enumerate(events)]}
+
+
+class NoWrongDeleteTest(unittest.TestCase):
+    def test_the_owner_who_names_the_step_in_their_duty_is_heard_without_being_an_approver(self):
+        data = {"roles": {"coordinator": {"expected": "Route each ready edit to the assigned reviewer"}},
+                "policy": {"ready_routing": "assignment should happen as soon as ready"},
+                "record_samples": [job("a", ("09:00", "Ready"), ("16:00", "Coordinator batch routes to Jo")),
+                                   job("b", ("09:00", "Ready"), ("09:02", "Routed directly to reviewer"))],
+                "interview_notes": [{"speaker": "Coordinator", "note": "It used to be required. It is not required any more."}]}
+        self.assertEqual(deletes(data), set())
+
+    def test_a_minimum_time_already_passed_leaves_the_other_thing_in_the_way(self):
+        data = shop(job("a", ("16:34", "taken up"), ("16:39", "sent off")),
+                    job("b", ("19:55", "taken up"), ("21:54", "Clerk sent off")), job("c", (None, "made")),
+                    policy={"ready_routing": "Send as soon as made; Items are sent after at least 1 hours"})
+        data["vocabulary"] = {"flow": [FLOW[0], {"state": "taken", "step": "take", "phrases": ["taken up"], "hands_over": True}, FLOW[1]]}
+        self.assertEqual(deletes(data), set())
+
+    def test_a_rest_time_stated_elsewhere_in_the_policy_still_stands_in_the_way(self):
+        data = {"record_samples": [job("a", ("09:00", "Clerk Ready"), ("10:00", "Sent to Ann")),
+                                   job("b", ("08:02", "Ready"), ("08:31", "Sent to Ann"))],
+                "policy": {"rules": "Send ready work to the checker as soon as ready; Items rest for 3 hours before sending"}}
+        self.assertEqual(deletes(data), set())
+    def test_an_hour_the_policy_gives_for_the_same_wait_stands_in_the_way_of_an_at_once_rule(self):
+        data = shop(job("a", ("09:01", "made"), ("17:01", "sent off")),
+                    job("b", ("09:03", "Coordinator made"), ("10:04", "taken up"), ("10:04", "sent off")),
+                    policy={"sending": "Send as soon as made",
+                            "routing1": "Items are sent to the checker because the room opens at 4 PM"})
+        self.assertEqual(deletes(data), set())
 
 
 if __name__ == "__main__":
