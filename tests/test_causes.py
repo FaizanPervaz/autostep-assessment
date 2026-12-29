@@ -910,3 +910,13 @@ class LastThreeTest(unittest.TestCase):
         data["interview_notes"].append({"id": "n9", "speaker": "Reviewer", "note": "I hold tubes until the tray is full."})
         route = causes(analyse(data))[("internal_wait", "route")]
         self.assertEqual([x.get("by") for x in route["in_the_way"] if x["source"] == "n9"], ["unnamed"])
+
+
+class AnswerOnThePageTest(unittest.TestCase):
+    def test_an_answer_that_changes_nothing_is_said_on_the_page(self):
+        from blockers import economics, report
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are routed at 16:00"
+        data["answers"] = {"wait_required": {"route": "no"}}
+        result = report.analyse(data, analyse(data), economics.read(data))
+        self.assertIn("Answered with this run: not required", report.page(result, [], "d.md"))
