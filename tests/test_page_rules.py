@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from blockers import actions, report
+from blockers import actions, causes, report
 from common import overrides, schema
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,6 +74,17 @@ class Page(unittest.TestCase):
     def test_a_note_about_prices_explains_no_wait(self):
         note = {"system": "interview", "id": "n2", "fact": "Price and cost are approved for each route."}
         self.assertIsNone(actions.tied_note({"step": "route", "evidence": [note]}))
+
+    def test_a_decision_that_asks_is_question_one_of_three(self):
+        data = json.loads((ROOT / "fixtures/t1/business_context.json").read_text(encoding="utf-8"))
+        traced = causes.analyse(data)
+        traced["causes"][0]["in_the_way"] = [{"source": "i9", "text": "Hold edits until four.", "kind": "asks_wait"}]
+        result = report.analyse(data, traced)
+        page = report.page(result)
+        self.assertEqual((len(result["questions"]), result["questions"][0]["id"]), (3, "q-decision"))
+        self.assertIn("\n2. ", page)
+        self.assertNotIn("\n4. ", page)
+        self.assertNotIn("\n1. ", page)
 
     def test_the_outside_wait_is_named_by_its_own_event(self):
         cause = {"evidence": [{"fact": "Waiting for customer design confirmation"}]}

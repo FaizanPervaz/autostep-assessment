@@ -78,6 +78,15 @@ def _walk(value, name=None):
         yield from _walk(item, key)
 
 
+def too_many_questions(data, page):
+    """At most three questions, in the result and on the page, the one the decision asks included."""
+    decision = page.split("## The one decision")[-1].strip().split("\n\n")[0] if "## The one decision" in page else ""
+    asked = page.split("## Ask before acting")[1].split("\n## ")[0] if "## Ask before acting" in page else ""
+    shown = len(re.findall(r"(?m)^\d+\. ", asked)) + bool(re.search(r"\bAsk\b", decision))
+    most = max(shown, len(data.get("questions") or []))
+    return [("at most three questions", f"{most} asked")] if most > 3 else []
+
+
 def page_rules(data, page):
     """Every amount the page states stands as a number in the result of the same run."""
     currency = data.get("currency") or "USD"
@@ -85,7 +94,8 @@ def page_rules(data, page):
     shape = rf"\${figure}" if currency == "USD" else rf"{figure} {re.escape(currency)}\b"
     numbers = {abs(round(v, 2)) for _, v in _walk(data) if isinstance(v, (int, float)) and not isinstance(v, bool)}
     stated = [round(float(x.rstrip(",").replace(",", "")), 2) for x in re.findall(shape, page)]
-    broken = [("every amount on the page stands in the result", f"{x:g}") for x in stated if x not in numbers]
+    broken = too_many_questions(data, page)
+    broken += [("every amount on the page stands in the result", f"{x:g}") for x in stated if x not in numbers]
     contributions = [v for k, v in _walk(data.get("findings", [])) if k in ("contribution", "ceiling")]
     if contributions and all(v is None for v in contributions):
         broken += [("no contribution is stated where the field is null", line[:100]) for line in page.splitlines()

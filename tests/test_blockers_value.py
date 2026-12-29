@@ -14,6 +14,11 @@ def load(name):
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
 
 
+def others(result):
+    """The questions besides the one the decision itself asks."""
+    return [q for q in result["questions"] if q["id"] != "q-decision"]
+
+
 class Sample(unittest.TestCase):
     def setUp(self):
         self.data = load("fixtures/t1/business_context.json")
@@ -73,14 +78,14 @@ class Sample(unittest.TestCase):
         self.assertIsNone(first["potential"]["revenue"])
         self.assertIsNone(first["potential"]["ceiling"])
         self.assertEqual(first["value_confidence"]["level"], "none")
-        self.assertIn("price", result["questions"][0]["question"])
+        self.assertIn("price", others(result)[0]["question"])
 
     def test_at_most_three_questions_and_none_once_answered(self):
         asked = self.analyse()["questions"]
         self.assertTrue(0 < len(asked) <= questions.LIMIT)
         answered = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True,
                                 capacity_fixed=True)
-        self.assertEqual(answered["questions"], [])
+        self.assertEqual(others(answered), [])
 
     def test_an_answer_changes_the_result(self):
         first = self.analyse(paid_orders_ready_for_review=5)["findings"][0]
@@ -122,7 +127,7 @@ class Sample(unittest.TestCase):
                 self.assertNotIn("paid orders", outside["consequence"])
 
     def test_whether_they_are_among_the_waiting_orders_is_asked_only_when_it_matters(self):
-        asked = lambda **c: [q["id"] for q in self.analyse(**c)["questions"]]
+        asked = lambda **c: [q["id"] for q in others(self.analyse(**c))]
         self.assertNotIn("q-overlap", asked())
         self.assertIn("q-overlap", asked(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
                                          backlog_prepaid=False))
@@ -167,7 +172,7 @@ class Sample(unittest.TestCase):
                 self.assertEqual((potential["units"], potential["revenue"], potential["ceiling"]), (None, None, None))
                 outside = result["findings"][1]["potential"]["marginal_after_higher_ranks"]
                 self.assertIsNone(outside["units"])
-                self.assertIn("unused_review_slots", result["questions"][0]["question"])
+                self.assertIn("unused_review_slots", others(result)[0]["question"])
         self.assertNotIn("What is how", json.dumps(report.analyse({}, self.traced)["questions"]))
 
     def real(self, **changes):
@@ -230,7 +235,7 @@ class Sample(unittest.TestCase):
     def test_more_capacity_is_asked_about_when_it_binds_and_nothing_else_is_asked(self):
         asked = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True,
                              capacity_fixed=True)
-        self.assertEqual(asked["questions"], [])
+        self.assertEqual(others(asked), [])
         ids = [q["id"] for q in self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False)["questions"]]
         self.assertIn("q-capacity", ids)
 
@@ -378,9 +383,9 @@ class Sample(unittest.TestCase):
         self.assertNotIn("(note i3)", text)
 
     def test_where_demand_binds_more_orders_are_asked_about(self):
-        ids = [q["id"] for q in self.analyse(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
+        ids = [q["id"] for q in others(self.analyse(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
                                              backlog_prepaid=False, unused_slots_expire=True,
-                                             blocked_orders_inside_demand=True)["questions"]]
+                                             blocked_orders_inside_demand=True))]
         self.assertEqual(ids, ["q-demand"])
 
     def test_the_next_limit_of_a_second_finding_is_what_is_left_for_it(self):

@@ -106,7 +106,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     warnings += [f"The state '{s.get('state')}' (record {s.get('record')}, event {s.get('event')}) is not understood and "
                  f"is left out of the reasoning." if isinstance(s, dict) else f"A state is not understood: {s}"
                  for s in traced.get("unmapped_states") or []]
-    return {
+    result = {
         "schema_version": SCHEMA_VERSION,
         "changed_for_this_run": rank.changed(data, money),
         "currency": money.currency,
@@ -129,6 +129,27 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
+    _count_the_decision(result)
+    return result
+
+
+QUESTIONS = 3  # the most the brief allows, the one the decision asks included
+
+
+def _count_the_decision(result: dict) -> None:
+    """A decision that asks something is question 1, and only two others follow it."""
+    if not result["findings"] or _doubtful(result):
+        return
+    decision = _decision(result)[1]
+    if not re.search(r"\bAsk\b", decision):
+        return
+    others = result["questions"][:QUESTIONS - 1]
+    demand = next((q for q in result["questions"] if q["id"] == "q-demand"), None)
+    if demand and demand not in others:  # where orders are what runs out, that is always asked
+        others[-1] = demand
+    result["questions"] = [{"id": "q-decision", "question": decision, "why_it_matters": "The decision waits for it.",
+                            "swing": {"from": None, "to": None, "unit": "the decision"},
+                            "answer_with": "the decision above"}] + others
 
 
 def _gain(finding: dict) -> float:
@@ -564,8 +585,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
     if result["questions"] and not _doubtful(result):
-        out += ["## Ask before acting", ""]
-        for n, q in enumerate(result["questions"], 1):
+        asked = [q for q in result["questions"] if q["id"] != "q-decision"]  # that one is the decision above
+        out += ["## Ask before acting", ""] if asked else []
+        for n, q in enumerate(asked, 1 + len(result["questions"]) - len(asked)):
             swing = q["swing"]["to"]
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
             out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))

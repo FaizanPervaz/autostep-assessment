@@ -197,6 +197,8 @@ def judge(truth: dict, result: dict) -> tuple[str, list[str]]:
     """``("pass" | "cautious" | "fail", what was wrong)``."""
     wrong, careful = [], []
     findings = result.get("findings", [])
+    if len(result.get("questions") or []) > 3:
+        wrong.append(f"{len(result['questions'])} questions, at most three are allowed")
 
     def holding(record, type_=None):
         return [f for f in findings if record in f.get("records", []) and (type_ is None or f["cause"]["type"] == type_)]
