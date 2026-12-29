@@ -2,7 +2,12 @@
 
 
 def _evidence(items: list[dict]) -> str:
-    return "; ".join(f"{e['instance']} {e['event_id']} {e['start_s']}-{e['end_s']}s" for e in items)
+    shown = "; ".join(f"{e['instance']} {e['event_id']} {_s(e['start_s'])}-{_s(e['end_s'])}s" for e in items[:6])
+    return shown + (f"; and {len(items) - 6} more (in the JSON)" if len(items) > 6 else "")
+
+
+def _s(value) -> str:
+    return f"{value:.1f}".removesuffix(".0")
 
 
 def _workflow(flow: dict) -> list[str]:
@@ -24,11 +29,15 @@ def _workflow(flow: dict) -> list[str]:
         lines += [f"- {v['title']}: {', '.join(v['instances'])} ({', '.join(v['events'])})." for v in flow["variants"]]
     if flow["other_order"]:
         lines += ["", f"Common steps in another order: {', '.join(flow['other_order'])}."]
+    lines += ["", "### The runs", ""]
+    lines += [f"- {m['instance']}: {m['status']}, confidence {m['confidence']} ({m['why']})"
+              + (f"; did not do: {', '.join(m['missing'])}" if m["missing"] else "") + "." for m in flow["matches"]]
     scores = [s["score"] for s in flow["similarity"]]
     lines += ["", "### Why these runs", "",
               f"- {', '.join(flow['instances'])} count as the same workflow: they share application and action steps, "
               f"similarity {min(scores)} to {max(scores)} (grouped from {flow['similar_at_least']})."]
-    lines += [f"- {o['instance']} is left out ({o['status']}), similarity {o['score']}: {o['why']}."
+    lines += [f"- {o['instance']} is left out ({o['status']}, confidence {o['confidence']}), similarity "
+              f"{o['score']}: {o['why']}."
               for o in flow["left_out"]]
     return lines + [""]
 

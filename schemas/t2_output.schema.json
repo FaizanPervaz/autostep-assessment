@@ -5,7 +5,7 @@
   "properties": {
     "schema_version": {"type": "string", "enum": ["1.0"]},
     "instances": {"type": "array", "items": {"type": "object",
-      "required": ["id", "status", "group", "steps", "start_s", "end_s", "active_s", "elapsed_s", "idle_s",
+      "required": ["id", "status", "confidence", "why", "active_basis", "group", "steps", "start_s", "end_s", "active_s", "elapsed_s", "idle_s",
                    "interruptions", "differences"],
       "properties": {"status": {"type": "string", "enum": ["complete", "incomplete", "lookalike", "seen once"]},
                      "active_s": {"type": "number"},
@@ -13,7 +13,7 @@
                        "required": ["app", "action", "event_id", "start_s", "end_s", "source"]}}}}},
     "workflows": {"type": "array", "items": {"type": "object",
       "required": ["id", "instances", "complete", "incomplete", "purpose", "trigger", "tools", "record", "done_when",
-                   "common", "variants", "other_order", "similarity", "left_out", "median_active_s_complete"],
+                   "common", "variants", "matches", "other_order", "similarity", "left_out", "median_active_s_complete"],
       "properties": {"common": {"type": "array", "items": {"type": "object",
         "required": ["number", "app", "action", "title", "check", "inputs", "outputs", "decisions", "exceptions", "evidence"]}}}}},
     "lookalikes": {"type": "array", "items": {"type": "string"}},
