@@ -107,19 +107,16 @@ Two uses of a model missed their bars and are not in the tool: `docs/reader.md`.
 The full list is in `docs/how-it-works.md`.
 
 - State words are matched as written.
-
 - In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
 - After an answer it trusts the answer over a note, but not over an hour a written rule sets.
 - A rule's time can be printed as the wait's length.
-
 - Runs reaching a screen another way can be listed as similar.
 - **Screenshots, not video:** a model read key frames of three demonstrations, not the `.mp4` files.
 
-
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes under a minute, calls
-no model and costs nothing. Outside it: screenshots 86,258 tokens (replies stored), the model trials 135,869.
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 23 s on an idle
+PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (replies stored), the model trials 135,869.
 
-Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch), [CC BY
-4.0](https://zenodo.org/records/14094162). All other data is fictional.
+Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
+[CC BY 4.0](https://zenodo.org/records/14094162). All other data is fictional.
