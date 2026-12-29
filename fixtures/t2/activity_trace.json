@@ -1,0 +1,141 @@
+{
+  "description": "Small synthetic activity trace, not Wonderbread itself. Endpoints are fictional. Time units are seconds. Intervals represent active input; idle gaps do not represent working time. Logs may contain noise, interruptions and duplicates. Evidence references are event IDs and time ranges.",
+  "events": [
+    {
+      "event_id": "e01",
+      "start_s": 0,
+      "end_s": 12,
+      "app": "Analytics",
+      "action": "open",
+      "screen_text": "Monday report: CL-101",
+      "url": "https://example.invalid/analytics/report?session=a",
+      "record_hint": "CL-101"
+    },
+    {
+      "event_id": "e02",
+      "start_s": 12,
+      "end_s": 20,
+      "app": "Analytics",
+      "action": "export",
+      "screen_text": "Export CL-101 CSV",
+      "url": "https://example.invalid/analytics/report?session=a"
+    },
+    {
+      "event_id": "e03",
+      "start_s": 20,
+      "end_s": 40,
+      "app": "Spreadsheet",
+      "action": "paste",
+      "screen_text": "Processor report CL-101",
+      "url": "https://example.invalid/sheet/processor"
+    },
+    {
+      "event_id": "e04",
+      "start_s": 40,
+      "end_s": 55,
+      "app": "Spreadsheet",
+      "action": "save",
+      "screen_text": "Saved CL-101 report",
+      "url": "https://example.invalid/sheet/processor"
+    },
+    {
+      "event_id": "e05",
+      "start_s": 2300,
+      "end_s": 2310,
+      "app": "Analytics",
+      "action": "open",
+      "screen_text": "Monday report CL-102",
+      "url": "https://example.invalid/analytics/report?session=b"
+    },
+    {
+      "event_id": "e06",
+      "start_s": 2310,
+      "end_s": 2325,
+      "app": "Analytics",
+      "action": "export",
+      "screen_text": "Export CL-102 CSV",
+      "url": "https://example.invalid/analytics/report?session=b"
+    },
+    {
+      "event_id": "e06",
+      "start_s": 2310,
+      "end_s": 2325,
+      "app": "Analytics",
+      "action": "export",
+      "screen_text": "Export CL-102 CSV",
+      "url": "https://example.invalid/analytics/report?session=b"
+    },
+    {
+      "event_id": "e07",
+      "start_s": 2330,
+      "end_s": 2340,
+      "app": "Billing",
+      "action": "open",
+      "screen_text": "Vendor invoice IN-77",
+      "url": "https://example.invalid/billing/invoice"
+    },
+    {
+      "event_id": "e08",
+      "start_s": 2340,
+      "end_s": 2350,
+      "app": "Billing",
+      "action": "approve",
+      "screen_text": "Approved invoice IN-77",
+      "url": "https://example.invalid/billing/invoice"
+    },
+    {
+      "event_id": "e09",
+      "start_s": 2635,
+      "end_s": 2655,
+      "app": "Spreadsheet",
+      "action": "paste and save",
+      "screen_text": "Processor report CL-102",
+      "url": "https://example.invalid/sheet/processor"
+    },
+    {
+      "event_id": "e10",
+      "start_s": 2700,
+      "end_s": 2710,
+      "app": "Analytics",
+      "action": "open",
+      "screen_text": "Monday report CL-103",
+      "url": "https://example.invalid/analytics/report?session=c"
+    },
+    {
+      "event_id": "e11",
+      "start_s": 2710,
+      "end_s": 2718,
+      "app": "Analytics",
+      "action": "export",
+      "screen_text": "Export report CL-103",
+      "url": "https://example.invalid/analytics/report?session=c"
+    },
+    {
+      "event_id": "e12",
+      "start_s": 2718,
+      "end_s": 2730,
+      "app": "Spreadsheet",
+      "action": "paste and save",
+      "screen_text": "Processor report CL-103",
+      "url": "https://example.invalid/sheet/processor"
+    },
+    {
+      "event_id": "e13",
+      "start_s": 2740,
+      "end_s": 2750,
+      "app": "Analytics",
+      "action": "open",
+      "screen_text": "Monday report CL-104",
+      "url": "https://example.invalid/analytics/report?session=d"
+    },
+    {
+      "event_id": "e14",
+      "start_s": 2750,
+      "end_s": 2760,
+      "app": "Analytics",
+      "action": "view",
+      "screen_text": "Preview screenshot only; no export",
+      "url": "https://example.invalid/analytics/report?session=d"
+    }
+  ]
+}
