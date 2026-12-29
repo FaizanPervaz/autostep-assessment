@@ -14,9 +14,9 @@ counts here; "since" says what happened afterwards. "Wrong delete" means advisin
 | 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 204 passed, 96 cautious, 0 failed |
 | Five new action traces | 3 passed, 2 failed | mended |
 | 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
-| Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | open |
-| Last judges: three more businesses, without answers | 1 passed, 1 cautious (figures right), 1 failed: two false statements and a wrong waiting figure; no wrong delete | open |
-| The same three, with answers | 2 passed, 1 failed: the same two false statements; no wrong delete | open |
+| Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | mended, checked by the test's author (decision given, false statement gone); no longer unseen |
+| Last judges: three more businesses, without answers | 1 passed, 1 cautious (figures right), 1 failed: two false statements and a wrong waiting figure; no wrong delete | mended, checked by the test's author (figure right, both statements gone); no longer unseen |
+| The same three, with answers | 2 passed, 1 failed: the same two false statements; no wrong delete | mended, checked by the test's author (figure right, both statements gone); no longer unseen |
 | Three more businesses by a team member who had read the code earlier, without answers | 2 passed (figures exact where shown), 1 failed: one step's wording unread, then "nothing inside the team is blocked"; no wrong delete or wrong figure | the unread state is now named and nothing is claimed (still no advice for it) |
 | The same three, with answers | after "no", one page advises removing a wait no policy speaks of: differs from the sealed expectation (a question or a trial); kept, because the policy is silent, the answer was "not required" and the same day's records contradict the note, which the page quotes; after "yes", one page points to questions it does not show | the two faults after "yes" mended; "no" kept as said |
 
