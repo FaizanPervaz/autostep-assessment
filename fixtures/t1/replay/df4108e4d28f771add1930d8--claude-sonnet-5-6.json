@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-6",
+ "recorded": "2026-12-29",
+ "tokens": 3011,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1207,
+  "cache_read_input_tokens": 936,
+  "output_tokens": 866
+ },
+ "cost_usd": 0.0135856,
+ "reply": {
+  "words": [
+   {
+    "state": "Clinic has not confirmed payment authorisation",
+    "class": "waiting_external",
+    "sure": true
+   },
+   {
+    "state": "Culture plated",
+    "class": "own_step",
+    "step": "plating",
+    "sure": true
+   },
+   {
+    "state": "Culture read after incubation",
+    "class": "own_step",
+    "step": "reading",
+    "sure": true
+   },
+   {
+    "state": "Lead named a technician",
+    "class": "assigned",
+    "sure": true
+   },
+   {
+    "state": "New sample received from clinic",
+    "class": "unknown",
+    "sure": false
+   },
+   {
+    "state": "Put straight on the analyser",
+    "class": "own_step",
+    "step": "analysis",
+    "sure": true
+   },
+   {
+    "state": "Report emailed to clinic",
+    "class": "own_step",
+    "step": "issuing",
+    "sure": false
+   },
+   {
+    "state": "Report emailed to clinic on the admin round",
+    "class": "own_step",
+    "step": "issuing",
+    "sure": false
+   },
+   {
+    "state": "Sample clotted, new draw requested from clinic",
+    "class": "rework",
+    "sure": false
+   },
+   {
+    "state": "Sample logged",
+    "class": "unknown",
+    "sure": true
+   },
+   {
+    "state": "Technician started the tray once it was full",
+    "class": "own_step",
+    "step": "analysis",
+    "sure": true
+   }
+  ]
+ }
+}
