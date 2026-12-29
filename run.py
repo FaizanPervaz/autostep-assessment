@@ -26,7 +26,9 @@ def main():
         done = subprocess.run([sys.executable, "-m", *command], cwd=ROOT, capture_output=True, text=True,
                               encoding="utf-8", errors="replace")
         said = (done.stdout + done.stderr).strip().splitlines()
-        print("\n".join(said[-4:]))  # the full results are in out/
+        # The first tool prints its page: the decision stands at the top. The others end with their result.
+        shown = [line for line in said if line.strip()][:5] if command[0] == "blockers" else said[-4:]
+        print("\n".join(shown))
         if done.returncode:
             failed.append(title)
     print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'All steps passed'} "
