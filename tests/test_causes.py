@@ -517,3 +517,13 @@ class NotAboutWaitingTest(unittest.TestCase):
         data = sample()
         data["policy"]["ready_routing"] += "; ready edits go out at 16:00"
         self.assertTrue(causes(analyse(data))[("internal_wait", "route")]["in_the_way"])
+
+
+class HeldByPersonTest(unittest.TestCase):
+    def test_a_person_holding_the_work_is_quoted_and_never_deleted(self):
+        data = sample()
+        data["interview_notes"].append({"id": "i9", "speaker": "Coordinator",
+                                        "note": "Ready edits stay with me until Jo has the calibrated screen back."})
+        data["policy"]["ready_routing"] += "; ready edits go out after the morning round"
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual((route["in_the_way"][0]["source"], route["obsolete_rule_suspected"]), ("i9", False))

@@ -456,7 +456,8 @@ def _finish(entry, total, has_policy, vocabulary):
     entry.setdefault("policy_clause", None)
     entry.setdefault("wait_required_by", None)
     entry.setdefault("in_the_way", [])
-    entry["in_the_way"].sort(key=lambda item: item["kind"] != "asks_wait")
+    notes_said = {note["id"] for note in notes}  # what a person said is quoted before a clause
+    entry["in_the_way"].sort(key=lambda item: (item["kind"] != "asks_wait", item["source"] not in notes_said))
     entry["policy_relation"] = "requires" if scheduled else "contradicts" if asked else "silent"
     if entry["cause_type"] in ("internal_wait", "slow_step"):
         doubting = [note["id"] for note in notes if note["id"] in entry.pop("doubts", ())]
