@@ -18,8 +18,8 @@ python run.py
 ```
 
 It runs both tools on the samples, a second business and five public demonstrations, then the tests and the case
-files, and writes to `out/`. Exit code 0 means nothing failed (a cautious answer does not fail). It took about
-23 s on the machine used here.
+files, and writes to `out/`. Exit code 0 means nothing failed (a cautious answer does not fail). It takes under a
+minute.
 
 ## What comes out
 
@@ -34,7 +34,7 @@ With the lead's approval, end the 16:00 batch: send ready work to its reviewer a
 CUT-06 is marked late (s11) but waits on the material from outside, not on us.
 ```
 
-`out/t1/` also holds `t1_details.md` (records, scenarios, assumptions), `t1.json` and `scenarios.json`.
+`out/t1/` also holds `t1_details.md`, `t1.json` and `scenarios.json`.
 `out/t2/` holds `t2.md`, `t2_wonderbread.md`, a `_detail.md` beside each, and the JSON. `out/scorecard.md` lists
 every claim and the cases that show it.
 
@@ -73,43 +73,39 @@ Zenodo). Add `--vision live` to have screenshots read through a signed-in `claud
 1. A record's events become waiting, work, rework or an outside wait. An "overdue" flag is a symptom, not a cause.
 2. More units are the smallest of paid demand and every free capacity, shared by all findings.
 3. Exposure, potential contribution, labor, billed and collected stay separate. A proposal is not a return.
-4. It says "delete the wait" only when the policy or notes ask for doing the step at once and nothing it cannot
-   read speaks against it. **It reads cues, not meaning: in doubt it asks** the person who owns the rule.
+4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
+   the wait, and no sentence about the step stands against it or is unclear. **It reads cues, not meaning: in doubt
+   it asks** the person who owns the rule.
 5. At most three questions, only ones that change the result. Unknown values stay empty, with the reason.
 
-Procedures: rarer and later steps count more; typed and picked values are parameters. See `docs/`. Broken input
+Procedures: rarer and later steps count more; typed and picked values are parameters. See `docs/`; related work: `docs/prior-art.md`. Broken input
 gives one sentence and exit code 2.
 
 ## Cautious answers are counted openly
 
-Cases are counted as **pass**, **cautious**, **fail** or **not shown**. Cautious: it asked where removing the wait
-was right; the expected answer stays, and `run.py` is not red. Delete where asking or keeping was right is always
-a fail. Known case: a lab note gives its reason in words the tool does not read, so it asks.
+Cases end as **pass**, **cautious**, **fail** or **not shown**. Cautious: it asked where removing was right; that
+does not turn `run.py` red. Removing where asking or keeping was right is always a fail. Now: 32 pass, 2 cautious,
+0 fail, 2 claims not shown (counted again at the freeze).
 
-Now: __ pass, __ cautious, __ fail, __ not shown.
+## How often it asks, and the unseen tests
 
-## Unseen tests, as they fell
+Of 18 short policy and note cases written by hand it never advised removing a wait that had to stay (13 cases, all
+right). Of the 5 where removing was right it **said so in none and asked in all 5**. Of 300 made-up businesses: 157
+pass, 143 cautious, 0 fail.
 
-Inputs written by someone else and sealed before the code saw them.
+Tests written by others and sealed before the code **mostly failed at first**: two businesses with a wrong
+"remove" among them, four of five further businesses, then three of three, mostly on statements that were not true.
+Each first result, and what followed, is in `docs/unseen-tests.md`. On 15 demonstrations held back from the matching
+rule: precision 1.00, recall 0.80.
 
-| Test | First result | Since |
-|---|---|---|
-| Unseen business 1 | figures right, advice wrong | mended |
-| Unseen business 2 | figures right, advice wrong | mended |
-| Unseen business 3, run once at the freeze | __ | |
-| 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
+## A model that reads: tried, left out
 
-The demonstration figures are by the dataset's task template; the thresholds were chosen on the other 9. Scored by
-task number, which changes with the dates asked for, precision is 0.30 and recall 0.73.
-
-## An AI reader: tried, left out
-
-A model reading the policy and notes (code keeping the decision) did not meet the bar set beforehand in two tries,
-so it is not included: see `docs/reader.md`, with both tables. It is the next step, on branch `ai-reader`.
+A model reading policy and notes (two tries) and one suggesting what new state words mean were measured against
+bars set beforehand and met none, so neither is part of the tool: `docs/reader.md`. What would have to change first:
+more sealed cases, and a rule for reasons a person would not count.
 
 ## Limits
 
-- "High" confidence is about the very few records seen, not the month.
 - Three held-back runs that reach the same screen by a clearly different way are listed as similar, not the same.
 - The weight of a step depends on which runs lie beside it, so adding a recording can move a borderline case.
 - **Screenshots, not video:** for three demonstrations, key frames were read by a model; the `.mp4` files were
@@ -119,8 +115,9 @@ so it is not included: see `docs/reader.md`, with both tables. It is the next st
 
 ## Run time and cost
 
-`python run.py` makes no model call and costs nothing. Reading the screenshots took 86,258 tokens once (planned:
-60,000; the limit is now checked before each call). The replies are stored, so repeating it is free.
+`python run.py` makes no model call and costs nothing. Outside it, a model was used on public or made-up data: the
+screenshots once (86,258 tokens), the reader measurements (119,669 tokens, about $0.40) and the word suggestions
+(16,200 tokens, about $0.06). Stored replies make the screenshot part free to repeat.
 
 ## How it was made
 
