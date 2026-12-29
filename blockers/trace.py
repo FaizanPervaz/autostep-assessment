@@ -35,6 +35,7 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
         events.append(dict(raw, kind=vocabulary.classify(raw["state"]), at=minutes_of(raw.get("time"))))
         if raw.get("time") and events[-1]["at"] is None:
             warnings.append(f"{name}: the time of event {raw['id']} cannot be read")
+            UNREADABLE[name] = f"the time of event {raw['id']} cannot be read ({str(raw['time'])[:40]!r})"
 
     def rank(event):
         return vocabulary.states.index(event["kind"]) if event["kind"] in vocabulary.states else None
@@ -86,6 +87,7 @@ def untimed(name, events, warnings):
     return events
 
 
+UNREADABLE: dict = {}  # record -> the event whose given time is no time
 CONTRADICTIONS: dict = {}  # record -> the two events that do not fit; read straight after prepare()
 
 
