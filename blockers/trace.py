@@ -1,0 +1,126 @@
+"""Follow each record through its events and name what the time between two of them was."""
+
+import re
+
+_CLOCK = re.compile(r"^(?:(\d{4}-\d{2}-\d{2})[T ])?(\d{1,2}):(\d{2})")
+
+
+def minutes_of(text):
+    """Minutes since a fixed point for "HH:MM" or "YYYY-MM-DDTHH:MM"; None when the time is not usable."""
+    found = _CLOCK.match(str(text or "").strip())
+    if not found or int(found[2]) > 23 or int(found[3]) > 59:
+        return None
+    day = 0
+    if found[1]:
+        from datetime import date
+        try:
+            day = date.fromisoformat(found[1]).toordinal()
+        except ValueError:
+            return None
+    return day * 1440 + int(found[2]) * 60 + int(found[3])
+
+
+def prepare(record, vocabulary, may_cross_midnight, warnings):
+    """The record's events without doubles, in time order, each with its class and minute."""
+    name, events, seen, ids = record["record"], [], set(), {}
+    for raw in record["source_events"]:
+        content = (raw.get("time"), raw.get("system"), raw["state"])
+        if content in seen and raw.get("time"):
+            warnings.append(f"{name}: event {raw['id']} repeats another event and is counted once")
+            continue
+        if raw["id"] in ids and ids[raw["id"]] != content:
+            warnings.append(f"{name}: two different events carry the id {raw['id']}")
+        seen.add(content)
+        ids[raw["id"]] = content
+        events.append(dict(raw, kind=vocabulary.classify(raw["state"]), at=minutes_of(raw.get("time"))))
+        if raw.get("time") and events[-1]["at"] is None:
+            warnings.append(f"{name}: the time of event {raw['id']} cannot be read")
+
+    def rank(event):
+        return vocabulary.states.index(event["kind"]) if event["kind"] in vocabulary.states else None
+
+    if may_cross_midnight:  # the given order is the truth; a smaller clock time is the next day
+        day, before = 0, None
+        for event in events:
+            if event["at"] is not None:
+                if before is not None and event["at"] + day < before:
+                    day += 1440
+                event["at"] += day
+                before = event["at"]
+        return events
+    ordered = sorted((e for e in events if e["at"] is not None),
+                     key=lambda e: (e["at"], -1 if rank(e) is None else rank(e), str(e["id"])))
+    for event in (e for e in events if e["at"] is None):  # placed by where the process says it belongs
+        warnings.append(f"{name}: event {event['id']} has no usable time, so waits around it are unknown")
+        place = len(ordered)
+        if rank(event) is not None:
+            place = max((i + 1 for i, other in enumerate(ordered)
+                         if rank(other) is not None and rank(other) <= rank(event)), default=0)
+        ordered.insert(place, event)
+    ranks = [rank(e) for e in ordered if rank(e) is not None]
+    if ranks != sorted(ranks) and not any(e["kind"] == "rework" for e in ordered):
+        warnings.append(f"{name}: the event times contradict the order of the process")
+    return ordered
+
+
+def trace(record, events, vocabulary):
+    """One entry of traces[] of the contract."""
+    states, segments = vocabulary.states, []
+    progress, condition, completed, billed, reworked = -1, None, False, False, False
+
+    def step_of(index):
+        return vocabulary.flow[min(index, len(states) - 1)]["step"]
+
+    owner_step = step_of(states.index("assigned")) if "assigned" in states else "assign"
+    sign_off = next((i for i, entry in enumerate(vocabulary.flow) if entry.get("completes")), len(states) - 1)
+    since = None
+    for index, event in enumerate(events):
+        kind = event["kind"]
+        if kind in states:
+            progress, condition = states.index(kind), None
+            completed = completed or bool(vocabulary.flow[progress].get("completes"))
+            billed = billed or bool(vocabulary.flow[progress].get("billed"))
+        elif kind in ("waiting_external", "missing_owner", "rework"):
+            if condition != kind:
+                since = event["at"]
+            condition = kind
+            reworked = reworked or kind == "rework"
+            completed = completed and kind != "rework"
+        if index + 1 == len(events):
+            break
+        after = events[index + 1]
+        target = states.index(after["kind"]) if after["kind"] in states else progress + 1
+        minutes = None
+        if event["at"] is not None and after["at"] is not None and after["at"] >= event["at"]:
+            minutes = after["at"] - event["at"]
+        if condition == "waiting_external":
+            what, step = "external_wait", vocabulary.external_step
+        elif condition == "missing_owner":
+            what, step = "missing_owner", owner_step
+        elif condition == "rework":
+            what, step = "rework", step_of(sign_off)
+        elif kind == "unmapped":
+            what, step = "unknown", step_of(target)
+        else:
+            entry = vocabulary.flow[min(target, len(states) - 1)]
+            works = entry.get("work") and after["kind"] == entry["state"]
+            what, step = "elapsed_work" if works else "waiting", entry["step"]
+        segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
+                         "basis": "observed" if minutes is not None else "unknown"})
+    work = [s["minutes"] for s in segments if s["kind"] == "elapsed_work"]
+    known = [e for e in events if e["kind"] != "unmapped"]
+    result = {
+        "record": record["record"],
+        "outcome": "completed" if completed else "open" if known else "unknown",
+        "billable_observed": billed,
+        "events": [e["id"] for e in events],
+        "segments": segments,
+        "active_minutes": None,
+        "active_minutes_at_most": sum(work) if work and None not in work else None,
+        "rework": "observed" if reworked else "none observed",
+        "open_ended": bool(known) and not completed,
+    }
+    last = events[-1]["at"] if events else None
+    if condition and since is not None and last is not None:
+        result["waited_at_least_minutes"] = last - since
+    return result

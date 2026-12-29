@@ -1,0 +1,85 @@
+"""What a system's state text means. All words come from config/vocabulary.json, the input or a given file."""
+
+import json
+import re
+from pathlib import Path
+
+from blockers.ingest import InputError
+
+DEFAULT = Path(__file__).resolve().parent.parent / "config" / "vocabulary.json"
+
+
+def words(text):
+    return re.findall(r"[a-z0-9]+", str(text).lower())
+
+
+def _merge(base, extra):
+    """A given "flow" replaces the flow; condition words and parties are added; thresholds are set."""
+    merged = dict(base)
+    for name, value in extra.items():
+        if name == "conditions":
+            merged[name] = {key: dict(entry) for key, entry in base[name].items()}
+            for key, entry in value.items():
+                known = merged[name].setdefault(key, {})
+                for part, listed in entry.items():
+                    known[part] = list(known.get(part, [])) + list(listed)
+        elif name == "thresholds":
+            merged[name] = base[name] | value
+        else:
+            merged[name] = value
+    return merged
+
+
+class Vocabulary:
+    def __init__(self, data, path=None):
+        try:
+            table = json.loads(DEFAULT.read_text(encoding="utf-8"))
+            if path:
+                table = _merge(table, json.loads(Path(path).read_text(encoding="utf-8-sig")))
+            table = _merge(table, data.get("vocabulary") or {})
+            self.flow = table["flow"]
+            self.states = [entry["state"] for entry in self.flow]
+            self.conditions = table["conditions"]
+            self.external_step = table["external_step"]
+            self.negations = set(table["negations"])
+            self.timing = table["timing_expectations"]
+            self.stale = table["stale_rule_phrases"]
+            self.long_wait = table["thresholds"]["long_wait_minutes"]
+            self.multiple = table["thresholds"]["benchmark_multiple"]
+        except OSError as failure:
+            raise InputError(f"cannot read the vocabulary file: {failure.strerror}") from None
+        except (ValueError, KeyError, TypeError, AttributeError) as failure:
+            raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
+        self.roles = [words(role) for role in data.get("roles") or {}]
+
+    def has(self, text, phrase, negatable=True):
+        """Whether the phrase's words stand together in the text, not just after "not" or "no"."""
+        said, sought = words(text), words(phrase)
+        for at in range(len(said) - len(sought) + 1):
+            if said[at:at + len(sought)] == sought:
+                if not negatable or not self.negations & set(said[max(0, at - 2):at]):
+                    return True
+        return False
+
+    def _missing_owner(self, state):
+        if any(self.has(state, phrase, False) for phrase in self.conditions["missing_owner"]["phrases"]):
+            return True
+        return any(self.has(state, " ".join(role) + " missing", False) or self.has(state, "no " + " ".join(role), False)
+                   for role in self.roles)
+
+    def classify(self, state):
+        """A flow state, a condition (missing_owner, waiting_external, rework, late_flag) or "unmapped"."""
+        if self._missing_owner(state):
+            return "missing_owner"
+        external = self.conditions["waiting_external"]
+        role_words = {word for role in self.roles for word in role}
+        if set(words(state)) & (set(external["parties"]) - role_words) \
+                and any(self.has(state, phrase, False) for phrase in external["phrases"]):
+            return "waiting_external"
+        for name in ("rework", "late_flag"):
+            if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
+                return name
+        for entry in reversed(self.flow):
+            if any(self.has(state, phrase) for phrase in entry["phrases"]):
+                return entry["state"]
+        return "unmapped"
