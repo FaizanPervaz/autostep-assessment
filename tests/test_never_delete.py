@@ -1,4 +1,4 @@
-"""Every note and business that was ever judged by hand, with its right answer: a wrong "delete" never comes back.
+"""Notes and businesses with their right answer worked out by hand: a wrong "delete" never comes back.
 
 "delete" where a question or a required wait is right fails. A question where "delete" is right is cautious, not wrong.
 """

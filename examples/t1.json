@@ -596,6 +596,8 @@
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",
         "establishes_roi": "Additional billed units against the baseline, less the cost of the change, with the cash received recorded separately."
       },
+      "waits_for": {},
+      "flagged": [],
       "limits": {
         "paid demand": 24,
         "export": 20,
@@ -796,6 +798,12 @@
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",
         "establishes_roi": "Additional billed units against the baseline, less the cost of the change, with the cash received recorded separately."
       },
+      "waits_for": {
+        "CUT-06": "client footage"
+      },
+      "flagged": [
+        "CUT-06"
+      ],
       "limits": {
         "orders held outside": 8,
         "export": 4,

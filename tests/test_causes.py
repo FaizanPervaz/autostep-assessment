@@ -532,7 +532,7 @@ class HeldByPersonTest(unittest.TestCase):
 
 
 class NoteTurnsTest(unittest.TestCase):
-    """A past cue in one place of a note does not take back the rest of it (arch's probes)."""
+    """A past cue in one place of a note does not take back the rest of it."""
 
     def rung(self, note, speaker="Coordinator", beside=False):
         data = sample()
@@ -581,7 +581,7 @@ class ClosedFormsTest(unittest.TestCase):
             self.assertEqual(self.rung(note), "until" not in note, note)
 
 
-class RoundFindsTest(unittest.TestCase):
+class OutsideAndDurationTest(unittest.TestCase):
     def test_a_work_step_no_record_has_needs_no_capacity(self):
         data = business(record("a", ("09:00", "Ready"), ("15:00", "Dispatched to Sam"), ("15:30", "Billed")),
                         record("b", ("09:00", "Ready"), ("09:05", "Dispatched to Sam"), ("09:30", "Billed")),
@@ -611,7 +611,7 @@ class RoundFindsTest(unittest.TestCase):
         self.assertIn("without delay", route["in_the_way"][-1]["text"] + route["in_the_way"][0]["text"])
 
 
-class FiveBusinessRulingTest(unittest.TestCase):
+class WorkAndScheduleTest(unittest.TestCase):
     def test_a_schedule_the_policy_sets_is_required_even_beside_a_quicker_record(self):
         data = business(record("a", ("09:00", "Ready"), ("14:00", "Dispatched"), ("14:10", "Billed")),
                         record("b", ("13:50", "Ready"), ("13:55", "Dispatched"), ("14:05", "Billed")),
@@ -632,7 +632,7 @@ class FiveBusinessRulingTest(unittest.TestCase):
                          ["economics"]["paid_order_backlog_available"], 5)
 
 
-class GeneratorFindsTest(unittest.TestCase):
+class HourAndRoleNameTest(unittest.TestCase):
     def test_not_before_an_hour_is_required_time(self):
         data = business(record("a", ("09:00", "Ready"), ("15:05", "Routed"), ("15:30", "Approved")),
                         record("b", ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Approved")),
@@ -775,8 +775,8 @@ class NeverLostTest(unittest.TestCase):
         self.assertIn("immediately", found["in_the_way"][-1]["text"] + found["in_the_way"][0]["text"])
 
 
-class UntiedNoteTest(unittest.TestCase):
-    """A note that names neither the step nor the thing is not harmless for that (arch H1)."""
+class UnnamedNoteTest(unittest.TestCase):
+    """A note that names neither the step nor the thing is not harmless for that."""
 
     def shop(self, note):
         return business(record("a", ("09:00", "Ready"), ("16:00", "Routed"), ("16:20", "Approved")),
@@ -800,7 +800,7 @@ class UntiedNoteTest(unittest.TestCase):
 
 
 class OneClauseOneStepTest(unittest.TestCase):
-    """arch's three businesses: a clause says nothing to a step it is not about."""
+    """A clause says nothing to a step it is not about."""
 
     FLOW = [{"state": "s0", "step": "wash", "phrases": ["washed"], "hands_over": False},
             {"state": "s1", "step": "check", "phrases": ["checked"], "hands_over": False},
@@ -883,7 +883,7 @@ class ConditionalHourTest(unittest.TestCase):
         self.assertTrue(analyse(self.office("16:00"))["causes"])
 
 
-class LastThreeTest(unittest.TestCase):
+class NotesAndAnswersTest(unittest.TestCase):
     def test_a_note_about_prices_never_makes_a_wait_required(self):
         data = business(record("a", ("09:00", "Ready"), ("09:50", "Routed"), ("10:00", "Approved")),
                         roles={"manager": {"expected": "Approve rule changes and set the hours"}},
@@ -923,7 +923,7 @@ class AnswerOnThePageTest(unittest.TestCase):
         self.assertIn("Answered with this run: not required", report.page(result, [], "d.md"))
 
 
-class FinalRoundTest(unittest.TestCase):
+class ContradictingRecordTest(unittest.TestCase):
     def test_one_bad_record_is_left_out_and_named_and_the_rest_decides(self):
         data = sample()
         data["record_samples"].append(record("BAD", ("14:00", "Approved"), ("08:00", "Routed"), ("09:00", "Ready")))
@@ -994,3 +994,14 @@ class WithheldTest(unittest.TestCase):
         route = causes(analyse(data))[("internal_wait", "route")]
         self.assertEqual(route["status"], "withheld")
         self.assertIn("contradict", route["withheld"])
+
+
+class UnknownAnswerKeyTest(unittest.TestCase):
+    def test_a_key_under_answers_that_means_nothing_is_refused(self):
+        import tempfile
+        data = sample() | {"answers": {"wait_required.route": "yes"}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "in.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(InputError):
+                load(path)

@@ -106,6 +106,19 @@ class LastCommit(unittest.TestCase):
             self.assertNotIn("see the questions below", text)
 
 
+class OutsideWaits(unittest.TestCase):
+    def test_each_record_keeps_its_own_reason_and_only_a_flagged_one_is_called_late(self):
+        data = ingest.load(ROOT / "cases/inputs/two_outside.json", [])
+        result = report.analyse(data, causes.analyse(data))
+        text, details = report.page(result), report.details(result)
+        for said in ("client footage (CUT-06)", "client signature on the contract (CUT-60)"):
+            self.assertIn(said, text)
+        self.assertNotIn("client footage (CUT-06, CUT-60)", text + details)
+        self.assertNotIn("CUT-60 is flagged late", details)
+        self.assertNotIn("CUT-60 is marked late", text)
+        self.assertIn("CUT-06 is marked late", text)
+
+
 class Withheld(unittest.TestCase):
     def test_what_is_withheld_is_withheld_in_the_json_too(self):
         cause = {"cause_type": "internal_wait", "step": "route", "records": ["C-1", "C-2"], "status": "withheld",

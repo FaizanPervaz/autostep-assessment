@@ -632,6 +632,20 @@
               "null"
             ],
             "description": "why nothing is proposed for this finding"
+          },
+          "waits_for": {
+            "type": "object",
+            "description": "for an outside wait: what each record waits for, in the input's words",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "flagged": {
+            "type": "array",
+            "description": "records that carry an overdue flag",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
