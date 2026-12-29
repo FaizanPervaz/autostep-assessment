@@ -481,6 +481,7 @@
       "compared_with": "CUT-05",
       "quoted_note": "i2",
       "conditional": false,
+      "untied_rule": null,
       "symptoms": [],
       "step_noun": "being sent to its reviewer",
       "contradiction": null,
@@ -507,6 +508,7 @@
         "The variable cost per unit is taken to include the work of making it; no labor cost is added on top."
       ],
       "unknowns": [
+        "Not in the data: whether the coordinator was busy or away.",
         "how many of the waiting orders are finished and ready",
         "whether the waiting orders are already paid, so whether delivery brings new cash",
         "whether unused capacity is lost or can be used later",
@@ -673,6 +675,7 @@
       "compared_with": null,
       "quoted_note": null,
       "conditional": false,
+      "untied_rule": null,
       "symptoms": [
         "s11"
       ],

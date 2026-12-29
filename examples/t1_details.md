@@ -77,7 +77,7 @@ Evidence:
 
 ## Not known
 
-how many of the waiting orders are finished and ready; whether the waiting orders are already paid, so whether delivery brings new cash; whether unused capacity is lost or can be used later; active working time: no event records when work on a step began; when the missing input arrives, and whether it arrives at all; whether the 8 orders held outside are already among the waiting ones; whether those orders are paid.
+Not in the data: whether the coordinator was busy or away.; how many of the waiting orders are finished and ready; whether the waiting orders are already paid, so whether delivery brings new cash; whether unused capacity is lost or can be used later; active working time: no event records when work on a step began; when the missing input arrives, and whether it arrives at all; whether the 8 orders held outside are already among the waiting ones; whether those orders are paid.
 
 ## Why the questions matter
 

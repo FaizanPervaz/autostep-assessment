@@ -143,6 +143,8 @@
               }
             }
           },
+          "untied_rule": {"type": ["string", "null"]},
+          "if_the_rule_means_another_step": {"type": "object"},
           "realized": {
             "type": "null"
           },
