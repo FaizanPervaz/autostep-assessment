@@ -1,0 +1,28 @@
+{
+ "name": "veterinary lab no signature slots",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/veterinary_lab.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.unused_signoff_slots",
+   "value": 0
+  }
+ ],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/veterinary_lab_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 0,
+  "findings[rank=1].potential.revenue": 0,
+  "findings[rank=1].potential.ceiling": 0
+ },
+ "absent": [],
+ "worked_out": "min(7, 30, 0) = 0"
+}

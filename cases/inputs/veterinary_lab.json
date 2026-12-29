@@ -1,0 +1,402 @@
+{
+ "company": "Fernbrook Veterinary Laboratory (fictional)",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Send out and bill more signed lab reports without hiring",
+  "Every report keeps the pathologist's signature",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "technician": {
+   "expected": "Run each sample as soon as it is ready",
+   "loaded_hourly_cost": 36
+  },
+  "pathologist": {
+   "expected": "Check and sign each result",
+   "loaded_hourly_cost": 85
+  },
+  "admin": {
+   "expected": "Send signed reports to the clinic",
+   "loaded_hourly_cost": 28
+  },
+  "lead": {
+   "expected": "Fix the rota and approve changes to lab rules",
+   "loaded_hourly_cost": 60
+  }
+ },
+ "policy": {
+  "source": "lab_sop_v7",
+  "analysis": "Run a sample as soon as it is ready",
+  "reporting": "Send a signed report to the clinic within the same hour",
+  "culture": "Incubate cultures for at least four hours before reading"
+ },
+ "economics": {
+  "paid_order_backlog_available": 7,
+  "unused_analyser_slots": 30,
+  "unused_signoff_slots": 18,
+  "unit_price": 96,
+  "unit_cost": 38,
+  "current_monthly_billed_reports": 420,
+  "asset_blocked_unrelated_orders": 3,
+  "asset_blocked_order_value_each": 96,
+  "estimated_attribution": "unknown until a change is tested"
+ },
+ "record_samples": [
+  {
+   "record": "SMP-301",
+   "source_events": [
+    {
+     "id": "v1",
+     "time": "08:05",
+     "system": "Reception",
+     "state": "Sample logged"
+    },
+    {
+     "id": "v2",
+     "time": "08:10",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v3",
+     "time": "13:40",
+     "system": "Bench log",
+     "state": "Technician started the tray once it was full"
+    },
+    {
+     "id": "v4",
+     "time": "13:55",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v5",
+     "time": "14:05",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v6",
+     "time": "14:06",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    },
+    {
+     "id": "v7",
+     "time": "14:10",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "SMP-302",
+   "source_events": [
+    {
+     "id": "v8",
+     "time": "09:00",
+     "system": "Reception",
+     "state": "Sample logged"
+    },
+    {
+     "id": "v9",
+     "time": "09:03",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v10",
+     "time": "09:05",
+     "system": "Lab system",
+     "state": "Put straight on the analyser"
+    },
+    {
+     "id": "v11",
+     "time": "09:20",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v12",
+     "time": "09:30",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v13",
+     "time": "09:32",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    },
+    {
+     "id": "v14",
+     "time": "09:35",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "SMP-303",
+   "source_events": [
+    {
+     "id": "v15",
+     "time": "08:15",
+     "system": "Reception",
+     "state": "Sample logged"
+    },
+    {
+     "id": "v16",
+     "time": "08:20",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v17",
+     "time": "08:22",
+     "system": "Lab system",
+     "state": "Put straight on the analyser"
+    },
+    {
+     "id": "v18",
+     "time": "08:37",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v19",
+     "time": "08:50",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v20",
+     "time": "16:30",
+     "system": "Email",
+     "state": "Report emailed to clinic on the admin round"
+    }
+   ]
+  },
+  {
+   "record": "SMP-304",
+   "source_events": [
+    {
+     "id": "v21",
+     "time": "09:00",
+     "system": "Reception",
+     "state": "Waiting for the clinic to confirm payment authorisation"
+    },
+    {
+     "id": "v22",
+     "time": "15:00",
+     "system": "Spreadsheet",
+     "state": "Marked overdue"
+    },
+    {
+     "id": "v23",
+     "time": "15:10",
+     "system": "Phone log",
+     "state": "Clinic has not confirmed payment authorisation"
+    }
+   ]
+  },
+  {
+   "record": "SMP-305",
+   "source_events": [
+    {
+     "id": "v24",
+     "time": "08:30",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v25",
+     "time": "08:35",
+     "system": "Bench log",
+     "state": "Culture plated"
+    },
+    {
+     "id": "v26",
+     "time": "12:35",
+     "system": "Bench log",
+     "state": "Culture read after incubation"
+    },
+    {
+     "id": "v27",
+     "time": "12:50",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v28",
+     "time": "12:52",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    }
+   ]
+  },
+  {
+   "record": "SMP-306",
+   "source_events": [
+    {
+     "id": "v29",
+     "time": "09:10",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v30",
+     "time": "09:12",
+     "system": "Lab system",
+     "state": "Put straight on the analyser"
+    },
+    {
+     "id": "v31",
+     "time": "09:20",
+     "system": "Analyser",
+     "state": "Sample clotted, new draw requested from clinic"
+    },
+    {
+     "id": "v32",
+     "time": "11:30",
+     "system": "Reception",
+     "state": "New sample received from clinic"
+    },
+    {
+     "id": "v33",
+     "time": "11:35",
+     "system": "Lab system",
+     "state": "Put straight on the analyser"
+    },
+    {
+     "id": "v34",
+     "time": "11:50",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v35",
+     "time": "12:00",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v36",
+     "time": "12:02",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    }
+   ]
+  },
+  {
+   "record": "SMP-307",
+   "source_events": [
+    {
+     "id": "v37",
+     "time": "07:55",
+     "system": "Rota",
+     "state": "No technician on the rota"
+    },
+    {
+     "id": "v38",
+     "time": "07:58",
+     "system": "Rota",
+     "state": "Lead named a technician"
+    },
+    {
+     "id": "v39",
+     "time": "08:00",
+     "system": "Lab system",
+     "state": "Tube labelled and ready for analysis"
+    },
+    {
+     "id": "v40",
+     "time": "08:02",
+     "system": "Lab system",
+     "state": "Put straight on the analyser"
+    },
+    {
+     "id": "v41",
+     "time": "08:17",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v42",
+     "time": "08:30",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v43",
+     "time": "08:31",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    },
+    {
+     "id": "v44",
+     "time": "08:35",
+     "system": "Accounts",
+     "state": "Billed"
+    }
+   ]
+  },
+  {
+   "record": "SMP-308",
+   "source_events": [
+    {
+     "id": "v45",
+     "time": "10:00",
+     "system": "Reception",
+     "state": "Sample logged"
+    },
+    {
+     "id": "v46",
+     "time": "10:30",
+     "system": "Analyser",
+     "state": "Result ready"
+    },
+    {
+     "id": "v47",
+     "time": "10:40",
+     "system": "Lab system",
+     "state": "Pathologist signed off"
+    },
+    {
+     "id": "v48",
+     "time": "10:42",
+     "system": "Email",
+     "state": "Report emailed to clinic"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "a1",
+   "speaker": "Director",
+   "note": "What counts is signed reports billed per month, not how busy anyone looks."
+  },
+  {
+   "id": "a2",
+   "speaker": "Technician",
+   "note": "I hold tubes until the tray is full. We began that when a reagent pack had to be used in one go; the analyser we bought last spring takes single tubes."
+  },
+  {
+   "id": "a3",
+   "speaker": "Admin",
+   "note": "Signed reports go out on my round at half past four, because mornings are for the phones."
+  },
+  {
+   "id": "a4",
+   "speaker": "Pathologist",
+   "note": "Cultures need their four hours. That is the protocol and it will not change."
+  },
+  {
+   "id": "a5",
+   "speaker": "Finance",
+   "note": "Price and unit cost are approved assumptions. An extra report counts only when it is ordered, sent and billed."
+  }
+ ]
+}

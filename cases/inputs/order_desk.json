@@ -1,0 +1,424 @@
+{
+ "company": "Harbourline Fasteners (fictional)",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Ship and invoice more acknowledged purchase orders without adding staff",
+  "Keep the price and date check on every order",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "order_clerk": {
+   "expected": "Send each new order to pricing as soon as it has an owner; release checked orders to the warehouse",
+   "loaded_hourly_cost": 34
+  },
+  "pricing_analyst": {
+   "expected": "Check price and date; confirm or bounce back",
+   "loaded_hourly_cost": 48
+  },
+  "supervisor": {
+   "expected": "Fix missing price lists and owners; approve rule changes",
+   "loaded_hourly_cost": 62
+  }
+ },
+ "policy": {
+  "source": "order_desk_policy_v4",
+  "forwarding": "Pricing desk opens at 08:00; an order should go to pricing as soon as it has an owner; every order keeps its price check",
+  "release": "A confirmed order is acknowledged and released to the warehouse at once",
+  "missing_price_list": "Ask the supervisor, never guess a price"
+ },
+ "economics": {
+  "paid_order_backlog_available": 40,
+  "unused_pricing_check_slots": 35,
+  "unused_pick_slots": 30,
+  "unused_carrier_pickup_slots": 12,
+  "unit_price": 850,
+  "unit_cost": 610,
+  "current_monthly_billed_orders": 310,
+  "asset_blocked_unrelated_orders": 5,
+  "asset_blocked_order_value_each": 850,
+  "estimated_attribution": "unknown until a change is tested"
+ },
+ "record_samples": [
+  {
+   "record": "PO-5521",
+   "source_events": [
+    {
+     "id": "h1",
+     "time": "08:10",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h2",
+     "time": "08:12",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h3",
+     "time": "17:00",
+     "system": "Spreadsheet",
+     "state": "Clerk end-of-day bundle sent to pricing"
+    },
+    {
+     "id": "h4",
+     "time": "17:06",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h5",
+     "time": "17:08",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h6",
+     "time": "17:10",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    }
+   ]
+  },
+  {
+   "record": "PO-5522",
+   "source_events": [
+    {
+     "id": "h7",
+     "time": "08:20",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h8",
+     "time": "08:21",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h9",
+     "time": "08:23",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h10",
+     "time": "08:45",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h11",
+     "time": "08:47",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h12",
+     "time": "08:48",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    },
+    {
+     "id": "h13",
+     "time": "11:00",
+     "system": "Carrier portal",
+     "state": "Picked up by carrier"
+    },
+    {
+     "id": "h14",
+     "time": "11:10",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "PO-5523",
+   "source_events": [
+    {
+     "id": "h15",
+     "time": "09:00",
+     "system": "Email",
+     "state": "Awaiting customer delivery address"
+    },
+    {
+     "id": "h16",
+     "time": "16:00",
+     "system": "Spreadsheet",
+     "state": "Flagged past due"
+    },
+    {
+     "id": "h17",
+     "time": "16:05",
+     "system": "CRM",
+     "state": "No reply from customer on delivery address"
+    }
+   ]
+  },
+  {
+   "record": "PO-5524",
+   "source_events": [
+    {
+     "id": "h18",
+     "time": "08:30",
+     "system": "ERP",
+     "state": "Price list not attached"
+    },
+    {
+     "id": "h19",
+     "time": "08:34",
+     "system": "ERP",
+     "state": "Supervisor attached price list"
+    },
+    {
+     "id": "h20",
+     "time": "08:36",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h21",
+     "time": "08:58",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h22",
+     "time": "09:00",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h23",
+     "time": "09:02",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    }
+   ]
+  },
+  {
+   "record": "PO-5525",
+   "source_events": [
+    {
+     "id": "h24",
+     "time": "08:00",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h25",
+     "time": "08:01",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h26",
+     "time": "08:03",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h27",
+     "time": "09:00",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h28",
+     "time": "15:30",
+     "system": "ERP",
+     "state": "Released to warehouse after clerk re-keyed it into the warehouse sheet"
+    },
+    {
+     "id": "h29",
+     "time": "15:32",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    }
+   ]
+  },
+  {
+   "record": "PO-5526",
+   "source_events": [
+    {
+     "id": "h30",
+     "time": "08:40",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h31",
+     "time": "08:42",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h32",
+     "time": "08:45",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h33",
+     "time": "10:00",
+     "system": "Pricing tool",
+     "state": "Bounced back for correction: quote carried last year's price"
+    },
+    {
+     "id": "h34",
+     "time": "14:00",
+     "system": "Email",
+     "state": "Corrected quote and order received"
+    },
+    {
+     "id": "h35",
+     "time": "14:20",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h36",
+     "time": "14:22",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h37",
+     "time": "14:24",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    }
+   ]
+  },
+  {
+   "record": "PO-5527",
+   "source_events": [
+    {
+     "id": "h38",
+     "time": "08:05",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h39",
+     "time": "08:06",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h40",
+     "time": "08:08",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h41",
+     "time": "08:30",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h42",
+     "time": "08:32",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h43",
+     "time": "08:33",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    },
+    {
+     "id": "h44",
+     "time": "12:00",
+     "system": "Spreadsheet",
+     "state": "Flagged past due"
+    },
+    {
+     "id": "h45",
+     "time": "13:00",
+     "system": "Carrier portal",
+     "state": "Picked up by carrier"
+    },
+    {
+     "id": "h46",
+     "time": "13:10",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "PO-5528",
+   "source_events": [
+    {
+     "id": "h47",
+     "time": "08:15",
+     "system": "Email",
+     "state": "PO received"
+    },
+    {
+     "id": "h48",
+     "time": "08:16",
+     "system": "ERP",
+     "state": "Owner named"
+    },
+    {
+     "id": "h49",
+     "time": "08:18",
+     "system": "Pricing tool",
+     "state": "Sent straight to pricing"
+    },
+    {
+     "id": "h50",
+     "time": "08:40",
+     "system": "Pricing tool",
+     "state": "Price and date confirmed"
+    },
+    {
+     "id": "h51",
+     "time": "08:42",
+     "system": "Email",
+     "state": "Acknowledgement sent"
+    },
+    {
+     "id": "h52",
+     "time": "08:43",
+     "system": "ERP",
+     "state": "Released to warehouse"
+    },
+    {
+     "id": "h53",
+     "time": "12:00",
+     "system": "Carrier portal",
+     "state": "Picked up by carrier"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "n1",
+   "speaker": "Managing director",
+   "note": "Orders shipped and invoiced per month is what counts, not keystrokes."
+  },
+  {
+   "id": "n2",
+   "speaker": "Order clerk",
+   "note": "I bundle the orders and send them to pricing at five because head office asked for that when we still faxed. Nobody has said it is still needed."
+  },
+  {
+   "id": "n3",
+   "speaker": "Warehouse lead",
+   "note": "The carrier takes what we book; we only have a few spare pickup slots this month."
+  },
+  {
+   "id": "n4",
+   "speaker": "Finance",
+   "note": "Price and unit cost are approved assumptions. An extra order counts only when it is paid, shipped and invoiced."
+  }
+ ]
+}
