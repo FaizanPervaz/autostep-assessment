@@ -1,0 +1,9 @@
+[
+  {"name": "as given", "change": {}},
+  {"name": "tighter bottleneck", "change": {"binding_capacity": 4}},
+  {"name": "bottleneck opened wide", "change": {"binding_capacity": 30}},
+  {"name": "demand 10", "change": {"demand": 10}},
+  {"name": "no demand", "change": {"demand": 0}},
+  {"name": "price below cost", "change": {"price": 700}},
+  {"name": "price unknown", "change": {"price": null}}
+]

@@ -37,9 +37,9 @@ def _not_findings(traced: dict) -> list:
     return found
 
 
-def analyse(data: dict, traced: dict) -> dict:
-    """The whole result for one input and what part A traced in it."""
-    money = economics.read(data)
+def analyse(data: dict, traced: dict, money=None) -> dict:
+    """The whole result for one input and what was traced in it. ``money``: the figures, when changed."""
+    money = money or economics.read(data)
     traces = traced.get("traces") or []
     findings = rank.rank(traced.get("causes") or [], data, money, len(traces))
     warnings = list(traced.get("warnings") or []) + money.warnings

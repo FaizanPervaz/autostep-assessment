@@ -134,7 +134,7 @@ def _note(finding: dict, money: Money) -> None:
     """Assumptions and unknowns that belong beside this finding's figures."""
     finding["binding"], finding["next_constraint"] = money.binding(), money.next_constraint()
     assumptions, unknowns = finding["assumptions"], finding["unknowns"]
-    if finding["potential"] and finding["potential"]["units"] is not None:
+    if finding["potential"] and finding["potential"]["contribution"] is not None:
         assumptions.append("Extra units are counted only up to paid orders and the spare capacity given.")
         if money.unit_cost is not None:
             assumptions.append("The variable cost per unit is taken to include the work of making it; "
