@@ -83,5 +83,29 @@ class Reader(unittest.TestCase):
         self.assertEqual([], self.read(call, "rules")["readings"])
 
 
+
+class SecondLook(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.cache = Path(folder.name)
+
+    def look(self, call, name="claude"):
+        report = {"name": name, "calls": 1, "tokens": 10, "cost_usd": 0.0}
+        return readers.second_look(report, "reason_to_wait", "send", ["The signer is away."], self.cache, call), report
+
+    def test_only_a_clear_answer_counts_and_the_call_is_counted(self):
+        answer, report = self.look(lambda *given: ({"answer": "no"}, USAGE))
+        self.assertEqual(("no", 2, 52), (answer, report["calls"], report["tokens"]))
+        self.assertEqual("unclear", self.look(lambda *given: ({"answer": "probably not"}, USAGE))[0])
+
+    def test_a_failure_or_nothing_stored_is_unclear(self):
+        def call(*given):
+            raise claude.ReaderError("signed out")
+        self.assertEqual("unclear", self.look(call)[0])
+        self.assertEqual("unclear", self.look(None, "replay")[0])
+        self.assertEqual("unclear", self.look(None, "rules")[0])
+
+
 if __name__ == "__main__":
     unittest.main()
