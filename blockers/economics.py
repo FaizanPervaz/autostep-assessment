@@ -3,6 +3,7 @@
 Every figure is either read from the input or unknown. An unknown stays None with the reason; it is never 0.
 """
 
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -37,6 +38,7 @@ class Money:
     sources: dict = field(default_factory=dict)  # what was read -> where in the input
     warnings: list = field(default_factory=list)
     unusable: list = field(default_factory=list)  # limits that were given and cannot be read: no estimate without them
+    not_given: list = field(default_factory=list)  # (step, key): a capacity the change needs and the input lacks
 
     def per_unit(self) -> float | None:
         if self.price is None or self.unit_cost is None:
@@ -55,7 +57,7 @@ class Money:
 
     def units(self) -> float | None:
         """The most that can be added: the smallest of paid demand and every capacity. None when not known."""
-        if self.demand is None or not self.capacities or self.unusable:
+        if self.demand is None or not self.capacities or self.unusable or self.not_given:
             return None
         return min(self.limits().values())
 
@@ -80,13 +82,23 @@ class Money:
         each = self.per_unit()
         return {"units": units, "revenue": revenue, "contribution": None if each is None else units * each}
 
+    def worth_group(self, units: float | None) -> dict:
+        """The same for the orders held outside: their own value each, never the price of another order."""
+        if units is None:
+            return {"units": None, "revenue": None, "contribution": None}
+        value = self.blocked_value
+        each = None if value is None or self.unit_cost is None else value - self.unit_cost
+        return {"units": units, "revenue": None if value is None else units * value,
+                "contribution": None if each is None else units * each}
+
     def missing(self) -> list:
         """(what, input key) for each figure the estimate cannot do without."""
         found = [(f"the value of {key}", f"economics.{key}") for key in self.unusable]
         if self.demand is None:
             found.append(("the number of paid orders waiting", "economics.demand"))
         if not self.capacities and not self.unusable:
-            found.append(("the spare capacity of the next steps", "economics.capacities.<name>"))
+            found.append(("the spare capacity of the next steps", "economics.unused_next_step_slots"))
+        found += [(f"the capacity of the {step} step", key) for step, key in self.not_given]
         if self.price is None:
             found.append(("the price realised for one more unit", "economics.unit_price"))
         if self.unit_cost is None:
@@ -106,6 +118,19 @@ def _number(value, key: str, warnings: list):
     return value
 
 
+def need(money: Money, causes: list) -> None:
+    """A change feeds a work step. Without a capacity that is that step's, nothing says how much it can take."""
+    for cause in causes:
+        fed = cause.get("feeds")
+        if not fed or not money.capacities or not cause.get("controllable"):
+            continue
+        named = {word[:4] for name in money.capacities for word in name.split()}
+        if not named & set(fed["stems"]):
+            entry = (fed["step"], f"economics.unused_{fed['step']}_slots")
+            if entry not in money.not_given:
+                money.not_given.append(entry)
+
+
 def read(data: dict) -> Money:
     """The figures of the input object. Unreadable figures are warnings, not errors."""
     given = data.get("economics") if isinstance(data.get("economics"), dict) else {}
@@ -117,7 +142,10 @@ def read(data: dict) -> Money:
             return
         if len(keys) > 1:
             money.warnings.append(f"several inputs could be the {attribute}: {', '.join(keys)}; {keys[0]} is used")
-        setattr(money, attribute, _number(given[keys[0]], keys[0], money.warnings))
+        number = _number(given[keys[0]], keys[0], money.warnings)
+        if number is not None and attribute in ("demand", "blocked_count", "ready"):
+            number = math.floor(number)  # a part of an order is no order
+        setattr(money, attribute, number)
         money.sources[attribute] = f"economics.{keys[0]}"
 
     for pattern, attribute in ((_DEMAND, "demand"), (_PRICE, "price"), (_COST, "unit_cost"),
@@ -139,7 +167,7 @@ def read(data: dict) -> Money:
         capacities.update({name: (f"capacities.{name}", value) for name, value in listed.items()})
     for name, (key, value) in sorted(capacities.items()):
         if (number := _number(value, key, money.warnings)) is not None:
-            money.capacities[name.replace("_", " ")] = number
+            money.capacities[name.replace("_", " ")] = math.floor(number)
             money.sources[f"capacity {name}"] = f"economics.{key}"
         else:  # dropping it would lift a limit and raise the estimate
             money.unusable.append(key)

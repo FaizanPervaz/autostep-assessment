@@ -7,7 +7,7 @@ kinds are never added together.
 
 import hashlib
 
-from blockers import actions
+from blockers import actions, economics
 from blockers.economics import Money, amount
 
 CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
@@ -99,7 +99,10 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
     marginal = None if alone is None or left is None else min(alone, left)
     if marginal and not finding["controllable"] and money.blocked_inside:
         marginal = 0  # they are among the waiting orders already counted above
-    worth = money.worth(alone)
+    worth_of = money.worth if finding["controllable"] else money.worth_group
+    if money.demand is None:
+        alone, marginal = None, None
+    worth = worth_of(alone)
     # A unit that brings in less than it costs is no gain: the ceiling is nothing, and the advice says so.
     ceiling = None if worth["contribution"] is None else max(worth["contribution"], 0)
     return worth | {
@@ -107,7 +110,7 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
         "ceiling": ceiling,
         "point": None,
         "point_unknown_because": "nothing shows how much of the freed time turns into extra units until it is tried",
-        "marginal_after_higher_ranks": money.worth(marginal),
+        "marginal_after_higher_ranks": worth_of(marginal),
         "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
         "basis": "modelled",
     }
@@ -180,6 +183,7 @@ def _note(finding: dict, money: Money) -> None:
 
 def rank(causes: list, data: dict, money: Money, total: int) -> list:
     """The findings in order. Capacity and demand are shared: a unit given to one finding is gone for the next."""
+    economics.need(money, causes)
     waiting = [_finding(cause, data, money, total) for cause in causes]
     group_left = [True] if money.blocked_count is not None else []
     ranked, used = [], 0

@@ -12,7 +12,7 @@
       "loaded_hourly_cost": {"type": ["number", "null"], "minimum": 0}
     }}},
     "policy": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
-    "economics": {"type": "object", "additionalProperties": {"type": ["number", "string", "null"]}},
+    "economics": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "object", "null"]}},
     "capacities": {"type": "object", "additionalProperties": {"type": ["number", "null"], "minimum": 0}},
     "times_may_cross_midnight": {"type": "boolean"},
     "vocabulary": {"type": "object"},
