@@ -1,0 +1,89 @@
+"""Page faults found on businesses the tool had not seen, each with the sentence that was wrong."""
+import json
+import unittest
+from pathlib import Path
+
+from blockers import actions, causes, ingest, report
+from blockers.vocabulary import Vocabulary
+
+ROOT = Path(__file__).resolve().parent.parent
+BAKERY = {"company": "Test Bakery (invented)", "roles": {}, "economics": {}, "policy": {}}
+
+
+def page(cause=None, required=(), data=BAKERY):
+    traced = {"traces": [{"record": "C-1"}], "causes": [cause] if cause else [], "required_time": list(required)}
+    result = report.analyse(data, traced)
+    return result, report.page(result)
+
+
+class FinalRound(unittest.TestCase):
+    def test_a_note_about_an_answered_step_is_not_quoted_for_another(self):
+        data = ingest.load(ROOT / "cases/inputs/order_desk.json", [])
+        data["answers"] = {"wait_required": {"route": "yes"}}
+        traced = causes.analyse(data, ROOT / "cases/inputs/order_desk_words.json")
+        release = next(c for c in traced["causes"] if c["step"] == "release")
+        said = [i["source"] for i in release["in_the_way"]] + [e["id"] for e in release["evidence"]]
+        self.assertNotIn("n2", said)
+
+    def test_a_note_that_also_holds_something_back_elsewhere_is_not_used_up(self):
+        data = ingest.load(ROOT / "cases/inputs/order_desk.json", [])
+        flow = Vocabulary(data, ROOT / "cases/inputs/order_desk_words.json").flow
+        said = next(n["note"] for n in data["interview_notes"] if n["id"] == "n2")
+        notes = [{"id": "a", "note": said}, {"id": "b", "note": said + " I keep the parcels until the courier comes."}]
+
+        class Flow:
+            full_flow = flow
+
+        self.assertEqual(causes._notes_of({"interview_notes": notes}, Flow, {"route"}), {"a"})
+
+    def test_the_questions_are_numbered_from_one(self):
+        data = json.loads((ROOT / "fixtures/t1/business_context.json").read_text(encoding="utf-8"))
+        traced = causes.analyse(data)
+        traced["causes"][0]["in_the_way"] = [{"source": "i9", "text": "Hold edits until four.", "kind": "asks_wait"}]
+        text = report.page(report.analyse(data, traced))
+        self.assertIn("\n1. The question above.\n2. ", text)
+
+    def test_a_role_is_named_without_underscores(self):
+        data = BAKERY | {"roles": {"order_clerk": {"expected": "Route orders"}}}
+        text = page({"cause_type": "slow_step", "step": "route", "records": ["C-1", "C-2"]}, data=data)[1]
+        self.assertIn("the order clerk", text)
+        self.assertNotIn("order_clerk", text)
+
+    def test_an_outside_party_has_its_article_and_its_act(self):
+        cause = {"cause_type": "external_wait", "step": "receive_input", "records": ["C-1"],
+                 "evidence": [{"system": "Desk", "fact": "Waiting for customer to confirm the design"}]}
+        result, text = page(cause)
+        self.assertIn("Work waits on the customer to confirm the design", result["findings"][0]["title"])
+        self.assertIn("agree a date with the customer for: confirm the design", text)
+
+    def test_the_check_never_asks_for_less_than_the_required_time(self):
+        cause = {"cause_type": "internal_wait", "step": "start_calibration", "records": ["CAL-1"],
+                 "policy_relation": "silent", "excess": {"required_minutes": 120, "excess_minutes": 190, "source": "r"}}
+        required = [{"records": ["CAL-2"], "step": "start_calibration", "source": "r", "minutes": 125,
+                     "required_minutes": 120, "text": "rests two hours"}]
+        metric = page(cause, required)[0]["findings"][0]["verification"]["metric"]
+        self.assertIn("at most 2 h 5 min", metric)
+        metric = page(cause)[0]["findings"][0]["verification"]["metric"]
+        self.assertIn("at most 2 h 0 min", metric)
+        cause = cause | {"step_label": "being sent to the driver"}
+        self.assertIn("before being sent to the driver is at most", page(cause)[0]["findings"][0]["verification"]["metric"])
+
+    def test_required_and_waited_are_both_said(self):
+        entry = {"records": ["C-1"], "step": "ice", "step_label": "icing", "source": "kitchen_rules", "minutes": 185,
+                 "required_minutes": 180, "text": "cool for 3 h"}
+        self.assertIn("3 h 0 min before icing (kitchen_rules), waited 3 h 5 min.", page(required=[entry])[1])
+
+    def test_after_no_past_a_minimum_the_page_says_what_to_do(self):
+        cause = {"cause_type": "internal_wait", "step": "route", "policy_relation": "silent", "answered": "no",
+                 "records": ["C-1"], "benchmark": {"record": "C-2"}, "excess": {"required_minutes": 120},
+                 "in_the_way": [{"by": "excess", "text": "190 minutes pass beyond the 120", "kind": "not_understood"}]}
+        said = actions.plan(cause, {"roles": {}}, "send it", "being sent")["next_step"]
+        self.assertEqual(said, "Begin as soon as the 2 h 0 min the rule asks for are over, as C-2 did.")
+
+    def test_one_piece_of_rework_is_not_a_pattern(self):
+        said = actions.plan({"cause_type": "rework", "step": "sign", "records": ["C-3"]}, {}, "sign it", "signing")
+        self.assertEqual(said["next_step"], "Find out why C-3 came back: one case shows no pattern.")
+
+
+if __name__ == "__main__":
+    unittest.main()

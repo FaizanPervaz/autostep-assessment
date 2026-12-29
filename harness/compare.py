@@ -82,7 +82,7 @@ def too_many_questions(data, page):
     """At most three questions, in the result and on the page, the one the decision asks included."""
     decision = page.split("## The one decision")[-1].strip().split("\n\n")[0] if "## The one decision" in page else ""
     asked = page.split("## Ask before acting")[1].split("\n## ")[0] if "## Ask before acting" in page else ""
-    shown = len(re.findall(r"(?m)^\d+\. ", asked)) + bool(re.search(r"\bAsk\b", decision))
+    shown = len(re.findall(r"(?m)^\d+\. (?!The question above)", asked)) + bool(re.search(r"\bAsk\b", decision))
     most = max(shown, len(data.get("questions") or []))
     return [("at most three questions", f"{most} asked")] if most > 3 else []
 

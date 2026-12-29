@@ -867,6 +867,22 @@ def _feeds(data, vocabulary, step):
     return {"step": entry["step"], "stems": sorted(stems)}
 
 
+_HOLDS_BACK = re.compile(r"(?i)\b(until|wait\w*|keep\w*|hold\w*|because|when|after|for the|so that)\b")
+
+
+def _notes_of(data, vocabulary, steps) -> set:
+    """The notes bound to one of these steps and to no other. A note with a sentence that holds something back and
+    is bound nowhere is not used up: it may still stand in the way elsewhere."""
+    found = set()
+    for number, note in enumerate(data.get("interview_notes") or []):
+        read = [(clause, binding.bind(vocabulary.full_flow, clause)[0]) for clause in binding.clauses(note["note"])]
+        bound = {note["applies_to"]} if note.get("applies_to") else {step for _, step in read} - {None}
+        loose = not note.get("applies_to") and any(step is None and _HOLDS_BACK.search(clause) for clause, step in read)
+        if bound and bound <= steps and not loose:
+            found.add(note.get("id") or f"interview_notes[{number}]")
+    return found
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -888,6 +904,13 @@ def _answered(data, vocabulary, causes, required, warnings):
                             f"so the answer alone changes nothing: have the {owner} change it, then end the wait.")
         elif step not in set_by and not any(c["step"] == step and c["cause_type"] == "internal_wait" for c in causes):
             warnings.append(f"the answer for '{step}' was not used: no wait of ours is found before that step")
+    used = _notes_of(data, vocabulary, set(answers))
+    for cause in causes:  # a note that speaks of an answered step is used up: it is quoted for no other
+        if cause["step"] not in answers:
+            for key in ("in_the_way", "evidence", "unjudged"):
+                cause[key] = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+            if (cause.get("proof_sentence") or {}).get("note") in used:
+                cause["proof_sentence"] = None
     kept = []
     for cause in causes:
         answer = answers.get(cause["step"]) if cause["cause_type"] == "internal_wait" else None

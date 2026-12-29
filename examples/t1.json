@@ -748,7 +748,7 @@
           }
         ],
         "chosen": "question",
-        "next_step": "Nothing of ours to remove here: agree a date for client footage and name one person who follows it up.",
+        "next_step": "Nothing of ours to remove here: agree a date for client footage, and name one person who follows it up.",
         "approval_from": "lead",
         "cost": {
           "one_off": {

@@ -62,7 +62,7 @@ Evidence:
 ## Work waits on client footage
 
 Cost: one-off unknown; recurring unknown; development 0 (assumed); setup time unknown; training time unknown; time to value unknown.
-Next step: Nothing of ours to remove here: agree a date for client footage and name one person who follows it up.
+Next step: Nothing of ours to remove here: agree a date for client footage, and name one person who follows it up.
 
 The $16,000 is exposed: not a gain, and added to nothing.
 
