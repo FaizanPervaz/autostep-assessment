@@ -15,6 +15,9 @@ from pathlib import Path, PurePosixPath
 from sop.events import Event, InputError
 
 _NUMBER = re.compile(r"#?\d{2,}(?:[.,]\d+)*")
+# A target that only picks a value: numbers, or a list of month or weekday names from a date picker or menu.
+_PICKED = re.compile(r"(?i)^(?:<number>|\d+|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+                     r"sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|mon|tue|wed|thu|fri|sat|sun|\W|\s)+$")
 _SECRET = re.compile(r"pass|secret|token|key|card|cvv|pin", re.I)
 
 
@@ -36,6 +39,37 @@ def load(path: Path | str) -> list[Event]:
     if not events:
         raise InputError(f"the traces in {path.name} hold no actions")
     return events
+
+
+def frames(path: Path | str, source: str, limit: int) -> list[bytes]:
+    """Up to ``limit`` screenshots of one demonstration, spread over it, first and last included."""
+    path, folder = Path(path), PurePosixPath(source).parent
+
+    def read(name: str) -> str | bytes:
+        if path.is_dir():
+            return (path / name).read_bytes()
+        return archive.read(name)
+
+    archive = None
+    try:
+        archive = None if path.is_dir() else zipfile.ZipFile(path)
+        items = json.loads(read(source).decode("utf-8"))["trace"]
+        names = [(folder / "screenshots" / PurePosixPath(i["data"]["path_to_screenshot"]).name).as_posix()
+                 for i in items if i.get("type") == "state" and i["data"].get("path_to_screenshot")]
+        if len(names) > limit:
+            names = [names[round(n * (len(names) - 1) / (limit - 1))] for n in range(limit)]
+        images = []
+        for name in names:
+            try:
+                images.append(read(name))
+            except (OSError, KeyError):
+                continue
+        return images
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return []
+    finally:
+        if archive:
+            archive.close()
 
 
 def _is_trace(name: str) -> bool:
@@ -114,13 +148,16 @@ def _events(items: list, record: str, source: str) -> list[Event]:
                 continue
             typed = ((target, page), len(out))
             out.append(Event(start=start, end=None, action=f"type into {target}".lower(),
-                             title=f'Type into "{target}" on {page or app}', value=_key(data, element), **common))
+                             title=f'Type into "{target}" on {page or app}', value=_key(data, element), parameter=True,
+                             **common))
             continue
         typed = None
         if kind == "mouseup":
-            target, _ = _target(data)
+            target, element = _target(data)
+            picks = str(element.get("tag")).lower() in ("input", "textarea", "select", "option") \
+                or bool(_PICKED.match(target))
             out.append(Event(start=start, end=None, action=f"click {target}".lower(),
-                             title=f'Click "{target}" on {page or app}', **common))
+                             title=f'Click "{target}" on {page or app}', parameter=picks, **common))
         else:
             key = str(data.get("key") or "").removeprefix("Key.")
             out.append(Event(start=start, end=None, action=f"press {key}".lower(),

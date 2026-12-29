@@ -5,7 +5,7 @@ from statistics import median
 
 from sop import words
 
-from sop.similar import score, signature, subject
+from sop.similar import relation, score, signature, subject
 
 
 def cut_short(members: list[dict]) -> set[int]:
@@ -66,6 +66,8 @@ def judge(groups: list[list[dict]], config: dict) -> None:
             if len(members) > 1:
                 # "Done" is what can be seen: the last common step. A skipped step on the way is a difference.
                 member["status"] = "complete" if core and core[-1] in own else "incomplete"
+            elif number > 1 and any(relation(member, other, config)[0] == "similar" for other in groups[0]):
+                member["status"] = "similar"  # the same way, another goal
             elif number > 1 and {a for _, a in own} & {a for _, a in main} | ({a for a, _ in own} & {a for a, _ in main}):
                 member["status"] = "lookalike"
             else:
@@ -137,14 +139,17 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         for n, a in enumerate(members) for b in members[n + 1:]]
     left_out = []
     for other in others:
-        best = max(score(other, m, config) for m in members)
+        kinds = [relation(other, m, config) for m in members]
+        best = max(value for _, value in kinds)
+        close = "similar workflow" if any(kind == "similar" for kind, _ in kinds) else "unrelated"
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
         left_out.append({"instance": other["id"], "score": round(best, 3),
                          "status": other["status"] if other["status"] in ("lookalike", "seen once")
                          else "part of another workflow",
-                         "confidence": "high" if not best else "low",
-                         "why": ("the same application and action, but its screens are about something else: "
+                         "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
+                         "why": ("it shares the way there but ends somewhere else" if close == "similar workflow"
+                                 else "the same application and action, but its screens are about something else: "
                                  + ", ".join(sorted(subject(other))[:4]) if elsewhere else "it shares the action " + ", ".join(verbs) + " but in another application"
                                  if verbs and not best else "too few steps in the same application and action"
                                  if best else "no step in the same application and action")})
@@ -179,7 +184,7 @@ def _decisions(step, core, members, titles) -> list[str]:
             after = own[own.index(step) + 1:]
             if after and after[0] not in core:
                 out.setdefault(after[0], []).append(member["id"])
-    return [f'If you only do "{titles[what]}" instead of "{titles[usual]}", the work is not done: '
+    return [f"If you only do this: {titles[what]}, and not this: {titles[usual]}, the work is not done: "
             f"{', '.join(who)} stopped there." for what, who in out.items()]
 
 

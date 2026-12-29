@@ -29,6 +29,8 @@ def past(action: str) -> str:
 
 def title(action: str, app: str, texts: list[str]) -> str:
     words = [w for w in shared(texts) if w.lower() not in (action, past(action))]
+    if len(set(texts)) == 1 and len(words) > 3:  # one screen says it all: quote it
+        return " ".join([action.capitalize(), f'"{texts[0]}"', "in", app])
     return " ".join([action.capitalize(), *words, "in", app]) if words else f"{action.capitalize()} in {app}"
 
 

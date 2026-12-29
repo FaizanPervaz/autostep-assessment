@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sop import cli, clean, evaluate, ingest_trace, ingest_wonderbread, pipeline, report
+from sop import cli, clean, evaluate, ingest_trace, ingest_wonderbread, pipeline, report, vision
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "fixtures" / "t2" / "activity_trace.json"
@@ -61,7 +61,7 @@ class Sample(unittest.TestCase):
 
     def test_the_document_reads_as_a_procedure(self):
         said = report.text(self.result)
-        for part in ("Finished when:", "the work is not done: CL-104 stopped there", "IN-77 is left out",
+        for part in ("Finished when:", "the work is not done: CL-104 stopped there", "IN-77: unrelated",
                      "Paste and save in one action", "e01 0-12s"):
             self.assertIn(part, said)
         self.assertNotIn("none observed", said)
@@ -208,7 +208,8 @@ class Demonstrations(unittest.TestCase):
     def test_the_score_is_worked_out_after_the_result(self):
         result = self.analyse("x")
         score = evaluate.evaluate(result)
-        self.assertEqual((3, 2, 1.0, 1.0), (score["runs"], score["tasks"], score["precision"], score["recall"]))
+        found = score["by_task_number"]
+        self.assertEqual((3, 2, 1.0, 1.0), (score["runs"], found["labels"], found["precision"], found["recall"]))
 
     def test_runs_are_numbered_by_time_and_told_apart(self):
         result = self.analyse("x")
@@ -220,6 +221,57 @@ class Demonstrations(unittest.TestCase):
 class Keys(unittest.TestCase):
     def test_recorded_keys_are_read_as_the_text_typed(self):
         self.assertEqual("hi a", ingest_wonderbread._typed("'h' 'x' Key.backspace 'i' Key.space Key.shift 'a'"))
+
+
+class SameOrSimilar(unittest.TestCase):
+    MENU = ["Home", "Reports", "Sales"]
+
+    def runs(self, *paths):
+        events = []
+        for run, path in enumerate(paths):
+            events += [step(f"{run}-{n}", run * 900 + n * 10, f"click {name}".lower(), page, app="Shop")
+                       for n, (name, page) in enumerate(path)]
+            events = [e | ({"record_hint": f"R-{e['event_id'][1:].split('-')[0]}"}) for e in events]
+        return analyse(events)
+
+    def test_the_same_way_to_another_goal_is_similar_not_the_same(self):
+        way = [(name, "Menu") for name in self.MENU]
+        orders = way + [("Orders", "Orders Report"), ("Show", "Orders Report")]
+        coupons = way + [("Coupons", "Coupons Report"), ("Print", "Coupons Report")]
+        result = self.runs(orders, orders, coupons)
+        self.assertEqual(["complete", "complete", "similar"], [i["status"] for i in result["instances"]])
+
+
+class Recording(unittest.TestCase):
+    """The vision step with a stand-in model: what is sent, what is kept, and what happens when it fails."""
+
+    def test_a_reply_is_kept_and_not_asked_twice(self):
+        calls = []
+
+        def call(images, prompt, system):
+            calls.append(len(images))
+            return '{"task": "t", "steps": [{"frame": 1, "target": "Reports"}]}', {
+                "model": "stand-in", "tokens": 7, "cost_usd": 0.0}
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(vision.read([b"a"], Path(folder), False, call))
+            first = vision.read([b"a"], Path(folder), True, call)
+            again = vision.read([b"a"], Path(folder), False, call)
+            self.assertIsNone(vision.read([b"other"], Path(folder), False, call))
+        self.assertEqual((False, True, [1]), (first["cached"], again["cached"], calls))
+        score = vision.agreement(first, {"steps": [{"title": 'Click "Reports" on Home'},
+                                                   {"title": 'Click "Sales" on Home'}]})
+        self.assertEqual((2, 1), (score["click_targets_in_trace"], score["also_named_from_frames"]))
+
+    def test_a_failed_call_is_a_warning_and_video_stays_untested(self):
+        def call(images, prompt, system):
+            raise vision.VisionError("signed out")
+
+        result = analyse(raw())
+        with tempfile.TemporaryDirectory() as folder:
+            vision.add(result, lambda source, limit: [b"a"], Path(folder), True, cli.load_config(), call)
+        self.assertFalse(result["video"]["tested"])
+        self.assertTrue(any("signed out" in w for w in result["warnings"]))
 
 
 class Broken(unittest.TestCase):

@@ -6,10 +6,11 @@ import sys
 import time
 from pathlib import Path
 
-from sop import evaluate, ingest_trace, ingest_wonderbread, pipeline, report
+from sop import evaluate, ingest_trace, ingest_wonderbread, pipeline, report, vision
 from sop.events import InputError
 
 CONFIG = Path(__file__).resolve().parents[1] / "config" / "sop.json"
+CACHE = CONFIG.parents[1] / "fixtures" / "t2" / "vision"
 
 
 def load_config(path: Path | str | None = None) -> dict:
@@ -31,11 +32,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--config", type=Path)
     parser.add_argument("--name", default="t2", help="name of the two files written")
+    parser.add_argument("--vision", choices=("cached", "live", "off"), default="cached",
+                        help="read demonstrations' screenshots with a vision model (live needs a signed-in claude)")
     args = parser.parse_args(argv)
     started = time.perf_counter()
     try:
         adapter = ingest_wonderbread if args.trace.is_dir() or args.trace.suffix.lower() == ".zip" else ingest_trace
-        result = pipeline.analyse(adapter.load(args.trace), load_config(args.config))
+        config = load_config(args.config)
+        result = pipeline.analyse(adapter.load(args.trace), config)
+        if adapter is ingest_wonderbread and args.vision != "off":
+            vision.add(result, lambda source, limit: adapter.frames(args.trace, source, limit), CACHE,
+                       args.vision == "live", config)
     except InputError as error:
         print(f"input not usable: {error}", file=sys.stderr)
         return 2
@@ -43,9 +50,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"input not usable: the data or config holds something unexpected ({type(error).__name__})",
               file=sys.stderr)
         return 2
-    result["evaluation"] = evaluate.evaluate(result)  # last: the labels never reach what is above
-    result["run"] = {"duration_s": round(time.perf_counter() - started, 3), "model_calls": 0, "tokens": 0,
-                     "connector_calls": 0, "cost_usd": 0.0, "source": args.trace.name}
+    labels = evaluate.templates(args.trace, [i["steps"][0]["source"] for i in result["instances"]]) \
+        if adapter is ingest_wonderbread else {}
+    result["evaluation"] = evaluate.evaluate(result, labels)  # last: the labels never reach what is above
+    calls = [d for d in result["video"].get("demos", []) if not d["cached"]]
+    result["run"] = {"duration_s": round(time.perf_counter() - started, 3), "model_calls": len(calls),
+                     "tokens": sum(d["tokens"] for d in calls), "connector_calls": 0,
+                     "cost_usd": round(sum(d["cost_usd"] for d in calls), 4), "source": args.trace.name}
     try:
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / f"{args.name}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",

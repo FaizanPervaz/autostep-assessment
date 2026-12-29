@@ -36,7 +36,7 @@ def _workflow(flow: dict) -> list[str]:
     lines += ["", "### Why these runs", "",
               f"- {', '.join(flow['instances'])} count as the same workflow: they share application and action steps, "
               f"similarity {min(scores)} to {max(scores)} (grouped from {flow['similar_at_least']})."]
-    lines += [f"- {o['instance']} is left out ({o['status']}, confidence {o['confidence']}), similarity "
+    lines += [f"- {o['instance']}: {o['relation']} ({o['status']}, confidence {o['confidence']}), similarity "
               f"{o['score']}: {o['why']}."
               for o in flow["left_out"]]
     return lines + [""]
@@ -54,10 +54,19 @@ def text(result: dict) -> str:
               f"Pauses left out: {len(result['idle_gaps'])}."]
     if score := result.get("evaluation"):
         lines += ["", "## Checked against the dataset's labels afterwards", "",
-                  f"- {score['runs']} runs of {score['tasks']} tasks, put into {score['groups']} groups.",
-                  f"- Of the pairs grouped together, {score['grouped_and_same_task']} of {score['pairs_grouped_together']} "
-                  f"are the same task; of the pairs that are the same task, {score['grouped_and_same_task']} of "
-                  f"{score['pairs_of_one_task']} were grouped."]
+                  f"- {score['runs']} runs, put into {score['groups']} groups."]
+        for name, key in (("task number", "by_task_number"), ("task template", "by_task_template")):
+            if found := score.get(key):
+                lines.append(f"- By {name}: {found['both']} of {found['pairs_grouped_together']} pairs grouped together "
+                             f"share it (precision {found['precision']}); {found['both']} of "
+                             f"{found['pairs_with_one_label']} pairs that share it were grouped (recall {found['recall']}).")
+    for demo in result["video"].get("demos", []):
+        score = demo["agreement"]
+        lines += ["", f"## From the recording: {demo['instance']} ({demo['frames']} frames)", "", demo["task"], ""]
+        lines += [f"{n}. {s.get('application', '')}, {s.get('screen', '')}: {s.get('action', '')} (frame {s.get('frame', '?')})"
+                  for n, s in enumerate(demo["steps"], 1)]
+        lines += ["", f"Against the action trace: {score['also_named_from_frames']} of {score['click_targets_in_trace']} "
+                      "clicked labels are also named from the frames."]
     if result["video"]["note"]:
         lines += ["", result["video"]["note"].capitalize() + "."]
     lines += [f"Warning: {w}." for w in result["warnings"]]
