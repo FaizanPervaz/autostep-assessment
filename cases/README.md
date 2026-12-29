@@ -2,11 +2,11 @@
 
 ## Businesses written before the program was run on them
 
-They were written by separate AI agents that did not look at the code, with the expected figures worked out from the
-input before the first run.
+They were written by separate AI agents: most had not looked at the code, the reviewer and one engineer had
+(marked), with the expected figures worked out from the input before the first run.
 
-Each was judged once, unseen, before it became a case. That first result is kept here; the case files
-ask only for figures and for no wrong delete, not for the wording of the page.
+Each was judged once, unseen, before it became a case. That first result is kept here; the case files ask only for
+figures and for no wrong delete, not for the wording of the page.
 
 | Business (input file) | First result |
 |---|---|
@@ -17,5 +17,5 @@ ask only for figures and for no wrong delete, not for the wording of the page.
 | certificates | failed: a required release was called too long and priced; no wrong delete |
 | bakery | failed: a blocker was made out of a required cooling time; no wrong delete |
 
-veterinary_lab: after its first judging, `policy_applies_to` was added to the input (it names the step a
-policy entry speaks of). The file as first written does not have it.
+veterinary_lab: after its first judging, `policy_applies_to` was added to the input (it names the step a policy
+entry speaks of). The file as first written does not have it.

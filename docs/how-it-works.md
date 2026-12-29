@@ -1,7 +1,7 @@
 # How it works
 
-Two command line tools. Each reads a file, decides, and writes JSON plus a page in plain English. Python 3.11
-or newer, nothing to install, no network. `python run.py` runs both on the samples, the tests and the case files.
+Two command line tools. Each reads a file, decides, and writes JSON plus a page in plain English. Python 3.11 or
+newer, nothing to install, no network. `python run.py` runs both on the samples, the tests and the case files.
 
 ## The first tool, `blockers`: four stages
 
@@ -12,15 +12,15 @@ or newer, nothing to install, no network. `python run.py` runs both on the sampl
 | Decide | `blockers/binding.py`, `causes.py`, `economics.py`, `costs.py`, `rank.py`, `actions.py`, `questions.py` | why records wait, what that is worth, the smallest change, at most three questions |
 | Write | `blockers/report.py`, `scenarios.py` | `t1.json` (`schemas/t1_output.schema.json`), the page `t1.md`, `scenarios.json` |
 
-A wait is blamed on the team only when the order of events shows it: the step was possible and did not start,
-and either the policy asks for it at once or another record did it in less than half the time. A policy that
-sets a time or a rhythm makes the wait required. Notes from people are quoted, never taken as proof of a rule.
-A figure that is not given stays unknown.
+A wait is blamed on the team only when the order of events shows it: the step was possible and did not start, and
+either the policy asks for it at once or another record did it in less than half the time. A policy that sets a time
+or a rhythm makes the wait required. Notes from people are quoted, never taken as proof of a rule. A figure that is
+not given stays unknown.
 
-A limit: the policy and the notes are read by short cues (`config/vocabulary.json`), not by meaning. Removing a
-wait is advised only when the policy asks for the step at once, another record went through without the wait, and
-nothing stands in the way: a clause or note about the step that asks for the wait or is not understood, a gap that
-may be work, or other work that kept the person for most of the wait. In doubt it asks.
+A limit: the policy and the notes are read by short cues (`config/vocabulary.json`), not by meaning. Removing a wait
+is advised only when the policy asks for the step at once, another record went through without the wait, and nothing
+stands in the way: a clause or note about the step that asks for the wait or is not understood, a gap that may be
+work, or other work that kept the person for most of the wait. In doubt it asks.
 
 ### Which step a clause or note speaks of
 
@@ -33,9 +33,9 @@ time, the finding asks about it.
 
     python -m blockers INPUT --out out --answer wait_required.route=no
 
-or `"answers": {"wait_required": {"route": "no"}}` in the input. `no` is the missing proof that nothing asks for
-the wait; it does not override a time set by a written rule, a gap that may be work, or a busy person. `yes` makes
-the wait required time, with no money. The result says the answer was given with this run.
+or `"answers": {"wait_required": {"route": "no"}}` in the input. `no` is the missing proof that nothing asks for the
+wait; it does not override a time set by a written rule, a gap that may be work, or a busy person. `yes` makes the
+wait required time, with no money. The result says the answer was given with this run.
 
 ### What is not judged
 
@@ -45,8 +45,8 @@ left out and named. When more records are left out than judged, every finding is
 
 ## The second tool, `sop`
 
-Adapters return a list of events (`sop/events.py`); `sop/pipeline.py` removes duplicates, cuts the events into
-runs, compares the runs and writes the procedure. How runs are matched and what was measured: `procedures.md`.
+Adapters return a list of events (`sop/events.py`); `sop/pipeline.py` removes duplicates, cuts the events into runs,
+compares the runs and writes the procedure. How runs are matched and what was measured: `procedures.md`.
 
 ## Where the configuration is
 
@@ -62,33 +62,34 @@ Write one input file. `cases/inputs/second_business.json` is a print shop that r
 
     python -m blockers cases/inputs/second_business.json --out out/print_shop
 
-Its records, roles, policy, capacities and prices are its own. A business whose systems use other words, or
-other steps, adds a `vocabulary` block to the same file (or passes `--vocabulary FILE`). A step is written as
-`{"state": "packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for
-outside parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
+Its records, roles, policy, capacities and prices are its own. A business whose systems use other words, or other
+steps, adds a `vocabulary` block to the same file (or passes `--vocabulary FILE`). A step is written as `{"state":
+"packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for outside
+parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
 
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
 
 The state names `ready`, `assigned`, `routed`, `approved` and `billable` belong to the tool, not to a business: a
-business's words go under `phrases`. Stages of its own may be added under new names. Renaming one of the five
-loses what the tool knows about it and the advice gets more cautious; this keeps it:
-`{"state": "routed", "step": "route", "phrases": ["sent to the kiln"]}`.
+business's words go under `phrases`. Stages of its own may be added under new names. Renaming one of the five loses
+what the tool knows about it and the advice gets more cautious; this keeps it: `{"state": "routed", "step": "route",
+"phrases": ["sent to the kiln"]}`.
 
 To have the cost of the change priced, add `change_costs`; `fixtures/t1/change_costs_illustrative.json` shows it.
 
 ## Adding an adapter
 
-The first tool decides from a plain dictionary: `blockers.causes.analyse(data)`. An adapter for another source
-is a function that builds that dictionary, checked with `blockers.ingest.check(data)`. For the second tool an
-adapter is a module with `load(path)` returning `sop.events.Event` objects, as `sop/ingest_trace.py` does for a
-click log, chosen in `sop/cli.py`. `tests/test_proofs.py` runs both tools from a stand-in.
+The first tool decides from a plain dictionary: `blockers.causes.analyse(data)`. An adapter for another source is a
+function that builds that dictionary, checked with `blockers.ingest.check(data)`. For the second tool an adapter is
+a module with `load(path)` returning `sop.events.Event` objects, as `sop/ingest_trace.py` does for a click log,
+chosen in `sop/cli.py`. `tests/test_proofs.py` runs both tools from a stand-in.
 
 ## Between the stages of the first tool
 
-`blockers/trace.py` and `blockers/causes.py` produce this structure; the economics, ranking and report modules read it.
-`examples/traces.example.json` is the full result for `fixtures/t1/business_context.json`, worked out from the input by an AI agent. It shows the shape. It is not an expected result for any other business.
+`blockers/trace.py` and `blockers/causes.py` produce this structure; the economics, ranking and report modules read
+it. `examples/traces.example.json` is the full result for `fixtures/t1/business_context.json`, worked out from the
+input by an AI agent. It shows the shape. It is not an expected result for any other business.
 
 Fields may be added. Renaming or changing the meaning of a field needs agreement on both sides.
 
@@ -99,31 +100,37 @@ Fields may be added. Renaming or changing the meaning of a field needs agreement
   - `kind`: `waiting`, `elapsed_work`, `rework`, `external_wait`, `missing_owner`, `unknown`.
   - `step`: the step that had not started yet, or the one in progress for `elapsed_work`.
   - `minutes`: `null` when a time is missing. Unknown is never 0.
-- `active_minutes`: `null` unless the start of the work itself is recorded. `active_minutes_at_most` is the elapsed time of the work segments.
+- `active_minutes`: `null` unless the start of the work itself is recorded. `active_minutes_at_most` is the elapsed
+  time of the work segments.
 - `open_ended`: the wait had not ended when the data stops, so its length is a minimum.
 
-Times are `HH:MM`, or date and time (`2027-03-01T09:00`). Without a date an event is never silently moved to the next
-day; `times_may_cross_midnight` says that the list order is the truth.
+Times are `HH:MM`, or date and time (`2027-03-01T09:00`). Without a date an event is never silently moved to the
+next day; `times_may_cross_midnight` says that the list order is the truth.
 
 ### causes[]: one per cause type and step, not per record
 - `cause_type`: `internal_wait`, `external_wait`, `missing_owner`, `slow_step`, `rework`, `unknown`.
 - `records_completed_anyway`: these were only delayed. They carry no additional revenue.
 - `controllable`: whether the business can remove the cause itself.
-- `policy_relation`: `contradicts` (the policy asks for the step at once), `requires` (the policy sets the time or rhythm), `silent`.
+- `policy_relation`: `contradicts` (the policy asks for the step at once), `requires` (the policy sets the time or
+  rhythm), `silent`.
 - `step_do`, `step_label`: the step in words, to do and to name. `feeds`: the work step a change delivers into.
 - `rule_status`: what the policy and notes say about the rule behind the wait.
-- `avoidable_minutes`: compared with `benchmark`, a record in the same data that did the same step quickly. Empty without a benchmark.
+- `avoidable_minutes`: compared with `benchmark`, a record in the same data that did the same step quickly. Empty
+  without a benchmark.
 - `in_the_way`: the sentences that keep the advice a question. `answered`, `status`, `withheld`: see above.
 - `symptoms`: events that report the delay (such as an overdue flag) and do not explain it.
-- `confidence`: `level` is about the cause. `scope` says how many records show it. Confidence in the money is a separate matter.
+- `confidence`: `level` is about the cause. `scope` says how many records show it. Confidence in the money is a
+  separate matter.
 
 An owner who was missing and then set quickly is a working control, not a cause.
 
 ### Finding IDs
-`"f-" + sha256(cause_type + "|" + step)[:8]`. Records, amounts and capacities are not part of it, so the ID stays the same when demand, price or capacity change.
+`"f-" + sha256(cause_type + "|" + step)[:8]`. Records, amounts and capacities are not part of it, so the ID stays
+the same when demand, price or capacity change.
 
 ### Which money belongs to which cause
-The economics module reads demand, capacities, price, unit cost and blocked orders from the input. The trace module does not touch them.
+The economics module reads demand, capacities, price, unit cost and blocked orders from the input. The trace module
+does not touch them.
 
 | Cause | Value |
 |---|---|
@@ -133,11 +140,15 @@ The economics module reads demand, capacities, price, unit cost and blocked orde
 | No capacity given for the step that is fed, or no demand | unknown, with the missing key |
 | `unknown` | no amount, with the reason |
 
-All findings share the same downstream capacity. A lower-ranked finding is worth only what the higher ones leave free.
+All findings share the same downstream capacity. A lower-ranked finding is worth only what the higher ones leave
+free.
 
 ### The example, in numbers
-- Rank 1, `internal_wait` / `route`: at most 16 units, 32,000 revenue, contribution between 0 and 19,200, point estimate `null` (the effect is untested). Review binds. With more review slots, export binds at 20, then demand at 24.
-- Rank 2, `external_wait` / `receive_input`: 16,000 exposed. Alone at most 9,600 contribution; in addition to rank 1: 0.
+- Rank 1, `internal_wait` / `route`: at most 16 units, 32,000 revenue, contribution between 0 and 19,200, point
+  estimate `null` (the effect is untested). Review binds. With more review slots, export binds at 20, then demand at
+  24.
+- Rank 2, `external_wait` / `receive_input`: 16,000 exposed. Alone at most 9,600 contribution; in addition to rank
+  1: 0.
 
 ## How it scales
 
