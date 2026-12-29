@@ -24,7 +24,6 @@
    "contains": "demand"
   },
   "findings[rank=1].next_constraint.units": 18,
-  "findings[rank=1].action.ladder[rung=delete].verdict": "chosen",
   "findings": {
    "contains": "\"value\": 288"
   },
@@ -33,10 +32,14 @@
   },
   "questions": {
    "contains": "more paid orders"
+  },
+  "findings[rank=1].action.ladder[rung=question].verdict": "chosen",
+  "findings[rank=1].evidence": {
+   "contains": "single tubes"
   }
  },
  "absent": [
   "text:read the culture as soon"
  ],
- "worked_out": "min(7 paid, 30, 18) = 7; 7 x 96 = 672; 7 x (96 - 38) = 406; blocked 3 x 96 = 288; the 4 h incubation is required, not a finding"
+ "worked_out": "min(7 paid, 30, 18) = 7; 7 x 96 = 672; 7 x (96 - 38) = 406; blocked 3 x 96 = 288; the 4 h incubation is required, not a finding; written before the program as DELETE, changed to QUESTION afterwards: a note that gives a reason for the wait is put to the lead first, with the whole note shown (the cautious side)"
 }
