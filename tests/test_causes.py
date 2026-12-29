@@ -282,7 +282,7 @@ class StructureTest(unittest.TestCase):
         return causes(analyse(data)).get(("internal_wait", "collect"))
 
     def test_a_policy_that_asks_at_once_is_contradicted_whatever_a_note_says(self):
-        for text in ("Collect as soon as packed", "Collection follows immediately", "Hand over without delay"):
+        for text in ("Collect as soon as packed", "Packed parcels leave immediately", "Hand over the packed ones without delay"):
             for said in ("The auditor still insists we wait for five o'clock.", "Nobody knows why we wait."):
                 found = self.only(self.shop({"collect": text}, notes=[{"id": "n", "note": said}]))
                 self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("contradicts", True), text)
@@ -455,3 +455,28 @@ class ProofFieldsTest(unittest.TestCase):
         entry = analyse(data)["required_time"][0]
         self.assertEqual((entry["records"], entry["source"], entry["minutes"]), (["a", "b"], "rules", 245))
         self.assertIn("at least 4 hours", entry["text"])
+
+
+class ClauseSubjectTest(unittest.TestCase):
+    def shop(self, policy, waited="17:00", notes=(), roles=None):
+        return business(record("a", ("08:00", "Packed"), (waited, "Collected by courier")),
+                        record("b", ("09:00", "Packed"), ("09:10", "Collected by courier")),
+                        vocabulary=FLOW, policy={"rules": policy}, interview_notes=list(notes), roles=roles or {})
+
+    def test_at_once_about_something_else_does_not_count_here(self):
+        found = causes(analyse(self.shop("Receipts are printed as soon as payment arrives. Collection is by courier.")))
+        self.assertEqual(found[("internal_wait", "collect")]["policy_relation"], "silent")
+
+    def test_at_once_after_a_duration_is_a_minimum_time(self):
+        text = "Parcels are collected as soon as they have been packed for 6 hours"
+        self.assertEqual(analyse(self.shop(text, waited="14:05"))["causes"], [])
+        found = causes(analyse(self.shop(text)))[("internal_wait", "collect")]
+        self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("requires", False))
+
+    def test_the_owner_of_the_rules_asking_for_the_wait_stops_delete(self):
+        note = {"id": "n", "speaker": "Manager", "note": "Packed parcels stay until the evening round, for insurance."}
+        roles = {"manager": {"expected": "Approve rule changes"}}
+        found = causes(analyse(self.shop("Collect as soon as packed", notes=[note], roles=roles)))
+        cause = found[("internal_wait", "collect")]
+        self.assertEqual((cause["wait_required_by"], cause["obsolete_rule_suspected"]), ("n", False))
+        self.assertIn("n", [e["id"] for e in cause["evidence"]])

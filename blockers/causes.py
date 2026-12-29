@@ -29,6 +29,9 @@ _MINIMUM = re.compile(rf"\b(?:at least|a minimum of|minimum of|minimum|no (?:soo
                       rf"|\b{_SPAN}[\s-]+(?:minimum|at least|incubation|holding|hold|cooling|curing|waiting period)", re.I)
 
 
+_AFTER = re.compile(rf"\b(?:for|after)\s+(?:at least\s+)?{_SPAN}", re.I)
+
+
 def _minimum(data, vocabulary, step, phrases, state):
     """The longest minimum wait a policy entry or a note about this step demands, in minutes, with its source."""
     found = None
@@ -36,7 +39,9 @@ def _minimum(data, vocabulary, step, phrases, state):
     told = [{"id": note.get("id") or f"interview_notes[{i}]", "fact": note["note"]}
             for i, note in enumerate(data.get("interview_notes") or []) if sought & _stems(note["note"])]
     for entry in _policies(data, vocabulary, step, [*phrases, state], False) + told:
-        for hit in _MINIMUM.finditer(entry["fact"]):
+        timed = [clause for clause in re.split(r";|\.\s", entry["fact"])
+                 if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once)]
+        for hit in [*_MINIMUM.finditer(entry["fact"]), *(h for clause in timed for h in _AFTER.finditer(clause))]:
             count, unit = (hit[1], hit[2]) if hit[1] else (hit[3], hit[4])
             length = _number(count) * _UNIT[unit.lower()]
             if not found or length > found[0]:
@@ -92,13 +97,28 @@ def _policies(data, vocabulary, step, phrases, timed):
     return found
 
 
-def _expected(data, vocabulary, step, phrases, start, end):
+def _waiting_here(data, vocabulary, step, target):
+    """The words that name what waits before this step: an earlier state, or who it goes to."""
+    named = set()
+    for entry in vocabulary.flow[:target]:
+        named |= _stems(" ".join([entry["state"], *entry["phrases"]]))
+    fed = _feeds(data, vocabulary, step)
+    for role, told in (data.get("roles") or {}).items():
+        if fed and _stems(role) & set(fed["stems"]):
+            named |= _stems(role)
+    return named
+
+
+def _expected(data, vocabulary, step, phrases, start, end, target):
     """What the policy entries about this step ask: (asked at once, allowed by a bound that was kept)."""
-    asked, kept = [], []
+    asked, kept, here = [], [], _waiting_here(data, vocabulary, step, target)
     for entry in _policies(data, vocabulary, step, phrases, False):
         for clause in re.split(r";|\.\s", entry["fact"]):
-            if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once):
-                asked.append(entry)
+            # "As soon as" of something else (another paper, another hand-over) says nothing about this wait,
+            # and "as soon as ... for six hours" is a minimum, not a call for speed.
+            if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once) and _stems(clause) & here \
+                    and not _AFTER.search(clause):
+                asked.append(entry | {"asks": clause.strip()})
             bound = _BOUND.search(clause)
             if bound and end - start <= _number(bound[1]) * _UNIT[bound[2].lower()] \
                     or vocabulary.has(clause, "same day", False) and end // 1440 == start // 1440:
@@ -131,10 +151,9 @@ def _sentences(text):
     return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
 
 
-def _clause(vocabulary, entries):
+def _clause(entries):
     """The words of the policy that ask for the step at once."""
-    return next((clause.strip() for entry in entries for clause in re.split(r";|\.\s", entry["fact"])
-                 if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once)), None)
+    return next((entry["asks"] for entry in entries if "asks" in entry), None)
 
 
 def _requirer(data, vocabulary, step, state):
@@ -146,6 +165,26 @@ def _requirer(data, vocabulary, step, state):
     return next((source for source, text in told for sentence in _sentences(text)
                  if sought & _stems(text)
                  and any(vocabulary.has(sentence, p, False) for p in vocabulary.requirement)), None)
+
+
+_APPROVERS = ("lead", "owner", "manager", "head")
+
+
+def _owner_asks(data, vocabulary, step, phrases, end, waiting):
+    """A note by who owns the rules, about this step, that does not doubt the wait: it asks for it."""
+    roles = data.get("roles") or {}
+    owners = [role.lower() for role, told in roles.items()
+              if role.lower() in _APPROVERS or _stems(told.get("expected") or "") & {"rule", "hour"}]
+    sought = _stems(" ".join([step, end["state"], *phrases])) | waiting
+    for number, note in enumerate(data.get("interview_notes") or []):
+        speaker = str(note.get("speaker") or "").lower()
+        if any(owner in speaker for owner in owners) and not any(
+                vocabulary.has(note["note"], p, False) for p in vocabulary.stale):
+            same_time = end["at"] is not None and end["at"] % 1440 in _times(note["note"])
+            if same_time or sought & _stems(note["note"]):
+                return {"id": note.get("id") or f"interview_notes[{number}]", "time": None, "system": "interview",
+                        "fact": note["note"], "stale": False}
+    return None
 
 
 def _leaves_with(record, records, end):
@@ -252,9 +291,9 @@ def _wait_causes(found, normal, required, record, records, data, vocabulary):
         step, entry_words = segment["step"], vocabulary.flow[target]["phrases"]
         notes = _notes(data, vocabulary, step, end)
         scheduled = _scheduled(data, vocabulary, step, entry_words, end)
-        asked, kept = _expected(data, vocabulary, step, entry_words, start["at"], end["at"])
+        asked, kept = _expected(data, vocabulary, step, entry_words, start["at"], end["at"], target)
         demanded = _minimum(data, vocabulary, step, entry_words, end["state"])
-        if demanded and minutes <= demanded[0] + vocabulary.long_wait:
+        if demanded and minutes <= demanded[0] * 1.25:  # up to a quarter more is still the required time
             normal.setdefault((step, f"required by {demanded[1]['id']}: at least {demanded[0]} minutes; left as it is"),
                               []).append((record.name, end, minutes))
             required.setdefault((step, demanded[1]["id"], demanded[1]["fact"]), []).append((record.name, minutes))
@@ -268,6 +307,13 @@ def _wait_causes(found, normal, required, record, records, data, vocabulary):
             normal.setdefault((step, f"required by {scheduled[0]['id']}: it sets when this happens; left as it is"),
                               []).append((record.name, end, minutes))
             required.setdefault((step, scheduled[0]["id"], scheduled[0]["fact"]), []).append((record.name, minutes))
+            continue
+        owner = None if working else _owner_asks(data, vocabulary, step, entry_words, end,
+                                                 _waiting_here(data, vocabulary, step, target))
+        if owner and not asked and not scheduled and not quick:  # the rule's owner asks, and nothing went without
+            normal.setdefault((step, f"required by {owner['id']}: its owner asks for this wait; left as it is"),
+                              []).append((record.name, end, minutes))
+            required.setdefault((step, owner["id"], owner["fact"]), []).append((record.name, minutes))
             continue
         if not asked and not scheduled and not working and _leaves_with(record, records, end):
             normal.setdefault((step, "every record waits here and they go on together; if that is a fixed time, "
@@ -287,11 +333,14 @@ def _wait_causes(found, normal, required, record, records, data, vocabulary):
         before = events[:events.index(end) + 1]
         finding = _finding(found, "slow_step" if working else "internal_wait", step, record, before, True)
         finding["notes"] += notes
-        finding["policies"] += asked + scheduled + _policies(data, vocabulary, step, entry_words, True)
+        finding["policies"] += [{k: v for k, v in entry.items() if k != "asks"} for entry in asked] + scheduled + _policies(data, vocabulary, step, entry_words, True)
         finding["scheduled"] = finding.get("scheduled", False) or bool(scheduled)
         finding["asked"] = finding.get("asked", False) or bool(asked) and not working
-        finding["policy_clause"] = finding.get("policy_clause") or (None if working else _clause(vocabulary, asked))
-        finding["wait_required_by"] = finding.get("wait_required_by") or _requirer(data, vocabulary, step, end["state"])
+        finding["policy_clause"] = finding.get("policy_clause") or (None if working else _clause(asked))
+        finding["wait_required_by"] = finding.get("wait_required_by") or (owner or {}).get("id") \
+            or _requirer(data, vocabulary, step, end["state"])
+        if owner and owner["id"] not in [note["id"] for note in finding["notes"]]:
+            finding["notes"].append(dict(owner))
         if not working and finding["wait_ended_at"] is None:
             finding["wait_ended_at"] = end.get("time")
         if peer and own > peer["took"] * 2:
