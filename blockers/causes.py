@@ -59,6 +59,13 @@ def _policies(data, vocabulary, step, phrases, timed):
     return found
 
 
+def _scheduled(data, vocabulary, step, phrases, event):
+    """Policy entries about this step that themselves set a time or a rhythm for it."""
+    at = None if event["at"] is None else event["at"] % 1440
+    return [entry for entry in _policies(data, vocabulary, step, phrases, False)
+            if at in _times(entry["fact"]) or any(vocabulary.has(entry["fact"], p, False) for p in vocabulary.schedule)]
+
+
 class _Record:
     def __init__(self, entry, events, result):
         self.name, self.events, self.trace = entry["record"], events, result
@@ -107,7 +114,10 @@ def _condition_causes(found, controls, record, data, vocabulary):
     flags = [e["id"] for e in events if e["kind"] == "late_flag"]
     owner_step = next((e["step"] for e in vocabulary.flow if e["state"] == "assigned"), "assign")
     sign_off = next((e["step"] for e in vocabulary.flow if e.get("completes")), vocabulary.flow[-1]["step"])
+    reached = [vocabulary.states.index(e["kind"]) for e in events if e["kind"] in vocabulary.states]
+    held = vocabulary.flow[min(max(reached, default=-1) + 1, len(vocabulary.flow) - 1)]["step"]
     for kind, step, cause_type, controllable in (("waiting_external", vocabulary.external_step, "external_wait", False),
+                                                 ("waiting_unknown", held, "unknown", False),
                                                  ("missing_owner", owner_step, "missing_owner", True),
                                                  ("rework", sign_off, "rework", True)):
         said = [e for e in events if e["kind"] == kind]
@@ -149,14 +159,16 @@ def _wait_causes(found, record, records, data, vocabulary):
         own = minutes if working or not peer else max(minutes, peer["own"])
         step, entry_words = segment["step"], vocabulary.flow[target]["phrases"]
         notes = _notes(data, vocabulary, step, end)
+        scheduled = _scheduled(data, vocabulary, step, entry_words, end)
         policies = _policies(data, vocabulary, step, entry_words, True)
         slow = peer is None or own >= vocabulary.multiple * max(peer["took"], 1)
-        if working and (peer is None or not slow) or not working and not slow and not (notes or policies):
+        if working and (peer is None or not slow) or not working and not slow and not (notes or policies or scheduled):
             continue
         before = events[:events.index(end) + 1]
         finding = _finding(found, "slow_step" if working else "internal_wait", step, record, before, True)
         finding["notes"] += notes
-        finding["policies"] += policies
+        finding["policies"] += policies + scheduled
+        finding["scheduled"] = finding.get("scheduled", False) or bool(scheduled)
         if peer and own > peer["took"]:
             finding["avoidable_minutes"][record.name] = own - peer["took"]
             if not finding["benchmark"] or peer["took"] < finding["benchmark"]["minutes"]:
@@ -168,7 +180,8 @@ def _wait_causes(found, record, records, data, vocabulary):
 def _open_waits(found, record, data, vocabulary):
     """Not signed off, nothing outside is named, and the data stops: the next step has not started."""
     trace, events = record.trace, record.events
-    if trace["outcome"] != "open" or any(e["kind"] in ("waiting_external", "missing_owner", "rework") for e in events):
+    named = ("waiting_external", "waiting_unknown", "missing_owner", "rework")
+    if trace["outcome"] != "open" or any(e["kind"] in named for e in events):
         return
     reached = [vocabulary.states.index(e["kind"]) for e in events if e["kind"] in vocabulary.states]
     if not reached or max(reached) + 1 >= len(vocabulary.flow):
@@ -195,8 +208,10 @@ def _finish(entry, total):
     entry["symptoms"] = list(dict.fromkeys(entry["symptoms"]))
     stale = any(note.pop("stale") for note in notes)
     if entry["cause_type"] in ("internal_wait", "slow_step"):
-        entry["obsolete_rule_suspected"] = stale
-        entry["rule_status"] = "no policy found that requires it" if stale or policies else "unknown"
+        scheduled = entry.pop("scheduled", False)  # only the policy text says whether the rule stands
+        entry["obsolete_rule_suspected"] = stale and bool(policies) and not scheduled
+        entry["rule_status"] = "a policy sets this schedule" if scheduled \
+            else "no policy found that requires it" if policies else "unknown"
         support = bool(notes) + bool(policies)
         level = 2 if support == 2 else 1 if support or entry["benchmark"] else 0
         reasons = [["the order of events only", "one more source agrees", "an event, a statement and the policy agree"]
@@ -248,9 +263,10 @@ def analyse(data, vocabulary_path=None):
     warnings, unmapped, records = [], [], []
     for entry in data["record_samples"]:
         events = tracing.prepare(entry, vocabulary, data.get("times_may_cross_midnight"), warnings)
+        result = tracing.trace(entry, events, vocabulary)
         unmapped += [{"record": entry["record"], "event": e["id"], "state": e["state"]}
-                     for e in events if e["kind"] == "unmapped"]
-        records.append(_Record(entry, events, tracing.trace(entry, events, vocabulary)))
+                     for e in events if e["kind"] in ("unmapped", "waiting_unknown")]
+        records.append(_Record(entry, events, result))
     found, controls, observations = {}, [], []
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)

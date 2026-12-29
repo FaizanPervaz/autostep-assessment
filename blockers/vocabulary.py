@@ -44,6 +44,7 @@ class Vocabulary:
             self.negations = set(table["negations"])
             self.timing = table["timing_expectations"]
             self.stale = table["stale_rule_phrases"]
+            self.schedule = table["schedule_phrases"]
             self.long_wait = table["thresholds"]["long_wait_minutes"]
             self.multiple = table["thresholds"]["benchmark_multiple"]
         except OSError as failure:
@@ -68,18 +69,22 @@ class Vocabulary:
                    for role in self.roles)
 
     def classify(self, state):
-        """A flow state, a condition (missing_owner, waiting_external, rework, late_flag) or "unmapped"."""
+        """A flow state, a condition (missing_owner, waiting_external, waiting_internal, waiting_unknown, rework,
+        late_flag) or "unmapped"."""
         if self._missing_owner(state):
             return "missing_owner"
         external = self.conditions["waiting_external"]
         role_words = {word for role in self.roles for word in role}
-        if set(words(state)) & (set(external["parties"]) - role_words) \
-                and any(self.has(state, phrase, False) for phrase in external["phrases"]):
-            return "waiting_external"
+        if any(self.has(state, phrase, False) for phrase in external["phrases"]):
+            said = set(words(state))
+            if said & (set(external["parties"]) - role_words):
+                return "waiting_external"
+            own = role_words | {word for entry in self.flow for word in words(f"{entry['step']} {entry['state']}")}
+            inside = {word[:5] for word in own if len(word) >= 4}
+            return "waiting_internal" if inside & {word[:5] for word in said} else "waiting_unknown"
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
-        for entry in reversed(self.flow):
-            if any(self.has(state, phrase) for phrase in entry["phrases"]):
-                return entry["state"]
-        return "unmapped"
+        matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
+                   for phrase in entry["phrases"] if self.has(state, phrase)]
+        return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state

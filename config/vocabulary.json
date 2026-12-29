@@ -17,6 +17,7 @@
     "late_flag": {"phrases": ["overdue", "late", "escalated", "past due"]}
   },
   "external_step": "receive_input",
+  "schedule_phrases": ["daily", "once a day", "twice a day", "weekly", "end of day", "end of the day", "scheduled run"],
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],
   "stale_rule_phrases": ["used to", "no longer", "always have", "no evidence", "old rule", "habit"],

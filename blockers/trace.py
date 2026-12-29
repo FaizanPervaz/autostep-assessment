@@ -74,13 +74,20 @@ def trace(record, events, vocabulary):
     owner_step = step_of(states.index("assigned")) if "assigned" in states else "assign"
     sign_off = next((i for i, entry in enumerate(vocabulary.flow) if entry.get("completes")), len(states) - 1)
     since = None
+    begun = states.index("assigned") if "assigned" in states else 1
+    for event in events:  # something "returned" before anyone had work is a delivery, not rework
+        if event["kind"] in states:
+            progress = max(progress, states.index(event["kind"]))
+        elif event["kind"] == "rework" and progress < begun:
+            event["kind"] = "unmapped"
+    progress = -1
     for index, event in enumerate(events):
         kind = event["kind"]
         if kind in states:
             progress, condition = states.index(kind), None
             completed = completed or bool(vocabulary.flow[progress].get("completes"))
             billed = billed or bool(vocabulary.flow[progress].get("billed"))
-        elif kind in ("waiting_external", "missing_owner", "rework"):
+        elif kind in ("waiting_external", "waiting_unknown", "missing_owner", "rework"):
             if condition != kind:
                 since = event["at"]
             condition = kind
@@ -95,6 +102,8 @@ def trace(record, events, vocabulary):
             minutes = after["at"] - event["at"]
         if condition == "waiting_external":
             what, step = "external_wait", vocabulary.external_step
+        elif condition == "waiting_unknown":
+            what, step = "unknown", step_of(progress + 1)
         elif condition == "missing_owner":
             what, step = "missing_owner", owner_step
         elif condition == "rework":
