@@ -409,6 +409,9 @@ class Sample(unittest.TestCase):
         self.assertEqual(chosen(benchmark=None), "question")
         self.assertEqual(chosen(policy_clause=None), "question")
         self.assertEqual(chosen(wait_required_by="i9"), "question")
+        for kind in ("asks_wait", "not_understood"):
+            self.assertEqual(chosen(in_the_way=[{"source": "i9", "text": "Hold them until noon.", "kind": kind}]),
+                             "question")
         self.assertEqual(chosen(policy_relation="silent"), "question")
         self.assertEqual(chosen(policy_relation="requires"), "question")
         self.assertEqual(chosen(policy_relation=None, obsolete_rule_suspected=True), "question")
@@ -436,6 +439,14 @@ class Sample(unittest.TestCase):
                  "evidence": [{"system": "policy", "fact": "Samples are sent as soon as ready."}]}
         said = actions.plan(cause, data, "send it", "being sent")["next_step"]
         self.assertIn('"Samples are sent as soon as ready" and "Far samples are sent at 16:00"', said)
+
+    def test_a_question_quotes_what_is_in_the_way_and_its_money_is_conditional(self):
+        traced = causes.analyse(self.data)
+        traced["causes"][0]["in_the_way"] = [{"source": "i9", "text": "Hold edits until four.", "kind": "asks_wait"}]
+        text = report.page(report.analyse(self.data, traced))
+        self.assertIn('"Hold edits until four" (i9) asks for the wait', text)
+        self.assertIn("Worth, if the wait is not required:", text)
+        self.assertIn("Worth: ", self.brief()[0])
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

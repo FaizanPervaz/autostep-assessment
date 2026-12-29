@@ -74,6 +74,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "policy_relation": cause.get("policy_relation"),
         "policy_clause": cause.get("policy_clause"),
         "proof": _proof(cause),
+        "conditional": kind == "internal_wait" and plan["chosen"] == "question",
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,
         "contradiction": cause.get("contradiction"),
@@ -283,6 +284,8 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
             used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
         best["rank"] = len(ranked) + 1
         best["consequence"] = _say(best, money)
+        if best["conditional"] and (best["potential"] or {}).get("ceiling"):
+            best["consequence"] = "If the wait is not required: " + best["consequence"][0].lower() + best["consequence"][1:]
         _note(best, money, data)
         _bounds(best)
         costs.apply(best, str(next((c.get("step") for c in causes

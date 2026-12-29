@@ -105,7 +105,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automating comes after the reason is known.",
         }
     elif (kind == "internal_wait" and relation == "contradicts" and cause.get("policy_clause")
-          and not cause.get("wait_required_by") and (cause.get("benchmark") or {}).get("record")):
+          and not cause.get("wait_required_by") and not cause.get("in_the_way") and (cause.get("benchmark") or {}).get("record")):
         # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
         # "requires"), and a comparable record went through without it.
         hour = _batch(cause)
@@ -120,7 +120,10 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         }
     elif kind == "internal_wait":
         asker = cause.get("wait_required_by")
-        said = (f"{asker} asks for a wait here" if asker
+        blocker = next(iter(cause.get("in_the_way") or []), None)
+        said = (f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
+                + ("asks for the wait" if blocker.get("kind") == "asks_wait" else "may ask for it: it is not clear")
+                if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
         chosen, next_step = "question", f"Ask the {owner} whether anything requires a wait before anyone may {do}: {said}."

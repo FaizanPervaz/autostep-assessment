@@ -558,6 +558,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "conditional": {
+            "type": "boolean",
+            "description": "the money holds only if the wait turns out not to be required"
           }
         }
       }

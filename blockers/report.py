@@ -456,7 +456,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             out += [_sentence(top["contradiction"]), ""]
         unsettled = decision.startswith("Settle the times first")
         lines = [] if unsettled else [
-                 _only_late(top, result), f"Worth: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
+                 _only_late(top, result), f"Worth{', if the wait is not required' if top.get('conditional') else ''}: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
                  *_answered(result),
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
