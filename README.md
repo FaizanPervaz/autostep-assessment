@@ -8,7 +8,7 @@ and what is unknown. `sop` turns action traces and recordings into a procedure w
 
 ## Run it
 
-Python 3.11 or newer, nothing to install, no account, no network. **Run so far on Windows 11 with Python 3.12
+Python 3.11 or newer; nothing to install, no account or network. **Run so far on Windows 11 with Python 3.12
 only.**
 
 ```
@@ -30,7 +30,7 @@ With the lead's approval, end the 16:00 batch: send ready work to its reviewer a
 CUT-06 is marked late (s11) but waits on client footage, not on us.
 ```
 
-`out/` also holds the rest, with `scorecard.md`.
+`out/` holds the rest and `scorecard.md`.
 
 ## Your input, questions and answers
 
@@ -72,9 +72,9 @@ Zenodo); `--vision live` also reads screenshots with a signed-in `claude`.
 3. Exposure, potential, labor, billed and collected stay separate. A proposal is not a return.
 4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
    the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the
-   wait is not required and another record went without it. **It reads cues, not meaning: in doubt it asks.**
+   wait is not required and another record went without it. **It reads cues, not meaning, and asks in doubt.**
 
-More in `docs/`, prior art in `docs/prior-art.md`.
+More in `docs/`; prior art: `docs/prior-art.md`.
 
 ## What was tested
 
@@ -121,4 +121,4 @@ Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `
 PC, calls no model and costs nothing. Outside it: screenshots 86,258 tokens (stored), model trials 135,869.
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
-[CC BY 4.0](https://zenodo.org/records/14094162). All other data is fictional.
+[CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
