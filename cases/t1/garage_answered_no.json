@@ -1,0 +1,23 @@
+{
+ "name": "garage answered no",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/garage.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/garage_words.json",
+  "--answer",
+  "wait_required.route=no"
+ ],
+ "exit": 0,
+ "expect": {},
+ "absent": [],
+ "worked_out": "asked, answered not required: delete",
+ "present": [
+  "text:stop holding work back"
+ ]
+}

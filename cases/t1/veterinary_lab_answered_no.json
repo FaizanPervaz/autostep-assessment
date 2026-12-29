@@ -1,0 +1,34 @@
+{
+ "name": "veterinary lab answered no",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/veterinary_lab.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/veterinary_lab_words.json",
+  "--answer",
+  "wait_required.route=no"
+ ],
+ "exit": 0,
+ "expect": {},
+ "absent": [],
+ "worked_out": "asked, answered not required: delete",
+ "cautious": {
+  "why": "the note gives the reason in words the tool does not read; it asks",
+  "expect": {
+   "findings[rank=1].action.ladder[rung=question].verdict": "chosen",
+   "findings[rank=1].action.ladder[rung=delete].verdict": "not needed",
+   "findings[rank=1].evidence": {
+    "contains": "single tubes"
+   }
+  }
+ },
+ "present": [
+  "text:stop holding work back",
+  "text:Technician started the tray once it was full"
+ ]
+}
