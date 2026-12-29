@@ -52,6 +52,12 @@ def text(result: dict) -> str:
         lines.append(f"- {item['id']}: {item['status']}, active {item['active_s']}s of {item['elapsed_s']}s elapsed{stops}")
     lines += ["", f"Doubled events left out: {len(result['removed_duplicates'])}. "
               f"Pauses left out: {len(result['idle_gaps'])}."]
+    if score := result.get("evaluation"):
+        lines += ["", "## Checked against the dataset's labels afterwards", "",
+                  f"- {score['runs']} runs of {score['tasks']} tasks, put into {score['groups']} groups.",
+                  f"- Of the pairs grouped together, {score['grouped_and_same_task']} of {score['pairs_grouped_together']} "
+                  f"are the same task; of the pairs that are the same task, {score['grouped_and_same_task']} of "
+                  f"{score['pairs_of_one_task']} were grouped."]
     if result["video"]["note"]:
         lines += ["", result["video"]["note"].capitalize() + "."]
     lines += [f"Warning: {w}." for w in result["warnings"]]

@@ -140,7 +140,9 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         best = max(score(other, m, config) for m in members)
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
-        left_out.append({"instance": other["id"], "score": round(best, 3), "status": other["status"],
+        left_out.append({"instance": other["id"], "score": round(best, 3),
+                         "status": other["status"] if other["status"] in ("lookalike", "seen once")
+                         else "part of another workflow",
                          "confidence": "high" if not best else "low",
                          "why": ("the same application and action, but its screens are about something else: "
                                  + ", ".join(sorted(subject(other))[:4]) if elsewhere else "it shares the action " + ", ".join(verbs) + " but in another application"
