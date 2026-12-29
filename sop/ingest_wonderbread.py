@@ -9,7 +9,7 @@ import json
 import re
 import zipfile
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
@@ -48,7 +48,7 @@ def recording(path: Path | str, source: str) -> str:
     path, folder = Path(path), PurePosixPath(source).parent
     try:
         if path.is_dir():
-            found = sorted((path / folder).glob("*.mp4"))
+            found = sorted((path / folder).glob("*.mp4"), key=lambda f: f.name)
             return (folder / found[0].name).as_posix() if found else ""
         with zipfile.ZipFile(path) as archive:
             return next((n for n in archive.namelist()
@@ -97,7 +97,8 @@ def _traces(path: Path):
     """``(source path inside the input, text)`` of every trace file. Label files are never opened."""
     try:
         if path.is_dir():
-            for file in sorted(path.rglob("*.json")):
+            # Sorted by the written path: path objects sort without regard to case on Windows and with it elsewhere.
+            for file in sorted(path.rglob("*.json"), key=lambda f: f.relative_to(path).as_posix()):
                 if _is_trace(file.name):
                     yield file.relative_to(path).as_posix(), file.read_text(encoding="utf-8")
             return
@@ -116,7 +117,9 @@ def _started(items) -> str:
 def _seconds(data: dict) -> float:
     if isinstance(data.get("secs_from_start"), (int, float)):
         return float(data["secs_from_start"])
-    return datetime.fromisoformat(data["timestamp"]).timestamp()
+    moment = datetime.fromisoformat(data["timestamp"])
+    # A clock time with no zone is taken as it stands, not as this machine's local time.
+    return (moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)).timestamp()
 
 
 def _clean(text: str, length: int = 60) -> str:

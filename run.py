@@ -3,6 +3,7 @@
 ``python run.py``: Python 3.11 or newer, nothing to install, no network. Results are written to out/.
 """
 
+import os
 import subprocess
 import sys
 import time
@@ -26,7 +27,7 @@ def main():
     for title, command in STEPS:
         print(f"\n== {title}: python -m {' '.join(command)}", flush=True)
         done = subprocess.run([sys.executable, "-m", *command], cwd=ROOT, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace")
+                              encoding="utf-8", errors="replace", env=os.environ | {"PYTHONIOENCODING": "utf-8"})
         said = (done.stdout + done.stderr).strip().splitlines()
         # The first tool prints its page: the decision stands at the top. The others end with their result.
         shown = [line for line in said if line.strip()][:5] if command[0] == "blockers" else said[-4:]

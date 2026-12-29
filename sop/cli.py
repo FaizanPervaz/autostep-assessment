@@ -34,6 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", default="t2", help="name of the two files written")
     parser.add_argument("--vision", choices=("cached", "live", "off"), default="cached",
                         help="read demonstrations' screenshots with a vision model (live needs a signed-in claude)")
+    for stream in (sys.stdout, sys.stderr):  # a console that cannot show a character must not end the run
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = parser.parse_args(argv)
     started = time.perf_counter()
     try:

@@ -14,6 +14,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m harness", description="Run the case files.")
     parser.add_argument("--cases", action="append", type=Path, help="a folder with t1/ and t2/; may be repeated")
     parser.add_argument("--out", type=Path, default=Path("out"))
+    for stream in (sys.stdout, sys.stderr):  # a console that cannot show a character must not end the run
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = parser.parse_args(argv)
     # Every folder but the inputs: a case in a mistyped folder must fail, not vanish.
     files = sorted((p for folder in args.cases or [ROOT / "cases"] for p in folder.glob("*/*.json")
