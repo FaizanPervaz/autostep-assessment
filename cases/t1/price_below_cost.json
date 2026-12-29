@@ -1,0 +1,23 @@
+{
+ "name": "price below cost",
+ "proves": [
+  19,
+  24
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.realized_price_per_incremental_approved_video",
+   "value": 700
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.ceiling": {
+   "max": 0
+  }
+ },
+ "absent": []
+}

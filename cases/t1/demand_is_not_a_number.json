@@ -1,0 +1,27 @@
+{
+ "name": "demand is not a number",
+ "proves": [
+  17,
+  42
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.paid_order_backlog_available",
+   "value": "many"
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": null,
+  "findings[rank=1].potential.revenue": null,
+  "warnings": {
+   "contains": "not a number"
+  }
+ },
+ "absent": [
+  "text:Traceback"
+ ]
+}

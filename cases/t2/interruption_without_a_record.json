@@ -1,0 +1,90 @@
+{
+ "name": "interruption_without_a_record",
+ "proves": [
+  "interruptions are identified and are not active time of the task"
+ ],
+ "base": "fixtures/t2/activity_trace.json",
+ "edits": [
+  {
+   "op": "append",
+   "path": "events",
+   "value": {
+    "event_id": "n1",
+    "start_s": 3000,
+    "end_s": 3010,
+    "app": "Analytics",
+    "action": "open",
+    "screen_text": "Monday report CL-107",
+    "url": "https://example.invalid/analytics/x"
+   }
+  },
+  {
+   "op": "append",
+   "path": "events",
+   "value": {
+    "event_id": "n2",
+    "start_s": 3010,
+    "end_s": 3018,
+    "app": "Analytics",
+    "action": "export",
+    "screen_text": "Export CL-107 CSV",
+    "url": "https://example.invalid/analytics/x"
+   }
+  },
+  {
+   "op": "append",
+   "path": "events",
+   "value": {
+    "event_id": "n3",
+    "start_s": 3020,
+    "end_s": 3050,
+    "app": "Chat",
+    "action": "reply",
+    "screen_text": "Reply about lunch",
+    "url": "https://example.invalid/chat/x"
+   }
+  },
+  {
+   "op": "append",
+   "path": "events",
+   "value": {
+    "event_id": "n4",
+    "start_s": 3055,
+    "end_s": 3067,
+    "app": "Spreadsheet",
+    "action": "paste and save",
+    "screen_text": "Processor report CL-107",
+    "url": "https://example.invalid/spreadsheet/x"
+   }
+  }
+ ],
+ "exit": 0,
+ "expect": {
+  "instances.length": 6,
+  "instances[id=CL-101].status": "complete",
+  "instances[id=CL-101].active_s": 55,
+  "instances[id=CL-102].status": "complete",
+  "instances[id=CL-102].active_s": 45,
+  "instances[id=CL-103].status": "complete",
+  "instances[id=CL-103].active_s": 30,
+  "instances[id=CL-104].status": "incomplete",
+  "instances[id=CL-104].active_s": 20,
+  "instances[id=IN-77].status": "lookalike",
+  "instances[id=IN-77].active_s": 20,
+  "instances[id=CL-107].status": "complete",
+  "instances[id=CL-107].active_s": 30,
+  "removed_duplicates.length": 1,
+  "workflows[0].common.length": 4,
+  "workflows[0].common[0].app": "Analytics",
+  "workflows[0].common[0].action": "open",
+  "workflows[0].common[1].app": "Analytics",
+  "workflows[0].common[1].action": "export",
+  "workflows[0].common[2].app": "Spreadsheet",
+  "workflows[0].common[2].action": "paste",
+  "workflows[0].common[3].app": "Spreadsheet",
+  "workflows[0].common[3].action": "save",
+  "instances[id=CL-107].interruptions[0].events": {
+   "contains": "n3"
+  }
+ }
+}

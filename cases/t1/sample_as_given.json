@@ -1,0 +1,52 @@
+{
+ "name": "sample as given",
+ "proves": [
+  1,
+  2,
+  6,
+  7,
+  12,
+  13,
+  14,
+  23,
+  24
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": 32000,
+  "findings[rank=1].potential.ceiling": 19200,
+  "findings.length": 2,
+  "findings[rank=1].id": "f-c28f5e66",
+  "findings[rank=1].cause.type": "internal_wait",
+  "findings[rank=1].records": [
+   "CUT-04"
+  ],
+  "findings[rank=1].records_delayed_only": [
+   "CUT-04"
+  ],
+  "findings[rank=1].potential.floor": 0,
+  "findings[rank=1].potential.point": null,
+  "findings[rank=1].realized": null,
+  "findings[rank=1].billed": null,
+  "findings[rank=1].collected": null,
+  "findings[rank=1].labor.value": null,
+  "findings[rank=1].binding": {
+   "contains": "review"
+  },
+  "findings[rank=1].next_constraint.units": 20,
+  "findings[rank=2].cause.type": "external_wait",
+  "findings[rank=2].records": [
+   "CUT-06"
+  ],
+  "findings[rank=2].exposure.value": 16000,
+  "findings[rank=2].potential.marginal_after_higher_ranks.units": 0
+ },
+ "absent": [
+  "text:35200",
+  "text:384000"
+ ]
+}

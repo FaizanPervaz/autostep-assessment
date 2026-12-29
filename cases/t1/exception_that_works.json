@@ -1,0 +1,17 @@
+{
+ "name": "exception that works",
+ "proves": [
+  14
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings.length": 2,
+  "not_findings": {
+   "min": 1
+  }
+ },
+ "absent": []
+}

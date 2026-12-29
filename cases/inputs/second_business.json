@@ -1,0 +1,103 @@
+{
+ "company": "Quayside Print (fictional)",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Deliver and bill more approved print jobs without more staff",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "planner": {
+   "expected": "Send each ready job to the proofer at once",
+   "loaded_hourly_cost": 40
+  },
+  "proofer": {
+   "expected": "Check and approve",
+   "loaded_hourly_cost": 45
+  }
+ },
+ "policy": {
+  "source": "shop_rules_v1",
+  "ready_routing": "A job goes to the proofer as soon as it is ready; every job is approved before printing"
+ },
+ "economics": {
+  "paid_order_backlog_available": 30,
+  "unused_proof_slots": 25,
+  "unused_press_slots": 6,
+  "unit_price": 120,
+  "unit_cost": 45
+ },
+ "record_samples": [
+  {
+   "record": "JOB-11",
+   "source_events": [
+    {
+     "id": "q1",
+     "time": "08:30",
+     "system": "Job board",
+     "state": "Ready"
+    },
+    {
+     "id": "q2",
+     "time": "08:31",
+     "system": "Job board",
+     "state": "Mia assigned reviewer"
+    },
+    {
+     "id": "q3",
+     "time": "15:00",
+     "system": "Spreadsheet",
+     "state": "Planner batch routes to Mia"
+    },
+    {
+     "id": "q4",
+     "time": "15:10",
+     "system": "Proofing",
+     "state": "Approved"
+    },
+    {
+     "id": "q5",
+     "time": "15:20",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "JOB-12",
+   "source_events": [
+    {
+     "id": "q6",
+     "time": "08:40",
+     "system": "Job board",
+     "state": "Ready"
+    },
+    {
+     "id": "q7",
+     "time": "08:42",
+     "system": "Proofing",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "q8",
+     "time": "08:55",
+     "system": "Proofing",
+     "state": "Approved"
+    },
+    {
+     "id": "q9",
+     "time": "09:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "m1",
+   "speaker": "Planner",
+   "note": "I send proofs in one batch at 3 PM out of habit. Nobody requires it."
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "name": "everything renamed",
+ "proves": [
+  9,
+  37
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "replace_text",
+   "from": "CUT-",
+   "to": "ORD-"
+  },
+  {
+   "op": "replace_text",
+   "from": "Northstar Studio",
+   "to": "Alder Works"
+  },
+  {
+   "op": "replace_text",
+   "from": "Jo ",
+   "to": "Sam "
+  },
+  {
+   "op": "replace_text",
+   "from": "to Jo",
+   "to": "to Sam"
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 16,
+  "findings[rank=1].potential.revenue": 32000,
+  "findings[rank=1].potential.ceiling": 19200,
+  "findings[rank=1].id": "f-c28f5e66",
+  "findings[rank=1].records": [
+   "ORD-04"
+  ],
+  "findings[rank=2].records": [
+   "ORD-06"
+  ]
+ },
+ "absent": [
+  "text:CUT-",
+  "text:Northstar",
+  "text:Jo "
+ ]
+}

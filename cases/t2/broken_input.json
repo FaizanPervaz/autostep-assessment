@@ -1,0 +1,15 @@
+{
+ "name": "broken_input",
+ "proves": [
+  "failure behaviour: a readable sentence and exit 2"
+ ],
+ "base": "fixtures/t2/activity_trace.json",
+ "edits": [
+  {
+   "op": "raw",
+   "value": "{\"events\": ["
+  }
+ ],
+ "exit": 2,
+ "expect": {}
+}

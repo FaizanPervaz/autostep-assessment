@@ -1,0 +1,25 @@
+{
+ "name": "export becomes the limit",
+ "proves": [
+  19
+ ],
+ "base": "fixtures/t1/business_context.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.unused_review_slots",
+   "value": 30
+  }
+ ],
+ "args": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 20,
+  "findings[rank=1].potential.revenue": 40000,
+  "findings[rank=1].potential.ceiling": 24000,
+  "findings[rank=1].binding": {
+   "contains": "export"
+  }
+ },
+ "absent": []
+}
