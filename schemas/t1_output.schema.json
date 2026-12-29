@@ -599,6 +599,31 @@
               "null"
             ],
             "description": "set_at, went_at and late_minutes where a set hour was missed"
+          },
+          "step_id": {
+            "type": "string",
+            "description": "the step's own name, for --answer wait_required.<step>"
+          },
+          "answered": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "no when the person answered that the wait is not required"
+          },
+          "excess": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "required_minutes, excess_minutes and source where a minimum was passed"
+          },
+          "unjudged": {
+            "type": "array",
+            "description": "clauses or notes that may concern the step and were not judged",
+            "items": {
+              "type": "object"
+            }
           }
         }
       }

@@ -479,6 +479,10 @@
         "comparison"
       ],
       "rule_missed": null,
+      "step_id": "route",
+      "answered": null,
+      "excess": null,
+      "unjudged": [],
       "set_hour": null,
       "compared_with": "CUT-05",
       "quoted_note": "i2",
@@ -675,6 +679,10 @@
         "events"
       ],
       "rule_missed": null,
+      "step_id": "receive_input",
+      "answered": null,
+      "excess": null,
+      "unjudged": [],
       "set_hour": null,
       "compared_with": null,
       "quoted_note": null,

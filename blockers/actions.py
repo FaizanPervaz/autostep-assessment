@@ -83,7 +83,8 @@ def outside_thing(cause: dict) -> str | None:
 def tied_note(cause: dict) -> dict | None:
     """The one note that may be quoted for this wait: what stands in the way, what doubts the rule, or what names
     the hour the wait ended or the step itself. A note that only shares a word with the business is not quoted."""
-    notes = {e.get("id"): str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "interview"}
+    notes = {e.get("id"): str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "interview"
+             and not re.search(r"(?i)\bprices?\b|\bcosts?\b", str(e.get("fact")))}  # about money, not about a wait
     step = str(cause.get("step") or "").replace("_", " ").lower()
     ended = cause.get("wait_ended_at")
     ranked = [(b.get("source")) for b in cause.get("in_the_way") or []]
@@ -114,6 +115,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                          f"{duration(missed['late_minutes'])} later. Ask {who} why.")
         elif both := _two_rules(cause, data):
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
+        if cause.get("answered") == "no":  # answered already: what is left is to change the rule
+            next_step = f"Have {who} change the rule{f' ({policy})' if policy else ''}, then end the wait."
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -171,6 +174,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
         chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
+        if cause.get("answered") == "no":  # do not ask again what was just answered
+            next_step = f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}."
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
