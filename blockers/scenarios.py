@@ -20,6 +20,20 @@ def apply(money: economics.Money, change: dict) -> economics.Money:
     return money
 
 
+def _named(change: dict, money: economics.Money, fallback) -> str:
+    """The change in the words a manager uses, with the number in it."""
+    said = []
+    for name, value in change.items():
+        if name == "binding_capacity":
+            said.append(f"{' and '.join(c for c in money.binding() if c in money.capacities) or 'tightest'} slots {value}")
+        elif name == "demand":
+            said.append(f"demand {value}")
+        else:
+            what = "price" if name == "price" else "cost"
+            said.append(f"{what} unknown" if value is None else f"{what} {economics.amount(value, money.currency)}")
+    return ", ".join(said) or fallback or "as given"
+
+
 def _line(finding: dict) -> dict:
     potential = finding["potential"] or {}
     marginal = potential.get("marginal_after_higher_ranks") or {}
@@ -34,8 +48,11 @@ def run(data: dict, traced: dict, scenarios: list) -> list:
     """One entry per scenario, each with its ranked findings in short."""
     found = []
     for scenario in scenarios:
-        money = apply(economics.read(data), scenario.get("change") or {})
+        change = scenario.get("change") or {}
+        given = economics.read(data)
+        name = _named(change, given, scenario.get("name"))
+        money = apply(economics.read(data), change)
         result = report.analyse(data, traced, money)
-        found.append({"name": scenario.get("name"), "change": scenario.get("change") or {},
+        found.append({"name": name, "change": change,
                       "findings": [_line(f) for f in result["findings"]], "questions": len(result["questions"])})
     return found

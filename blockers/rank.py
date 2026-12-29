@@ -80,7 +80,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
 
 def _capacity(money: Money) -> float | None:
     """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
-    return min(money.capacities.values()) if money.capacities and not money.unusable else None
+    # A capacity that was needed and not given, or given and unreadable: nobody can say there is room for them.
+    missing = money.unusable or getattr(money, "not_given", None)
+    return min(money.capacities.values()) if money.capacities and not missing else None
 
 
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:
@@ -121,12 +123,24 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
     }
 
 
+def _limits(finding: dict, money: Money, used: float) -> dict:
+    """What bounds the units this finding adds, by name: the smallest of them is its number."""
+    if not finding["potential"] or (finding["potential"].get("marginal_after_higher_ranks") or {}).get("units") is None:
+        return {}
+    if finding["controllable"]:
+        return {name: max(value - used, 0) for name, value in money.limits().items()}
+    left = {name: max(value - used, 0) for name, value in money.capacities.items()}
+    return {"orders held outside": money.blocked_count} | left
+
+
 def _say(finding: dict, money: Money) -> str:
     """The one line an executive reads."""
     cur, potential = money.currency, finding["potential"]
     if finding["cause"]["type"] == "external_wait" and finding["exposure"]["value"] is not None:
         head = (f"{count(money.blocked_count)} orders worth {amount(finding['exposure']['value'], cur)} are held "
                 f"outside the team")
+        if not money.blocked_count:
+            return "No orders are held outside the team."
         on_top = potential["marginal_after_higher_ranks"] if potential else {"units": None}
         if on_top["units"] == 0 and potential["units"]:
             return head + "; freeing them adds nothing on top if the change above fills the capacity."
@@ -224,6 +238,7 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         best = min(waiting, key=key)
         waiting.remove(best)
         best["potential"] = _value(best, money, used, group_left)
+        best["limits"] = _limits(best, money, used)
         if best["cause"]["type"] == "external_wait" and group_left:
             group_left = []  # one group of blocked orders is given: it is counted for one finding only
             if money.blocked_value is not None:

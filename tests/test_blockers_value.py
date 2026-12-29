@@ -148,7 +148,8 @@ class Sample(unittest.TestCase):
 
     def test_the_page_names_the_hour_the_goal_and_the_step_in_words(self):
         data = dict(self.data, record_samples=self.data["record_samples"])
-        text = report.page(report.analyse(data, causes.analyse(data)))
+        result = report.analyse(data, causes.analyse(data))
+        text = report.page(result) + report.details(result)
         self.assertIn("until 16:00", text)
         self.assertIn("6 h 58 min", text)
         self.assertIn("batch", text)
@@ -172,7 +173,8 @@ class Sample(unittest.TestCase):
     def real(self, **changes):
         data = json.loads(json.dumps(self.data))
         data["economics"].update(changes)
-        return report.page(report.analyse(data, causes.analyse(data)))
+        result = report.analyse(data, causes.analyse(data))
+        return report.page(result) + report.details(result)
 
     def test_a_loss_on_every_unit_is_the_decision(self):
         text = self.real(realized_price_per_incremental_approved_video=700)
@@ -201,13 +203,13 @@ class Sample(unittest.TestCase):
         traced = causes.analyse(data)
         result = report.analyse(data, traced)
         changed = scenarios.run(data, traced, load("config/scenarios.json"))
-        text = report.page(result, changed)
-        for said in ("Why 16: free review 16 < free export 20 < paid demand 24", "coordinator does it (roles.coordinator)",
+        text = report.page(result, changed) + report.details(result, changed)
+        for said in ("Why 16: free review 16 < free export 20 < paid demand 24. Next limit: export", "coordinator does it (roles.coordinator)",
                      "lead approves a change of rule (roles.lead)", "Why delete and not automate", "our proposal",
-                     "| CUT-04 | 6 h 59 min (route) |", "| CUT-05 | 10 min (bill) |", "flagged late",
-                     "is an assumption", "| tighter bottleneck | 4 |", "Hours released: unknown"):
+                     "| CUT-04 | 6 h 59 min (route) |", "| CUT-05 | 10 min (bill) |", "marked late",
+                     "is an assumption", "| review slots 4 | 4 |", "Hours released: unknown"):
             self.assertIn(said, text)
-        self.assertLess(text.index("## The one decision"), text.index("## Evidence"))
+        self.assertLess(text.index("## The one decision"), text.index("Evidence:"))
 
     def test_a_slow_step_is_asked_about_and_no_extra_turn_is_invented(self):
         traced = {"traces": [], "causes": [{"cause_type": "slow_step", "step": "review", "records": ["R1"],
@@ -255,9 +257,9 @@ class Sample(unittest.TestCase):
         first, second = result["findings"]
         self.assertNotIn("how many of the waiting orders are finished and ready", second["unknowns"])
         self.assertTrue(any("(i3)" in a for a in first["assumptions"]))
-        text = report.page(result)
-        self.assertIn("(s11): a sign, not the cause", text)
-        self.assertIn("seen in 1 of 4 records", text)
+        self.assertIn("marked late (s11)", report.page(result))
+        self.assertIn("(s11): a sign, not the cause", report.details(result))
+        self.assertIn("1 of 4 records", report.page(result))
 
     def test_only_a_wait_a_good_record_avoided_is_deleted(self):
         traced = json.loads(json.dumps(self.traced))
@@ -278,14 +280,68 @@ class Sample(unittest.TestCase):
         self.assertEqual(missing - {"cause", "exposure", "potential", "labor", "value_confidence", "binding",
                                     "next_constraint", "action", "verification", "steps", "records_delayed_only"}, set())
 
+    def brief(self, **changes):
+        data = json.loads(json.dumps(self.data))
+        data["economics"].update(changes)
+        result = report.analyse(data, causes.analyse(data))
+        return report.page(result), result
+
+    def test_the_page_is_one_minute_of_reading(self):
+        self.assertLessEqual(len(self.brief()[0].split()), 300)
+
+    def test_the_number_in_why_is_the_units_of_the_finding_shown(self):
+        import re
+        for changes in ({}, {"paid_order_backlog_available": 0}, {"paid_order_backlog_available": 10},
+                        {"unused_review_slots": 4}, {"unused_review_slots": 30}):
+            with self.subTest(changes=changes):
+                text = self.brief(**changes)[0]
+                why = re.search(r"Why ([\d,]+):", text)
+                units = re.search(r"\(([\d,]+) units|At most ([\d,]+) more", text)
+                if why and units:
+                    self.assertEqual(why[1], next(g for g in units.groups() if g))
+
+    def test_every_answer_changes_the_page(self):
+        before = self.brief()[0]
+        for key, value in (("backlog_prepaid", True), ("unused_slots_expire", False), ("unused_slots_expire", True),
+                           ("paid_orders_ready_for_review", 5), ("capacity_fixed", True)):
+            with self.subTest(key=key, value=value):
+                text = self.brief(**{key: value})[0]
+                self.assertNotEqual(text, before)
+        self.assertIn("revenue recognised, with no new cash", self.brief(backlog_prepaid=True)[0])
+
+    def test_against_more_volume_nobody_is_told_to_do_it(self):
+        text = self.brief(realized_price_per_incremental_approved_video=700)[0]
+        self.assertNotIn("Who:", text)
+        self.assertNotIn("Why delete", text)
+
+    def test_a_missing_review_capacity_leaves_every_finding_without_units(self):
+        data = json.loads(json.dumps(self.data))
+        del data["economics"]["unused_review_slots"]
+        result = report.analyse(data, causes.analyse(data))
+        for finding in result["findings"]:
+            top = finding["potential"]["marginal_after_higher_ranks"] if finding["potential"] else {"units": None}
+            self.assertIsNone(top["units"])
+
+    def test_contradicting_times_are_said_first_and_not_tabled_as_waits(self):
+        traced = json.loads(json.dumps(self.traced))
+        traced["warnings"] = ["CUT-04: the event times contradict the order of the process"]
+        result = report.analyse(self.data, traced)
+        self.assertIn("Check the times first", report.page(result).split("## The one decision")[0])
+        self.assertIn("| CUT-04 | times contradict |", report.details(result))
+
+    def test_no_orders_held_outside_is_not_blamed_on_room(self):
+        text = self.brief(asset_blocked_unrelated_orders=0)[0]
+        self.assertNotIn("allows none", text)
+        self.assertNotIn("0 orders", text)
+
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))
 
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))
         ceilings = {s["name"]: s["findings"][0]["contribution_ceiling"] for s in found}
-        self.assertEqual(ceilings, {"as given": 19200, "tighter bottleneck": 4800, "bottleneck opened wide": 24000,
-                                    "demand 10": 12000, "no demand": 0, "price below cost": 0, "price unknown": None})
+        self.assertEqual(ceilings, {"as given": 19200, "review slots 4": 4800, "review slots 30": 24000,
+                                    "demand 10": 12000, "demand 0": 0, "price $700": 0, "price unknown": None})
 
 
 if __name__ == "__main__":

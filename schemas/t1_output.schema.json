@@ -486,6 +486,14 @@
                 "type": "object"
               }
             }
+          },
+          "limits": {
+            "type": "object",
+            "description": "what bounds this finding's units, by name",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         }
       }
@@ -529,6 +537,10 @@
       "items": {
         "type": "string"
       }
+    },
+    "answers": {
+      "type": "object",
+      "description": "the questions already answered in the input"
     }
   }
 }

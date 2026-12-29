@@ -28,8 +28,10 @@ def _run(args, started: float) -> int:
     target = out if out.suffix == ".json" else out / "t1.json"
     _write(target, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     changed = scenarios.run(data, traced, json.loads(Path(args.scenarios).read_text(encoding="utf-8")))
-    text = report.page(result, changed)
+    behind = target.with_name(f"{target.stem}_details.md")
+    text = report.page(result, changed, behind.name)
     _write(target.with_suffix(".md"), text)
+    _write(behind, report.details(result, changed))
     _write(target.parent / "scenarios.json", json.dumps(changed, indent=2, ensure_ascii=False) + "\n")
     print(text)
     print(f"written: {target}")

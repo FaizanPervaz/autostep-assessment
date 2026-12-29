@@ -122,7 +122,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automatic reminders come last; they do not supply the missing input.",
         }
     elif kind == "missing_owner":
-        chosen, next_step = "simplify", f"Set a default owner for {step}, with the {owner} as the fallback."
+        chosen, next_step = "simplify", (f"Set a default owner, so work does not stop while {noun}; the {owner} is the "
+                                         f"fallback.")
         reasons = {"question": "Ask why the owner was missing.", "delete": "An owner is required.",
                    "simplify": "A default owner removes the gap.", "accelerate": "Not needed with a default owner.",
                    "automate": "Only if the default owner is still missed."}
