@@ -16,7 +16,7 @@ def _question(ident: str, ask: str, why: str, low, high, unit: str, answer_with:
             "swing": {"from": low, "to": high, "unit": unit}, "answer_with": answer_with}
 
 
-def ask(findings: list, money: Money) -> list:
+def ask(findings: list, money: Money, billed_after: bool = False) -> list:
     """The questions for this input, most decisive first; none when nothing that matters is missing."""
     found = [_question(f"q-{key.rsplit('.', 1)[-1]}", f"What is {what}?",
                        "Without it the value of every finding stays unknown.", None, None, "the whole estimate",
@@ -33,17 +33,17 @@ def ask(findings: list, money: Money) -> list:
                       or "the next step")
         if money.ready is None and best:
             found.append(_question(
-                "q-ready", f"How many of the {count(money.demand)} waiting paid orders are finished and ready for "
-                           f"{constraint}?",
+                "q-ready", f"How many of the {count(money.demand)} waiting orders are ready for {constraint}?",
                 f"Only ready work can use a freed slot: the estimate lies between {amount(0, cur)} and "
                 f"{amount(best, cur)}.", 0, best, "contribution",
                 "--set economics.paid_orders_ready_for_review=<number>"))
         if money.prepaid is None and money.price:
             revenue = units * money.price
             found.append(_question(
-                "q-prepaid", "Have the waiting orders already been paid for?",
-                f"If they have, delivering them is revenue recognised and brings no new cash; if not, up to "
-                f"{amount(revenue, cur)} could be collected.", 0, revenue, "cash",
+                "q-prepaid", "Has the cash for the waiting orders been collected, or is it billed on delivery?",
+                ("The records show work becoming billable once it is done. " if billed_after else "")
+                + f"Cash collected already: delivering is revenue recognised, no new cash. Billed on delivery: up to "
+                  f"{amount(revenue, cur)} to collect.", 0, revenue, "cash",
                 "--set economics.backlog_prepaid=<true|false>"))
         # Only where capacity is left does it matter whether orders held outside are among the waiting ones.
         for finding in findings:
@@ -56,7 +56,7 @@ def ask(findings: list, money: Money) -> list:
                     0, top["contribution"], "contribution", "--set economics.blocked_orders_inside_demand=<true|false>"))
         if money.slots_expire is None and best:
             found.append(_question(
-                "q-expire", "Is unused capacity lost daily, or can it be used later?",
+                "q-expire", "Does unused capacity expire daily?",
                 f"If it carries over, the delay may cost no units at all: the {amount(best, cur)} could be "
                 f"{amount(0, cur)}.", 0, best, "contribution",
                 "--set economics.unused_slots_expire=<true|false>"))

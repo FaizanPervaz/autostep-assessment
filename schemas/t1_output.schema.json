@@ -643,6 +643,13 @@
           "flagged": {
             "type": "object",
             "description": "per record, the ids of its own overdue flags"
+          },
+          "compared_minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "how long the compared record took for the same step"
           }
         }
       }

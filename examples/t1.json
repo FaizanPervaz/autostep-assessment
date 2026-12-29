@@ -487,6 +487,7 @@
       "unjudged": [],
       "set_hour": null,
       "compared_with": "CUT-05",
+      "compared_minutes": 2,
       "quoted_note": "i2",
       "conditional": false,
       "untied_rule": null,
@@ -603,7 +604,7 @@
         "export": 20,
         "review": 16
       },
-      "what_happened": "In CUT-04 ready work waited 6 h 58 min longer than it needed to, until 16:00 (Spreadsheet: \"Coordinator batch routes to Jo\"). From the interview (i2): \"I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this.\""
+      "what_happened": "In CUT-04 ready work waited 6 h 58 min longer than CUT-05, which took 2 min, until 16:00 (Spreadsheet: \"Coordinator batch routes to Jo\"). From the interview (i2): \"I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this.\""
     },
     {
       "id": "f-d105d8eb",
@@ -690,6 +691,7 @@
       "unjudged": [],
       "set_hour": null,
       "compared_with": null,
+      "compared_minutes": null,
       "quoted_note": null,
       "conditional": false,
       "untied_rule": null,
@@ -817,8 +819,8 @@
   "questions": [
     {
       "id": "q-prepaid",
-      "question": "Have the waiting orders already been paid for?",
-      "why_it_matters": "If they have, delivering them is revenue recognised and brings no new cash; if not, up to $32,000 could be collected.",
+      "question": "Has the cash for the waiting orders been collected, or is it billed on delivery?",
+      "why_it_matters": "The records show work becoming billable once it is done. Cash collected already: delivering is revenue recognised, no new cash. Billed on delivery: up to $32,000 to collect.",
       "swing": {
         "from": 0,
         "to": 32000,
@@ -828,7 +830,7 @@
     },
     {
       "id": "q-ready",
-      "question": "How many of the 24 waiting paid orders are finished and ready for review?",
+      "question": "How many of the 24 waiting orders are ready for review?",
       "why_it_matters": "Only ready work can use a freed slot: the estimate lies between $0 and $19,200.",
       "swing": {
         "from": 0,
@@ -839,7 +841,7 @@
     },
     {
       "id": "q-expire",
-      "question": "Is unused capacity lost daily, or can it be used later?",
+      "question": "Does unused capacity expire daily?",
       "why_it_matters": "If it carries over, the delay may cost no units at all: the $19,200 could be $0.",
       "swing": {
         "from": 0,

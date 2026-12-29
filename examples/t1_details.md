@@ -6,7 +6,7 @@ Figures are for one modeled month.
 
 ## Record by record
 
-| Record | Longest wait | Work (elapsed) | Because of | Ended |
+| Record | Longest wait since the step before | Work (elapsed) | Because of | Ended |
 |---|---|---|---|---|
 | CUT-04 | 6 h 59 min (route) | 20 min | Ready work waits before being sent to its reviewer | billed |
 | CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | billed |
@@ -75,15 +75,19 @@ Evidence:
 - 09:00 Editor: Waiting for client footage (s10)
 - 16:05 CRM: Client has not supplied footage (s12)
 
+## How the findings are ordered
+
+Findings are ranked by the contribution they can add after the ones above. Changes inside the team share one ceiling and are ordered by strength of proof, since money cannot tell them apart.
+
 ## Not known
 
 Not in the data: whether the coordinator was busy or away; how many of the waiting orders are finished and ready; whether the waiting orders are already paid, so whether delivery brings new cash; whether unused capacity is lost or can be used later; active working time: no event records when work on a step began; when the missing input arrives, and whether it arrives at all; whether the 8 orders held outside are already among the waiting ones; whether those orders are paid.
 
 ## Why the questions matter
 
-- Have the waiting orders already been paid for? If they have, delivering them is revenue recognised and brings no new cash; if not, up to $32,000 could be collected.
-- How many of the 24 waiting paid orders are finished and ready for review? Only ready work can use a freed slot: the estimate lies between $0 and $19,200.
-- Is unused capacity lost daily, or can it be used later? If it carries over, the delay may cost no units at all: the $19,200 could be $0.
+- Has the cash for the waiting orders been collected, or is it billed on delivery? The records show work becoming billable once it is done. Cash collected already: delivering is revenue recognised, no new cash. Billed on delivery: up to $32,000 to collect.
+- How many of the 24 waiting orders are ready for review? Only ready work can use a freed slot: the estimate lies between $0 and $19,200.
+- Does unused capacity expire daily? If it carries over, the delay may cost no units at all: the $19,200 could be $0.
 
 ## Looked at and not counted
 

@@ -2,6 +2,7 @@
 
 import re
 
+from common.text import cell, one_line
 from blockers import economics, questions, rank
 from blockers.actions import count, duration
 from blockers.economics import amount
@@ -30,8 +31,10 @@ def _what_happened(finding: dict, traces: list) -> str | None:
                        if str(s.get("step") or "").replace("_", " ") in finding["steps"] and s.get("minutes")), None)
     long = "" if waited is None else f" {waited // 60:g} h {waited % 60:g} min" if waited >= 60 else f" {waited:g} minutes"
     # "Longer than it needed to" is a verdict: only the advice to remove the wait may say it.
-    than = (" longer than it needed to" if finding["action"]["chosen"] == "delete"
-            else f" longer than {finding['compared_with']}" if finding.get("compared_with") else "")
+    took = finding.get("compared_minutes")
+    than = (f" longer than {finding['compared_with']}" + ("" if took is None else f", which took {duration(took)}")
+            if finding.get("compared_with")
+            else " longer than it needed to" if finding["action"]["chosen"] == "delete" else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
     if excess := finding.get("excess"):
         said = (f"In {record} work waited {duration(excess['excess_minutes'])} more than the "
@@ -130,7 +133,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "contrast": [{"blocked": f["records"], "worked": [c.get("record") for c in traced.get("working_controls") or []],
                       "finding": f["id"]} for f in findings],
         "findings": findings,
-        "questions": questions.ask(findings, money),
+        "questions": questions.ask(findings, money, any(t.get("billable_observed") for t in traces)),
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
@@ -270,7 +273,7 @@ def _records_table(result: dict) -> list:
     for n in result["not_findings"]:
         if n["record"] not in because and n["what"] == "worked as it should":
             because[n["record"]] = f"Nothing: {n['meaning']}"
-    rows = ["| Record | Longest wait | Work (elapsed) | Because of | Ended |", "|---|---|---|---|---|"]
+    rows = ["| Record | Longest wait since the step before | Work (elapsed) | Because of | Ended |", "|---|---|---|---|---|"]
     for trace in result["traces"]:
         segments = trace.get("segments") or []
         waits = [s for s in segments if s.get("kind") != "elapsed_work" and s.get("minutes") is not None]
@@ -280,12 +283,12 @@ def _records_table(result: dict) -> list:
                  else "billed" if trace.get("billable_observed") else "approved; no billing event")
         waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
         if trace.get("record") in _doubtful(result):
-            rows.append(f"| {trace.get('record')} | times contradict | - | not judged | {trace.get('outcome')} |")
+            rows.append(f"| {cell(trace.get('record'))} | times contradict | - | not judged | {trace.get('outcome')} |")
             continue
         outside = _outside_wait(trace)
         if outside and trace.get("outcome") != "completed":  # still open: one figure, and it is a floor
             waited = f"at least {duration(outside)} ({str(longest.get('step')).replace('_', ' ')})"
-        rows.append(f"| {trace.get('record')} | {waited} | {duration(sum(work)) if work else '-'} | "
+        rows.append(f"| {cell(trace.get('record'))} | {waited} | {duration(sum(work)) if work else '-'} | "
                     f"{because.get(trace.get('record'), 'nothing found')} | {ended} |")
     return rows
 
@@ -518,8 +521,10 @@ def _also(finding: dict, result: dict) -> str:
     said = finding["title"]
     if len(set(finding["waits_for"].values())) <= 1:  # else the title already names each with its records
         said += f" ({_few(finding['records'], result)})"
-    if exposed:
-        said += f": {amount(exposed, cur)} exposed"
+    if exposed:  # the money is the held orders', not the named record's
+        held = (finding.get("limits") or {}).get("orders held outside")
+        said += (f": {count(held)} orders worth {amount(exposed, cur)} are held outside, assumed same cause"
+                 if held else f": {amount(exposed, cur)} exposed")
     if top.get("contribution") is not None:
         full = [n for n, v in (finding.get("limits") or {}).items() if v == 0 and n != "orders held outside"]
         if top["contribution"] < 0:
@@ -557,6 +562,7 @@ def _words_to_add(unread: list) -> str:
 
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
+    result = one_line(result)
     cur, findings = result["currency"], result["findings"]
     out = _head(result, brief=True)
     unread = result["unread_states"]
@@ -639,7 +645,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                 continue
             swing = q["swing"]["to"]
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
-            out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))
+            out.append(f"{n}. {q['question']}" + (f" (up to {amount(swing, cur)} {kind})" if swing else ""))
         out.append("")
     out += [f"Details: {details}", ""]
     text = "\n".join(out)
@@ -650,6 +656,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
 
 def details(result: dict, changed: list | None = None) -> str:
     """Everything behind the page: the records, what would change the figures, the reasons and the evidence."""
+    result, changed = one_line(result), one_line(changed)
     cur, findings = result["currency"], result["findings"]
     out = _head(result)
     if result["context"].get("period"):
@@ -690,6 +697,10 @@ def details(result: dict, changed: list | None = None) -> str:
     if result.get("required_time"):
         out += ["## Required, left as it is", ""] + [f"- {line}" for line in _required(result, True)] + [""]
     unknowns = list(dict.fromkeys(u for f in findings for u in f["unknowns"]))
+    if len(findings) > 1:
+        out += ["## How the findings are ordered", "", "Findings are ranked by the contribution they can add after "
+                "the ones above. Changes inside the team share one ceiling and are ordered by strength of proof, since "
+                "money cannot tell them apart.", ""]
     if unknowns:
         out += ["## Not known", "", "; ".join(u.rstrip(".") for u in unknowns) + ".", ""]
     if result["questions"]:

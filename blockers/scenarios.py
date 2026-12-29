@@ -44,7 +44,7 @@ def _line(finding: dict) -> dict:
     marginal = potential.get("marginal_after_higher_ranks") or {}
     return {"id": finding["id"], "rank": finding["rank"], "units": marginal.get("units"),
             "revenue": marginal.get("revenue"), "contribution_ceiling": potential.get("ceiling")
-            if finding["rank"] == 1 else marginal.get("contribution"), "contribution": potential.get("contribution"),
+            if finding["rank"] == 1 else marginal.get("contribution"), "contribution": marginal.get("contribution"),
             "binding": finding["binding"],
             "consequence": finding["consequence"]}
 
