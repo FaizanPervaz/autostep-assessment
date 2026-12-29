@@ -26,7 +26,8 @@ def ask(findings: list, money: Money) -> list:
     if not found and findings and units:
         cur, each = money.currency, money.per_unit()
         best = max(units * each, 0) if each is not None else 0
-        constraint = " and ".join(name for name in money.binding() if name != "orders ready") or "the next step"
+        constraint = (" and ".join(name for name in money.binding() if name not in ("orders ready", "paid demand"))
+                      or "the next step")
         if money.ready is None and best:
             found.append(_question(
                 "q-ready", f"How many of the {money.demand:g} waiting paid orders are finished and ready for "
@@ -56,4 +57,11 @@ def ask(findings: list, money: Money) -> list:
                 f"If it carries over, the delay may cost no units at all: the {amount(best, cur)} could be "
                 f"{amount(0, cur)}.", 0, best, "contribution",
                 "--set economics.unused_slots_expire=<true|false>"))
+        above = money.next_constraint()
+        if above and best and money.binding() and "paid demand" not in money.binding() and money.capacity_fixed is None:
+            more = (above["units"] - units) * each
+            found.append(_question(
+                "q-capacity", f"Can the {constraint} capacity be raised above {units:g}, and at what cost?",
+                f"Up to {above['units']:g} units could add {amount(more, cur)} more contribution before "
+                f"{above['name']} runs out.", 0, more, "contribution", "--set economics.capacity_fixed=true"))
     return found[:LIMIT]

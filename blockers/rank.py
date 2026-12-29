@@ -60,6 +60,8 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "collected": None,
         "status": "proposed",
         "rule_status": cause.get("rule_status"),
+        "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
+        "step_noun": noun,
         "contradiction": cause.get("contradiction"),
         "wait_ended_at": cause.get("wait_ended_at"),
         "avoidable_minutes": max((v for v in (cause.get("avoidable_minutes") or {}).values() if v is not None), default=None),

@@ -33,6 +33,23 @@ def _batch(cause: dict) -> str | None:
     return at if at and any("batch" in str(e.get("fact")).lower() for e in said) else None
 
 
+def duration(minutes) -> str:
+    if minutes is None:
+        return "an unknown time"
+    return f"{minutes // 60:g} h {minutes % 60:g} min" if minutes >= 60 else f"{minutes:g} min"
+
+
+def _ask_why_slow(cause: dict, step: str) -> str:
+    """A slow step is asked about, with the times; no extra turn is claimed that no event shows."""
+    record = next(iter(cause.get("records") or []), "the record")
+    longest = max((v for v in (cause.get("avoidable_minutes") or {}).values() if v is not None), default=None)
+    benchmark = cause.get("benchmark") or {}
+    against = (f", against {duration(benchmark['minutes'])} for {benchmark['record']}"
+               if benchmark.get("minutes") is not None else "")
+    longer = f" {duration(longest)} longer than it needed to" if longest is not None else " so long"
+    return f"Find out why {step} of {record} took{longer}{against}: ask who does it before changing anything."
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
@@ -51,12 +68,13 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over would still follow the rule's timing.",
             "automate": "Automating the hand-over would keep the wait.",
         }
-    elif kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
+    elif kind == "internal_wait" and (cause.get("obsolete_rule_suspected") or _batch(cause)
+                                      and str(cause.get("rule_status") or "").startswith("no policy")):
         hour = _batch(cause)
         stop = f"end the {hour} batch" if hour else "stop holding work back"
         chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
         reasons = {
-            "question": f"Ask the {owner} whether anything still requires the delay; the person doing it says it used to.",
+            "question": f"Ask the {owner} whether anything still requires the delay; no policy in the input does.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
             "simplify": "Nothing is left to simplify once the delay is removed.",
             "accelerate": "A faster batch would still be a batch.",
@@ -87,7 +105,11 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         reasons = {"question": "Ask why the owner was missing.", "delete": "An owner is required.",
                    "simplify": "A default owner removes the gap.", "accelerate": "Not needed with a default owner.",
                    "automate": "Only if the default owner is still missed."}
-    elif kind in ("rework", "slow_step"):
+    elif kind == "slow_step":
+        chosen, next_step = "question", _ask_why_slow(cause, step)
+        cost["recurring"] = UNKNOWN
+        reasons = {rung: "Nobody has said why it took this long, so nothing is changed before asking." for rung in RUNGS}
+    elif kind == "rework":
         chosen, next_step = "simplify", f"Look at five recent records at {step} and remove the most common extra turn."
         reasons = {"question": f"Ask what {step} must check, and who says so.",
                    "delete": "Remove checks nobody uses.", "simplify": "Fewer turns cost less than faster turns.",

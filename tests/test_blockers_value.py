@@ -77,7 +77,8 @@ class Sample(unittest.TestCase):
     def test_at_most_three_questions_and_none_once_answered(self):
         asked = self.analyse()["questions"]
         self.assertTrue(0 < len(asked) <= questions.LIMIT)
-        answered = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True)
+        answered = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True,
+                                capacity_fixed=True)
         self.assertEqual(answered["questions"], [])
 
     def test_an_answer_changes_the_result(self):
@@ -87,7 +88,7 @@ class Sample(unittest.TestCase):
         self.assertEqual(prepaid["potential"]["new_cash"], 0)
 
     def test_no_causes_means_no_finding_and_no_question_about_money(self):
-        result = report.analyse(self.data, {"traces": [], "causes": []})
+        result = report.analyse(self.data, {"traces": [{"record": "R1", "segments": []}], "causes": []})
         self.assertEqual((result["findings"], result["questions"]), ([], []))
         self.assertIn("No blocker", report.page(result))
 
@@ -129,8 +130,7 @@ class Sample(unittest.TestCase):
 
     def test_good_records_alone_are_said_to_show_nothing(self):
         text = report.page(report.analyse(self.data, {"traces": [], "causes": []}))
-        self.assertIn("No blocker is visible", text)
-        self.assertIn("16 review", text)
+        self.assertIn("has no records", text)
 
     def test_a_wait_the_policy_asks_for_is_questioned_never_deleted(self):
         traced = json.loads(json.dumps(self.traced))
@@ -176,8 +176,8 @@ class Sample(unittest.TestCase):
     def test_a_loss_on_every_unit_is_the_decision(self):
         text = self.real(realized_price_per_incremental_approved_video=700)
         decision = text.split("## The one decision")[1].split("\n\n")[1]
-        self.assertIn("Do not push more volume", decision)
-        self.assertIn("-$100", decision)
+        self.assertIn("Do not add volume", decision)
+        self.assertIn("$100 more than it brings", decision)
 
     def test_the_decision_goes_where_something_is_to_be_gained(self):
         text = self.real(paid_order_backlog_available=0)
@@ -187,12 +187,50 @@ class Sample(unittest.TestCase):
         self.assertIn("review allows none", self.real(unused_review_slots=0))
 
     def test_orders_that_may_be_counted_twice_are_named_as_unknown(self):
-        self.assertIn("already among the waiting ones", self.real(paid_order_backlog_available=10))
+        self.assertIn("orders held outside among the 10 waiting", self.real(paid_order_backlog_available=10))
 
     def test_a_step_without_words_is_still_a_sentence(self):
         traced = json.loads(json.dumps(self.traced))
         first = report.analyse(self.data, traced)["findings"][0]
         self.assertIn('start the step "route"', first["action"]["next_step"])
+
+    def test_the_page_says_why_who_and_what_each_record_waited_for(self):
+        data = self.data
+        traced = causes.analyse(data)
+        result = report.analyse(data, traced)
+        changed = scenarios.run(data, traced, load("config/scenarios.json"))
+        text = report.page(result, changed)
+        for said in ("Why 16: free review 16 < free export 20 < paid demand 24", "coordinator does it (roles.coordinator)",
+                     "lead approves a change of rule (roles.lead)", "Why delete and not automate", "our proposal",
+                     "| CUT-04 | 6 h 59 min (route) |", "| CUT-05 | 10 min (bill) |", "flagged late",
+                     "is an assumption", "| tighter bottleneck | 4 |", "Hours released: unknown"):
+            self.assertIn(said, text)
+        self.assertLess(text.index("## The one decision"), text.index("## Evidence"))
+
+    def test_a_slow_step_is_asked_about_and_no_extra_turn_is_invented(self):
+        traced = {"traces": [], "causes": [{"cause_type": "slow_step", "step": "review", "records": ["R1"],
+                                            "avoidable_minutes": {"R1": 437}, "benchmark": {"record": "R2", "minutes": 18}}]}
+        first = report.analyse(self.data, traced)["findings"][0]
+        self.assertEqual(first["action"]["chosen"], "question")
+        self.assertIn("7 h 17 min", first["action"]["next_step"])
+        self.assertNotIn("extra turn", first["action"]["next_step"])
+
+    def test_a_batch_no_policy_asks_for_is_deleted(self):
+        traced = json.loads(json.dumps(self.traced))
+        cause = traced["causes"][0]
+        cause.update(obsolete_rule_suspected=False, rule_status="no policy found that requires it", wait_ended_at="16:00")
+        first = report.analyse(self.data, traced)["findings"][0]
+        self.assertEqual(first["action"]["chosen"], "delete")
+
+    def test_more_capacity_is_asked_about_when_it_binds_and_nothing_else_is_asked(self):
+        asked = self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False, unused_slots_expire=True,
+                             capacity_fixed=True)
+        self.assertEqual(asked["questions"], [])
+        ids = [q["id"] for q in self.analyse(paid_orders_ready_for_review=24, backlog_prepaid=False)["questions"]]
+        self.assertIn("q-capacity", ids)
+
+    def test_no_records_is_said_as_that(self):
+        self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))
 
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))

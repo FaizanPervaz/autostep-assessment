@@ -1,6 +1,7 @@
 """The result object and the one page an executive reads."""
 
 from blockers import economics, questions, rank
+from blockers.actions import duration
 from blockers.economics import amount
 
 SCHEMA_VERSION = "t1/1"
@@ -74,6 +75,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     return {
         "schema_version": SCHEMA_VERSION,
         "currency": money.currency,
+        "limits": money.limits(),
         "context": context(data, money) | {"derived": traced.get("context") or []},
         "traces": traces,
         "contrast": [{"blocked": f["records"], "worked": [c.get("record") for c in traced.get("working_controls") or []],
@@ -90,6 +92,11 @@ def _gain(finding: dict) -> float:
     return top.get("contribution") or 0
 
 
+def _sentence(text: str) -> str:
+    text = str(text).strip()
+    return text[:1].upper() + text[1:] + ("" if text.endswith((".", "!", "?", '"')) else ".")
+
+
 def _worth(finding: dict, cur: str) -> str:
     potential = finding["potential"] or {}
     top = potential.get("marginal_after_higher_ranks") or {}
@@ -98,21 +105,111 @@ def _worth(finding: dict, cur: str) -> str:
     high = max(top["contribution"], 0)
     if not high:
         return f"{amount(0, cur)} of additional contribution as things stand."
-    return (f"Between {amount(0, cur)} and {amount(high, cur)} of contribution in the period (at most {top['units']:g} "
-            f"more units, {amount(top['revenue'], cur)} revenue). No single figure is given: nothing has been tried yet.")
+    return (f"Between {amount(0, cur)} and {amount(high, cur)} of contribution. At most {top['units']:g} more units, "
+            f"{amount(top['revenue'], cur)} revenue. No single figure: nothing has been tried.")
+
+
+def _why_units(result: dict) -> str | None:
+    """Which limit the estimate stops at, and which one comes next."""
+    limits = result.get("limits") or {}
+    if len(limits) < 2:
+        return None
+    ordered = sorted(limits.items(), key=lambda item: item[1])
+    named = [f"{name if name == 'paid demand' else 'free ' + name} {value:g}" for name, value in ordered]
+    return f"Why {ordered[0][1]:g}: {' < '.join(named)}. {_sentence(ordered[0][0])[:-1]} runs out first; " \
+           f"{ordered[1][0]} is the next limit."
+
+
+def _who(finding: dict, result: dict) -> str | None:
+    """Who does the change and who approves it, from what each role is expected to do."""
+    roles = result["context"]["role_expectations"]
+    stems = {word[:4].lower() for step in finding["steps"] for word in step.split()}
+    doer = next((r for r in roles if any(w.lower()[:4] in stems for w in str(r["expected"]).split())), None)
+    approver = next((r for r in roles if "rule" in str(r["expected"]).lower()), None)
+    said = []
+    if doer:
+        said.append(f"the {doer['role']} does it ({doer['source']})")
+    if approver:
+        said.append(f"the {approver['role']} approves a change of rule ({approver['source']})")
+    return _sentence("Who: " + "; ".join(said)) if said else None
+
+
+def _why_rung(finding: dict) -> str:
+    return {"delete": "Why delete and not automate: no rule asks for this wait, so removing it comes first.",
+            "question": "Why ask first: nothing is changed until the answer is known.",
+            "simplify": "Why simplify and not automate: one owner and one trigger need no software."}.get(
+        finding["action"]["chosen"], "")
+
+
+def _look_alikes(findings: list) -> list:
+    said = []
+    for finding in findings:
+        if finding["cause"]["type"] != "external_wait":
+            continue
+        for record in finding["records"]:
+            if finding["symptoms"]:
+                said.append(f"{record} is flagged late and can look like the same delay. It is not: it waits on "
+                            f"{finding['step_noun']}, and faster hand-over changes nothing for it.")
+        if finding["exposure"]["value"] is not None:
+            said.append("That the orders held outside share this cause is an assumption: the input names none of them.")
+    return said
+
+
+def _records_table(result: dict) -> list:
+    """One line a record: how long it waited, how long the work took, why, and where it ended."""
+    because = {record: f["title"] for f in result["findings"] for record in f["records"]}
+    for n in result["not_findings"]:
+        if n["record"] not in because and n["what"] == "worked as it should":
+            because[n["record"]] = f"Nothing: {n['meaning']}"
+    rows = ["| Record | Longest wait | Work (elapsed) | Because of | Ended |", "|---|---|---|---|---|"]
+    for trace in result["traces"]:
+        segments = trace.get("segments") or []
+        waits = [s for s in segments if s.get("kind") != "elapsed_work" and s.get("minutes") is not None]
+        longest = max(waits, key=lambda s: s["minutes"], default=None)
+        work = [s["minutes"] for s in segments if s.get("kind") == "elapsed_work" and s.get("minutes") is not None]
+        ended = ("open" if trace.get("outcome") != "completed"
+                 else "billed" if trace.get("billable_observed") else "approved; no billing event")
+        waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
+        rows.append(f"| {trace.get('record')} | {waited} | {duration(sum(work)) if work else '-'} | "
+                    f"{because.get(trace.get('record'), 'nothing found')} | {ended} |")
+    return rows
+
+
+def _scenario_table(changed: list, cur: str) -> list:
+    rows = ["| Change | More units | Most contribution | Limit |", "|---|---|---|---|"]
+    for scenario in changed:
+        first = scenario["findings"][0] if scenario["findings"] else {}
+        units = "unknown" if first.get("units") is None else f"{first['units']:g}"
+        rows.append(f"| {scenario['name']} | {units} | {amount(first.get('contribution_ceiling'), cur)} | "
+                    f"{' and '.join(first.get('binding') or []) or '-'} |")
+    return rows
 
 
 def _cost(action: dict) -> str:
-    names = {"one_off": "one-off", "recurring": "recurring", "development": "development", "setup": "setup",
-             "training": "training", "time_to_value": "time to value"}
-    known = [f"{names[k]} {v['value']:g}" for k, v in action["cost"].items() if v["value"] is not None]
-    unknown = [names[k] for k, v in action["cost"].items() if v["value"] is None]
-    said = f"{', '.join(known)} (assumed)" if known else ""
-    return "; ".join(filter(None, (said, f"unknown: {', '.join(unknown)}" if unknown else "")))
+    names = {"one_off": "one-off", "recurring": "recurring", "development": "development", "setup": "setup time",
+             "training": "training time", "time_to_value": "time to value"}
+    return "; ".join(f"{names[k]} " + ("unknown" if v["value"] is None else f"{v['value']:g} (assumed)")
+                     for k, v in action["cost"].items())
 
 
-def page(result: dict) -> str:
-    """Plain English, one page: the decision first, then what it is worth, how to check it, and what is not known."""
+def _decision(result: dict) -> tuple:
+    """The finding the page leads with, and the one sentence that says what to do."""
+    findings, cur = result["findings"], result["currency"]
+    # The first finding that would add something leads; the order of the list is unchanged.
+    top = next((f for f in findings if _gain(f) > 0), findings[0])
+    loses = next((f["potential"] for f in findings if (f["potential"] or {}).get("contribution") is not None
+                  and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
+    if loses:
+        more = -loses["contribution"] / loses["units"]
+        return top, (f"Do not add volume now: each extra unit costs {amount(more, cur)} more than it brings. "
+                     f"Settle price or cost first.")
+    if not any(_gain(f) > 0 for f in findings) and top["binding"]:
+        return top, f"Nothing adds units as things stand: {' and '.join(top['binding'])} allows none. Fix that first."
+    return top, top["action"]["next_step"]
+
+
+def page(result: dict, changed: list | None = None) -> str:
+    """Plain English: the decision first, then the proof, what would change it, what is not known, the evidence."""
     cur, findings = result["currency"], result["findings"]
     period = result["context"].get("period")
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
@@ -122,60 +219,70 @@ def page(result: dict) -> str:
         also = [o for o in objectives[1:] if o not in kept]
         said = [f"Goal: {objectives[0]}."] + [f"{o}." for o in also] + ([f"Kept as they are: {'; '.join(kept)}."] if kept else [])
         out += [" ".join(said) + (f" Figures are for {period}." if period else ""), ""]
+    unread = [w for w in result["warnings"] if w.startswith("The state '")]
+    if unread:
+        out += [f"**Part of the records could not be read.** {unread[0]} A wait beside it may be unexplained.", ""]
     if not findings:
         free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
-        out += ["No blocker is visible in these records. Nothing is proposed."
-                + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
-    else:
-        # The decision goes to the first finding that would add something; the order of the list is unchanged.
-        top = next((f for f in findings if _gain(f) > 0), findings[0])
-        loses = next((f["potential"] for f in findings if (f["potential"] or {}).get("contribution") is not None
-                      and f["potential"]["units"] and f["potential"]["contribution"] <= 0), None)
-        if loses:
-            each = loses["contribution"] / loses["units"]
-            decision = (f"Do not push more volume yet: each extra unit brings {amount(each, cur)} of contribution. "
-                        f"Fix price or cost first.")
-        elif not any(_gain(f) > 0 for f in findings) and top["binding"]:
-            decision = f"Nothing adds units as things stand: {' and '.join(top['binding'])} allows none. Fix that first."
+        if not result["traces"]:
+            out += ["The input has no records, so nothing could be traced. Nothing is proposed.", ""]
         else:
-            decision = top["action"]["next_step"]
+            out += ["No blocker is visible in these records. Nothing is proposed."
+                    + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
+    else:
+        top, decision = _decision(result)
+        policy = next((e for e in top["evidence"] if e.get("system") == "policy"), None)
         out += ["## The one decision", "", f"**{decision}**", ""]
-        out += [" ".join(filter(None, (top["what_happened"], top.get("contradiction")))), ""] \
-            if top["what_happened"] or top.get("contradiction") else []
-        out += [f"- **Worth:** {_worth(top, cur)}",
-                f"- **Held up today:** {top['title'].lower().capitalize()} ({', '.join(top['records'])})."
-                + (f" {', '.join(top['records_delayed_only'])} was only delayed: it adds no revenue now."
-                   if top["records_delayed_only"] else ""),
-                f"- **Cost:** {_cost(top['action'])}.",
-                f"- **Check:** {top['verification']['metric']}, over {top['verification']['period']}. "
-                f"{top['verification']['stop_rule']}",
-                f"- **How sure:** the cause, {top['cause']['confidence'].get('level')}; the money, "
-                f"{top['value_confidence']['level']}. This is a proposal: no return has been achieved.", ""]
-        out += ["Evidence:", ""] + [
-            f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
-            for e in top["evidence"]] + [""]
+        if top["what_happened"]:
+            out += [top["what_happened"], ""]
+        if top.get("contradiction"):
+            out += [_sentence(top["contradiction"]), ""]
+        elif policy and top["action"]["chosen"] == "delete":
+            out += [f"The policy it breaks ({policy['id']}): \"{policy['fact']}\"", ""]
+        out += [f"- {line}" for line in filter(None, (
+            _who(top, result), _why_rung(top), f"Worth: {_worth(top, cur)}", _why_units(result),
+            f"Only delayed, so no extra revenue now: {', '.join(top['records_delayed_only'])}."
+            if top["records_delayed_only"] else None,
+            f"Cost: {_cost(top['action'])}.",
+            "Hours released: unknown, since no working time is recorded. They are not money.",
+            f"Check (our proposal): {top['verification']['metric']}, over two weeks, then one billing month.",
+            "Stop if the waiting has not fallen or no additional unit is billed.",
+            f"How sure: the cause, {top['cause']['confidence'].get('level')}; the money, "
+            f"{top['value_confidence']['level']}. A proposal, not a return."))]
+        out += [""] + [f"{line}" for line in _look_alikes(findings)] + [""]
+        out += ["## Record by record", ""] + _records_table(result) + [""]
+        if changed:
+            out += ["## If the figures were different", ""] + _scenario_table(changed, cur) + [""]
         rest = [f for f in findings if f is not top]
         if rest:
-            out += ["## Also blocked, and what it would add", ""]
+            out += ["## Also blocked", ""]
             for f in rest:
                 exposed = f["exposure"]["value"]
-                out += [f"{f['rank']}. **{f['title']}** ({', '.join(f['records'])}). {f['consequence']}"
-                        + (f" The {amount(exposed, cur)} is money exposed: not a gain, and added to nothing."
-                           if exposed is not None else ""),
-                        f"   Next step: {f['action']['next_step']} Evidence: "
-                        + ", ".join(f"{e.get('system')} ({e.get('id')})" for e in f["evidence"]) + "."]
+                out += [f"- **{f['title']}** ({', '.join(f['records'])}). {f['consequence']}"
+                        + (f" The {amount(exposed, cur)} is exposed, not a gain." if exposed is not None else ""),
+                        f"  Next step: {f['action']['next_step']}"]
             out.append("")
-    if result["questions"]:
+    asked = result["questions"]
+    if asked:
         out += ["## Ask before acting", ""]
-        out += [f"{n}. {q['question']} {q['why_it_matters']}" for n, q in enumerate(result["questions"], 1)]
+        out += [f"{n}. {q['question']} {q['why_it_matters']}" for n, q in enumerate(asked, 1)]
         out.append("")
-    if result["not_findings"]:
-        out += ["## Looked at and not counted", ""]
-        out += [f"- {n['record']}: {n['what']} ({n['meaning']})." for n in result["not_findings"]]
-        out.append("")
-    unknowns = list(dict.fromkeys(u for f in findings for u in f["unknowns"]))
+    covered = {"q-ready": "finished and ready", "q-prepaid": "already paid", "q-expire": "capacity is lost",
+               "q-overlap": "already among"}
+    unknowns = [u for u in dict.fromkeys(u for f in findings for u in f["unknowns"])
+                if not any(covered.get(q["id"], "\0") in u for q in asked)]
     if unknowns:
-        out += ["## Not known", "", "; ".join(unknowns).capitalize() + ".", ""]
+        out += ["Also not known: " + "; ".join(unknowns) + ".", ""]
+    if findings:
+        out += ["## Evidence", ""]
+        for f in findings:
+            out += [f"{f['title']}:"] + [
+                f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
+                for e in f["evidence"]] + [""]
+    missed = [f"- {n['record']}: {n['what']} ({n['meaning']})." for n in result["not_findings"]
+              if n["what"] != "worked as it should"]
+    if missed:
+        out += ["## Looked at and not counted", ""] + missed + [""]
     if result["warnings"]:
         out += ["## Warnings", ""] + [f"- {w}" for w in result["warnings"]] + [""]
     return "\n".join(out)

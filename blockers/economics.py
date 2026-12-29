@@ -33,6 +33,7 @@ class Money:
     prepaid: bool | None = None  # answered: the backlog is already paid for
     slots_expire: bool | None = None  # answered: unused capacity is lost, not carried over
     blocked_inside: bool | None = None  # answered: the orders held outside are part of the paid demand
+    capacity_fixed: bool | None = None  # answered: the tightest capacity cannot be raised
     sources: dict = field(default_factory=dict)  # what was read -> where in the input
     warnings: list = field(default_factory=list)
     unusable: list = field(default_factory=list)  # limits that were given and cannot be read: no estimate without them
@@ -143,14 +144,15 @@ def read(data: dict) -> Money:
         else:  # dropping it would lift a limit and raise the estimate
             money.unusable.append(key)
     for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire"),
-                           ("blocked_orders_inside_demand", "blocked_inside")):
+                           ("blocked_orders_inside_demand", "blocked_inside"),
+                           ("review_capacity_fixed", "capacity_fixed"), ("capacity_fixed", "capacity_fixed")):
         if isinstance(given.get(key), bool):
             setattr(money, attribute, given[key])
         elif key in given:
             money.warnings.append(f"economics.{key} is not true or false, so it is treated as not answered")
     read_keys = {source.split(".", 1)[1].split(".")[0] for source in money.sources.values()}
     read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution",
-                  "blocked_orders_inside_demand"}
+                  "blocked_orders_inside_demand", "review_capacity_fixed", "capacity_fixed"}
     for key in sorted(given):
         if key not in read_keys and _LOOKS_LIKE.search(key):
             money.warnings.append(f"economics.{key} is not used in the estimate")
