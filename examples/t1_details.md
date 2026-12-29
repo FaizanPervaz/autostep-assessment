@@ -88,3 +88,7 @@ how many of the waiting orders are finished and ready; whether the waiting order
 ## Looked at and not counted
 
 - CUT-07: approved, but no billing event in the data (unknown, to be checked; not a loss).
+
+## Who read what
+
+Read by the rules, offline: no model was called.
