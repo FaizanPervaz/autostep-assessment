@@ -1,0 +1,244 @@
+{
+ "company": "Kestrel Contour Aerial Surveys",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Deliver survey outputs within the agreed turnaround",
+  "Release no dataset with datum or accuracy errors"
+ ],
+ "roles": {
+  "photogrammetry_processor": {
+   "expected": "Send each dataset to QA once processing and tidy-up are done, with the GCP report attached."
+  },
+  "survey_qa_reviewer": {
+   "expected": "Verify control residuals, surface artefacts and datum before signing off or returning."
+  },
+  "operations_lead": {
+   "expected": "Nominate a reviewer for orphaned jobs and watch turnaround against client dates."
+  }
+ },
+ "policy": {
+  "source": "Ops Handbook, Deliverables QA",
+  "qa_release_timing": "Processed outputs move to QA review as soon as processing wraps. Every ortho, point cloud and volume report gets a second set of eyes before release.",
+  "unassigned_qa_route": "Where a job has no reviewer against it, raise it with the Operations Lead to nominate one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 31,
+  "unit_price": 3780,
+  "unit_cost": 120,
+  "unused_review_slots": 11,
+  "unused_export_slots": 24
+ },
+ "record_samples": [
+  {
+   "record": "KCA-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-08-05T08:44:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s11",
+     "time": "2025-08-05T08:46:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s12",
+     "time": "2025-08-05T09:04:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s13",
+     "time": "2025-08-05T09:16:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "KCA-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-08-05T08:35:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s15",
+     "time": "2025-08-05T08:37:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s16",
+     "time": "2025-08-05T08:55:00",
+     "system": "QGIS review checklist",
+     "state": "Rework needed"
+    },
+    {
+     "id": "s17",
+     "time": "2025-08-05T11:55:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s18",
+     "time": "2025-08-05T11:57:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s19",
+     "time": "2025-08-05T12:15:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s20",
+     "time": "2025-08-05T12:25:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "KCA-113",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "2025-08-05T09:15:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s22",
+     "time": "2025-08-05T09:16:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s23",
+     "time": "2025-08-05T09:31:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s24",
+     "time": "2025-08-05T09:44:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "KCA-116",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "2025-08-05T09:06:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s26",
+     "time": "2025-08-05T09:07:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s27",
+     "time": "2025-08-05T09:31:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s28",
+     "time": "2025-08-05T09:38:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "KCA-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-08-05T08:35:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s2",
+     "time": "2025-08-05T08:36:00",
+     "system": "Trello flight board",
+     "state": "Reviewer set - Mo"
+    },
+    {
+     "id": "s3",
+     "time": "2025-08-05T14:00:00",
+     "system": "Google Sheets job register",
+     "state": "Bulk push → Mo"
+    },
+    {
+     "id": "s4",
+     "time": "2025-08-05T14:20:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s5",
+     "time": "2025-08-05T14:30:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "KCA-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-08-05T08:35:00",
+     "system": "Pix4D job queue",
+     "state": "Processing done"
+    },
+    {
+     "id": "s7",
+     "time": "2025-08-05T08:38:00",
+     "system": "QGIS review checklist",
+     "state": "Sent straight to QA"
+    },
+    {
+     "id": "s8",
+     "time": "2025-08-05T08:52:00",
+     "system": "QGIS review checklist",
+     "state": "Signed off"
+    },
+    {
+     "id": "s9",
+     "time": "2025-08-05T09:10:00",
+     "system": "MYOB",
+     "state": "Ready to bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Priya, Director",
+   "note": "Clients build earthworks claims off our numbers. I care that the volumes are right and that they land while they're still useful to site."
+  },
+  {
+   "id": "i2",
+   "speaker": "Photogrammetry Processor",
+   "note": "I tend to push all my processed jobs across in one lump at 14:00. Habit, really. There's no rule or system reason for it."
+  }
+ ]
+}

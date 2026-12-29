@@ -1,0 +1,180 @@
+{
+ "company": "Voltfix Mobile Clinic",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Keep comeback rate under 3%",
+  "Same-day turnaround on screen and battery jobs"
+ ],
+ "roles": {
+  "repair_technician": {
+   "expected": "Move each finished repair to QA right away"
+  },
+  "qa_technician": {
+   "expected": "Run post-repair test list and pass or return"
+  },
+  "workshop_lead": {
+   "expected": "Assign a QA tech to any ticket missing one"
+  }
+ },
+ "policy": {
+  "source": "workshop_sop",
+  "immediate_qa_handoff": "Repair complete = goes to QA now, not later. QA test is mandatory on every job, no skipping.",
+  "unassigned_qa_escalation": "If the ticket has no QA tech on it, flag the workshop lead."
+ },
+ "economics": {
+  "paid_order_backlog_available": 54,
+  "unit_price": 3520,
+  "unit_cost": 2780,
+  "unused_review_slots": 27,
+  "unused_export_slots": 19
+ },
+ "record_samples": [
+  {
+   "record": "VMC-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-03-14T09:42:00",
+     "system": "RepairDesk",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-03-14T09:43:00",
+     "system": "PhoneCheck",
+     "state": "In QA"
+    },
+    {
+     "id": "s12",
+     "time": "2025-03-14T10:01:00",
+     "system": "PhoneCheck",
+     "state": "Passed QA (Lou)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-03-14T10:11:00",
+     "system": "MYOB",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "VMC-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-03-14T09:08:00",
+     "system": "RepairDesk",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-03-14T09:11:00",
+     "system": "PhoneCheck",
+     "state": "In QA"
+    },
+    {
+     "id": "s8",
+     "time": "2025-03-14T09:30:00",
+     "system": "PhoneCheck",
+     "state": "Passed QA (Lou)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-03-14T09:39:00",
+     "system": "MYOB",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "VMC-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-03-14T09:08:00",
+     "system": "RepairDesk",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-03-14T09:09:00",
+     "system": "Bench Queue",
+     "state": "QA unassigned"
+    },
+    {
+     "id": "s16",
+     "time": "2025-03-14T09:11:00",
+     "system": "PhoneCheck",
+     "state": "Lead set QA"
+    },
+    {
+     "id": "s17",
+     "time": "2025-03-14T09:12:00",
+     "system": "PhoneCheck",
+     "state": "In QA"
+    },
+    {
+     "id": "s18",
+     "time": "2025-03-14T09:30:00",
+     "system": "PhoneCheck",
+     "state": "Passed QA (Lou)"
+    },
+    {
+     "id": "s19",
+     "time": "2025-03-14T09:38:00",
+     "system": "MYOB",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "VMC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-03-14T09:08:00",
+     "system": "RepairDesk",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-03-14T09:09:00",
+     "system": "Bench Queue",
+     "state": "QA: Lou"
+    },
+    {
+     "id": "s3",
+     "time": "2025-03-14T14:00:00",
+     "system": "Parts tracker (Excel)",
+     "state": "Tray handed to Lou"
+    },
+    {
+     "id": "s4",
+     "time": "2025-03-14T14:20:00",
+     "system": "PhoneCheck",
+     "state": "Passed QA (Lou)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-03-14T14:30:00",
+     "system": "MYOB",
+     "state": "Ready to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Raj Menon",
+   "note": "I care that phones don't bounce back. A comeback costs us more than the repair did, and people need their phone same day."
+  },
+  {
+   "id": "i2",
+   "speaker": "Repair Technician",
+   "note": "Tbh I just walk the whole tray over at 14:00. Habit. There's no rule saying I have to wait."
+  }
+ ]
+}

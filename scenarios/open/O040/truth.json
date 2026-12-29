@@ -1,0 +1,53 @@
+{
+ "id": "O040",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "PTP-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Reviewer set - Nia",
+  "to_state": "Batch to Nia",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "PTP-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [
+  "PTP-113"
+ ],
+ "smooth": [
+  "PTP-104",
+  "PTP-107"
+ ],
+ "must_not_blame": [
+  "PTP-104",
+  "PTP-107",
+  "PTP-110"
+ ],
+ "money": {
+  "units": 15,
+  "revenue": 5400,
+  "ceiling": 4800,
+  "binding": [
+   "export"
+  ],
+  "exposure": 21000
+ },
+ "states": {
+  "Prep complete": "ready",
+  "Reviewer set - Nia": "assigned",
+  "Batch to Nia": "routed",
+  "Rev'd OK (Nia)": "approved",
+  "Ready to bill": "billable",
+  "Sent to review": "routed",
+  "Waiting on client docs": "waiting_external",
+  "Past due": "late_flag",
+  "PAYG summary / bank stmts o/s": "waiting_external",
+  "Review points - rework": "rework"
+ }
+}

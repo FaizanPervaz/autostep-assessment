@@ -1,0 +1,234 @@
+{
+ "company": "Tidewater Mastering Co.",
+ "period": "one modeled month",
+ "currency": "CAD",
+ "objectives": [
+  "Zero client rejects for clicks, dropouts or metadata",
+  "Deliver masters in time for distributor cutoffs"
+ ],
+ "roles": {
+  "mastering_engineer": {
+   "expected": "Send finished masters to QC without delay; if nobody is on QC for one, tell the Studio Manager."
+  },
+  "qc_engineer": {
+   "expected": "Full listen-through and metadata check, then sign off or kick back."
+  },
+  "studio_manager": {
+   "expected": "Put a QC engineer on any master that lacks one."
+  }
+ },
+ "policy": {
+  "source": "studio_sop",
+  "qc_handoff_rule": "Once a master is bounced, it goes to QC straight away. Don't sit on it. QC listen-through is still mandatory before anything ships to the client.",
+  "qc_unassigned_rule": "No QC engineer on the ticket? Take it to the Studio Manager."
+ },
+ "economics": {
+  "paid_order_backlog_available": 23,
+  "unit_price": 390,
+  "unit_cost": 300,
+  "unused_review_slots": 30,
+  "unused_export_slots": 23,
+  "asset_blocked_unrelated_orders": 7,
+  "asset_blocked_order_value_each": 1850
+ },
+ "record_samples": [
+  {
+   "record": "TMC-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "2025-05-11T10:00:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s6",
+     "time": "2025-05-11T10:02:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s7",
+     "time": "2025-05-11T10:18:00",
+     "system": "RX + QC checklist",
+     "state": "QC'd ✔ Ama"
+    },
+    {
+     "id": "s8",
+     "time": "2025-05-11T10:31:00",
+     "system": "Wave",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "TMC-116",
+   "source_events": [
+    {
+     "id": "s23",
+     "time": "2025-05-11T09:38:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s24",
+     "time": "2025-05-11T09:41:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s25",
+     "time": "2025-05-11T09:53:00",
+     "system": "RX + QC checklist",
+     "state": "QC'd ✔ Ama"
+    },
+    {
+     "id": "s26",
+     "time": "2025-05-11T10:08:00",
+     "system": "Wave",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "TMC-110",
+   "source_events": [
+    {
+     "id": "s12",
+     "time": "2025-05-11T09:25:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s13",
+     "time": "2025-05-11T09:27:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s14",
+     "time": "2025-05-11T09:45:00",
+     "system": "RX + QC checklist",
+     "state": "Kickback - redo"
+    },
+    {
+     "id": "s15",
+     "time": "2025-05-11T12:45:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s16",
+     "time": "2025-05-11T12:47:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s17",
+     "time": "2025-05-11T13:05:00",
+     "system": "RX + QC checklist",
+     "state": "QC'd ✔ Ama"
+    },
+    {
+     "id": "s18",
+     "time": "2025-05-11T13:15:00",
+     "system": "Wave",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "TMC-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "2025-05-11T09:25:00",
+     "system": "WaveLab",
+     "state": "Waiting on client mixes"
+    },
+    {
+     "id": "s10",
+     "time": "2025-05-11T16:05:00",
+     "system": "Session Log (Google Sheets)",
+     "state": "Past due"
+    },
+    {
+     "id": "s11",
+     "time": "2025-05-11T16:10:00",
+     "system": "Pipedrive",
+     "state": "Still no ISRCs from label"
+    }
+   ]
+  },
+  {
+   "record": "TMC-113",
+   "source_events": [
+    {
+     "id": "s19",
+     "time": "2025-05-11T09:32:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s20",
+     "time": "2025-05-11T09:33:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s21",
+     "time": "2025-05-11T09:49:00",
+     "system": "RX + QC checklist",
+     "state": "QC'd ✔ Ama"
+    },
+    {
+     "id": "s22",
+     "time": "2025-05-11T10:06:00",
+     "system": "Wave",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "TMC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-05-11T09:25:00",
+     "system": "WaveLab",
+     "state": "Bounced / Final"
+    },
+    {
+     "id": "s2",
+     "time": "2025-05-11T09:26:00",
+     "system": "RX + QC checklist",
+     "state": "In QC"
+    },
+    {
+     "id": "s3",
+     "time": "2025-05-11T09:45:00",
+     "system": "RX + QC checklist",
+     "state": "QC'd ✔ Ama"
+    },
+    {
+     "id": "s4",
+     "time": "2025-05-11T09:55:00",
+     "system": "Wave",
+     "state": "Invoice it"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Rory Gaudet, Owner",
+   "note": "Labels come back because our masters translate everywhere and nothing goes out with a click or a bad ISRC. That's the whole business."
+  },
+  {
+   "id": "i2",
+   "speaker": "Mastering Engineer",
+   "note": "Sessions are flowing nicely, the new monitor chain sounds great and I'm happy with how the week's going."
+  }
+ ]
+}

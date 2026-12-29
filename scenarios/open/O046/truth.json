@@ -1,0 +1,43 @@
+{
+ "id": "O046",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "VMC-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA: Lou",
+  "to_state": "Tray handed to Lou",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "VMC-104",
+  "VMC-107"
+ ],
+ "must_not_blame": [
+  "VMC-104",
+  "VMC-107"
+ ],
+ "money": {
+  "units": 19,
+  "revenue": 66880,
+  "ceiling": 14060,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Bench complete": "ready",
+  "QA: Lou": "assigned",
+  "Tray handed to Lou": "routed",
+  "Passed QA (Lou)": "approved",
+  "Ready to invoice": "billable",
+  "In QA": "routed",
+  "QA unassigned": "missing_owner",
+  "Lead set QA": "assigned"
+ }
+}

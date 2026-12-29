@@ -1,0 +1,206 @@
+{
+ "company": "Northstar Studio (fictional)",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Deliver and bill more approved videos without increasing headcount",
+  "Preserve all required final reviewer sign-offs",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "coordinator": {
+   "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer"
+  },
+  "reviewer": {
+   "expected": "Review assigned edit; record approval or revision"
+  },
+  "lead": {
+   "expected": "Own exceptions, approve rule changes"
+  }
+ },
+ "policy": {
+  "source": "review_policy_v2",
+  "ready_routing": "No ready edit is routed to the reviewer before 14:00; final sign-off is required",
+  "missing_reviewer": "Route to lead, not a random reviewer"
+ },
+ "economics": {
+  "paid_order_backlog_available": 21,
+  "realized_price_per_incremental_approved_video": 620,
+  "incremental_cost_per_video": 100,
+  "unused_review_slots": 36,
+  "unused_export_slots": 19,
+  "asset_blocked_unrelated_orders": 5,
+  "asset_blocked_order_value_each": 1700
+ },
+ "record_samples": [
+  {
+   "record": "CUT-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:36",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s11",
+     "time": "09:38",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s12",
+     "time": "09:55",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s13",
+     "time": "10:11",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:50",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s2",
+     "time": "08:51",
+     "system": "Order book",
+     "state": "Cyd assigned reviewer"
+    },
+    {
+     "id": "s3",
+     "time": "14:00",
+     "system": "Spreadsheet",
+     "state": "Coordinator batch routes to Cyd"
+    },
+    {
+     "id": "s4",
+     "time": "14:20",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s5",
+     "time": "14:30",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:50",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s7",
+     "time": "08:53",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s8",
+     "time": "09:13",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s9",
+     "time": "09:21",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "08:50",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s18",
+     "time": "08:51",
+     "system": "Order book",
+     "state": "Reviewer missing"
+    },
+    {
+     "id": "s19",
+     "time": "08:53",
+     "system": "Review",
+     "state": "Lead assigned reviewer"
+    },
+    {
+     "id": "s20",
+     "time": "08:54",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s21",
+     "time": "09:12",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s22",
+     "time": "09:20",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:50",
+     "system": "Editor",
+     "state": "Waiting for client footage"
+    },
+    {
+     "id": "s15",
+     "time": "15:30",
+     "system": "Spreadsheet",
+     "state": "Marked overdue"
+    },
+    {
+     "id": "s16",
+     "time": "15:35",
+     "system": "CRM",
+     "state": "Client has not supplied footage"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "CEO",
+   "note": "Paid deliveries per month, not clicks or hours, are the objective."
+  },
+  {
+   "id": "i2",
+   "speaker": "Coordinator",
+   "note": "I route ready edits at 14:00 because the policy says so."
+  }
+ ]
+}

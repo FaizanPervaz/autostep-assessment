@@ -1,0 +1,256 @@
+{
+ "company": "Fenwright Patent Drafting",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "No formality objections on drawings from the patent office",
+  "Every set with the attorney ahead of the priority deadline"
+ ],
+ "roles": {
+  "patent_illustrator": {
+   "expected": "Keep completed sets until {hour}, then hand them to the checker; flag any set with no checker to the Studio Manager."
+  },
+  "checking_draughtsperson": {
+   "expected": "Verify numerals, line weights and margins against the spec, then approve or return."
+  },
+  "studio_manager": {
+   "expected": "Allocate a checker to any set lacking one."
+  }
+ },
+ "policy": {
+  "source": "studio_procedures",
+  "check_handover_time": "Finished drawing sets must not be passed to the checking draughtsperson before 14:00. Attorneys send markups and claim amendments through the day, and a set checked too early gets checked twice against superseded instructions.",
+  "no_checker_escalation": "Where no checker is named on a completed set, raise it with the Studio Manager."
+ },
+ "economics": {
+  "paid_order_backlog_available": 57,
+  "unit_price": 330,
+  "unit_cost": 270,
+  "unused_review_slots": 9,
+  "unused_export_slots": 7
+ },
+ "record_samples": [
+  {
+   "record": "FPD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-03-08T09:23:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-03-08T09:26:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s12",
+     "time": "2025-03-08T09:48:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-03-08T09:57:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  },
+  {
+   "record": "FPD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-03-08T09:13:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-03-08T09:14:00",
+     "system": "Docket Board",
+     "state": "No checker"
+    },
+    {
+     "id": "s16",
+     "time": "2025-03-08T09:16:00",
+     "system": "Bluebeam Revu",
+     "state": "Checker allocated"
+    },
+    {
+     "id": "s17",
+     "time": "2025-03-08T09:17:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s18",
+     "time": "2025-03-08T09:35:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s19",
+     "time": "2025-03-08T09:43:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  },
+  {
+   "record": "FPD-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "2025-03-08T09:23:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s28",
+     "time": "2025-03-08T09:24:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s29",
+     "time": "2025-03-08T09:38:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s30",
+     "time": "2025-03-08T09:52:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  },
+  {
+   "record": "FPD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-03-08T09:13:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-03-08T09:14:00",
+     "system": "Docket Board",
+     "state": "Checker: Fen"
+    },
+    {
+     "id": "s3",
+     "time": "2025-03-08T14:00:00",
+     "system": "Figure Log",
+     "state": "Set bundle issued to Fen"
+    },
+    {
+     "id": "s4",
+     "time": "2025-03-08T14:20:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-03-08T14:30:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  },
+  {
+   "record": "FPD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-03-08T09:13:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-03-08T09:16:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s8",
+     "time": "2025-03-08T09:35:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-03-08T09:42:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  },
+  {
+   "record": "FPD-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "2025-03-08T09:13:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s21",
+     "time": "2025-03-08T09:15:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s22",
+     "time": "2025-03-08T09:33:00",
+     "system": "Bluebeam Revu",
+     "state": "Amend & resubmit"
+    },
+    {
+     "id": "s23",
+     "time": "2025-03-08T12:33:00",
+     "system": "AutoCAD",
+     "state": "Drafting complete"
+    },
+    {
+     "id": "s24",
+     "time": "2025-03-08T12:35:00",
+     "system": "Bluebeam Revu",
+     "state": "Issued for check"
+    },
+    {
+     "id": "s25",
+     "time": "2025-03-08T12:53:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK (Fen)"
+    },
+    {
+     "id": "s26",
+     "time": "2025-03-08T13:03:00",
+     "system": "Xero",
+     "state": "For fee note"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Alistair Fenwright, Principal",
+   "note": "A figure that draws an office action costs us the firm's trust. Right numerals, right margins, filed on time."
+  },
+  {
+   "id": "i2",
+   "speaker": "Patent Illustrator",
+   "note": "I pass my sets over at 14:00, that's what the procedure says, so that's when they go."
+  }
+ ]
+}

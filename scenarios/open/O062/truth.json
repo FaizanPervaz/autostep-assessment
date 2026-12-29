@@ -1,0 +1,49 @@
+{
+ "id": "O062",
+ "stratum": "F",
+ "kind": "fine",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "TMC-107",
+   "party": "customer"
+  }
+ ],
+ "rework": [
+  "TMC-110"
+ ],
+ "smooth": [
+  "TMC-101",
+  "TMC-104",
+  "TMC-113",
+  "TMC-116"
+ ],
+ "must_not_blame": [
+  "TMC-101",
+  "TMC-104",
+  "TMC-113",
+  "TMC-116",
+  "TMC-107"
+ ],
+ "money": {
+  "units": 23,
+  "revenue": 8970,
+  "ceiling": 2070,
+  "binding": [
+   "demand",
+   "export"
+  ],
+  "exposure": 12950
+ },
+ "states": {
+  "Bounced / Final": "ready",
+  "In QC": "routed",
+  "QC'd ✔ Ama": "approved",
+  "Invoice it": "billable",
+  "Waiting on client mixes": "waiting_external",
+  "Past due": "late_flag",
+  "Still no ISRCs from label": "waiting_external",
+  "Kickback - redo": "rework"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "id": "O021",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "BCD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC: Hal",
+  "to_state": "Tray run to Hal",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "BCD-113"
+ ],
+ "smooth": [
+  "BCD-104",
+  "BCD-107",
+  "BCD-116",
+  "BCD-119",
+  "BCD-122"
+ ],
+ "must_not_blame": [
+  "BCD-104",
+  "BCD-107",
+  "BCD-116",
+  "BCD-119",
+  "BCD-122"
+ ],
+ "money": {
+  "units": 10,
+  "revenue": 32900,
+  "ceiling": 800,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Bench complete": "ready",
+  "QC: Hal": "assigned",
+  "Tray run to Hal": "routed",
+  "QC pass": "approved",
+  "OK to invoice": "billable",
+  "Walked to QC": "routed",
+  "No QC tech": "missing_owner",
+  "Mgr allocated QC": "assigned",
+  "Back to bench": "rework"
+ }
+}

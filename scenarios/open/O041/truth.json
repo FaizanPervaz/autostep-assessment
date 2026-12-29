@@ -1,0 +1,54 @@
+{
+ "id": "O041",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "BEH-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker = Fen",
+  "to_state": "Run of orders to Fen",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "BEH-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "BEH-104",
+  "BEH-107",
+  "BEH-116"
+ ],
+ "must_not_blame": [
+  "BEH-104",
+  "BEH-107",
+  "BEH-116",
+  "BEH-110"
+ ],
+ "money": {
+  "units": 14,
+  "revenue": 55580,
+  "ceiling": 51800,
+  "binding": [
+   "review"
+  ],
+  "exposure": 14300
+ },
+ "states": {
+  "Packed": "ready",
+  "Checker = Fen": "assigned",
+  "Run of orders to Fen": "routed",
+  "QC pass - Fen": "approved",
+  "Invoice it": "billable",
+  "At check bay": "routed",
+  "Held - cust to confirm": "waiting_external",
+  "LATE": "late_flag",
+  "Still no site access details / final numbers": "waiting_external",
+  "No checker": "missing_owner",
+  "Ops put Fen on": "assigned"
+ }
+}

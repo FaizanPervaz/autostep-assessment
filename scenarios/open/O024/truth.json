@@ -1,0 +1,47 @@
+{
+ "id": "O024",
+ "stratum": "C",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "KPP-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC: Lou",
+  "to_state": "Bulk pass to Lou",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "KPP-104",
+  "KPP-107",
+  "KPP-110",
+  "KPP-113",
+  "KPP-116"
+ ],
+ "must_not_blame": [
+  "KPP-104",
+  "KPP-107",
+  "KPP-110",
+  "KPP-113",
+  "KPP-116"
+ ],
+ "money": {
+  "units": 30,
+  "revenue": 49800,
+  "ceiling": 12300,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Work complete": "ready",
+  "QC: Lou": "assigned",
+  "Bulk pass to Lou": "routed",
+  "QC pass": "approved",
+  "OK to invoice": "billable",
+  "Sent straight to QC": "routed"
+ }
+}

@@ -1,0 +1,192 @@
+{
+ "company": "Alder Ridge Dental Lab",
+ "period": "one modeled month",
+ "currency": "CAD",
+ "objectives": [
+  "Deliver cases ahead of the dentist's seat date",
+  "Keep remake rate low through full QC"
+ ],
+ "roles": {
+  "dental_technician_crown_bridge_": {
+   "expected": "Hand each completed case to the named QC tech as soon as it is finished."
+  },
+  "qc_technician": {
+   "expected": "Check margins, contacts, occlusion and shade against the Rx, then release or return for remake."
+  },
+  "lab_manager": {
+   "expected": "Assign a QC tech to any completed case that lacks one."
+  }
+ },
+ "policy": {
+  "source": "quality_manual",
+  "finish_to_qc_handoff": "QM-07: completed cases move to QC without delay. QC inspection is required on every case before it ships.",
+  "qc_unassigned_escalation": "Case has no QC tech named: go to the lab manager."
+ },
+ "economics": {
+  "paid_order_backlog_available": 37,
+  "unit_price": 3240,
+  "unit_cost": 1200,
+  "unused_review_slots": 17,
+  "unused_export_slots": 5
+ },
+ "record_samples": [
+  {
+   "record": "ARD-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "2025-11-06T08:23:00",
+     "system": "LabStar",
+     "state": "Fab complete"
+    },
+    {
+     "id": "s10",
+     "time": "2025-11-06T08:24:00",
+     "system": "Case Schedule",
+     "state": "QC unassigned"
+    },
+    {
+     "id": "s11",
+     "time": "2025-11-06T08:26:00",
+     "system": "QC Checklist",
+     "state": "Mgr assigned Pia"
+    },
+    {
+     "id": "s12",
+     "time": "2025-11-06T08:27:00",
+     "system": "QC Checklist",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s13",
+     "time": "2025-11-06T08:45:00",
+     "system": "QC Checklist",
+     "state": "QC pass - Pia"
+    },
+    {
+     "id": "s14",
+     "time": "2025-11-06T08:53:00",
+     "system": "Sage 50",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "ARD-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "2025-11-06T09:06:00",
+     "system": "LabStar",
+     "state": "Fab complete"
+    },
+    {
+     "id": "s6",
+     "time": "2025-11-06T09:07:00",
+     "system": "QC Checklist",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s7",
+     "time": "2025-11-06T09:31:00",
+     "system": "QC Checklist",
+     "state": "QC pass - Pia"
+    },
+    {
+     "id": "s8",
+     "time": "2025-11-06T09:40:00",
+     "system": "Sage 50",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "ARD-110",
+   "source_events": [
+    {
+     "id": "s15",
+     "time": "2025-11-06T08:23:00",
+     "system": "LabStar",
+     "state": "Fab complete"
+    },
+    {
+     "id": "s16",
+     "time": "2025-11-06T08:25:00",
+     "system": "QC Checklist",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s17",
+     "time": "2025-11-06T08:43:00",
+     "system": "QC Checklist",
+     "state": "Remake/adjust"
+    },
+    {
+     "id": "s18",
+     "time": "2025-11-06T11:43:00",
+     "system": "LabStar",
+     "state": "Fab complete"
+    },
+    {
+     "id": "s19",
+     "time": "2025-11-06T11:45:00",
+     "system": "QC Checklist",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s20",
+     "time": "2025-11-06T12:03:00",
+     "system": "QC Checklist",
+     "state": "QC pass - Pia"
+    },
+    {
+     "id": "s21",
+     "time": "2025-11-06T12:13:00",
+     "system": "Sage 50",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "ARD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-11-06T08:23:00",
+     "system": "LabStar",
+     "state": "Fab complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-11-06T08:25:00",
+     "system": "QC Checklist",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s3",
+     "time": "2025-11-06T08:46:00",
+     "system": "QC Checklist",
+     "state": "QC pass - Pia"
+    },
+    {
+     "id": "s4",
+     "time": "2025-11-06T08:56:00",
+     "system": "Sage 50",
+     "state": "Ready to bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Priya Nand, lab owner",
+   "note": "Our dentists book seat appts around our delivery dates. A crown that's late or doesn't fit costs them a chair slot and costs us their trust."
+  },
+  {
+   "id": "i2",
+   "speaker": "Dental Technician (Crown & Bridge)",
+   "note": "Things are ticking along nicely on my bench, cases are flowing fine this week."
+  }
+ ]
+}

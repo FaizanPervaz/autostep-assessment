@@ -1,0 +1,240 @@
+{
+ "company": "Tallow Lane Mastering",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Hit every distributor delivery date",
+  "No master leaves without an independent listen"
+ ],
+ "roles": {
+  "mastering_engineer": {
+   "expected": "Pass each finished master to QC as soon as it's done, without saving them up."
+  },
+  "qc_engineer": {
+   "expected": "Listen through top to tail, check levels, spacing and metadata, then pass it or kick it back with timestamps."
+  },
+  "studio_manager": {
+   "expected": "Put a QC engineer on any master that hasn't got one."
+  }
+ },
+ "policy": {
+  "source": "Studio House Rules, rev. 4",
+  "qc_handoff_rule": "Once a master is bounced and the session notes are filled in, send it to QC straight away. Don't sit on it. Every master still gets a second pair of ears before it leaves the building.",
+  "no_qc_fallback": "No QC engineer down against the job? Take it to the studio manager and ask for one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 12,
+  "unit_price": 3550,
+  "unit_cost": 1140,
+  "unused_review_slots": 20,
+  "unused_export_slots": 36,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 1750
+ },
+ "record_samples": [
+  {
+   "record": "TLM-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-11-02T08:20:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s11",
+     "time": "2025-11-02T08:23:00",
+     "system": "iZotope RX",
+     "state": "Sent solo to QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-11-02T08:43:00",
+     "system": "iZotope RX",
+     "state": "QC pass - Lou"
+    },
+    {
+     "id": "s13",
+     "time": "2025-11-02T08:53:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "TLM-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-11-02T08:11:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s2",
+     "time": "2025-11-02T08:12:00",
+     "system": "Monday board",
+     "state": "QC: Lou (not sent)"
+    },
+    {
+     "id": "s3",
+     "time": "2025-11-02T14:00:00",
+     "system": "Google Sheets",
+     "state": "Bulk drop to Lou"
+    },
+    {
+     "id": "s4",
+     "time": "2025-11-02T14:20:00",
+     "system": "iZotope RX",
+     "state": "QC pass - Lou"
+    },
+    {
+     "id": "s5",
+     "time": "2025-11-02T14:30:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "TLM-116",
+   "source_events": [
+    {
+     "id": "s24",
+     "time": "2025-11-02T08:59:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s25",
+     "time": "2025-11-02T09:01:00",
+     "system": "iZotope RX",
+     "state": "Sent solo to QC"
+    },
+    {
+     "id": "s26",
+     "time": "2025-11-02T09:24:00",
+     "system": "iZotope RX",
+     "state": "QC pass - Lou"
+    },
+    {
+     "id": "s27",
+     "time": "2025-11-02T09:27:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "TLM-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-11-02T08:11:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s7",
+     "time": "2025-11-02T08:13:00",
+     "system": "iZotope RX",
+     "state": "Sent solo to QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-11-02T08:33:00",
+     "system": "iZotope RX",
+     "state": "QC pass - Lou"
+    },
+    {
+     "id": "s9",
+     "time": "2025-11-02T08:39:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "TLM-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-11-02T08:11:00",
+     "system": "Reaper",
+     "state": "On hold: need client mixes"
+    },
+    {
+     "id": "s15",
+     "time": "2025-11-02T14:51:00",
+     "system": "Google Sheets",
+     "state": "Past due flag"
+    },
+    {
+     "id": "s16",
+     "time": "2025-11-02T14:56:00",
+     "system": "HubSpot",
+     "state": "Mix files still not in from client"
+    }
+   ]
+  },
+  {
+   "record": "TLM-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-11-02T08:11:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s18",
+     "time": "2025-11-02T08:13:00",
+     "system": "iZotope RX",
+     "state": "Sent solo to QC"
+    },
+    {
+     "id": "s19",
+     "time": "2025-11-02T08:31:00",
+     "system": "iZotope RX",
+     "state": "Kicked back - redo"
+    },
+    {
+     "id": "s20",
+     "time": "2025-11-02T11:31:00",
+     "system": "Reaper",
+     "state": "Bounced - awaiting QC send"
+    },
+    {
+     "id": "s21",
+     "time": "2025-11-02T11:33:00",
+     "system": "iZotope RX",
+     "state": "Sent solo to QC"
+    },
+    {
+     "id": "s22",
+     "time": "2025-11-02T11:51:00",
+     "system": "iZotope RX",
+     "state": "QC pass - Lou"
+    },
+    {
+     "id": "s23",
+     "time": "2025-11-02T12:01:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Rhiannon (owner)",
+   "note": "What keeps people coming back is that release dates don't slip and nothing goes out with a click or a clipped tail on it."
+  },
+  {
+   "id": "i2",
+   "speaker": "Mastering Engineer",
+   "note": "I tend to drop all my bounces on QC in one lump at 14:00. That's just habit, no one's ever told me to."
+  }
+ ]
+}

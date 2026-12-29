@@ -1,0 +1,43 @@
+{
+ "id": "O045",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "HOB-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker set: Lou",
+  "to_state": "Bulk passed to Lou",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "HOB-104",
+  "HOB-107",
+  "HOB-110"
+ ],
+ "must_not_blame": [
+  "HOB-104",
+  "HOB-107",
+  "HOB-110"
+ ],
+ "money": {
+  "units": 17,
+  "revenue": 6120,
+  "ceiling": 4250,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Decorated - done": "ready",
+  "Checker set: Lou": "assigned",
+  "Bulk passed to Lou": "routed",
+  "QC OK - Lou": "approved",
+  "Raise inv": "billable",
+  "Sent to check": "routed"
+ }
+}

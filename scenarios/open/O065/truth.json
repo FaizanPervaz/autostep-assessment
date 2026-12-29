@@ -1,0 +1,41 @@
+{
+ "id": "O065",
+ "stratum": "F",
+ "kind": "fine",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "FPC-110"
+ ],
+ "smooth": [
+  "FPC-101",
+  "FPC-104",
+  "FPC-113",
+  "FPC-116"
+ ],
+ "must_not_blame": [
+  "FPC-101",
+  "FPC-104",
+  "FPC-113",
+  "FPC-116"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 8960,
+  "ceiling": 2520,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Clean done, send for insp": "ready",
+  "Sent to inspector": "routed",
+  "Nia signed off": "approved",
+  "Requires invoicing": "billable",
+  "No inspector": "missing_owner",
+  "Ops put Nia on insp": "assigned",
+  "Re-clean needed": "rework"
+ }
+}

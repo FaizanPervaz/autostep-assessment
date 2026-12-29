@@ -1,0 +1,197 @@
+{
+ "company": "Pinebrook Vet Diagnostics",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Get signed-out results to referring clinics quickly",
+  "No report leaves without a pathologist second read"
+ ],
+ "roles": {
+  "clinical_lab_technologist": {
+   "expected": "Send each finished report to the named pathologist as soon as the write-up is done instead of holding for a set time."
+  },
+  "veterinary_clinical_pathologist": {
+   "expected": "Review the report on receipt and either sign it out or return it with what needs redoing."
+  },
+  "lab_director": {
+   "expected": "Name a reviewing pathologist for any finished report that has none."
+  }
+ },
+ "policy": {
+  "source": "lab_sop_manual",
+  "release_to_review_rule": "SOP 4.2: once a result report is written up, send to the reviewing pathologist right away. Second read is mandatory, no skipping.",
+  "unassigned_reviewer_rule": "No reviewer listed on the case? Take it to the lab director."
+ },
+ "economics": {
+  "paid_accessions_pending": 57,
+  "fee_per_addl_case": 3790,
+  "cost_per_addl_case": 1790,
+  "open_path_reads": 13,
+  "open_tech_slots": 10
+ },
+ "record_samples": [
+  {
+   "record": "PVD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:55",
+     "system": "VetLIMS",
+     "state": "RESULTS ENTERED - AWAIT PATH"
+    },
+    {
+     "id": "s2",
+     "time": "08:56",
+     "system": "Accession Worklist",
+     "state": "Path assigned: Hal"
+    },
+    {
+     "id": "s3",
+     "time": "16:00",
+     "system": "Google Sheets",
+     "state": "Bulk routed to Hal"
+    },
+    {
+     "id": "s4",
+     "time": "16:20",
+     "system": "PathSign Queue",
+     "state": "Signed out - Hal"
+    },
+    {
+     "id": "s5",
+     "time": "16:30",
+     "system": "QuickBooks Online",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "PVD-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "09:16",
+     "system": "VetLIMS",
+     "state": "RESULTS ENTERED - AWAIT PATH"
+    },
+    {
+     "id": "s19",
+     "time": "09:18",
+     "system": "PathSign Queue",
+     "state": "Sent for path review"
+    },
+    {
+     "id": "s20",
+     "time": "09:33",
+     "system": "PathSign Queue",
+     "state": "Signed out - Hal"
+    },
+    {
+     "id": "s21",
+     "time": "09:46",
+     "system": "QuickBooks Online",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "PVD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "09:45",
+     "system": "VetLIMS",
+     "state": "RESULTS ENTERED - AWAIT PATH"
+    },
+    {
+     "id": "s15",
+     "time": "09:46",
+     "system": "PathSign Queue",
+     "state": "Sent for path review"
+    },
+    {
+     "id": "s16",
+     "time": "10:05",
+     "system": "PathSign Queue",
+     "state": "Signed out - Hal"
+    },
+    {
+     "id": "s17",
+     "time": "10:17",
+     "system": "QuickBooks Online",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "PVD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:55",
+     "system": "VetLIMS",
+     "state": "RESULTS ENTERED - AWAIT PATH"
+    },
+    {
+     "id": "s7",
+     "time": "08:56",
+     "system": "PathSign Queue",
+     "state": "Sent for path review"
+    },
+    {
+     "id": "s8",
+     "time": "09:13",
+     "system": "PathSign Queue",
+     "state": "Signed out - Hal"
+    },
+    {
+     "id": "s9",
+     "time": "09:25",
+     "system": "QuickBooks Online",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "PVD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:18",
+     "system": "VetLIMS",
+     "state": "RESULTS ENTERED - AWAIT PATH"
+    },
+    {
+     "id": "s11",
+     "time": "09:19",
+     "system": "PathSign Queue",
+     "state": "Sent for path review"
+    },
+    {
+     "id": "s12",
+     "time": "09:37",
+     "system": "PathSign Queue",
+     "state": "Signed out - Hal"
+    },
+    {
+     "id": "s13",
+     "time": "09:46",
+     "system": "QuickBooks Online",
+     "state": "Ready to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Dr. Helen Marsh, owner",
+   "note": "What I care about is clinics getting signed-out results fast. A sick dog's vet is waiting on us, and every report gets a second pair of eyes before it leaves."
+  },
+  {
+   "id": "i2",
+   "speaker": "Clinical Lab Technologist",
+   "note": "I usually send my write-ups over in one lump at 16:00. Just how I've always done it, nobody told me to and there's no rule saying so."
+  }
+ ]
+}

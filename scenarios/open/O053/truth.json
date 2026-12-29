@@ -1,0 +1,48 @@
+{
+ "id": "O053",
+ "stratum": "E",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "HAJ-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC → Bo",
+  "to_state": "Run handed to Bo",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [
+  "HAJ-110"
+ ],
+ "smooth": [
+  "HAJ-104",
+  "HAJ-107",
+  "HAJ-113",
+  "HAJ-116"
+ ],
+ "must_not_blame": [
+  "HAJ-104",
+  "HAJ-107",
+  "HAJ-113",
+  "HAJ-116"
+ ],
+ "money": {
+  "units": 13,
+  "revenue": 9750,
+  "ceiling": 260,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Bench done": "ready",
+  "QC → Bo": "assigned",
+  "Run handed to Bo": "routed",
+  "QC pass – Bo": "approved",
+  "Invoice now": "billable",
+  "In QC": "routed",
+  "Back to bench": "rework"
+ }
+}

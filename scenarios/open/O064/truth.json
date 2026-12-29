@@ -1,0 +1,54 @@
+{
+ "id": "O064",
+ "stratum": "F",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "BDS-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA_ALLOC: Hal / not released",
+  "to_state": "BULK_REL > Hal",
+  "step": "route"
+ },
+ "outside": [
+  {
+   "record": "BDS-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "BDS-104",
+  "BDS-107",
+  "BDS-116"
+ ],
+ "must_not_blame": [
+  "BDS-104",
+  "BDS-107",
+  "BDS-116",
+  "BDS-110"
+ ],
+ "money": {
+  "units": 3,
+  "revenue": 7140,
+  "ceiling": 720,
+  "binding": [
+   "export"
+  ],
+  "exposure": 700
+ },
+ "states": {
+  "BUILD_COMPLETE": "ready",
+  "QA_ALLOC: Hal / not released": "assigned",
+  "BULK_REL > Hal": "routed",
+  "QA_PASS (Hal)": "approved",
+  "READY_TO_INVOICE": "billable",
+  "REL_TO_QA": "routed",
+  "ON_HOLD - client M365 licences not supplied": "waiting_external",
+  "OVERDUE": "late_flag",
+  "AWAITING CLIENT LIC (chased, nil)": "waiting_external",
+  "QA_UNASSIGNED": "missing_owner",
+  "SDM_ALLOC > Hal": "assigned"
+ }
+}

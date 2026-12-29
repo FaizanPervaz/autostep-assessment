@@ -1,0 +1,234 @@
+{
+ "company": "Bramblewood Event Hire",
+ "period": "one modeled month",
+ "currency": "NZD",
+ "objectives": [
+  "Zero short or dirty deliveries on weekend jobs",
+  "Invoice hires the same week they're cleared"
+ ],
+ "roles": {
+  "yard_hand_picker": {
+   "expected": "Hand each packed order to the checker as soon as it's finished."
+  },
+  "dispatch_checker": {
+   "expected": "Count and inspect against the hire order, then clear it or send it back."
+  },
+  "operations_manager": {
+   "expected": "Put a checker on any order without one."
+  }
+ },
+ "policy": {
+  "source": "yard_ops_rules",
+  "pack_to_check_no_delay": "When an order's picked and packed, it goes to the checker right off. Nothing goes on the truck unchecked.",
+  "checker_not_named_action": "Nobody down to check it? Give the ops manager a shout and they'll put someone on."
+ },
+ "economics": {
+  "paid_order_backlog_available": 24,
+  "unit_price": 3970,
+  "unit_cost": 270,
+  "unused_review_slots": 14,
+  "unused_export_slots": 20,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 1300
+ },
+ "record_samples": [
+  {
+   "record": "BEH-116",
+   "source_events": [
+    {
+     "id": "s23",
+     "time": "2025-11-14T08:50:00",
+     "system": "Current RMS",
+     "state": "Packed"
+    },
+    {
+     "id": "s24",
+     "time": "2025-11-14T08:51:00",
+     "system": "tablet QC checklist",
+     "state": "At check bay"
+    },
+    {
+     "id": "s25",
+     "time": "2025-11-14T09:09:00",
+     "system": "tablet QC checklist",
+     "state": "QC pass - Fen"
+    },
+    {
+     "id": "s26",
+     "time": "2025-11-14T09:20:00",
+     "system": "MYOB",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "BEH-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-11-14T08:30:00",
+     "system": "Current RMS",
+     "state": "Held - cust to confirm"
+    },
+    {
+     "id": "s15",
+     "time": "2025-11-14T15:10:00",
+     "system": "Excel load sheets",
+     "state": "LATE"
+    },
+    {
+     "id": "s16",
+     "time": "2025-11-14T15:15:00",
+     "system": "Pipedrive",
+     "state": "Still no site access details / final numbers"
+    }
+   ]
+  },
+  {
+   "record": "BEH-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-11-14T08:30:00",
+     "system": "Current RMS",
+     "state": "Packed"
+    },
+    {
+     "id": "s2",
+     "time": "2025-11-14T08:31:00",
+     "system": "Monday.com",
+     "state": "Checker = Fen"
+    },
+    {
+     "id": "s3",
+     "time": "2025-11-14T17:00:00",
+     "system": "Excel load sheets",
+     "state": "Run of orders to Fen"
+    },
+    {
+     "id": "s4",
+     "time": "2025-11-14T17:20:00",
+     "system": "tablet QC checklist",
+     "state": "QC pass - Fen"
+    },
+    {
+     "id": "s5",
+     "time": "2025-11-14T17:30:00",
+     "system": "MYOB",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "BEH-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-11-14T09:20:00",
+     "system": "Current RMS",
+     "state": "Packed"
+    },
+    {
+     "id": "s11",
+     "time": "2025-11-14T09:21:00",
+     "system": "tablet QC checklist",
+     "state": "At check bay"
+    },
+    {
+     "id": "s12",
+     "time": "2025-11-14T09:40:00",
+     "system": "tablet QC checklist",
+     "state": "QC pass - Fen"
+    },
+    {
+     "id": "s13",
+     "time": "2025-11-14T09:50:00",
+     "system": "MYOB",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "BEH-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-11-14T08:30:00",
+     "system": "Current RMS",
+     "state": "Packed"
+    },
+    {
+     "id": "s18",
+     "time": "2025-11-14T08:31:00",
+     "system": "Monday.com",
+     "state": "No checker"
+    },
+    {
+     "id": "s19",
+     "time": "2025-11-14T08:33:00",
+     "system": "tablet QC checklist",
+     "state": "Ops put Fen on"
+    },
+    {
+     "id": "s20",
+     "time": "2025-11-14T08:34:00",
+     "system": "tablet QC checklist",
+     "state": "At check bay"
+    },
+    {
+     "id": "s21",
+     "time": "2025-11-14T08:52:00",
+     "system": "tablet QC checklist",
+     "state": "QC pass - Fen"
+    },
+    {
+     "id": "s22",
+     "time": "2025-11-14T09:00:00",
+     "system": "MYOB",
+     "state": "Invoice it"
+    }
+   ]
+  },
+  {
+   "record": "BEH-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-11-14T08:30:00",
+     "system": "Current RMS",
+     "state": "Packed"
+    },
+    {
+     "id": "s7",
+     "time": "2025-11-14T08:32:00",
+     "system": "tablet QC checklist",
+     "state": "At check bay"
+    },
+    {
+     "id": "s8",
+     "time": "2025-11-14T08:53:00",
+     "system": "tablet QC checklist",
+     "state": "QC pass - Fen"
+    },
+    {
+     "id": "s9",
+     "time": "2025-11-14T09:02:00",
+     "system": "MYOB",
+     "state": "Invoice it"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Owner",
+   "note": "A bride finding 80 chairs when she booked 100 is the nightmare. Right gear, clean, on time."
+  },
+  {
+   "id": "i2",
+   "speaker": "Yard Hand / Picker",
+   "note": "I normally wheel all my packed orders over at 17:00 in one hit. Force of habit really, no one says I have to."
+  }
+ ]
+}
