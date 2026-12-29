@@ -1,0 +1,17 @@
+{
+  "record_pattern": "\\b[A-Z]{1,8}[-_#/]\\d{1,10}\\b|\\b[A-Z]{2,8}\\d{3,10}\\b",
+  "idle_gap_s": 60,
+  "point_gap_cap_s": 30,
+  "compound_separators": [" and ", " + ", " then "],
+  "similar_at_least": 0.5,
+  "order_weight": 0.2,
+  "core_share": 0.6,
+  "actions": {
+    "open": {"outputs": ["the record shown in {app}"]},
+    "view": {"outputs": ["nothing is changed"]},
+    "export": {"inputs": ["the record shown in {app}"], "outputs": ["a file exported from {app}"]},
+    "paste": {"inputs": ["data copied from the step before"], "outputs": ["the data entered in {app}"]},
+    "save": {"inputs": ["the data entered in {app}"], "outputs": ["a saved record in {app}"]},
+    "approve": {"inputs": ["the record shown in {app}"], "outputs": ["an approval in {app}"]}
+  }
+}

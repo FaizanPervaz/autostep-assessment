@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "required": ["schema_version", "instances", "workflows", "lookalikes", "removed_duplicates", "idle_gaps",
+               "active_basis", "video", "warnings", "run"],
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "instances": {"type": "array", "items": {"type": "object",
+      "required": ["id", "status", "group", "steps", "start_s", "end_s", "active_s", "elapsed_s", "idle_s",
+                   "interruptions", "differences"],
+      "properties": {"status": {"type": "string", "enum": ["complete", "incomplete", "lookalike", "seen once"]},
+                     "active_s": {"type": "number"},
+                     "steps": {"type": "array", "items": {"type": "object",
+                       "required": ["app", "action", "event_id", "start_s", "end_s", "source"]}}}}},
+    "workflows": {"type": "array", "items": {"type": "object",
+      "required": ["id", "instances", "complete", "incomplete", "common", "variants", "other_order", "similarity",
+                   "median_active_s_complete"],
+      "properties": {"common": {"type": "array", "items": {"type": "object",
+        "required": ["number", "app", "action", "inputs", "outputs", "decisions", "exceptions", "evidence"]}}}}},
+    "lookalikes": {"type": "array", "items": {"type": "string"}},
+    "removed_duplicates": {"type": "array", "items": {"type": "object"}},
+    "idle_gaps": {"type": "array", "items": {"type": "object"}},
+    "active_basis": {"type": "string", "enum": ["observed", "estimated"]},
+    "video": {"type": "object", "required": ["tested", "note"]},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "run": {"type": "object", "required": ["duration_s", "model_calls", "tokens", "connector_calls", "cost_usd"]}
+  }
+}
