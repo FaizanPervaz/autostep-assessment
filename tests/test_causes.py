@@ -130,9 +130,9 @@ class RuleTest(unittest.TestCase):
 
     def test_a_policy_that_sets_the_time_is_not_called_obsolete(self):
         for text in ("Routing happens in one daily run", "Ready items are routed at 4 PM"):
-            found = causes(analyse(self.two({"routing": text})))[("internal_wait", "route")]
-            self.assertEqual(found["rule_status"], "the policy requires it", text)
-            self.assertFalse(found["obsolete_rule_suspected"], text)
+            result = analyse(self.two({"routing": text}))
+            self.assertEqual(result["causes"], [], text)
+            self.assertTrue(result["required_time"], text)
 
     def test_words_of_a_note_alone_do_not_say_that_no_policy_requires_it(self):
         found = causes(analyse(self.two({})))[("internal_wait", "route")]
@@ -211,10 +211,11 @@ class RequiredRuleTest(unittest.TestCase):
     def test_a_policy_that_asks_for_the_batch_requires_the_wait(self):
         for text in ("Ready edits are collected and assigned once a day at 16:00", "Routing runs as one batch",
                      "Assignment is sent at 4 PM", "Route daily"):
-            found = self.with_policy(text)
-            self.assertEqual(found["rule_status"], "the policy requires it", text)
-            self.assertFalse(found["obsolete_rule_suspected"], text)
-            self.assertIn("i2", found["contradiction"], text)
+            data = sample()
+            data["policy"]["ready_routing"] = text
+            result = analyse(data)
+            self.assertNotIn(("internal_wait", "route"), causes(result), text)
+            self.assertIn("review_policy_v2", [r["source"] for r in result["required_time"]], text)
 
     def test_a_policy_that_forbids_the_batch_does_not(self):
         found = self.with_policy("Assign as soon as ready; no batch")
@@ -295,7 +296,7 @@ class StructureTest(unittest.TestCase):
 
     def test_a_policy_that_sets_the_time_is_required(self):
         for text in ("Parcels are collected once a day", "Collect at 17:00", "One batch for collection"):
-            self.assertEqual(self.only(self.shop({"collect": text}))["policy_relation"], "requires", text)
+            self.assertIsNone(self.only(self.shop({"collect": text})), text)
 
     def test_silent_policy_and_a_quick_record_is_a_finding(self):
         self.assertEqual(self.only(self.shop({}))["policy_relation"], "silent")
@@ -577,3 +578,70 @@ class ClosedFormsTest(unittest.TestCase):
                      "I send ready edits in one batch. Nobody requires it.",
                      "I batch them at 4 PM. There is no evidence that the policy still requires this."):
             self.assertEqual(self.rung(note), "until" not in note, note)
+
+
+class RoundFindsTest(unittest.TestCase):
+    def test_a_work_step_no_record_has_needs_no_capacity(self):
+        data = business(record("a", ("09:00", "Ready"), ("15:00", "Dispatched to Sam"), ("15:30", "Billed")),
+                        record("b", ("09:00", "Ready"), ("09:05", "Dispatched to Sam"), ("09:30", "Billed")),
+                        policy={"dispatch": "Dispatch as soon as ready"},
+                        economics={"demand": 9, "unused_van_slots": 6, "unit_price": 100, "unit_cost": 40})
+        self.assertIsNone(causes(analyse(data))[("internal_wait", "route")]["feeds"])
+
+    def test_a_duration_before_the_step_is_a_minimum_without_the_words_at_least(self):
+        for text in ("Ready items are routed after resting for three hours", "Ready items rest for 3 hours before routing"):
+            data = business(record("a", ("08:00", "Ready"), ("11:00", "Routed"), ("11:20", "Approved")),
+                            record("b", ("08:00", "Ready"), ("08:05", "Routed"), ("08:30", "Approved")),
+                            policy={"routing": text})
+            self.assertEqual(analyse(data)["causes"], [], text)
+
+    def test_an_outside_party_deciding_is_not_our_wait(self):
+        data = business(record("a", ("09:00", "Ready"), ("15:00", "Customer approved")),
+                        record("b", ("09:00", "Ready"), ("09:05", "Customer approved")))
+        result = analyse(data)
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(any("outside" in o["meaning"] for o in result["observations"]))
+
+    def test_at_once_about_what_waits_is_never_read_as_silence(self):
+        data = sample()
+        data["policy"] = {"source": "rules", "work": "Ready work goes to the reviewer without delay"}
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual((route["policy_relation"], route["obsolete_rule_suspected"]), ("contradicts", False))
+        self.assertIn("without delay", route["in_the_way"][-1]["text"] + route["in_the_way"][0]["text"])
+
+
+class FiveBusinessRulingTest(unittest.TestCase):
+    def test_a_schedule_the_policy_sets_is_required_even_beside_a_quicker_record(self):
+        data = business(record("a", ("09:00", "Ready"), ("14:00", "Dispatched"), ("14:10", "Billed")),
+                        record("b", ("13:50", "Ready"), ("13:55", "Dispatched"), ("14:05", "Billed")),
+                        policy={"dispatch": "Ready items are dispatched each Friday"})
+        result = analyse(data)
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(result["required_time"])
+
+    def test_after_the_hand_over_the_time_is_work(self):
+        data = business(record("a", ("09:00", "Ready"), ("09:03", "Fitter assigned"), ("14:00", "Approved")),
+                        record("b", ("09:00", "Ready"), ("09:05", "Fitter assigned"), ("10:00", "Approved")))
+        self.assertNotIn("internal_wait", [c["cause_type"] for c in analyse(data)["causes"]])
+
+    def test_a_missing_documented_key_can_be_set(self):
+        data = sample()
+        del data["economics"]["paid_order_backlog_available"]
+        self.assertEqual(overrides.apply(data, ["economics.paid_order_backlog_available=5"])
+                         ["economics"]["paid_order_backlog_available"], 5)
+
+
+class GeneratorFindsTest(unittest.TestCase):
+    def test_not_before_an_hour_is_required_time(self):
+        data = business(record("a", ("09:00", "Ready"), ("15:05", "Routed"), ("15:30", "Approved")),
+                        record("b", ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Approved")),
+                        policy={"routing": "No ready order is routed to the optician, not before 15:00"})
+        result = analyse(data)
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(result["required_time"])
+
+    def test_a_role_key_with_an_underscore_is_the_speaker_with_a_space(self):
+        data = sample()
+        data["roles"] = {"order_clerk": {"expected": "Route each ready edit"}, "lead": data["roles"]["lead"]}
+        data["interview_notes"] = [{"id": "n", "speaker": "Order clerk", "note": "I batch ready edits at 4 PM."}]
+        self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["in_the_way"], [])

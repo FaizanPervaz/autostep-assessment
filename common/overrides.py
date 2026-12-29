@@ -43,6 +43,8 @@ def _known(name):
     """Names the input may gain: any capacity, demand, price and unit cost."""
     answers = ("backlog_prepaid", "paid_orders_ready_for_review", "unused_slots_expire",
                "blocked_orders_inside_demand", "capacity_fixed")  # what the questions tell the reader to set
+    if any(part in name for part in ("demand", "backlog", "price", "cost", "blocked", "billed")):
+        return True  # the economics keys the schema documents, under any business's wording
     return name.startswith("unused_") and name.endswith("_slots") or name in ("demand", "unit_price", "unit_cost", *answers)
 
 

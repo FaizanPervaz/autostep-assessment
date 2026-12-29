@@ -127,7 +127,10 @@ def trace(record, events, vocabulary):
             what, step = "unknown", step_of(target)
         else:
             entry = vocabulary.flow[min(target, len(states) - 1)]
-            works = entry.get("work") and after["kind"] == entry["state"]
+            # Once someone has it (assigned, sent on), the time until the next result is their work, not waiting.
+            has_it = kind in ("assigned", "routed") and after["kind"] in states \
+                and after["kind"] not in ("assigned", "routed", "billable")
+            works = has_it or entry.get("work") and after["kind"] == entry["state"]
             what, step = "elapsed_work" if works else "waiting", entry["step"]
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"})

@@ -52,6 +52,8 @@ class Vocabulary:
             self.bare_act_words = set(table["bare_act_words"])
             self.rule_gone = [re.compile(form) for form in table["rule_gone_forms"]]
             self.habit = table["habit_phrases"]
+            self.outside_decides = set(table["outside_decides"])
+            self.present = set()  # the states the records actually show; set once they are read
             self.stale = table["stale_rule_phrases"]
             self.schedule = table["schedule_phrases"]
             self.long_wait = table["thresholds"]["long_wait_minutes"]
