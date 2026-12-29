@@ -13,6 +13,8 @@ STEPS = [
     ("First tool on the sample", ["blockers", "fixtures/t1/business_context.json", "--out", "out/t1"]),
     ("First tool on a second business", ["blockers", "cases/inputs/second_business.json", "--out", "out/t1_second"]),
     ("Second tool on the sample trace", ["sop", "fixtures/t2/activity_trace.json", "--out", "out/t2"]),
+    ("Second tool on five public demonstrations",
+     ["sop", "fixtures/t2/wonderbread", "--out", "out/t2", "--name", "t2_wonderbread"]),
     ("Tests", ["unittest", "-q"]),
     ("Case files and scorecard", ["harness", "--out", "out"]),
 ]
@@ -32,7 +34,8 @@ def main():
         if done.returncode:
             failed.append(title)
     print(f"\n{'FAILED: ' + ', '.join(failed) if failed else 'All steps passed'} "
-          f"in {time.monotonic() - started:.1f} s. Read out/t1/t1.md, out/t2/t2.md and out/scorecard.md.")
+          f"in {time.monotonic() - started:.1f} s. Read out/t1/t1.md, out/t2/t2.md, "
+          f"out/t2/t2_wonderbread.md and out/scorecard.md.")
     return 1 if failed else 0
 
 

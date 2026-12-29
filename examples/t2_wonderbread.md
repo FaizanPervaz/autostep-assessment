@@ -55,9 +55,9 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - demo-08: unrelated (lookalike, confidence low), similarity 0.087: too few steps in the same application and action.
 - demo-09: unrelated (lookalike, confidence high), similarity 0.0: no step in the same application and action.
 - demo-18: similar workflow (part of another workflow, confidence low), similarity 0.387: it shares the way there but ends somewhere else.
-- demo-19: similar workflow (part of another workflow, confidence low), similarity 0.472: it shares the way there but ends somewhere else.
-- demo-23: similar workflow (part of another workflow, confidence low), similarity 0.613: it shares the way there but ends somewhere else.
-- demo-24: similar workflow (part of another workflow, confidence low), similarity 0.373: it shares the way there but ends somewhere else.
+- demo-19: similar workflow (part of another workflow, confidence low), similarity 0.472: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-23: similar workflow (part of another workflow, confidence low), similarity 0.613: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
+- demo-24: similar workflow (part of another workflow, confidence low), similarity 0.373: it ends on the same screen, but too little of the way there is shared to count it as the same workflow.
 - 5 more runs are unrelated (listed in the JSON).
 
 ## Checked against the dataset's labels afterwards
