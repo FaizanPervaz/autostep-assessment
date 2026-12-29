@@ -241,7 +241,8 @@ def verification(cause: dict, money, noun: str) -> dict:
     external = cause.get("cause_type") == "external_wait"
     name = str(cause.get("step") or "next").replace("_", " ")
     limit = OUR_THRESHOLD if within is None else within
-    metric = (f"records with {noun} there by the agreed date" if external
+    metric = ("share of records sent back a second time" if cause.get("cause_type") == "rework"
+              else f"records with {noun} there by the agreed date" if external
               else f"share of ready records {noun.removeprefix('being ')} within {limit} minute{'' if limit == 1 else 's'}"
               if noun.startswith("being ")  # "sent to its reviewer"; any other name does not make a sentence here
               else f'share of ready records whose wait before the step "{name}" is at most {limit} minute{"" if limit == 1 else "s"}')

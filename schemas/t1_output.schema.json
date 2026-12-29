@@ -689,6 +689,13 @@
     "reader": {
       "type": "object",
       "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
+    },
+    "unread_states": {
+      "type": "array",
+      "description": "state words that are not in the word list",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

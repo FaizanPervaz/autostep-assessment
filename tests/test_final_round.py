@@ -85,5 +85,47 @@ class FinalRound(unittest.TestCase):
         self.assertEqual(said["next_step"], "Find out why C-3 came back: one case shows no pattern.")
 
 
+
+class LastCommit(unittest.TestCase):
+    def test_work_sent_back_is_checked_by_how_often_it_comes_back(self):
+        class Money:
+            billed_now = None
+        metric = actions.verification({"cause_type": "rework", "step": "bill"}, Money(), "being billed")["metric"]
+        self.assertEqual(metric, "share of records sent back a second time")
+
+    def test_a_set_hour_is_named_as_an_hour_not_as_a_length(self):
+        entry = {"records": ["C-1"], "step": "route", "step_label": "being sent", "source": "rules", "minutes": 360,
+                 "text": "Books are sent once a day at 15:00"}
+        self.assertIn("Required, left as it is: being sent once a day at 15:00, as rules sets it.",
+                      page(required=[entry])[1])
+
+    def test_no_pointer_to_questions_that_are_not_there(self):
+        cause = {"cause_type": "slow_step", "step": "review", "records": ["C-1", "C-2"]}
+        text = page(cause)[1]
+        if "## Ask before acting" not in text:
+            self.assertNotIn("see the questions below", text)
+
+
+class Unread(unittest.TestCase):
+    """A business run without its word list: what was not read cannot be called not blocked."""
+
+    def said(self, causes_found):
+        traced = {"traces": [{"record": "C-1"}], "causes": causes_found, "unmapped_states": [
+            {"record": "C-1", "event": "e1", "state": "Glaze set"}, {"record": "C-1", "event": "e2", "state": "Kiln free"}]}
+        return report.page(report.analyse(BAKERY, traced))
+
+    def test_nothing_is_called_unblocked_and_the_words_to_add_are_the_decision(self):
+        outside = {"cause_type": "external_wait", "step": "receive_input", "records": ["C-1"]}
+        unknown = {"cause_type": "unknown", "step": "bill", "records": ["C-1"], "controllable": False}
+        for found in ([], [outside], [unknown]):
+            with self.subTest(found=[c["cause_type"] for c in found]):
+                text = self.said(found)
+                self.assertNotIn("is blocked:**", text)
+                self.assertNotIn("No blocker is visible", text)
+                self.assertNotIn("Record when work", text)
+                said = 'Not everything could be read: 2 states. Add these words to the word list, then run again: "Glaze set", "Kiln free".'
+                self.assertEqual(text.count(said), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
