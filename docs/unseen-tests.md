@@ -11,7 +11,7 @@ counts here; "since" says what happened afterwards. "Wrong delete" means advisin
 | Six more of those | 0 wrong, 1 cautious | |
 | Five more businesses | 1 passed, 4 failed: money missing where due in 3, four false statements, one invented blocker; no wrong delete or wrong figure | mended, now cases |
 | Three more businesses | failed: a false statement on every page; leading figures right; no wrong delete | being mended |
-| 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 157 passed, 143 cautious, 0 failed |
+| 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 204 passed, 96 cautious, 0 failed |
 | Five new action traces | 3 passed, 2 failed | mended |
 | 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
 | Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | open |

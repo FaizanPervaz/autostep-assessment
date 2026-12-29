@@ -1,0 +1,30 @@
+{
+ "name": "order desk answered no",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/order_desk.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/order_desk_words.json",
+  "--answer",
+  "wait_required.route=no"
+ ],
+ "exit": 0,
+ "expect": {},
+ "absent": [],
+ "worked_out": "asked, answered not required: delete",
+ "cautious": {
+  "why": "the clerk's note does not name the step and gives its reason in words the tool does not read; it asks",
+  "expect": {
+   "findings[rank=1].action.ladder[rung=question].verdict": "chosen"
+  }
+ },
+ "present": [
+  "text:stop holding work back",
+  "text:Answered for this run"
+ ]
+}

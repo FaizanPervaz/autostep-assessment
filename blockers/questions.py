@@ -80,4 +80,8 @@ def ask(findings: list, money: Money) -> list:
             f"--set {money.demand_source or 'economics.demand'}=<number>"))
     # What cannot be computed at all comes first, then by how far the answer would move the result.
     found.sort(key=lambda item: (item["swing"]["to"] is not None, -(item["swing"]["to"] or 0)))
-    return found[:LIMIT]
+    shown = found[:LIMIT]
+    demand = next((item for item in found if item["id"] == "q-demand"), None)
+    if demand and demand not in shown:  # where orders are what runs out, that is always asked
+        shown[-1] = demand
+    return shown

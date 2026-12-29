@@ -31,7 +31,7 @@ With the lead's approval, end the 16:00 batch: send ready work to its reviewer a
 - Worth: Between $0 and $19,200 of contribution (at most 16 more units, $32,000 revenue).
 - Why 16: free review 16 < free export 20 < paid demand 24. Next limit: export.
 - Sure: cause high (1 of 4 records), money low. Not yet a return.
-CUT-06 is marked late (s11) but waits on the material from outside, not on us.
+CUT-06 is marked late (s11) but waits on client footage, not on us.
 ```
 
 `out/t1/` also holds `t1_details.md`, `t1.json` and `scenarios.json`.
@@ -62,8 +62,17 @@ The first lowers the worth to at most 5 units; the second says delivery is reven
 python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
 ```
 
-**Another business:** give your own file. Capacities are read from `unused_<name>_slots`. If your systems use other
-words for states, list them in a file and pass `--vocabulary words.json`.
+**Answer a question the page asks:** it prints the exact option, such as `--answer wait_required.route=no`
+(or `yes`); the same can stand under `answers` in the input.
+
+**Another business:** give your own file. Capacities are read from `unused_<name>_slots`; a note may name its step
+with `"applies_to": "route"`. If your systems use other words for states, pass `--vocabulary words.json`, in the
+format of `config/vocabulary.json`: a `flow` you give **replaces** the whole list, so copy it and add your words to
+each `phrases`; words under `conditions` are added. A complete example:
+
+```
+python -m blockers cases/inputs/order_desk.json --vocabulary cases/inputs/order_desk_words.json --out out/desk
+```
 
 **Demonstrations:** `python -m sop PATH/debug_demos.zip --out out/demos` reads all 24 (download the zip from
 Zenodo). Add `--vision live` to have screenshots read through a signed-in `claude` command line.
@@ -84,8 +93,9 @@ gives one sentence and exit code 2.
 ## How often it asks, and the unseen tests
 
 Cases end as **pass**, **cautious** (it asked where removing was right), **fail** or **not shown**. Removing where
-asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 32 pass, 2 cautious, 0 fail
-(counted again at the freeze). Of 300 made-up businesses: 157 pass, 143 cautious, 0 fail. Of 18 short cases written
+asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 44 pass, 2 cautious, 0 fail.
+Of 300 made-up businesses: 204 pass, 96 cautious, 0 fail; told the answer, 96 of 96 cautious ones reach the right
+advice. Of 18 short cases written
 by hand, this version advises removing a wait that had to stay in none of the 13 such cases.
 
 Tests written by others and sealed before the code **mostly failed at first**: wrong "remove" advice twice, wrong

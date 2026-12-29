@@ -13,3 +13,6 @@ ask only for figures and for no wrong delete, not for the wording of the page.
 | garage, lettings | failed: no money stated because a step that no record has was assumed; no wrong delete, figures right |
 | certificates | failed: a required release was called too long and priced; no wrong delete |
 | bakery | failed: a blocker was made out of a required cooling time; no wrong delete |
+
+veterinary_lab: after its first judging, `policy_applies_to` was added to the input (it names the step a
+policy entry speaks of). The file as first written does not have it.

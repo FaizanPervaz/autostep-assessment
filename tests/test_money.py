@@ -101,3 +101,11 @@ class UntiedRuleMoneyTest(unittest.TestCase):
         self.assertEqual((found["potential"]["contribution"], found["potential"]["revenue"]), (None, None))
         self.assertEqual(found["if_the_rule_means_another_step"]["contribution"], 19200)
         self.assertNotIn("$", found["consequence"])
+
+
+class ScenarioCapacityTest(unittest.TestCase):
+    def test_the_tightest_capacity_is_changed_even_where_demand_binds(self):
+        from blockers import scenarios
+        money = economics.read(load(SAMPLE, ["economics.paid_order_backlog_available=5"]))
+        self.assertEqual(scenarios._named({"binding_capacity": 4}, money, None), "review slots 4")
+        self.assertEqual(scenarios.apply(money, {"binding_capacity": 4}).units(), 4)

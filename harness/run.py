@@ -58,6 +58,9 @@ def run_case(path, root=ROOT):
                 changed = out / "scenarios.json"  # the page's table of changed figures comes from this file
                 whole = output | {"scenarios": json.loads(changed.read_text(encoding="utf-8")) if changed.exists() else []}
                 shown = page.read_text(encoding="utf-8") if page.exists() else ""
+                for item in case.get("present", []):
+                    checks.append(check(f"present {item}", "there", "there" if item[5:] in shown else "not there",
+                                        item[5:] in shown))
                 broken += compare.page_rules(whole, shown)
                 others = {"overnight"}  # said once by the page about a business where nothing waited overnight
                 for other in (*(Path(root) / "fixtures" / "t1").glob("*.json"), *(Path(root) / "cases" / "inputs").glob("*.json")):

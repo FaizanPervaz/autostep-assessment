@@ -25,11 +25,17 @@ def _what_happened(finding: dict, traces: list) -> str | None:
     facts = {e.get("id"): e for e in finding["evidence"]}
     ended = next((e for e in finding["evidence"] if e.get("time") == at and e.get("system") != "interview"), None)
     waited = finding.get("avoidable_minutes")
+    if waited is None:  # no quicker record to compare with: the length of the wait itself
+        waited = next((s.get("minutes") for t in traces if t.get("record") == record for s in t.get("segments") or []
+                       if str(s.get("step") or "").replace("_", " ") in finding["steps"] and s.get("minutes")), None)
     long = "" if waited is None else f" {waited // 60:g} h {waited % 60:g} min" if waited >= 60 else f" {waited:g} minutes"
     # "Longer than it needed to" is a verdict: only the advice to remove the wait may say it.
     than = (" longer than it needed to" if finding["action"]["chosen"] == "delete"
             else f" longer than {finding['compared_with']}" if finding.get("compared_with") else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
+    if excess := finding.get("excess"):
+        said = (f"In {record} work waited {duration(excess['excess_minutes'])} more than the "
+                f"{duration(excess['required_minutes'])} the rule asks for ({excess['source']}), until {at}")
     if finding.get("set_hour"):
         said = f"In {record} the step came at {at}, after the {finding['set_hour']} the policy sets"
     said += f" ({ended['system']}: \"{ended['fact']}\")." if ended else "."
@@ -100,7 +106,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     warnings += [f"The state '{s.get('state')}' (record {s.get('record')}, event {s.get('event')}) is not understood and "
                  f"is left out of the reasoning." if isinstance(s, dict) else f"A state is not understood: {s}"
                  for s in traced.get("unmapped_states") or []]
-    return {
+    result = {
         "schema_version": SCHEMA_VERSION,
         "changed_for_this_run": rank.changed(data, money),
         "currency": money.currency,
@@ -123,6 +129,45 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
+    _keep_required_time(result)
+    _count_the_decision(result)
+    return result
+
+
+def _keep_required_time(result: dict) -> None:
+    """A check may not ask for less than a rule requires: the target is what a record that kept the rule took."""
+    for finding in result["findings"]:
+        entries = [e for e in result["required_time"] if str(e.get("step")) == finding["step_id"]]
+        least = (finding.get("excess") or {}).get("required_minutes") \
+            or max((e.get("required_minutes") or 0 for e in entries), default=0)
+        if not least or finding["cause"]["type"] != "internal_wait":
+            continue
+        kept = [e["minutes"] for e in entries if isinstance(e.get("minutes"), (int, float)) and e["minutes"] >= least]
+        name = finding["step_id"].replace("_", " ")
+        noun = finding["step_noun"]
+        before = noun if noun.startswith("being ") else f'the step "{name}"'
+        metric = f"share of ready records whose wait before {before} is at most {duration(min(kept, default=least))}"
+        finding["verification"]["metric"] = metric
+        finding["verification"]["usage_indicators"][0] = metric
+
+
+QUESTIONS = 3  # the most the brief allows, the one the decision asks included
+
+
+def _count_the_decision(result: dict) -> None:
+    """A decision that asks something is question 1, and only two others follow it."""
+    if not result["findings"] or _doubtful(result):
+        return
+    decision = _decision(result)[1]
+    if not re.search(r"\bAsk\b", decision):
+        return
+    others = result["questions"][:QUESTIONS - 1]
+    demand = next((q for q in result["questions"] if q["id"] == "q-demand"), None)
+    if demand and demand not in others:  # where orders are what runs out, that is always asked
+        others[-1] = demand
+    result["questions"] = [{"id": "q-decision", "question": decision, "why_it_matters": "The decision waits for it.",
+                            "swing": {"from": None, "to": None, "unit": "the decision"},
+                            "answer_with": "the decision above"}] + others
 
 
 def _gain(finding: dict) -> float:
@@ -184,7 +229,8 @@ def _who(finding: dict, result: dict) -> str | None:
         doer = next((r for r in roles if any(_covers(str(r["expected"]), step) for step in finding["steps"])), None)
     changes_rule = kind == "internal_wait" and finding["action"]["chosen"] in ("delete", "question")
     approver = next((r for r in roles if "rule" in str(r["expected"]).lower()), None) if changes_rule else None
-    said = ([f"the {doer['role']}"] if doer else []) + ([f"the {approver['role']} approves"] if approver else [])
+    named = lambda role: str(role["role"]).replace("_", " ")
+    said = ([f"the {named(doer)}"] if doer else []) + ([f"the {named(approver)} approves"] if approver else [])
     return f"Who: {'; '.join(said)}." if said else None
 
 
@@ -329,8 +375,11 @@ def _required(result: dict, full: bool = False) -> list:
         name = str(entry.get("step")).replace("_", " ")
         step = entry.get("step_label") or f'the step "{name}"'
         source, rule = entry.get("source"), entry.get("required_minutes")
+        if source == "answered with this run":
+            said.append(f"Answered for this run: the wait before {step} is required; left as it is.")
+            continue
         if rule and isinstance(waited, (int, float)):
-            over = f", {duration(waited - rule)} more" if waited > rule else ""
+            over = f", waited {duration(waited)}" if waited > rule else ""
             line = f"Required, left as it is: {duration(rule)} before {step} ({source}){over}."
         else:
             long = f"{duration(waited)} " if isinstance(waited, (int, float)) else ""
@@ -428,6 +477,19 @@ def _few(records: list, result: dict) -> str:
     return f"{len(records):,} records, the longest waits {', '.join(worst)}"
 
 
+def _answer(finding: dict, result: dict) -> list:
+    """Under a question that a person can answer: the option that answers it. After "no": that it was answered."""
+    if finding["cause"]["type"] != "internal_wait":
+        return []
+    if finding.get("answered") == "no":
+        who = finding["action"]["approval_from"]
+        who = who if who.startswith("whoever") else f"the {who}"
+        return [f"Answered for this run: the wait is not required. To be confirmed by {who}.", ""]
+    if finding["action"]["chosen"] != "question" or finding.get("set_hour"):
+        return []
+    return [f"If you know, run again with `--answer wait_required.{finding['step_id']}=no` (or `=yes`).", ""]
+
+
 def _only_late(finding: dict, result: dict) -> str | None:
     """A record that was held up and still completed lost nothing: said apart from what could be added."""
     late = finding["records_delayed_only"]
@@ -481,6 +543,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     unread = [w for w in result["warnings"] if w.startswith("The state '") or "could not be read" in w]
     if unread:
         out += [f"**Part of the records could not be read.** {unread[0]} Add the word to the word list and run again.", ""]
+    for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
+        if warning.startswith(("answered with this run", "the answer for")) or " left out: " in warning:
+            out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
     if not findings and _doubtful(result):
@@ -510,6 +575,10 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
+        if not decision.startswith("Settle"):
+            out += _answer(top, result)
+        if not any(f["controllable"] for f in findings):
+            out[2:2] = ["**Nothing inside the team is blocked:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith("Settle the times first"):
             said = top["what_happened"].replace(" longer than it needed to", " too long") \
                 .replace("From the interview", "Note").replace(" ready work waited", " work waited")
@@ -538,8 +607,12 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if rest and not unsettled:
             out += ["## Also blocked", ""] + [f"- {_also(f, result)}" for f in rest[:2]] + [""]
     if result["questions"] and not _doubtful(result):
-        out += ["## Ask before acting", ""]
-        for n, q in enumerate(result["questions"], 1):
+        asked = result["questions"] if any(q["id"] != "q-decision" for q in result["questions"]) else []
+        out += ["## Ask before acting", ""] if asked else []
+        for n, q in enumerate(asked, 1):
+            if q["id"] == "q-decision":  # it is the decision above, and it counts
+                out.append(f"{n}. The question above.")
+                continue
             swing = q["swing"]["to"]
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
             out.append(f"{n}. {q['question']}" + (f" (moves up to {amount(swing, cur)} of {kind})" if swing else ""))
@@ -584,6 +657,10 @@ def details(result: dict, changed: list | None = None) -> str:
             out += ["Evidence:"] + [
                 f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
                 for e in f["evidence"]] + [""]
+    unjudged = {(u.get("source"), u.get("text")) for f in findings for u in f.get("unjudged") or []}
+    if unjudged:
+        out += ["## May concern a step, not judged", ""] + [f'- {source}: "{text}"' for source, text in sorted(
+            unjudged, key=lambda item: (str(item[0]), str(item[1])))] + [""]
     if result.get("required_time"):
         out += ["## Required, left as it is", ""] + [f"- {line}" for line in _required(result, True)] + [""]
     unknowns = list(dict.fromkeys(u for f in findings for u in f["unknowns"]))

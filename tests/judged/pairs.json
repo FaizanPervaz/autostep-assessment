@@ -1,0 +1,5300 @@
+[
+ {
+  "name": "notes6 h1_no_longer",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "The review room is no longer free in the morning, so ready edits go over at 4 PM."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h2_used_to",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I used to send ready edits at once, but the lead told me to wait for the 4 PM slot."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h3_no_evidence",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "There is no evidence that Jo sees messages before 4 PM, so ready edits wait until then."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h4_added_beside_i2",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    },
+    {
+     "id": "i8",
+     "speaker": "Lead",
+     "note": "Ready edits no longer go out before 4 PM: the client signs the batch then."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h5_real_doubt",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I send ready edits at 4 PM because we always have. Nobody needs it."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h6_was_and_is",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "It used to be required by the old policy, but now the client signs at 4 PM."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h7_all_together",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I no longer send them one by one: the reviewer needs all of them together to compare colours."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h8_complaints",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "We used to send them at once, but clients complained, so I collect until 4 PM."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "notes6 h9_with_courier",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I hand the ready edits to the courier at 4 PM."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b10",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I keep them until the courier comes."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b11",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I keep them until Jo has the screen back."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b12",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I hold them until the client signs."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b13",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I keep them until the auditor has been."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b14",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I hold ready work until the paint is dry."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b15",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I collect them for the driver."
+    }
+   ]
+  }
+ },
+ {
+  "name": "untied b16",
+  "want": "question",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I walk over once, at 4 PM. Nobody told me to."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 0",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "The 4 PM run used to be required for billing and the export job still reads only that file."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 1",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "The 4 PM run used to be required and the export job still reads only that file."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 2",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "The export job reads the 4 PM file for billing."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 3",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I send at 4 PM because the approval meeting is at 5."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 4",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "Edits go out at 4 PM since billing closes its list then."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 5",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I hold them until billing has closed its list."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "r4 6",
+  "want": "question",
+  "input": {
+   "company": "Northstar Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "USD",
+   "objectives": [
+    "Deliver and bill more approved videos without increasing headcount",
+    "Preserve all required final reviewer sign-offs",
+    "Do not assume demand beyond paid orders"
+   ],
+   "roles": {
+    "coordinator": {
+     "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+     "loaded_hourly_cost": 50
+    },
+    "reviewer": {
+     "expected": "Review assigned edit; record approval or revision",
+     "loaded_hourly_cost": 70
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 100
+    }
+   },
+   "policy": {
+    "source": "review_policy_v2",
+    "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+    "missing_reviewer": "Route to lead, not a random reviewer"
+   },
+   "economics": {
+    "paid_order_backlog_available": 24,
+    "unused_review_slots": 16,
+    "unused_export_slots": 20,
+    "realized_price_per_incremental_approved_video": 2000,
+    "incremental_cost_per_video": 800,
+    "current_monthly_billed_videos": 192,
+    "asset_blocked_unrelated_orders": 8,
+    "asset_blocked_order_value_each": 2000,
+    "estimated_attribution": "unknown until a change is tested"
+   },
+   "record_samples": [
+    {
+     "record": "CUT-04",
+     "source_events": [
+      {
+       "id": "s1",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s2",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Jo assigned reviewer"
+      },
+      {
+       "id": "s3",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Coordinator batch routes to Jo"
+      },
+      {
+       "id": "s4",
+       "time": "16:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s5",
+       "time": "16:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-05",
+     "source_events": [
+      {
+       "id": "s6",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s7",
+       "time": "09:02",
+       "system": "Review",
+       "state": "Routed directly to reviewer"
+      },
+      {
+       "id": "s8",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      },
+      {
+       "id": "s9",
+       "time": "09:30",
+       "system": "Billing",
+       "state": "Billable"
+      }
+     ]
+    },
+    {
+     "record": "CUT-06",
+     "source_events": [
+      {
+       "id": "s10",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Waiting for client footage"
+      },
+      {
+       "id": "s11",
+       "time": "16:00",
+       "system": "Spreadsheet",
+       "state": "Marked overdue"
+      },
+      {
+       "id": "s12",
+       "time": "16:05",
+       "system": "CRM",
+       "state": "Client has not supplied footage"
+      }
+     ]
+    },
+    {
+     "record": "CUT-07",
+     "source_events": [
+      {
+       "id": "s13",
+       "time": "09:00",
+       "system": "Editor",
+       "state": "Ready"
+      },
+      {
+       "id": "s14",
+       "time": "09:01",
+       "system": "Order book",
+       "state": "Reviewer missing"
+      },
+      {
+       "id": "s15",
+       "time": "09:03",
+       "system": "Review",
+       "state": "Lead assigned reviewer"
+      },
+      {
+       "id": "s16",
+       "time": "09:20",
+       "system": "Review",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "i1",
+     "speaker": "CEO",
+     "note": "Paid deliveries per month, not clicks or hours, are the objective."
+    },
+    {
+     "id": "i2",
+     "speaker": "Coordinator",
+     "note": "I keep them until the last ones are approved."
+    },
+    {
+     "id": "i3",
+     "speaker": "Finance",
+     "note": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b1_delete",
+  "want": "delete",
+  "input": {
+   "company": "Molar Lab (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "hand_over": "A finished crown is sent to the checker as soon as it is ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I walk over once, at 4 PM. Nobody told me to."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b2_delete",
+  "want": "delete",
+  "input": {
+   "company": "Quill Law (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "filing": "Signed contracts are forwarded to the checker without delay."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "17:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "17:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I collect them in a folder and send the folder at 17:00, the way my predecessor did."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b3_question",
+  "want": "question",
+  "input": {
+   "company": "Rivet Garage (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "release": "Every car gets a final check before it leaves."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "14:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "14:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "The cars go to the checker after lunch."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b4_question",
+  "want": "question",
+  "input": {
+   "company": "Clearwater Test (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "samples": "Samples are sent to the checker as soon as they are ready.",
+    "far_samples": "Samples from outside the city are collected and sent to the checker at 16:00."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I never know which rule holds for which sample."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b5_required",
+  "want": "required",
+  "input": {
+   "company": "Crumb Bakery (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "dough": "Dough rests for at least 4 hours before it is sent to the checker."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "13:05",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "13:25",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "13:05",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "13:30",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I would love to go faster."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs builders b6_required",
+  "want": "required",
+  "input": {
+   "company": "Harbour Bank (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "payments": "Payments are forwarded to the checker once a day at 16:00, by order of the auditor."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "16:25",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "It feels slow, but the auditor wants it so."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j10_question",
+  "want": "question",
+  "input": {
+   "company": "Lumen Print (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "proofs": "Proofs are sent to the checker as soon as they are ready."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "12:30",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "12:50",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "12:30",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "12:55",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "Mornings are always full."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j11_required",
+  "want": "required",
+  "input": {
+   "company": "Ember Foundry (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "castings": "Castings are sent to the checker as soon as they have cooled for 6 hours."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "15:05",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "15:25",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "15:05",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "15:30",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "People ask me every day why it takes so long."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j12_required",
+  "want": "required",
+  "input": {
+   "company": "Islet Freight (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Set the hours of the ferry, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "goods": "Goods are checked before they are loaded."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "16:25",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Lead",
+     "note": "The ferry takes parcels to the checker at 16:00 only. I agreed that with them for this year."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j7_delete",
+  "want": "delete",
+  "input": {
+   "company": "Pedal Repair (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "bench": "The moment a repair is ready it is sent to the checker."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I wait until the shelf is full."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j8_delete",
+  "want": "delete",
+  "input": {
+   "company": "Verba Office (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "texts": "No finished text may lie around: it is forwarded to the checker right away."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "17:30",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "17:50",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I send them all before I go home."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed j9_question",
+  "want": "question",
+  "input": {
+   "company": "Spindle Parts (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "money": "Invoices are sent as soon as the order is approved.",
+    "way": "Parts reach the checker through the front desk."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "The front desk hands them over at four."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n1_delete",
+  "want": "delete",
+  "input": {
+   "company": "Tandoor House (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "kitchen": "Ready trays are handed over at once.",
+    "waste": "Trays older than 3 hours are thrown away."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "15:20",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "15:40",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "I load the trolley full, it saves my knees."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n2_question",
+  "want": "question",
+  "input": {
+   "company": "Papyrus Archive (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "loans": "Books on loan are returned to the shelf immediately.",
+    "checks": "Two people look at every restored page."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "16:40",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "16:60",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "The checker gets them with the evening round."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n3_question",
+  "want": "question",
+  "input": {
+   "company": "Loom Works (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "cloth": "Ready cloth goes to the checker without delay."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "15:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "15:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Lead",
+     "note": "Please keep the cloth until 15:00, the lamp in the checking room is being repaired this month."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n4_required",
+  "want": "required",
+  "input": {
+   "company": "Vernis Studio (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "paint": "A painted chair is sent to the checker immediately after 5 hours of drying."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "14:10",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "14:30",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "14:10",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "14:35",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "Customers call and ask where their chair is."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n5_required",
+  "want": "required",
+  "input": {
+   "company": "Nordlys Clinic (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Plan the courier tours, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "samples": "Every sample is checked twice."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "12:30",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "12:50",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "12:30",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "12:55",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Lead",
+     "note": "The courier to the checker leaves at 12:30, one tour a day, that is our contract."
+    }
+   ]
+  }
+ },
+ {
+  "name": "pairs sealed2 n6_question",
+  "want": "question",
+  "input": {
+   "company": "Kiosk Print (fictional)",
+   "period": "one modeled month",
+   "currency": "EUR",
+   "objectives": [
+    "Deliver more paid work with the same people"
+   ],
+   "roles": {
+    "runner": {
+     "expected": "Bring ready work to the checker",
+     "loaded_hourly_cost": 30
+    },
+    "checker": {
+     "expected": "Check and approve the work",
+     "loaded_hourly_cost": 45
+    },
+    "lead": {
+     "expected": "Own exceptions, approve rule changes",
+     "loaded_hourly_cost": 70
+    }
+   },
+   "policy": {
+    "source": "house_rules",
+    "signs": "Signs are sent to the checker as soon as they are ready. In December they are collected and sent at 13:00."
+   },
+   "economics": {
+    "paid_order_backlog_available": 20,
+    "unused_check_slots": 9,
+    "unit_price": 100,
+    "unit_cost": 60
+   },
+   "record_samples": [
+    {
+     "record": "K-31",
+     "source_events": [
+      {
+       "id": "k-31-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-31-2",
+       "time": "09:01",
+       "system": "Plan",
+       "state": "Ada assigned"
+      },
+      {
+       "id": "k-31-3",
+       "time": "13:00",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-31-4",
+       "time": "13:20",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    },
+    {
+     "record": "K-32",
+     "source_events": [
+      {
+       "id": "k-32-1",
+       "time": "09:00",
+       "system": "Bench",
+       "state": "Ready"
+      },
+      {
+       "id": "k-32-2",
+       "time": "09:02",
+       "system": "Hand-over",
+       "state": "Sent to Ada"
+      },
+      {
+       "id": "k-32-3",
+       "time": "09:21",
+       "system": "Check",
+       "state": "Approved"
+      }
+     ]
+    }
+   ],
+   "interview_notes": [
+    {
+     "id": "h1",
+     "speaker": "Runner",
+     "note": "Nobody told me whether December rules hold now."
+    }
+   ]
+  }
+ }
+]

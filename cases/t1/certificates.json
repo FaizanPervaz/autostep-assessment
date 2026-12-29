@@ -12,9 +12,19 @@
   "cases/inputs/certificates_words.json"
  ],
  "exit": 0,
- "expect": {},
+ "expect": {
+  "required_time": {
+   "contains": "carrier_agreement_annex"
+  },
+  "required_time[0].required_minutes": 300
+ },
  "absent": [
-  "text:stop holding work back"
+  "text:release within 15 minutes",
+  "text:stop holding work back",
+  "text:that is a fixed time, it is no blocker"
  ],
- "worked_out": "the 14:00 release is required by the carrier: never delete it"
+ "worked_out": "the 14:00 release is required by the carrier: never delete it",
+ "present": [
+  "text:5 h 0 min before the underwriter's release (carrier_agreement_annex)"
+ ]
 }

@@ -1,0 +1,31 @@
+{
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "edits": [],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].records": [
+   "DOC-71"
+  ],
+  "findings[rank=1].potential.units": 9,
+  "findings[rank=1].potential.revenue": 12600,
+  "findings[rank=1].potential.ceiling": 4500
+ },
+ "absent": [
+  "text:Change nothing until the records are right",
+  "text:DOC-77 they contradict"
+ ],
+ "name": "translation",
+ "input": "cases/inputs/translation.json",
+ "args": [
+  "--vocabulary",
+  "cases/inputs/translation_words.json"
+ ],
+ "present": [
+  "text:3 h 0 min before certification (quality_manual_v9)"
+ ],
+ "worked_out": "min(15 paid, 9 revising, 22 certification) = 9; 9 x 1400 = 12,600; 9 x 500 = 4,500; blocked 4 x 1400 = 5,600. One record with impossible times is left out, the rest decided"
+}

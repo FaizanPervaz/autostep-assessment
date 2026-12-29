@@ -26,7 +26,7 @@ def _ladder(chosen: str, reasons: dict) -> list:
 
 def _owner(roles: dict) -> str:
     """Who can approve a change of the rule: the lead if the business names one."""
-    return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "process owner")
+    return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "")
 
 
 def _batch(cause: dict) -> str | None:
@@ -76,14 +76,18 @@ def outside_thing(cause: dict) -> str | None:
     for entry in cause.get("evidence") or []:
         if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(?:the\s+)?(.+?)[\s.]*$",
                              str(entry.get("fact"))):
-            return found[1]
+            waited = found[1]
+            if re.match(r"(?i)(?!(?:the|a|an|his|her|their|our)\b)\S+(?: \S+)? to ", waited):
+                waited = f"the {waited}"  # "client to return the form" names a party
+            return waited
     return None
 
 
 def tied_note(cause: dict) -> dict | None:
     """The one note that may be quoted for this wait: what stands in the way, what doubts the rule, or what names
     the hour the wait ended or the step itself. A note that only shares a word with the business is not quoted."""
-    notes = {e.get("id"): str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "interview"}
+    notes = {e.get("id"): str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "interview"
+             and not re.search(r"(?i)\bprices?\b|\bcosts?\b", str(e.get("fact")))}  # about money, not about a wait
     step = str(cause.get("step") or "").replace("_", " ").lower()
     ended = cause.get("wait_ended_at")
     ranked = [(b.get("source")) for b in cause.get("in_the_way") or []]
@@ -98,6 +102,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})
+    who = f"the {owner}" if owner else "whoever set the rule"  # never a role the input does not have
     software = _known(0, "assumed: no software is built")
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
@@ -105,14 +110,16 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     required = relation == "requires" or str(cause.get("rule_status") or "").startswith("the policy requires")
     if kind == "internal_wait" and required:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
-        chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask the "
-                                         f"{owner} whether the rule is still needed.")
+        chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask "
+                                         f"{who} whether the rule is still needed.")
         if missed := cause.get("rule_missed"):
             record = next(iter(cause.get("records") or []), "the record")
             next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
-                         f"{duration(missed['late_minutes'])} later. Ask the {owner} why.")
+                         f"{duration(missed['late_minutes'])} later. Ask {who} why.")
         elif both := _two_rules(cause, data):
-            next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask the {owner} which holds.'
+            next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
+        if cause.get("answered") == "no":  # answered already: what is left is to change the rule
+            next_step = f"Have {who} change the rule{f' ({policy})' if policy else ''}, then end the wait."
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -120,14 +127,15 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over would still follow the rule's timing.",
             "automate": "Automating the hand-over would keep the wait.",
         }
-    elif kind == "internal_wait" and relation == "silent":
+    elif kind == "internal_wait" and relation == "silent" and not cause.get("in_the_way") \
+            and cause.get("answered") != "no":
         proof = (cause.get("benchmark") or {}).get("record")
         shows = f" {proof} shows it can go at once." if proof else ""
         chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
         # Where somebody has already said why, asking who and why would ignore it.
         said = next(iter(cause.get("in_the_way") or []), None) or tied_note(cause)
         if said:
-            next_step = (f'Ask the {owner} whether this still holds: "{str(said.get("text")).strip(" .")}" '
+            next_step = (f'Ask {who} whether this still holds: "{str(said.get("text")).strip(" .")}" '
                          f'({said.get("source")}).{shows}')
         reasons = {
             "question": "No policy in the input asks for the wait and none forbids it: whoever keeps it can say why.",
@@ -136,15 +144,16 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
         }
-    elif (kind == "internal_wait" and relation == "contradicts" and cause.get("policy_clause")
+    elif (kind == "internal_wait" and (cause.get("answered") == "no"
+                                       or relation == "contradicts" and cause.get("policy_clause"))
           and not cause.get("wait_required_by") and not cause.get("in_the_way") and (cause.get("benchmark") or {}).get("record")):
         # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
         # "requires"), and a comparable record went through without it.
         hour = _batch(cause)
         stop = f"end the {hour} batch" if hour else "stop holding work back"
-        chosen, next_step = "delete", f"With the {owner}'s approval, {stop}: {do} as soon as it is ready."
+        chosen, next_step = "delete", (f"With the {owner}'s approval" if owner else "If whoever set the rule agrees") + f", {stop}: {do} as soon as it is ready."
         reasons = {
-            "question": f"Ask the {owner} whether anything still requires the delay; no policy in the input does.",
+            "question": f"Ask {who} whether anything still requires the delay; no policy in the input does.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
             "simplify": "Nothing is left to simplify once the delay is removed.",
             "accelerate": "A faster batch would still be a batch.",
@@ -156,7 +165,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         by = (blocker or {}).get("by")
         if by == "untied":
             by, blocker = "unnamed", dict(blocker, by="unnamed")
-        said = (f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
+        said = (str(blocker.get("text")) if by == "excess" else
+                f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
                 f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
                 + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")
@@ -166,7 +176,18 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
-        chosen, next_step = "question", f"Ask the {owner} whether anything requires a wait before anyone may {do}: {said}."
+        chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
+        if cause.get("answered") == "no":  # do not ask again what was just answered
+            # Trying without the wait is for where nobody has; past a minimum, or with a record that already did,
+            # it would say nothing new, and might skip time a rule asks for.
+            tried = cause.get("excess") or (cause.get("benchmark") or {}).get("record")
+            if minimum := (cause.get("excess") or {}).get("required_minutes"):
+                done = (cause.get("benchmark") or {}).get("record")
+                next_step = (f"Begin as soon as the {duration(minimum)} the rule asks for are over"
+                             + (f", as {done} did." if done else "."))
+            else:
+                next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
+                             f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
@@ -175,7 +196,9 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "After the answer.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date for {noun} and name one person "
+        party = re.match(r"^(the .+?) to (.+)$", noun)
+        date = f"with {party[1]} for: {party[2]}" if party else f"for {noun}"
+        chosen, next_step = "question", (f"Nothing of ours to remove here: agree a date {date}, and name one person "
                                          f"who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
@@ -186,7 +209,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automatic reminders come last; they do not supply the missing input.",
         }
     elif kind == "missing_owner":
-        chosen, next_step = "simplify", (f"Set a default owner, so work does not stop while {noun}; the {owner} is the "
+        chosen, next_step = "simplify", (f"Set a default owner, so work does not stop while {noun}; {who} is the "
                                          f"fallback.")
         reasons = {"question": "Ask why the owner was missing.", "delete": "An owner is required.",
                    "simplify": "A default owner removes the gap.", "accelerate": "Not needed with a default owner.",
@@ -196,7 +219,10 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         cost["recurring"] = UNKNOWN
         reasons = {rung: "Nobody has said why it took this long, so nothing is changed before asking." for rung in RUNGS}
     elif kind == "rework":
-        chosen, next_step = "simplify", f"Look at five recent records at {step} and remove the most common extra turn."
+        records = cause.get("records") or []
+        chosen, next_step = "simplify", (
+            f"Find out why {records[0]} came back: one case shows no pattern." if len(records) == 1 else
+            "Look at five recent records that came back and remove the most common extra turn.")
         reasons = {"question": f"Ask what {step} must check, and who says so.",
                    "delete": "Remove checks nobody uses.", "simplify": "Fewer turns cost less than faster turns.",
                    "accelerate": "After the extra turns are gone.", "automate": "Only a step that is already simple."}
@@ -204,7 +230,7 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         chosen, next_step = "question", f"Record when work on {step} starts and ends, then decide."
         cost["recurring"] = UNKNOWN
         reasons = {rung: "The data do not show the cause, so no change is proposed yet." for rung in RUNGS}
-    return {"ladder": _ladder(chosen, reasons), "chosen": chosen, "next_step": next_step, "approval_from": owner,
+    return {"ladder": _ladder(chosen, reasons), "chosen": chosen, "next_step": next_step, "approval_from": owner or "whoever set the rule",
             "cost": cost}
 
 
@@ -216,16 +242,16 @@ def verification(cause: dict, money, noun: str) -> dict:
     name = str(cause.get("step") or "next").replace("_", " ")
     limit = OUR_THRESHOLD if within is None else within
     metric = (f"records with {noun} there by the agreed date" if external
-              else f"share of ready records {noun.removeprefix('being ')} within {limit} minutes"
+              else f"share of ready records {noun.removeprefix('being ')} within {limit} minute{'' if limit == 1 else 's'}"
               if noun.startswith("being ")  # "sent to its reviewer"; any other name does not make a sentence here
-              else f'share of ready records whose wait before the step "{name}" is at most {limit} minutes')
+              else f'share of ready records whose wait before the step "{name}" is at most {limit} minute{"" if limit == 1 else "s"}')
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",
         "baseline": {"value": money.billed_now,
                      "basis": "stated in the input" if money.billed_now is not None else "unknown"},
         "period": "two weeks, then one full billing month",
-        "control": (f"record {benchmark['record']}, handled in {within} minutes" if benchmark.get("record")
+        "control": (f"record {benchmark['record']}, handled in {within} minute{'' if within == 1 else 's'}" if benchmark.get("record")
                     else "the month before the change"),
         "usage_indicators": [metric, "spare capacity slots that get used"],
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",

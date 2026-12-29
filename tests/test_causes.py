@@ -8,6 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
+from blockers import binding
 from blockers.causes import analyse
 from blockers.ingest import InputError, load
 from blockers.vocabulary import Vocabulary
@@ -393,7 +394,7 @@ class RequiredMinimumTest(unittest.TestCase):
 
     def test_what_runs_far_past_the_demanded_minimum_is_questioned_not_deleted(self):
         found = causes(analyse(self.lab("Plates are examined after at least two hours")))[("internal_wait", "examine")]
-        self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("requires", False))
+        self.assertEqual((found["excess"]["excess_minutes"], found["obsolete_rule_suspected"]), (300, False))
 
 
 class ReworkTest(unittest.TestCase):
@@ -473,7 +474,7 @@ class ClauseSubjectTest(unittest.TestCase):
         text = "Parcels are collected as soon as they have been packed for 6 hours"
         self.assertEqual(analyse(self.shop(text, waited="14:05"))["causes"], [])
         found = causes(analyse(self.shop(text)))[("internal_wait", "collect")]
-        self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("requires", False))
+        self.assertEqual((found["excess"]["required_minutes"], found["obsolete_rule_suspected"]), (360, False))
 
     def test_the_owner_of_the_rules_asking_for_the_wait_stops_delete(self):
         note = {"id": "n", "speaker": "Manager", "note": "Packed parcels stay until the evening round, for insurance."}
@@ -606,7 +607,7 @@ class RoundFindsTest(unittest.TestCase):
         data = sample()
         data["policy"] = {"source": "rules", "work": "Ready work goes to the reviewer without delay"}
         route = causes(analyse(data))[("internal_wait", "route")]
-        self.assertEqual((route["policy_relation"], route["obsolete_rule_suspected"]), ("contradicts", False))
+        self.assertFalse(route["obsolete_rule_suspected"])
         self.assertIn("without delay", route["in_the_way"][-1]["text"] + route["in_the_way"][0]["text"])
 
 
@@ -796,3 +797,177 @@ class UntiedNoteTest(unittest.TestCase):
         for note in ("Paid deliveries per month are the goal.",
                      "The price is approved. Orders must be delivered before revenue is claimed."):
             self.assertTrue(causes(analyse(self.shop(note)))[("internal_wait", "route")]["obsolete_rule_suspected"], note)
+
+
+class OneClauseOneStepTest(unittest.TestCase):
+    """arch's three businesses: a clause says nothing to a step it is not about."""
+
+    FLOW = [{"state": "s0", "step": "wash", "phrases": ["washed"], "hands_over": False},
+            {"state": "s1", "step": "check", "phrases": ["checked"], "hands_over": False},
+            {"state": "s2", "step": "post", "phrases": ["posted"], "completes": True}]
+
+    def hire(self, policy, **more):
+        times = (("09:00", "washed"), ("11:00", "checked"), ("17:00", "posted"))
+        quick = (("09:00", "washed"), ("11:00", "checked"), ("11:05", "posted"))
+        return business(record("a", *times), record("b", *quick), vocabulary={"flow": self.FLOW}, policy=policy, **more)
+
+    def test_a_rule_about_an_earlier_step_is_not_quoted_later(self):
+        found = causes(analyse(self.hire({"drying": "Leave two hours between washing and the check",
+                                          "posting": "A checked costume is posted as soon as it has passed"})))
+        route = found[("internal_wait", "post")]
+        self.assertEqual((route["in_the_way"], route["obsolete_rule_suspected"]), ([], True))
+
+    def test_the_input_may_say_which_step_a_clause_is_about(self):
+        data = self.hire({"posting": "A checked costume is posted as soon as it has passed",
+                          "other": "They lie for two hours"}, policy_applies_to={"other": "check"})
+        self.assertEqual(causes(analyse(data))[("internal_wait", "post")]["in_the_way"], [])
+        data["policy_applies_to"] = {"other": "iron"}
+        with self.assertRaises(InputError):
+            analyse(data)
+
+    def test_what_passes_a_met_minimum_is_a_wait_of_its_own(self):
+        data = self.hire({"posting": "A costume is posted after at least two hours"})
+        route = causes(analyse(data))[("internal_wait", "post")]
+        self.assertEqual((route["excess"]["required_minutes"], route["excess"]["excess_minutes"],
+                          route["obsolete_rule_suspected"]), (120, 240, False))
+
+
+class AnswerTest(unittest.TestCase):
+    def shop(self):
+        data = sample()
+        data["interview_notes"].append({"id": "n", "speaker": "Coordinator", "note": "I hold ready edits for a while."})
+        return data
+
+    def test_no_turns_the_question_into_the_advice_to_remove(self):
+        data = self.shop()
+        self.assertFalse(causes(analyse(data))[("internal_wait", "route")]["obsolete_rule_suspected"])
+        data["answers"] = {"wait_required": {"route": "no"}}
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual((route["obsolete_rule_suspected"], route["answered"]), (True, "no"))
+
+    def test_yes_makes_it_required_time_without_money(self):
+        data = self.shop() | {"answers": {"wait_required": {"route": "yes"}}}
+        result = analyse(data)
+        self.assertNotIn(("internal_wait", "route"), causes(result))
+        self.assertIn("answered with this run", [r["source"] for r in result["required_time"]])
+
+    def test_no_does_not_clear_a_gap_that_may_be_work(self):
+        flow = [{"state": "s0", "step": "cut", "phrases": ["cut"]}, {"state": "s1", "step": "hand", "phrases": ["handed"]},
+                {"state": "s2", "step": "glue", "phrases": ["glued"], "completes": True}]
+        data = business(record("a", ("09:00", "cut"), ("09:05", "handed"), ("12:05", "glued")),
+                        record("b", ("10:00", "cut"), ("10:03", "handed"), ("10:40", "glued")),
+                        vocabulary={"flow": flow}, answers={"wait_required": {"glue": "no"}})
+        self.assertFalse(causes(analyse(data))[("internal_wait", "glue")]["obsolete_rule_suspected"])
+
+    def test_an_unknown_step_is_refused_with_the_steps(self):
+        with self.assertRaisesRegex(InputError, "route"):
+            analyse(sample() | {"answers": {"wait_required": {"ship": "no"}}})
+
+
+class ConditionalHourTest(unittest.TestCase):
+    def office(self, drafted):
+        flow = [{"state": "s0", "step": "collect", "phrases": ["papers in"], "hands_over": False},
+                {"state": "s1", "step": "draft", "phrases": ["draft finished"], "hands_over": True},
+                {"state": "s2", "step": "sign", "phrases": ["partner signed"], "completes": True}]
+        return business(record("a", ("15:00", "papers in"), (drafted, "draft finished"), ("09:00", "partner signed")),
+                        record("b", ("09:00", "papers in"), ("11:00", "draft finished"), ("11:20", "partner signed")),
+                        vocabulary={"flow": flow}, times_may_cross_midnight=True, roles={"partner": {}},
+                        policy={"signing": "What is drafted after 17:00 the partner signs the next morning at 09:00"})
+
+    def test_what_the_rule_itself_puts_to_the_next_morning_is_required(self):
+        result = analyse(self.office("17:45"))
+        self.assertEqual(result["causes"], [])
+        self.assertEqual([r["step"] for r in result["required_time"]], ["sign"])
+
+    def test_the_rule_does_not_cover_what_was_ready_before_the_hour(self):
+        self.assertTrue(analyse(self.office("16:00"))["causes"])
+
+
+class LastThreeTest(unittest.TestCase):
+    def test_a_note_about_prices_never_makes_a_wait_required(self):
+        data = business(record("a", ("09:00", "Ready"), ("09:50", "Routed"), ("10:00", "Approved")),
+                        roles={"manager": {"expected": "Approve rule changes and set the hours"}},
+                        interview_notes=[{"id": "n2", "speaker": "Manager", "note": "Price and cost are approved assumptions."}])
+        result = analyse(data)
+        self.assertEqual(result["required_time"], [])
+        self.assertNotIn("n2", [x["source"] for c in result["causes"] for x in c["in_the_way"]])
+
+    def test_no_against_a_set_hour_is_answered_not_dropped(self):
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are routed at 16:00"
+        data["answers"] = {"wait_required": {"route": "no"}}
+        said = " ".join(analyse(data)["warnings"])
+        self.assertIn("review_policy_v2", said)
+        self.assertIn("answered with this run", said)
+
+    def test_a_met_minimum_is_not_quoted_for_the_rest(self):
+        data = business(record("a", ("08:00", "Ready"), ("13:10", "Routed"), ("13:30", "Approved")),
+                        policy={"routing": "Items are routed after at least two hours"})
+        texts = [x["text"] for x in causes(analyse(data))[("internal_wait", "route")]["in_the_way"]]
+        self.assertFalse([t for t in texts if "at least two hours" in t])
+
+    def test_a_note_that_names_no_step_of_someone_else_is_not_called_the_reason(self):
+        data = sample()
+        data["interview_notes"].append({"id": "n9", "speaker": "Reviewer", "note": "I hold tubes until the tray is full."})
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual([x.get("by") for x in route["in_the_way"] if x["source"] == "n9"], ["unnamed"])
+
+
+class AnswerOnThePageTest(unittest.TestCase):
+    def test_an_answer_that_changes_nothing_is_said_on_the_page(self):
+        from blockers import economics, report
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are routed at 16:00"
+        data["answers"] = {"wait_required": {"route": "no"}}
+        result = report.analyse(data, analyse(data), economics.read(data))
+        self.assertIn("Answered with this run: not required", report.page(result, [], "d.md"))
+
+
+class FinalRoundTest(unittest.TestCase):
+    def test_one_bad_record_is_left_out_and_named_and_the_rest_decides(self):
+        data = sample()
+        data["record_samples"].append(record("BAD", ("14:00", "Approved"), ("08:00", "Routed"), ("09:00", "Ready")))
+        data["record_samples"][-1]["source_events"] = [
+            {"id": "x1", "time": "14:00", "system": "a", "state": "Ready"},
+            {"id": "x2", "time": "08:00", "system": "b", "state": "Approved"}]
+        result = analyse(data)
+        route = causes(result)[("internal_wait", "route")]
+        self.assertEqual((route["obsolete_rule_suspected"], route["confidence"]["scope"]["of"]), (True, 4))
+        said = [w for w in result["warnings"] if w.startswith("BAD left out")]
+        self.assertTrue(said and "Approved 08:00 before Ready 14:00" in said[0], result["warnings"])
+        self.assertFalse([w for w in result["warnings"] if "times contradict" in w])
+
+    def test_naming_who_does_it_before_it_is_ready_is_in_order(self):
+        data = business(record("a", ("07:54", "Assigned"), ("09:00", "Ready"), ("09:30", "Approved")))
+        self.assertFalse([w for w in analyse(data)["warnings"] if "contradict" in w or "left out" in w])
+
+    def test_time_a_rule_sets_before_a_step_is_waiting_not_work(self):
+        data = business(record("a", ("08:00", "Ready"), ("08:05", "Routed"), ("10:10", "Approved")),
+                        policy={"checking": "Items are approved after at least two hours"})
+        trace = analyse(data)["traces"][0]
+        self.assertEqual(([s["kind"] for s in trace["segments"]], trace["active_minutes_at_most"]),
+                         (["waiting", "waiting"], None))
+
+    def test_the_fixed_hour_of_what_comes_after_binds_to_what_it_describes(self):
+        flow = [{"state": s, "step": t, "phrases": [p]} for s, t, p in
+                (("s0", "review", "reviewed"), ("s1", "release", "released"), ("s2", "issue", "issued"))]
+        clause = "A certificate may be issued only after the underwriter's release, given once a day at 14:00"
+        self.assertEqual(binding.bind(flow, clause)[0], "release")
+
+    def test_the_work_of_a_good_record_is_no_finding(self):
+        data = business(record("slow", ("09:00", "Ready"), ("15:00", "Assigned"), ("15:20", "Approved")),
+                        record("good", ("09:00", "Ready"), ("09:03", "Assigned"), ("14:00", "Approved")),
+                        policy={"assigning": "Assign as soon as ready"})
+        self.assertNotIn("good", [n for c in analyse(data)["causes"] for n in c["records"]])
+
+
+class MoneyWordsNeverHideAReasonTest(unittest.TestCase):
+    def test_a_note_that_gives_a_time_is_heard_even_when_it_speaks_of_billing(self):
+        note = "The 4 PM run used to be required for billing and the export job still reads only that file."
+        for speaker in ("Coordinator", "Finance"):
+            data = sample()
+            data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
+            data["interview_notes"].append({"id": "n9", "speaker": speaker, "note": note})
+            route = causes(analyse(data))[("internal_wait", "route")]
+            self.assertEqual((route["obsolete_rule_suspected"], [x["source"] for x in route["in_the_way"]]),
+                             (False, ["n9"]), speaker)

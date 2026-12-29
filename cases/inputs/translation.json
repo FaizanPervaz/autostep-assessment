@@ -1,0 +1,328 @@
+{
+ "company": "Lindqvist Language Services (fictional)",
+ "period": "one modeled month",
+ "currency": "SEK",
+ "objectives": [
+  "Deliver and invoice more certified translations with the same team",
+  "Every translation keeps its second-linguist check",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "project_manager": {
+   "expected": "Pass each finished translation to the reviser at once",
+   "loaded_hourly_cost": 420
+  },
+  "reviser": {
+   "expected": "Check every translation",
+   "loaded_hourly_cost": 520
+  },
+  "owner": {
+   "expected": "Approve changes to working rules",
+   "loaded_hourly_cost": 700
+  }
+ },
+ "policy": {
+  "source": "quality_manual_v9",
+  "handover": "A finished translation goes to the reviser without delay",
+  "certification": "Certify no earlier than 3 hours after the draft has reached the client, as the client contract requires",
+  "delivery": "Deliver a certified translation on the day it is certified"
+ },
+ "economics": {
+  "paid_order_backlog_available": 15,
+  "unused_reviser_slots": 9,
+  "unused_certification_slots": 22,
+  "unit_price": 1400,
+  "unit_cost": 900,
+  "current_monthly_billed_translations": 260,
+  "asset_blocked_unrelated_orders": 4,
+  "asset_blocked_order_value_each": 1400,
+  "estimated_attribution": "unknown until a change is tested"
+ },
+ "record_samples": [
+  {
+   "record": "DOC-71",
+   "source_events": [
+    {
+     "id": "w1",
+     "time": "08:30",
+     "system": "Inbox",
+     "state": "File received"
+    },
+    {
+     "id": "w2",
+     "time": "09:40",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w3",
+     "time": "17:30",
+     "system": "Planner",
+     "state": "Project manager hands files to the reviser when closing the day"
+    },
+    {
+     "id": "w4",
+     "time": "17:50",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    },
+    {
+     "id": "w5",
+     "time": "17:55",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "DOC-72",
+   "source_events": [
+    {
+     "id": "w6",
+     "time": "08:35",
+     "system": "Inbox",
+     "state": "File received"
+    },
+    {
+     "id": "w7",
+     "time": "09:50",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w8",
+     "time": "09:52",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w9",
+     "time": "10:20",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    },
+    {
+     "id": "w10",
+     "time": "10:25",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "DOC-73",
+   "source_events": [
+    {
+     "id": "w11",
+     "time": "08:50",
+     "system": "Email",
+     "state": "Draft sent to client"
+    },
+    {
+     "id": "w12",
+     "time": "11:55",
+     "system": "Seal log",
+     "state": "Translation certified"
+    },
+    {
+     "id": "w13",
+     "time": "12:00",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "DOC-74",
+   "source_events": [
+    {
+     "id": "w14",
+     "time": "08:00",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w15",
+     "time": "08:02",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w16",
+     "time": "08:40",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    },
+    {
+     "id": "w17",
+     "time": "09:00",
+     "system": "Seal log",
+     "state": "Translation certified"
+    },
+    {
+     "id": "w18",
+     "time": "15:00",
+     "system": "Email",
+     "state": "Delivered to client"
+    },
+    {
+     "id": "w19",
+     "time": "15:05",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "DOC-75",
+   "source_events": [
+    {
+     "id": "w20",
+     "time": "09:00",
+     "system": "Inbox",
+     "state": "Awaiting the client's reference glossary"
+    },
+    {
+     "id": "w21",
+     "time": "15:30",
+     "system": "Planner",
+     "state": "Marked late"
+    },
+    {
+     "id": "w22",
+     "time": "15:40",
+     "system": "Email",
+     "state": "Client has not sent the glossary"
+    }
+   ]
+  },
+  {
+   "record": "DOC-76",
+   "source_events": [
+    {
+     "id": "w23",
+     "time": "14:00",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w24",
+     "time": "08:00",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w25",
+     "time": "08:05",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    }
+   ]
+  },
+  {
+   "record": "DOC-77",
+   "source_events": [
+    {
+     "id": "w26",
+     "time": "07:50",
+     "system": "Planner",
+     "state": "No translator assigned"
+    },
+    {
+     "id": "w27",
+     "time": "07:54",
+     "system": "Planner",
+     "state": "Owner assigned a translator"
+    },
+    {
+     "id": "w28",
+     "time": "09:00",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w29",
+     "time": "09:02",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w30",
+     "time": "09:30",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    },
+    {
+     "id": "w31",
+     "time": "09:35",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "DOC-78",
+   "source_events": [
+    {
+     "id": "w32",
+     "time": "08:10",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w33",
+     "time": "08:12",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w34",
+     "time": "08:45",
+     "system": "CAT tool",
+     "state": "Reviser returned it: old terminology list used"
+    },
+    {
+     "id": "w35",
+     "time": "10:00",
+     "system": "CAT tool",
+     "state": "Translation finished"
+    },
+    {
+     "id": "w36",
+     "time": "10:02",
+     "system": "CAT tool",
+     "state": "Passed straight to the reviser"
+    },
+    {
+     "id": "w37",
+     "time": "10:30",
+     "system": "CAT tool",
+     "state": "Reviser approved"
+    },
+    {
+     "id": "w38",
+     "time": "10:35",
+     "system": "Accounts",
+     "state": "Invoiced"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "m1",
+   "speaker": "Owner",
+   "note": "Certified translations invoiced per month is the measure."
+  },
+  {
+   "id": "m2",
+   "speaker": "Project manager",
+   "note": "I send everything to the reviser when I close my day. That suited a client who wanted one parcel each evening; they moved to another agency in March."
+  },
+  {
+   "id": "m3",
+   "speaker": "Finance",
+   "note": "Price and unit cost are approved assumptions. A translation counts only when ordered, delivered and invoiced."
+  }
+ ]
+}

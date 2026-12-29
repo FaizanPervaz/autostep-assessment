@@ -19,6 +19,13 @@
   "findings[rank=1].potential.units": null,
   "findings[rank=1].potential.revenue": null
  },
- "absent": [],
- "worked_out": "no paid demand in the input: units and money unknown"
+ "absent": [
+  "text:capacity of the review step",
+  "text:takes long while the repair"
+ ],
+ "worked_out": "no paid demand in the input: units and money unknown",
+ "present": [
+  "text:name who does the work",
+  "text:What is the number of paid orders waiting?"
+ ]
 }

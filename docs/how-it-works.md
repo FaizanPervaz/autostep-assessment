@@ -116,3 +116,28 @@ All findings share the same downstream capacity. A lower-ranked finding is worth
 ### The example, in numbers
 - Rank 1, `internal_wait` / `route`: at most 16 units, 32,000 revenue, contribution between 0 and 19,200, point estimate `null` (the effect is untested). Review binds. With more review slots, export binds at 20, then demand at 24.
 - Rank 2, `external_wait` / `receive_input`: 16,000 exposed. Alone at most 9,600 contribution; in addition to rank 1: 0.
+
+## How it scales
+
+`python -m harness.scale` times both tools on growing inputs (not part of `run.py`). The first tool gets a made-up
+business with a planted truth, one record in ten waiting; the second gets runs of one four-step task. Measured on
+Windows 11, Intel Core (family 6, model 126), Python 3.12.10; memory is from a second run under `tracemalloc`.
+
+| Input | Seconds | Peak MB | Against the truth | Output |
+|---|---|---|---|---|
+| 100 records | 0.1 | 1 | right | page 308 words, JSON 0.1 MB |
+| 1,000 records | 0.8 | 9 | right | page 308 words, JSON 1.0 MB |
+| 10,000 records | 9.2 | 94 | right | page 308 words, JSON 10.0 MB |
+| 24 runs | under 0.1 | 1 | right | JSON 0.1 MB |
+| 240 runs | 0.5 | 5 | right | JSON 0.6 MB |
+| 1,000 runs | 5.3 | 21 | right | JSON 2.6 MB |
+
+The first tool grows with the number of records. The second compares runs in pairs: each pair of different-looking
+runs is worked out once, so it grows with the square of the number of different ways the task is done. With many
+records the page gives their number and the worst three; the JSON keeps every one.
+
+## What we left out and when it would be needed
+
+Search over documents (retrieval) is not built: the policy and notes of one business fit one reading. It would come
+before any model reader once they no longer fit one request. Figures are always computed from the records, never
+retrieved.
