@@ -6,8 +6,11 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from harness import report
+from harness import report, generate
 from harness.run import ROOT, run_case
+
+
+SEEDS = 25
 
 
 def main(argv=None):
@@ -30,7 +33,12 @@ def main(argv=None):
     lines = json.loads((Path(__file__).parent / "lines.json").read_text(encoding="utf-8"))
     summary = report.summarise(results, lines)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "scorecard.md").write_text(report.markdown(summary, results), encoding="utf-8", newline="\n")
+    # A fixed set of made-up businesses; more with: python -m harness.generate --seeds 300
+    made = generate.run(range(SEEDS)) if not args.cases else []
+    seeded = f"\n## Made-up businesses\n\n{generate.line(made)}\n" if made else ""
+    summary["made_up"] = made
+    (args.out / "scorecard.md").write_text(report.markdown(summary, results) + seeded, encoding="utf-8",
+                                           newline="\n")
     (args.out / "scorecard.json").write_text(json.dumps(summary | {"cases": results}, indent=2, ensure_ascii=False)
                                              + "\n", encoding="utf-8", newline="\n")
     print(f"cases: {summary['cases_pass']} pass, {summary['cases_cautious']} cautious, {summary['cases_fail']} fail; "
@@ -41,7 +49,9 @@ def main(argv=None):
         elif not r["pass"]:
             first = next(c for c in r["checks"] if not c["pass"])
             print(f"  FAIL {r['name']}: {first['check']}: expected {first['expected']!r}, got {first['got']!r}"[:200])
-    return 1 if summary["cases_fail"] else 0
+    if made:
+        print(generate.line(made))
+    return 1 if summary["cases_fail"] or any(m["outcome"] == "fail" for m in made) else 0
 
 
 if __name__ == "__main__":
