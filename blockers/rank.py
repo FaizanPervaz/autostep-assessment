@@ -123,6 +123,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "unjudged": list(cause.get("unjudged") or []),
         "set_hour": (cause.get("rule_missed") or {}).get("set_at") if plan["chosen"] == "question" else None,
         "compared_with": (cause.get("benchmark") or {}).get("record"),
+        "compared_minutes": (cause.get("benchmark") or {}).get("minutes"),
         "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
         "untied_rule": cause.get("untied_rule"),
@@ -145,7 +146,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
 
 def _capacity(money: Money) -> float | None:
     """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
-    if not money.capacities or money.unusable or money.not_given:
+    if not money.capacities or money.unusable or money.not_given or money.unread:
         return None
     return min(money.capacities.values())
 
@@ -185,7 +186,9 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
                                   if finding["controllable"]
                                   else "it is not known whether the missing input comes, and when"),
         "marginal_after_higher_ranks": worth_of(marginal),
-        "new_cash": None if money.prepaid is None else 0 if money.prepaid else worth["revenue"],
+        # The answer is about the waiting backlog; it says nothing about orders held outside.
+        "new_cash": None if money.prepaid is None or not finding["controllable"] else 0 if money.prepaid
+        else worth["revenue"],
         "basis": "modelled",
     }
 

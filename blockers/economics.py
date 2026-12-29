@@ -13,9 +13,15 @@ _PRICE = re.compile(r"^(?:unit_price|price|.*price_per_.*)$")
 _COST = re.compile(r"^(?:unit_cost|variable_cost|.*cost_per_.*)$")
 _BLOCKED_COUNT = re.compile(r"^.*blocked.*orders$")
 _BLOCKED_VALUE = re.compile(r"^.*blocked.*value_each$")
-_BILLED = re.compile(r"^.*billed.*$")
+_BILLED = re.compile(r"^(?!.*(?:revenue|amount|value|cost|price|rate|usd)).*billed.*$")  # units, not money
 _READY = re.compile(r"^(?:paid_orders_ready_for_review|ready_for_review|orders_ready)$")
 # A key that is not read but looks like it matters is named, never silently left out.
+# Which of several price or cost figures is meant: never decided by the alphabet.
+_NEVER = re.compile(r"(?:^|_)(?:list|average|fixed|target|planned|revision)(?:_|$)")
+_TIERS = {"price": (re.compile(r"reali[sz]ed|incremental"), re.compile(r"^(?:unit_price|price)$")),
+          "unit_cost": (re.compile(r"variable|incremental"), re.compile(r"^unit_cost$"))}
+# A limit under a name that is not read: the amount cannot be known while nobody says what it limits.
+_LIMITING = re.compile(r"(?:^|_)(?:unused|spare|free|remaining|capacity|slots)(?:_|$)")
 _LOOKS_LIKE = re.compile(r"demand|capacit|slot|price|cost|value|revenue|orders|backlog|margin|budget")
 
 
@@ -39,11 +45,13 @@ class Money:
     warnings: list = field(default_factory=list)
     unusable: list = field(default_factory=list)  # limits that were given and cannot be read: no estimate without them
     not_given: list = field(default_factory=list)  # (step, key): a capacity the change needs and the input lacks
+    unread: list = field(default_factory=list)  # keys that look like a limit and are not read
+    either: dict = field(default_factory=dict)  # "price" or "unit_cost" -> the keys that could each be it
 
     def per_unit(self) -> float | None:
         if self.price is None or self.unit_cost is None:
             return None
-        return self.price - self.unit_cost
+        return _cents(self.price - self.unit_cost)
 
     def limits(self) -> dict:
         """Everything that bounds how many more units can be delivered, by name."""
@@ -57,7 +65,7 @@ class Money:
 
     def units(self) -> float | None:
         """The most that can be added: the smallest of paid demand and every capacity. None when not known."""
-        if self.demand is None or not self.capacities or self.unusable or self.not_given:
+        if self.demand is None or not self.capacities or self.unusable or self.not_given or self.unread:
             return None
         return min(self.limits().values())
 
@@ -78,9 +86,9 @@ class Money:
         """Revenue and contribution of ``units`` more. Modelled, never observed."""
         if units is None:
             return {"units": None, "revenue": None, "contribution": None}
-        revenue = None if self.price is None else units * self.price
+        revenue = None if self.price is None else _cents(units * self.price)
         each = self.per_unit()
-        return {"units": units, "revenue": revenue, "contribution": None if each is None else units * each}
+        return {"units": units, "revenue": revenue, "contribution": None if each is None else _cents(units * each)}
 
     def worth_group(self, units: float | None) -> dict:
         """The same for the orders held outside: their own value each, never the price of another order."""
@@ -88,22 +96,32 @@ class Money:
             return {"units": None, "revenue": None, "contribution": None}
         value = self.blocked_value
         each = None if value is None or self.unit_cost is None else value - self.unit_cost
-        return {"units": units, "revenue": None if value is None else units * value,
-                "contribution": None if each is None else units * each}
+        return {"units": units, "revenue": None if value is None else _cents(units * value),
+                "contribution": None if each is None else _cents(units * each)}
 
     def missing(self) -> list:
         """(what, input key) for each figure the estimate cannot do without."""
         found = [(f"the value of {key}", f"economics.{key}") for key in self.unusable]
+        found += [(f"what economics.{key} limits (a capacity is read as unused_<step>_slots)", f"economics.{key}")
+                  for key in self.unread]
         if self.demand is None:
             found.append(("the number of paid orders waiting", "economics.demand"))
         if not self.capacities and not self.unusable:
             found.append(("the spare capacity of the next steps", "economics.unused_next_step_slots"))
         found += [(f"the capacity of the {step} step", key) for step, key in self.not_given]
         if self.price is None:
-            found.append(("the price realised for one more unit", "economics.unit_price"))
+            which = self.either.get("price")
+            found.append(("the price realised for one more unit" + (f" ({' or '.join(which)}?)" if which else ""),
+                          "economics.unit_price"))
         if self.unit_cost is None:
-            found.append(("the variable cost of one more unit", "economics.unit_cost"))
+            which = self.either.get("unit_cost")
+            found.append(("the variable cost of one more unit" + (f" ({' or '.join(which)}?)" if which else ""),
+                          "economics.unit_cost"))
         return found
+
+
+def _cents(value):
+    return round(value, 2) if isinstance(value, float) else value
 
 
 def _number(value, key: str, warnings: list):
@@ -112,7 +130,7 @@ def _number(value, key: str, warnings: list):
     if isinstance(value, str) and re.fullmatch(r"\s*-?\d+(?:\.\d+)?\s*", value):
         warnings.append(f"economics.{key} is written as text; it is read as the number it spells")
         value = float(value) if "." in value else int(value)
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or value != value:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or not math.isfinite(value):
         warnings.append(f"economics.{key} is not a number of zero or more, so it is treated as unknown")
         return None
     return value
@@ -139,6 +157,17 @@ def read(data: dict) -> Money:
 
     def take(pattern, attribute: str) -> None:
         keys = sorted(k for k in given if pattern.match(k))
+        keys = [k for k in keys if given[k] not in (None, "")] or keys  # an empty key never wins
+        if attribute in _TIERS:
+            keys = [k for k in keys if not _NEVER.search(k)]
+            for_this_run = [k for k in keys if f"economics.{k}" in (data.get("changed_for_this_run") or [])]
+            best = for_this_run or next((found for tier in _TIERS[attribute]
+                                         if (found := [k for k in keys if tier.search(k)])), keys)
+            if len({str(given[k]) for k in best}) > 1:
+                money.either[attribute] = best
+                money.warnings.append(f"several inputs could be the {attribute}: {', '.join(best)}; none is used")
+                return
+            keys = best
         if not keys:
             return
         if len(keys) > 1:
@@ -182,6 +211,8 @@ def read(data: dict) -> Money:
     read_keys = {source.split(".", 1)[1].split(".")[0] for source in money.sources.values()}
     read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution",
                   "blocked_orders_inside_demand", "review_capacity_fixed", "capacity_fixed"}
+    read_keys |= {key for attribute in money.either.values() for key in attribute}
+    money.unread = sorted(k for k in given if k not in read_keys and _LIMITING.search(k) and given[k] not in (None, ""))
     for key in sorted(given):
         if key not in read_keys and _LOOKS_LIKE.search(key):
             money.warnings.append(f"economics.{key} is not used in the estimate")

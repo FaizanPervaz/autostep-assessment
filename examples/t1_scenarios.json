@@ -21,7 +21,7 @@
         "units": 0,
         "revenue": 0,
         "contribution_ceiling": 0,
-        "contribution": 9600,
+        "contribution": 0,
         "binding": [
           "review"
         ],
@@ -54,7 +54,7 @@
         "units": 0,
         "revenue": 0,
         "contribution_ceiling": 0,
-        "contribution": 4800,
+        "contribution": 0,
         "binding": [
           "review"
         ],
@@ -87,7 +87,7 @@
         "units": 0,
         "revenue": 0,
         "contribution_ceiling": 0,
-        "contribution": 9600,
+        "contribution": 0,
         "binding": [
           "export"
         ],
@@ -120,7 +120,7 @@
         "units": 6,
         "revenue": 12000,
         "contribution_ceiling": 7200,
-        "contribution": 9600,
+        "contribution": 7200,
         "binding": [
           "review"
         ],
@@ -186,7 +186,7 @@
         "units": 0,
         "revenue": 0,
         "contribution_ceiling": 0,
-        "contribution": 9600,
+        "contribution": 0,
         "binding": [
           "review"
         ],
@@ -219,7 +219,7 @@
         "units": 0,
         "revenue": 0,
         "contribution_ceiling": 0,
-        "contribution": 9600,
+        "contribution": 0,
         "binding": [
           "review"
         ],
