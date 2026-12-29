@@ -16,5 +16,8 @@ counts here; "since" says what happened afterwards. "Wrong delete" means advisin
 | 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
 | Last judges: one business, three more businesses | __ | |
 
+Reading the code found more that no sealed test had: a wrong delete when a note names neither step nor thing, and
+one when a business uses its own state names.
+
 The demonstration figures are by the dataset's task template; the thresholds were chosen on the other 9. Scored by
 task number, which changes with the dates asked for, precision is 0.30 and recall 0.73.

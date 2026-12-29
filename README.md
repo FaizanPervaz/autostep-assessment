@@ -89,12 +89,12 @@ does not turn `run.py` red. Removing where asking or keeping was right is always
 
 ## How often it asks, and the unseen tests
 
-Of 18 short policy and note cases written by hand it never advised removing a wait that had to stay (13 cases, all
-right). Of the 5 where removing was right it **said so in none and asked in all 5**. Of 300 made-up businesses: 157
+Of 18 short policy and note cases written by hand in this version it advises removing a
+wait that had to stay in none of the 13 such cases. Of the 5 where removing was right it **said so in none and asked in all 5**. Of 300 made-up businesses: 157
 pass, 143 cautious, 0 fail.
 
-Tests written by others and sealed before the code **mostly failed at first**: two businesses with a wrong
-"remove" among them, four of five further businesses, then three of three, mostly on statements that were not true.
+Tests written by others and sealed before the code **mostly failed at first**: one business with a wrong action and one with a wrong "remove", a set of short
+cases with another, four of five further businesses, then three of three, mostly on statements that were not true.
 Each first result, and what followed, is in `docs/unseen-tests.md`. On 15 demonstrations held back from the matching
 rule: precision 1.00, recall 0.80.
 
