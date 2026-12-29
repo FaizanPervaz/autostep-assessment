@@ -65,7 +65,8 @@ def _minimum(data, vocabulary, step, phrases, state):
     told = [(policy.get("source") or f"policy.{key}", text, text in about_step)
             for key, text in policy.items() if key != "source" and text]
     told += [(note.get("id") or f"interview_notes[{i}]", note["note"], bool(sought & _stems(note["note"])))
-             for i, note in enumerate(data.get("interview_notes") or [])]
+             for i, note in enumerate(data.get("interview_notes") or [])
+             if not data.get("_bound") or note.get("_here") and _holds(vocabulary, note["note"])]
     for source, text, about in told:
         for clause in re.split(r";|(?<=[.!?])\s+", text):
             tail = re.search(r"(?i)\bbefore\s+(.+)", clause)
@@ -281,12 +282,13 @@ def _owner_asks(data, vocabulary, step, phrases, end, waiting):
     sought = _stems(" ".join([step, end["state"], *phrases])) | waiting
     for number, note in enumerate(data.get("interview_notes") or []):
         speaker = str(note.get("speaker") or "").lower()
-        if any(owner in speaker for owner in owners) and not any(
+        if any(owner in speaker for owner in owners) and _holds(vocabulary, note["note"]) \
+                and not set(words(note["note"])) & vocabulary.money_words and not any(
                 vocabulary.has(note["note"], p, False) for p in vocabulary.stale):
             same_time = end["at"] is not None and end["at"] % 1440 in _times(note["note"])
             if same_time or sought & _stems(note["note"]):
                 return {"id": note.get("id") or f"interview_notes[{number}]", "time": None, "system": "interview",
-                        "fact": note["note"], "stale": False}
+                        "fact": note["note"], "stale": False, "bound": bool(note.get("_here"))}
     return None
 
 
@@ -325,6 +327,18 @@ def _understood(vocabulary, note, objects, may_tell):
             continue
         return False
     return True
+
+
+def _does(vocabulary, roles, step, speaker):
+    """Whether the speaker's role is expected to do this step."""
+    said = " ".join(words(speaker))
+    return any(" ".join(words(role)) in said and step in binding.named(vocabulary.full_flow, told.get("expected") or "")
+               for role, told in roles.items())
+
+
+def _whose(vocabulary, roles, step, note):
+    """"note": it speaks of this step, or comes from who does it. "unnamed": it may concern it, no more."""
+    return "note" if note.get("_here") or _does(vocabulary, roles, step, str(note.get("speaker") or "")) else "unnamed"
 
 
 def _in_the_way(data, vocabulary, step, target, end, record, ready):
@@ -388,7 +402,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
                                         True):
                 found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                              "kind": "not_understood", "by": "note"})
+                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note)})
             continue
         own_name = set(words(speaker))
         waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
@@ -403,7 +417,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                 else "not_understood"
             # Quoted whole: the next sentence may be the one that takes the reason back.
             found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                          "kind": kind, "by": "note"})
+                          "kind": kind, "by": _whose(vocabulary, roles, step, note)})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":
@@ -612,7 +626,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             continue
         owner = None if working else _owner_asks(data, vocabulary, step, entry_words, end,
                                                  _waiting_here(data, vocabulary, step, target))
-        if owner and not asked and not scheduled and not quick:  # the rule's owner asks, and nothing went without
+        if owner and owner["bound"] and not asked and not scheduled and not quick:  # the rule's owner asks, and nothing went without
             normal.setdefault((step, f"required by {owner['id']}: its owner asks for this wait; left as it is"),
                               []).append((record.name, end, minutes))
             required.setdefault((step, owner["id"], owner["fact"]), []).append((record.name, minutes))
@@ -696,7 +710,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
                 if item not in finding.setdefault("in_the_way", []):
                     finding["in_the_way"].append(item)
         if owner and owner["id"] not in [note["id"] for note in finding["notes"]]:
-            finding["notes"].append(dict(owner))
+            finding["notes"].append({k: v for k, v in owner.items() if k != "bound"})
         if not working and finding["wait_ended_at"] is None:
             finding["wait_ended_at"] = end.get("time")
         if peer and own > peer["took"] * 2:
@@ -746,8 +760,16 @@ def _finish(entry, total, has_policy, vocabulary):
     entry.setdefault("policy_clause", None)
     entry.setdefault("wait_required_by", None)
     entry.setdefault("in_the_way", [])
+    used_up = entry.get("excess")
+    if used_up:  # the rule's time is used up: its own clause is no reason for what lies above it
+        entry["in_the_way"] = [i for i in entry["in_the_way"] if i.get("by") == "excess" or not (
+            i["source"] == used_up["source"]
+            and (_MINIMUM.search(i["text"]) or _AFTER.search(i["text"]) or _BEFORE.search(i["text"])))]
+        if entry.get("wait_required_by") == used_up["source"]:
+            entry["wait_required_by"] = None
     notes_said = {note["id"] for note in notes}  # what a person said is quoted before a clause
-    entry["in_the_way"].sort(key=lambda item: (item["kind"] != "asks_wait", item["source"] not in notes_said))
+    entry["in_the_way"].sort(key=lambda item: (item.get("by") != "note", item["kind"] != "asks_wait",
+                                               item["source"] not in notes_said))
     entry["policy_relation"] = "requires" if scheduled else "contradicts" if asked else "silent"
     if entry["cause_type"] in ("internal_wait", "slow_step"):
         doubting = [note["id"] for note in notes if note["id"] in entry.pop("doubts", ())]
@@ -826,7 +848,7 @@ def _feeds(data, vocabulary, step):
     return {"step": entry["step"], "stems": sorted(stems)}
 
 
-def _answered(data, vocabulary, causes, required):
+def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
     "yes" makes it required time. "no" is the one proof a person can give: it clears clauses and notes, never a
@@ -839,6 +861,14 @@ def _answered(data, vocabulary, causes, required):
             raise InputError(f"there is no step '{step}' to answer for; the steps are {', '.join(steps)}")
         if answer not in ("yes", "no"):
             raise InputError(f"the answer for '{step}' is yes or no")
+    set_by = {step: source for step, source, _ in required}
+    owner = next((role for role in data.get("roles") or {} if role.lower() in _APPROVERS), "whoever owns the rule")
+    for step, answer in answers.items():
+        if answer == "no" and step in set_by and not any(c["step"] == step for c in causes):
+            warnings.append(f"answered with this run: not required, for the step '{step}'. {set_by[step]} sets this time, "
+                            f"so the answer alone changes nothing: have the {owner} change it, then end the wait.")
+        elif step not in set_by and not any(c["step"] == step and c["cause_type"] == "internal_wait" for c in causes):
+            warnings.append(f"the answer for '{step}' was not used: no wait of ours is found before that step")
     kept = []
     for cause in causes:
         answer = answers.get(cause["step"]) if cause["cause_type"] == "internal_wait" else None
@@ -933,7 +963,7 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
-    finished = _answered(data, vocabulary, finished, required)
+    finished = _answered(data, vocabulary, finished, required, warnings)
     return {
         "schema_version": "traces/1",
         "traces": [record.trace for record in records],
