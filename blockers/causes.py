@@ -389,14 +389,13 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
     named = {word for role in roles for word in words(role)}  # "to the reviewer" names somebody else
     for number, note in enumerate(data.get("interview_notes") or []):
         whole, speaker = note["note"], str(note.get("speaker") or "").lower()
-        if not note.get("_here") and set(words(whole)) & vocabulary.money_words \
-                and not any(vocabulary.has(whole, p, False) for p in vocabulary.holding):
-            continue  # talk of prices explains no wait
+        if not note.get("_here") and set(words(whole)) & vocabulary.money_words and not _holds(vocabulary, whole):
+            continue  # talk of prices explains no wait; one that gives a time or holds something back is heard
         if not (note.get("_here") or touches(whole) or any(said_by(role, speaker) for role in near)):
             # Not tied is not harmless: "I keep them until the courier comes" names neither step nor thing. A note
             # that holds something back, or says when, is asked about; talk of prices and goals stays out.
             holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
-            timed = not set(words(whole)) & vocabulary.money_words \
+            timed = bool(_times(whole)) or not set(words(whole)) & vocabulary.money_words \
                 and any(vocabulary.has(whole, p, False) for p in vocabulary.order_words)
             if (holds or timed) and not of_another_step(whole) \
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
@@ -458,6 +457,14 @@ def _busy(records, record, actor, start, end) -> float:
 
     own = sum(max(0, min(last, end) - max(first, start)) for first, last in _worked(record, actor))
     return before(end) - before(start) - own
+
+
+def _waiting(record, segment):
+    """A gap a rule sets is waiting, not work; the record's work time is counted again. Returns False: not working."""
+    segment["kind"] = "waiting"
+    work = [s["minutes"] for s in record.trace["segments"] if s["kind"] == "elapsed_work"]
+    record.trace["active_minutes_at_most"] = sum(work) if work and None not in work else None
+    return False
 
 
 def _leaves_with(record, records, end):
@@ -576,6 +583,10 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
         if minutes < vocabulary.long_wait:  # short in itself, whatever happened before it
             continue
         working = segment["kind"] == "elapsed_work"
+        rule_time = _minimum(_view(everything, vocabulary, segment["step"]), vocabulary, segment["step"],
+                             vocabulary.flow[target]["phrases"], end["state"]) if working else None
+        if rule_time:
+            working = _waiting(record, segment)
         # A wait is compared over the same stretch as the other record; work only over its own length.
         own = minutes if working or not peer else max(minutes, peer["own"])
         step, entry_words = segment["step"], vocabulary.flow[target]["phrases"]
@@ -648,6 +659,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             held = [e for e in _policies(data, vocabulary, step, entry_words, False) if _CONDITIONAL.search(e["fact"])]
             timed = _required_until(vocabulary, held, start["at"]) if held else None
             if timed and minutes <= timed[0] + vocabulary.long_wait:
+                _waiting(record, segment)
                 key = (step, timed[1]["id"], timed[1]["fact"])
                 normal.setdefault((step, f"required by {timed[1]['id']}: it sets when this happens; left as it is"),
                                   []).append((record.name, end, minutes))
@@ -909,6 +921,12 @@ def analyse(data, vocabulary_path=None):
                      for e in events if e["kind"] in ("unmapped", "waiting_unknown")]
         records.append(_Record(entry, events, result))
     found, controls, observations, normal, required, asking, lengths = {}, [], [], {}, {}, {}, {}
+    # A record whose times contradict is not judged: no finding, no money, no comparison. The others decide as
+    # if it were not there; only when they show nothing do the times come first.
+    bad = {w.split(":")[0] for w in warnings if "times contradict" in w}
+    traced, judged = records, _Records()
+    judged.extend(r for r in records if r.name not in bad)
+    records = judged
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)
         _wait_causes(found, normal, required, asking, lengths, record, records, data, vocabulary)
@@ -930,6 +948,10 @@ def analyse(data, vocabulary_path=None):
                              "record": ", ".join(dict.fromkeys(name for name, _, _ in waits)),
                              "what": f"up to {longest} minutes before {vocabulary.step_words(step)[1]}",
                              "meaning": meaning, "evidence": [event["id"] for _, event, _ in waits]})
+    good = {finding["benchmark"]["record"] for finding in found.values() if finding.get("benchmark")
+            and finding["cause_type"] != "slow_step"}
+    found = {key: finding for key, finding in found.items()
+             if not (key[0] == "slow_step" and set(finding["records"]) <= good)}
     for finding in found.values():
         finding.setdefault("untied_rule", None)
         finding.setdefault("not_in_the_data", None)
@@ -964,9 +986,13 @@ def analyse(data, vocabulary_path=None):
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
     finished = _answered(data, vocabulary, finished, required, warnings)
+    if bad and finished and len(bad) <= len(judged):  # named with its events, and no longer a reason to decide nothing
+        warnings[:] = [w for w in warnings if not (w.split(":")[0] in bad and "times contradict" in w)]
+        warnings += [f"{name} left out: {tracing.CONTRADICTIONS.get(name, 'the times do not fit')}; it is not judged "
+                     f"({len(judged)} of {len(traced)} records judged)" for name in sorted(bad)]
     return {
         "schema_version": "traces/1",
-        "traces": [record.trace for record in records],
+        "traces": [record.trace for record in traced],
         "causes": finished,
         "working_controls": sorted(controls, key=lambda c: [r.name for r in records].index(c["record"])),
         "observations": observations,

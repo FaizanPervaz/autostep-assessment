@@ -67,6 +67,11 @@ def bind(flow: list, clause: str, key: str = "", at_once: bool = False) -> tuple
         first = next((i for i, entry in enumerate(flow[:-1]) if any(_stands(t, head) for t in _terms(entry))), None)
         if first is not None and said in ([], [order[first]]):
             return order[first + 1], [order[first], order[first + 1]]
+    # "... only after the release, given once a day at 14:00": the time belongs to the release, not to what follows.
+    timed = re.search(r"(?i)\bafter\s+([^,;]+),\s*(?:(?:which is|that is|which comes)\s+)?(?:given|issued|sent|done|made)?"
+                      r"\s*(?:once a day|daily|each day|every day|at \d)", clause)
+    if timed and (inner := named(flow, timed[1])):
+        return inner[-1], said
     # The key names the step of a clause that names no other, and of an "at once" clause even when it does.
     # Two hand-overs ("assigned", "sent to") are one act in ordinary words, so the key decides between them.
     marks = {entry["step"]: entry.get("hands_over") for entry in flow}

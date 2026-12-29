@@ -57,7 +57,17 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
             place = max((i + 1 for i, other in enumerate(ordered)
                          if rank(other) is not None and rank(other) <= rank(event)), default=0)
         ordered.insert(place, event)
-    ranks = [rank(e) for e in ordered if rank(e) is not None]
+    # Saying who does it may come at any time before it is done: only work finished before it was begun or handed
+    # over, or signed off before it was done, is out of order.
+    owner = next((e["state"] for e in vocabulary.flow if e.get("hands_over")), None)
+    sign_off = [e["state"] for e in vocabulary.flow if e.get("completes")]
+    for event in ordered:
+        event["flow_rank"] = rank(event) if rank(event) is not None else 0
+    ranks, done = [], False
+    for event in ordered:
+        done = done or event["kind"] in sign_off
+        if rank(event) is not None and not (event["kind"] == owner and not done):
+            ranks.append(rank(event))
     if ranks != sorted(ranks) and not any(e["kind"] == "rework" for e in ordered):
         return untimed(name, events, warnings)
     return ordered
@@ -67,9 +77,16 @@ def untimed(name, events, warnings):
     """The given order with no clock: a length computed from times that contradict would be a false statement."""
     warnings.append(f"{name}: the event times contradict the order of the process, so no wait of this record is "
                     "computed; if the times pass midnight, give dates or set times_may_cross_midnight")
+    clock = [e for e in events if e["at"] is not None]
+    CONTRADICTIONS[name] = next((f"{later['state']} {later.get('time')} before {earlier['state']} {earlier.get('time')}"
+                                 for i, later in enumerate(clock) for earlier in clock[i + 1:]
+                                 if earlier.get("flow_rank", 0) < later.get("flow_rank", 0)), "the times do not fit")
     for event in events:
         event["at"] = None
     return events
+
+
+CONTRADICTIONS: dict = {}  # record -> the two events that do not fit; read straight after prepare()
 
 
 def spans_half_a_day(events):

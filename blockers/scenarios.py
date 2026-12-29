@@ -8,12 +8,17 @@ from blockers import economics, report
 CHANGES = ("demand", "price", "unit_cost", "binding_capacity")
 
 
+def _tightest(money: economics.Money) -> list:
+    least = min(money.capacities.values(), default=None)
+    return [name for name, value in money.capacities.items() if value == least]
+
+
 def apply(money: economics.Money, change: dict) -> economics.Money:
     for name, value in change.items():
         if name not in CHANGES:
             raise ValueError(f"unknown scenario change: {name}")
-        if name == "binding_capacity":
-            for capacity in [c for c in money.capacities if c in money.binding()]:
+        if name == "binding_capacity":  # the tightest capacity, also where paid demand is what binds today
+            for capacity in _tightest(money):
                 money.capacities[capacity] = value
         else:
             setattr(money, name, value)
@@ -25,7 +30,7 @@ def _named(change: dict, money: economics.Money, fallback) -> str:
     said = []
     for name, value in change.items():
         if name == "binding_capacity":
-            said.append(f"{' and '.join(c for c in money.binding() if c in money.capacities) or 'tightest'} slots {value}")
+            said.append(f"{' and '.join(_tightest(money)) or 'tightest'} slots {value}")
         elif name == "demand":
             said.append(f"demand {value}")
         else:
