@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sop import cli, ingest_trace, ingest_wonderbread, pipeline, report
+from sop import cli, ingest_trace, ingest_wonderbread, pipeline, procedure, report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -100,6 +100,35 @@ class Words(unittest.TestCase):
                 path.write_text(json.dumps(given), encoding="utf-8")
                 with self.assertRaisesRegex(cli.InputError, key):
                     cli.load_config(path)
+
+
+class KeptApart(unittest.TestCase):
+    """A run that fits a workflow but is not in it gets the true reason, not "too little is shared"."""
+
+    def test_a_matching_run_says_where_it_went(self):
+        config = cli.load_config()
+        said = procedure.why_apart({}, [{}], [("same", 0.61)], ["demo-19"], config)
+        self.assertIn("grouped with demo-19", said)
+        self.assertNotIn("under the", said)
+        self.assertIn("it stands alone", procedure.why_apart({}, [{}], [("same", 0.61)], [], config))
+        self.assertIsNone(procedure.why_apart({}, [{}], [("unrelated", 0.0)], [], config))
+
+
+class Names(unittest.TestCase):
+    def analyse(self, events):
+        return Words.analyse(self, events)
+
+    def test_no_field_of_the_input_can_shape_the_page(self):
+        bad = "A|B\n# x"
+        for field in ("record_hint", "app", "action", "event_id", "user"):
+            result = self.analyse([event(1, 0) | {field: bad}])
+            for line in (report.text(result) + report.appendix(result)).split("\n"):
+                self.assertFalse(line.startswith("# x"), (field, line))
+                self.assertNotIn("A|B", line, field)
+
+    def test_two_records_that_differ_by_a_bar_stay_two(self):
+        result = self.analyse([event(1, 0, record_hint="A|B"), event(2, 100, record_hint="A/B")])
+        self.assertEqual(["A/B", "A|B"], sorted(i["id"] for i in result["instances"]))
 
 
 class Examples(unittest.TestCase):

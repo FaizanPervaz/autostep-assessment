@@ -4262,7 +4262,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-19, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-19, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-24",
@@ -5221,7 +5221,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-02, demo-03, demo-04, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-02, demo-03, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-02",
@@ -5242,7 +5242,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-03, demo-04, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-03, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-03",
@@ -5263,7 +5263,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-04, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-04, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-04",
@@ -5284,7 +5284,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-05",
@@ -5305,7 +5305,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-06",
@@ -5326,7 +5326,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-07",
@@ -5394,7 +5394,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-13",
@@ -5415,7 +5415,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-14",
@@ -5436,7 +5436,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-15",
@@ -5495,7 +5495,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-21",
@@ -5516,7 +5516,7 @@
           "status": "complete",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with demo-01, demo-02, demo-03, which it is closer to"
+          "why": "it matches a run here too; it is grouped with demo-01, demo-02, demo-03, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         },
         {
           "instance": "demo-22",
@@ -5546,7 +5546,7 @@
           "status": "similar",
           "relation": "also fits this workflow",
           "confidence": "low",
-          "why": "it would count here too; it is grouped with , which it is closer to"
+          "why": "it matches a run here too; it stands alone, because runs are placed one at a time, the fullest first, each with the closest match found by then"
         }
       ]
     }
@@ -6002,7 +6002,7 @@
     ]
   },
   "run": {
-    "duration_s": 5.102,
+    "duration_s": 3.555,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

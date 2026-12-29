@@ -70,7 +70,7 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - demo-09: unrelated (lookalike, confidence high), similarity 0.0: no step in the same application and action.
 - demo-18: similar workflow (the only run of its kind, confidence low), similarity 0.387: it shares the way there but ends somewhere else.
 - demo-19: similar workflow (grouped with demo-23 in a procedure of their own, confidence low), similarity 0.472: it ends on the same screen, but the weighted share of the way (0.47) is under the 0.5 that counts as the same.
-- demo-23: also fits this workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it would count here too; it is grouped with demo-19, which it is closer to.
+- demo-23: also fits this workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it matches a run here too; it is grouped with demo-19, because runs are placed one at a time, the fullest first, each with the closest match found by then.
 - demo-24: similar workflow (the only run of its kind, confidence low), similarity 0.373: it ends on the same screen, but the weighted share of the way (0.37) is under the 0.5 that counts as the same.
 - 5 more runs are unrelated (listed in the JSON).
 

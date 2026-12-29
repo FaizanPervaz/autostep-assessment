@@ -105,8 +105,9 @@ def _targets(title: str) -> list[str]:
 def compare_procedures(path: Path, result: dict, how_many: int = 2) -> list[dict]:
     """Our procedure against the written one of each of its runs.
 
-    The rule: a written step is found when it quotes a button or field that one of our steps names. Order holds when
-    the found steps follow ours. A written step that quotes nothing of ours (reading, reporting) is a miss.
+    The rule: a written step is found when it quotes a button or field that one of our steps names; of several, the
+    first quoted one that ours names decides which step it is. Order holds when the found steps follow ours. A written
+    step that quotes nothing of ours (reading, reporting) is a miss.
     """
     by_id, out = {i["id"]: i for i in result["instances"]}, []
     for flow in result["workflows"][:how_many]:

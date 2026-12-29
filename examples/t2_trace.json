@@ -660,7 +660,7 @@
   ],
   "evaluation": null,
   "run": {
-    "duration_s": 0.012,
+    "duration_s": 0.009,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

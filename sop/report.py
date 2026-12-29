@@ -1,5 +1,6 @@
 """The result in plain English."""
 
+from common.text import one_line
 import re
 
 
@@ -19,6 +20,18 @@ SHOWN = 20  # runs listed on a page; all of them are in the JSON
 
 def _some(lines: list[str], total: int) -> list[str]:
     return lines[:SHOWN] + ([f"- and {total - SHOWN} more (in the JSON)."] if total > SHOWN else [])
+
+
+def _safe(value):
+    """The result as it may be printed: no text of the input can start a line or open a column. Names that differ
+    stay different."""
+    if isinstance(value, str):
+        return one_line(value).replace("|", "\\|")
+    if isinstance(value, dict):
+        return {_safe(key): _safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_safe(item) for item in value]
+    return value
 
 
 def _s(value) -> str:
@@ -153,6 +166,7 @@ def _notes(result: dict) -> list[str]:
 
 def text(result: dict) -> str:
     """The chosen workflow (the one seen most): the procedure first, then its runs and what was left out."""
+    result = _safe(result)
     lines = ["# Procedure from recorded work", ""]
     if demos := result["video"].get("demos"):
         lines += [f"Read here: every run's action trace, and key frames (screenshots taken at the actions) of "
@@ -169,6 +183,7 @@ def text(result: dict) -> str:
 
 def appendix(result: dict) -> str:
     """Everything else: other workflows, what the screenshots showed, time and sources of every run."""
+    result = _safe(result)
     lines = ["# Other workflows and detail", ""]
     for flow in result["workflows"][1:]:
         lines += _workflow(flow)

@@ -98,7 +98,7 @@ Two model uses missed their bars: `docs/reader.md`.
 
 ## When something is wrong
 
-Bad input ends in one sentence and exit 2; a figure that is missing or unusable stays empty with the reason, exit 0.
+Bad input ends in one sentence and exit 2 (among demonstrations a file that is no trace is left out and named); a figure that is missing or unusable stays empty with the reason, exit 0.
 What falls under which is shown case by case in `tests/` and `cases/t1/`.
 
 ## Limits

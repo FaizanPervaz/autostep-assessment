@@ -113,6 +113,24 @@ def _title(members: list[dict], step: tuple) -> str:
     return words.title(step[1], uses[0][1]["app"], [words.template(s["text"], m["id"]) for m, s in uses])
 
 
+def why_apart(other: dict, members: list[dict], kinds: list[tuple], together: list[str], config: dict) -> str | None:
+    """Why a run that comes near a workflow is not one of its runs; None when the plain reasons say it."""
+    best = max(value for _, value in kinds)
+    if any(kind == "same" for kind, _ in kinds):
+        where = f"it is grouped with {', '.join(together[:3])}" if together else "it stands alone"
+        return (f"it matches a run here too; {where}, because runs are placed one at a time, the fullest first, "
+                "each with the closest match found by then")
+    if not any(kind == "similar" for kind, _ in kinds):
+        return None
+    if not any(same_thing(other, m, config) for m in members):
+        return "similar: same way, other subject"
+    if best < config["same_at_least"] and any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
+                                              if kind == "similar"):
+        return (f"it ends on the same screen, but the weighted share of the way ({best:.2f}) is under the "
+                f"{config['same_at_least']} that counts as the same")
+    return None
+
+
 def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
     """``members`` run one workflow; ``others`` are every run left out of it."""
     core = core_steps(members, config)
@@ -174,17 +192,9 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
         together = [i["id"] for i in others if i["group"] == other["group"] and i["id"] != other["id"]]
-        if any(kind == "same" for kind, _ in kinds):  # it fits here too, but went to the runs it is closest to
-            reason = f"it would count here too; it is grouped with {', '.join(together[:3])}, which it is closer to"
-            close = "also fits this workflow"
-        elif close == "similar workflow" and not any(same_thing(other, m, config) for m in members):
-            reason = "similar: same way, other subject"
-        elif close == "similar workflow" and best < config["same_at_least"] and any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
-                                                 if kind == "similar"):
-            reason = (f"it ends on the same screen, but the weighted share of the way ({best:.2f}) is under the "
-                      f"{config['same_at_least']} that counts as the same")
-        else:
-            reason = None
+        fits = any(kind == "same" for kind, _ in kinds)
+        close = "also fits this workflow" if fits else close
+        reason = why_apart(other, members, kinds, together, config)
         left_out.append({"instance": other["id"], "score": round(best, 3), "grouped_with": together,
                          "status": other["status"],
                          "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
