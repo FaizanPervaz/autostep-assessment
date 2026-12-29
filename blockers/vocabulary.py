@@ -54,6 +54,7 @@ class Vocabulary:
             self.at_once = table["at_once_phrases"]
             self.requirement = table["requirement_phrases"]
             self.wait_cues = table["wait_cues"]
+            self.explicit_wait = table["explicit_wait_cues"]
             self.time_words = set(table["time_words"])
             self.bare_act_words = set(table["bare_act_words"])
             self.rule_gone = [re.compile(form) for form in table["rule_gone_forms"]]

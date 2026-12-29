@@ -31,6 +31,7 @@
   "rule_gone_forms": ["(it |this |that )?used to be (required|needed|the rule)", "(there is )?no evidence (that )?(the |any )?(policy|rule) (still )?requires (this|it)", "(nobody|no one) (requires|asks for|asked for|needs) (it|this|that)( any ?more)?", "(it |this |that |the rule )?(is )?no longer (required|needed|asked for)", "no (policy|rule) (still )?(requires|asks for) (it|this|that)"],
   "habit_phrases": ["out of habit"],
   "outside_decides": ["approved", "confirmed", "accepted", "agreed", "replied", "answered", "signed", "yes", "chose", "decided", "paid"],
+  "explicit_wait_cues": ["must", "has to", "have to", "had to", "to wait", "wait for", "wait until", "waits for", "waits until", "need to", "needs to", "told me", "asked me", "not before", "not until", "only after", "only at", "insists", "insist on", "will not change", "may not", "cannot", "required by", "requires"],
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],
   "stale_rule_phrases": ["used to", "no longer", "always have", "no evidence", "old rule", "habit"],

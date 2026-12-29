@@ -48,6 +48,21 @@ class CombineTest(unittest.TestCase):
         cause, asked = run("Ready edits must wait for the signing round.", GOOD | {"signing": "practice_only"})
         self.assertEqual((cause["obsolete_rule_suspected"], asked), (False, []))
 
+    def test_a_habit_the_rules_marked_as_a_wait_is_decided_by_the_model_and_the_second_look(self):
+        note = "I hold ready edits until the folder is full."
+        kinds = GOOD | {"folder": "practice_only"}
+        for answer, deleted in (("no", True), ("yes", False), ("unclear", False)):
+            cause, asked = run(note, kinds, answer)
+            self.assertEqual((cause["obsolete_rule_suspected"], asked), (deleted, ["reason_to_wait"]), answer)
+        cause, _ = run(note, GOOD | {"folder": "needs_wait"})
+        self.assertFalse(cause["obsolete_rule_suspected"])
+
+    def test_words_that_say_to_wait_beat_the_model(self):
+        for note in ("I was told to wait for the signing round.", "Ready edits go out, not before the round.",
+                     "I send them after at least 3 hours of settling."):
+            cause, asked = run(note, {"round": "practice_only", "settling": "practice_only"} | GOOD)
+            self.assertEqual((cause["obsolete_rule_suspected"], asked), (False, []), note)
+
     def test_a_wait_only_the_model_sees_is_put_in_the_way(self):
         cause, _ = run("I batch ready edits at 4 PM.", {"4 PM.": "needs_wait"} | GOOD)
         self.assertFalse(cause["obsolete_rule_suspected"])
@@ -67,3 +82,42 @@ class CombineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HolesTest(unittest.TestCase):
+    """arch's four ways to a wrong delete (C1 to C4)."""
+
+    def one(self, note, edit, kinds=None):
+        data = load(SAMPLE)
+        data["interview_notes"].append({"id": "n9", "speaker": "Coordinator", "note": note})
+        readings = [{"source": x["id"], "step": "route", "kind": next(
+            (k for w, k in (kinds or GOOD).items() if w in x["text"]), "other"), "quote": x["text"]}
+            for x in readers.sentences(data)]
+        readings = edit(readings)
+        traced, seen = analyse(data), []
+
+        def look(report, which, step, texts):
+            seen.append(texts)
+            return "no"
+        combine.apply(data, traced["causes"], {"readings": readings}, look)
+        return next(c for c in traced["causes"] if c["step"] == "route"), seen
+
+    def test_c1_a_note_read_as_a_reason_counts_whatever_step_is_named(self):
+        def elsewhere(readings):
+            return [dict(r, step="bill", kind="needs_wait") if "screen" in r["quote"] else r for r in readings]
+        cause, _ = self.one("The screen is being repaired.", elsewhere)
+        self.assertFalse(cause["obsolete_rule_suspected"])
+
+    def test_c2_the_second_look_sees_whole_notes(self):
+        cause, seen = self.one(UNCLEAR + " Ask anyone.", lambda r: r, GOOD | {"insurance": "practice_only",
+                                                                             "anyone": "practice_only"})
+        self.assertTrue(any(UNCLEAR + " Ask anyone." in texts for texts in seen), seen)
+
+    def test_c3_a_part_nobody_read_keeps_the_whole_note_in_the_way(self):
+        cause, _ = self.one(UNCLEAR + " Ask anyone.", lambda r: [x for x in r if "anyone" not in x["quote"]],
+                            GOOD | {"insurance": "practice_only"})
+        self.assertFalse(cause["obsolete_rule_suspected"])
+
+    def test_c4_other_clears_nothing(self):
+        cause, _ = self.one(UNCLEAR, lambda r: r)
+        self.assertFalse(cause["obsolete_rule_suspected"])
