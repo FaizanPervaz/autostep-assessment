@@ -355,6 +355,14 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             return "asks_wait"
         return None if any(vocabulary.has(sentence, p, False) for p in vocabulary.at_once) else "not_understood"
 
+    ending = _roots(" ".join([step, *vocabulary.flow[target]["phrases"]]))
+
+    def of_another_step(sentence):
+        tail = re.search(r"(?i)\bbefore\s+(.+)", sentence)
+        named = _roots(tail[1]) - _roots("day days hour hours minute minutes noon end morning evening") if tail else set()
+        others = _roots(" ".join(w for e in vocabulary.flow if e["step"] != step for w in [e["step"], *e["phrases"]]))
+        return bool(named & others) and not named & ending
+
     def touches(sentence):
         return bool(here & _stems(sentence)) or record.lower() in sentence.lower() \
             or end["at"] is not None and end["at"] % 1440 in _times(sentence)
@@ -365,7 +373,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         if key == "source" or not text:
             continue
         for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
-            if clause and touches(clause) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
+            if clause and touches(clause) and not of_another_step(clause) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
     def said_by(role, speaker):
         return " ".join(words(role)) in " ".join(words(speaker))
@@ -501,7 +509,7 @@ def _condition_causes(found, controls, record, data, vocabulary):
         entry["policies"] += _policies(data, vocabulary, step, [said[0]["state"]], False) if controllable else []
 
 
-def _wait_causes(found, normal, required, asking, record, records, data, vocabulary):
+def _wait_causes(found, normal, required, asking, lengths, record, records, data, vocabulary):
     """Waits before a step whose prerequisites were met, and steps that took far longer than elsewhere."""
     states, events = vocabulary.states, record.events
     for segment in record.trace["segments"]:
@@ -531,11 +539,14 @@ def _wait_causes(found, normal, required, asking, record, records, data, vocabul
             normal.setdefault((step, "the answer comes from outside the team; not a wait of ours"), []).append(
                 (record.name, end, minutes))
             continue
+        missed = None
         demanded = _minimum(data, vocabulary, step, entry_words, end["state"])
         if demanded and minutes <= demanded[0] * 1.25:  # up to a quarter more is still the required time
             normal.setdefault((step, f"required by {demanded[1]['id']}: at least {demanded[0]} minutes; left as it is"),
                               []).append((record.name, end, minutes))
-            required.setdefault((step, demanded[1]["id"], demanded[1]["fact"]), []).append((record.name, minutes))
+            key = (step, demanded[1]["id"], demanded[1]["fact"])
+            required.setdefault(key, []).append((record.name, minutes))
+            lengths[key] = demanded[0]
             continue
         if demanded:  # only what runs past the minimum could be removed, and the minimum itself stays
             scheduled, asked, own = [demanded[1]], [], minutes - demanded[0]
@@ -546,6 +557,9 @@ def _wait_causes(found, normal, required, asking, record, records, data, vocabul
             scheduled = [timed[1]]
             if minutes > timed[0] + vocabulary.long_wait:
                 own = minutes - timed[0]
+                due = (start["at"] + timed[0]) % 1440
+                missed = {"set_at": f"{due // 60:02d}:{due % 60:02d}", "went_at": end.get("time"),
+                          "late_minutes": own}
         # The rule itself sets when: required time, not a blocker.
         if scheduled and not asked and not demanded and not working \
                 and not (timed and minutes > timed[0] + vocabulary.long_wait):
@@ -553,6 +567,8 @@ def _wait_causes(found, normal, required, asking, record, records, data, vocabul
                               []).append((record.name, end, minutes))
             key = (step, scheduled[0]["id"], scheduled[0]["fact"])
             required.setdefault(key, []).append((record.name, minutes))
+            if timed:
+                lengths[key] = timed[0]
             without = f"{peer['record']} went without it" if quick else \
                 "a note doubts it" if any(note["stale"] for note in notes) else None
             if without:  # no money: the requirement is questioned, the first rung
@@ -607,11 +623,13 @@ def _wait_causes(found, normal, required, asking, record, records, data, vocabul
                     busy_minutes += max(0, min(last["at"], end["at"]) - max(first["at"], start["at"]))
         if busy_minutes * 2 > minutes:
             busy = {"source": "events", "kind": "not_understood", "by": "busy",
-                    "text": f"other records show {actor} at work for {busy_minutes} of these {minutes} minutes"}
+                    "text": f"other records show the {actor} at work for {busy_minutes} of these {minutes} minutes"}
             if busy not in finding.setdefault("in_the_way", []):
                 finding["in_the_way"].append(busy)
         if unsure and unsure not in finding.setdefault("in_the_way", []):
             finding["in_the_way"].append(unsure)
+        if missed and not finding.get("rule_missed"):
+            finding["rule_missed"] = missed
         finding["scheduled"] = finding.get("scheduled", False) or bool(scheduled)
         finding["asked"] = finding.get("asked", False) or bool(asked) and not working
         finding["policy_clause"] = finding.get("policy_clause") or (None if working else _clause(asked))
@@ -779,10 +797,10 @@ def analyse(data, vocabulary_path=None):
         unmapped += [{"record": entry["record"], "event": e["id"], "state": e["state"]}
                      for e in events if e["kind"] in ("unmapped", "waiting_unknown")]
         records.append(_Record(entry, events, result))
-    found, controls, observations, normal, required, asking = {}, [], [], {}, {}, {}
+    found, controls, observations, normal, required, asking, lengths = {}, [], [], {}, {}, {}, {}
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)
-        _wait_causes(found, normal, required, asking, record, records, data, vocabulary)
+        _wait_causes(found, normal, required, asking, lengths, record, records, data, vocabulary)
         _open_waits(found, record, data, vocabulary)
     for finding in found.values():  # the quick record that shows the step can be done at once
         benchmark = finding["benchmark"]
@@ -805,6 +823,7 @@ def analyse(data, vocabulary_path=None):
     for finding in found.values():
         finding["untied_rule"] = None
         finding.setdefault("not_in_the_data", None)
+        finding.setdefault("rule_missed", None)
         if loose_rules and finding["cause_type"] == "internal_wait":
             finding["untied_rule"] = loose_rules[0]["text"]
             finding.setdefault("in_the_way", []).extend(
@@ -843,6 +862,7 @@ def analyse(data, vocabulary_path=None):
         "required_time": [{"records": list(dict.fromkeys(name for name, _ in waits)), "step": step,
                            "step_label": vocabulary.step_words(step)[1], "source": source, "text": text,
                            "minutes": max(minutes for _, minutes in waits),
-                           "worth_asking": asking.get((step, source, text))}
+                           "worth_asking": asking.get((step, source, text)),
+                           "required_minutes": lengths.get((step, source, text))}
                           for (step, source, text), waits in required.items()],
     }

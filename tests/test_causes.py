@@ -739,3 +739,23 @@ class BusyOrAwayTest(unittest.TestCase):
     def test_work_over_most_of_the_wait_asks(self):
         route = self.with_other_work("15:30")
         self.assertEqual((route["obsolete_rule_suspected"], route["in_the_way"][-1]["by"]), (False, "busy"))
+
+
+class PageFactsTest(unittest.TestCase):
+    def test_required_time_carries_the_rules_own_length(self):
+        data = business(record("a", ("08:00", "Ready"), ("11:05", "Routed"), ("11:20", "Approved")),
+                        record("b", ("08:00", "Ready"), ("11:05", "Routed"), ("11:30", "Approved")),
+                        policy={"routing": "Ready items are routed after at least 3 hours"})
+        entry = analyse(data)["required_time"][0]
+        self.assertEqual((entry["required_minutes"], entry["minutes"]), (180, 185))
+
+    def test_a_missed_set_time_is_named(self):
+        data = sample()
+        data["policy"]["ready_routing"] = "Ready edits are assigned once a day at 10:00"
+        route = causes(analyse(data))[("internal_wait", "route")]
+        self.assertEqual(route["rule_missed"], {"set_at": "10:00", "went_at": "16:00", "late_minutes": 360})
+
+    def test_a_clause_about_the_time_before_another_step_is_not_in_the_way(self):
+        data = sample()
+        data["policy"]["ready_routing"] += "; wait at least one hour before billing"
+        self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["in_the_way"], [])
