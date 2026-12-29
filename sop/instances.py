@@ -20,7 +20,7 @@ def build(rows: list[tuple], config: dict) -> list[dict]:
             "id": record,
             "steps": [{"app": e.app, "action": e.action.lower(), "event_id": e.id, "start_s": e.start, "end_s": end,
                        "source": e.source, "text": e.text, "url": e.url.split("?")[0],
-                       **{name: value for name, value in (("combined", e.combined), ("title", e.title), ("after", e.after),
+                       **{name: value for name, value in (("combined", e.combined), ("title", e.title), ("after", e.after), ("parameter", e.parameter),
                                                                       ("value", e.value)) if value}} for _, e, end in items],
             "start_s": start, "end_s": stop, "active_s": _round(active), "elapsed_s": _round(stop - start),
             "idle_s": _round(max(0.0, stop - start - active - others)),

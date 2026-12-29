@@ -22,3 +22,4 @@ class Event:
     title: str = ""  # the step in words, when the adapter knows what was acted on
     value: str = ""  # what was entered
     after: str = ""  # the page shown afterwards, when it changed
+    parameter: bool = False  # enters or picks a value: how the value was set is not what the work is

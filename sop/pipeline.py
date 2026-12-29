@@ -25,6 +25,7 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
     workflows = [procedure.procedure(members, [i for i in found if i not in members], config)
                  for members in groups if len(members) > 1]
     for instance in found:
+        instance.pop("weights", None)
         instance["steps"] = [{k: v for k, v in step.items() if k != "text"} for step in instance["steps"]]
     warnings = [] if workflows else ["no two runs were alike enough to make a procedure"]
     if nameless := segment.unread(rows):
