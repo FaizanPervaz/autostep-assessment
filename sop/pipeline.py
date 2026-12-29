@@ -36,7 +36,8 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
         if flow["id"] in [other["id"] for other in workflows[:number]]:
             flow["id"] += f"-{number + 1}"
     for instance in found:
-        instance.pop("weights", None)
+        for working in ("weights", "look", "seen"):
+            instance.pop(working, None)
         instance["steps"] = [{k: v for k, v in step.items() if k != "text"} for step in instance["steps"]]
     warnings = [] if workflows else ["no two runs were alike enough to make a procedure"]
     named = sum(bool(event.who) for event in events)
