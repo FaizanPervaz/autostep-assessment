@@ -56,7 +56,7 @@ def _ask_why_slow(cause: dict, step: str) -> str:
     benchmark = cause.get("benchmark") or {}
     against = (f", against {duration(benchmark['minutes'])} for {benchmark['record']}"
                if benchmark.get("minutes") is not None else "")
-    longer = f" {duration(longest)} longer than it needed to" if longest is not None else " so long"
+    longer = f" {duration(longest)} longer" if longest is not None else " so long"
     return f"Find out why {step} of {record} took{longer}{against}: ask who does it before changing anything."
 
 
@@ -97,6 +97,13 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         proof = (cause.get("benchmark") or {}).get("record")
         shows = f" {proof} shows it can go at once." if proof else ""
         chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
+        # Where somebody has already said why, asking who and why would ignore it.
+        said = next(iter(cause.get("in_the_way") or []), None) \
+            or next(({"source": e.get("id"), "text": e.get("fact")} for e in cause.get("evidence") or []
+                     if e.get("system") == "interview"), None)
+        if said:
+            next_step = (f'Ask the {owner} whether this still holds: "{str(said.get("text")).strip(" .")}" '
+                         f'({said.get("source")}).{shows}')
         reasons = {
             "question": "No policy in the input asks for the wait and none forbids it: whoever keeps it can say why.",
             "delete": "If there is no reason, the wait goes.",

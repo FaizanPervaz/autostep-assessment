@@ -562,6 +562,13 @@
           "conditional": {
             "type": "boolean",
             "description": "the money holds only if the wait turns out not to be required"
+          },
+          "compared_with": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the record that did the same step quickly"
           }
         }
       }

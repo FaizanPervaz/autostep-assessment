@@ -468,6 +468,7 @@
         "note",
         "comparison"
       ],
+      "compared_with": "CUT-05",
       "conditional": false,
       "symptoms": [],
       "step_noun": "being sent to its reviewer",
@@ -658,6 +659,7 @@
       "proof": [
         "events"
       ],
+      "compared_with": null,
       "conditional": false,
       "symptoms": [
         "s11"

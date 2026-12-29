@@ -26,7 +26,10 @@ def _what_happened(finding: dict, traces: list) -> str | None:
     ended = next((e for e in finding["evidence"] if e.get("time") == at and e.get("system") != "interview"), None)
     waited = finding.get("avoidable_minutes")
     long = "" if waited is None else f" {waited // 60:g} h {waited % 60:g} min" if waited >= 60 else f" {waited:g} minutes"
-    said = f"In {record} ready work waited{long} longer than it needed to, until {at}"
+    # "Longer than it needed to" is a verdict: only the advice to remove the wait may say it.
+    than = (" longer than it needed to" if finding["action"]["chosen"] == "delete"
+            else f" longer than {finding['compared_with']}" if finding.get("compared_with") else "")
+    said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
     said += f" ({ended['system']}: \"{ended['fact']}\")." if ended else "."
     notes = [e for e in facts.values() if e.get("system") == "interview"]
     return said + "".join(f" From the interview ({e['id']}): \"{e['fact']}\"" for e in notes[:1])
@@ -320,9 +323,10 @@ def _required(result: dict, full: bool = False) -> list:
     for entry in result.get("required_time") or []:
         minutes = entry.get("minutes")
         longest = max(minutes) if isinstance(minutes, list) and minutes else minutes
-        step = str(entry.get("step")).replace("_", " ")
+        name = str(entry.get("step")).replace("_", " ")
+        step = entry.get("step_label") or f'the step "{name}"'
         time = f"{duration(longest)} " if isinstance(longest, (int, float)) else ""
-        line = f"Required, left as it is: {time}before the {step} step ({entry.get('source')})"
+        line = f"Required, left as it is: {time}before {step} ({entry.get('source')})"
         said.append(line + (f": \"{entry.get('text')}\"" if full and entry.get("text") else "") + ".")
     return said
 
