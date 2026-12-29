@@ -61,7 +61,7 @@ python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
 ```
 
 **Answer a question the page asks:** it prints the exact option, such as `--answer wait_required.route=no`
-(or `yes`); the same can stand under `answers` in the input.
+(or `yes`); in the input the same is `{"answers": {"wait_required": {"route": "yes"}}}`.
 
 **Another business:** give your own file. Capacities are read from `unused_<name>_slots`; a note may name its step
 with `"applies_to": "route"`. If your systems use other words for states, pass `--vocabulary words.json`, in the
@@ -81,7 +81,8 @@ Zenodo). Add `--vision live` to have screenshots read through a signed-in `claud
 2. More units are the smallest of paid demand and every free capacity, shared by all findings.
 3. Exposure, potential contribution, labor, billed and collected stay separate. A proposal is not a return.
 4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
-   the wait, and no sentence about the step stands against it or is unclear. **It reads cues, not meaning: in doubt
+   the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the wait
+   is not required and another record went without it. **It reads cues, not meaning: in doubt
    it asks** the person who owns the rule.
 5. At most three questions, only ones that change the result. Unknown values stay empty, with the reason.
 
@@ -91,7 +92,8 @@ gives one sentence and exit code 2.
 ## How often it asks, and the unseen tests
 
 Cases end as **pass**, **cautious** (it asked where removing was right), **fail** or **not shown**. Removing where
-asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 44 pass, 2 cautious, 0 fail.
+asking or keeping was right is always a fail; cautious does not turn `run.py` red. Now: 44 pass, 2 cautious, 0 fail,
+2 claims not shown.
 Of 300 made-up businesses: 204 pass, 96 cautious, 0 fail; told the answer, 96 of 96 cautious ones reach the right
 advice. Of 18 short cases written
 by hand, this version advises removing a wait that had to stay in none of the 13 such cases.
@@ -107,8 +109,8 @@ so neither is in the tool: `docs/reader.md`.
 
 ## Limits
 
-- State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names every state
-  it could not read.
+- State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five states it could
+  not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.
 - An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
