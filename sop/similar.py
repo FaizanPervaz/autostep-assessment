@@ -31,6 +31,14 @@ def weigh(instances: list[dict], config: dict) -> None:
             for position, step in enumerate(own)}
 
 
+def look(instance: dict) -> tuple:
+    """Everything a comparison reads of a run, its own record name left out: runs that look alike compare alike."""
+    return tuple((s["app"].lower(), s["action"], bool(s.get("parameter")), s.get("url", ""),
+                  tuple(_WORD.findall(s.get("title", "").replace(instance["id"], " ").lower())),
+                  tuple(_WORD.findall(s.get("text", "").replace(instance["id"], " ").lower())))
+                 for s in instance["steps"])
+
+
 def signature(instance: dict) -> list[tuple[str, str]]:
     return [(s["app"].lower(), s["action"]) for s in instance["steps"]]
 
@@ -101,7 +109,16 @@ def _weighted(first: dict, second: dict, config: dict) -> float:
 
 
 def relation(first: dict, second: dict, config: dict) -> tuple[str, float]:
-    """``("same" | "similar" | "unrelated", score)``."""
+    """``("same" | "similar" | "unrelated", score)``; worked out once for each pair of looks."""
+    if "seen" not in first:
+        return _relation(first, second, config)
+    key = (first["look"], second["look"])
+    if key not in first["seen"]:
+        first["seen"][key] = _relation(first, second, config)
+    return first["seen"][key]
+
+
+def _relation(first: dict, second: dict, config: dict) -> tuple[str, float]:
     ours, theirs = subject(first), subject(second)
     if ours and theirs and len(ours & theirs) < config["subject_at_least"] * min(len(ours), len(theirs)):
         return "unrelated", 0.0
@@ -142,18 +159,25 @@ def _common_order(first: list, second: list) -> int:
 def group(instances: list[dict], config: dict) -> list[list[dict]]:
     """Groups of the same workflow, the largest first. The fullest runs seed them."""
     weigh(instances, config)
+    numbers: dict = {}  # a small number for each distinct look, so that looking one up stays cheap
+    seen: dict = {}
+    for instance in instances:
+        instance["look"], instance["seen"] = numbers.setdefault(look(instance), len(numbers)), seen
     groups: list[list[dict]] = []
+    distinct: list[dict] = []  # per group, one member of each look
     for instance in sorted(instances, key=lambda i: (-len(set(signature(i))), i["start_s"])):
         best, chosen = 0.0, None
-        for number, members in enumerate(groups):
-            for member in members:
+        for number, members in enumerate(distinct):
+            for member in members.values():
                 kind, value = relation(instance, member, config)
                 if kind == "same" and (chosen is None or value > best):
                     best, chosen = value, number
         if chosen is None:
             groups.append([instance])
+            distinct.append({instance["look"]: instance})
         else:
             groups[chosen].append(instance)
+            distinct[chosen].setdefault(instance["look"], instance)
     for members in groups:
         members.sort(key=lambda i: i["start_s"])
     return sorted(groups, key=lambda g: (-len(g), g[0]["start_s"]))
