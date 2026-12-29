@@ -97,7 +97,8 @@ def verification(cause: dict, money, step: str) -> dict:
     within = benchmark.get("minutes")
     limit = f"within {within} minutes of being ready" if within is not None else "the same day it is ready"
     external = cause.get("cause_type") == "external_wait"
-    metric = f"records past {step} by the agreed date" if external else f"share of ready records that reach {step} {limit}"
+    metric = (f"records that have {step} by the agreed date" if external
+              else f"share of ready records where {step} happens {limit}")
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",

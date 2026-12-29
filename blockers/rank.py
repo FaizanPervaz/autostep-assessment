@@ -68,7 +68,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "assumptions": [],
         "unknowns": [],
         "action": plan,
-        "verification": actions.verification(cause, money, step),
+        "verification": actions.verification(cause, money, label),
     }
 
 
