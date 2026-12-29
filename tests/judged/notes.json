@@ -1,0 +1,86 @@
+[
+ {
+  "name": "qa R1",
+  "speaker": "Coordinator",
+  "note": "It is just how I do it now: one send at 4 PM, once Jo is out of the client calls.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa R2",
+  "speaker": "Coordinator",
+  "note": "No rule asks for it. Sending them one at a time floods the reviewer's inbox.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa R3",
+  "speaker": "Coordinator",
+  "note": "I batch ready edits at 4 PM out of habit, and legal signs off the music rights at 3.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa R4",
+  "speaker": "Coordinator",
+  "note": "The 4 PM run used to be required for billing and the export job still reads only that file.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa R5",
+  "speaker": "Coordinator",
+  "note": "Habit, mostly. Jo asked me not to send anything before the afternoon.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa R6",
+  "speaker": "Coordinator",
+  "note": "I batch them at 4 PM; captions come in from the vendor around half past three.",
+  "want": "question",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H1",
+  "speaker": "Coordinator",
+  "note": "I send the ready edits at 4 PM out of habit.",
+  "want": "delete",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H2",
+  "speaker": "Coordinator",
+  "note": "I batch ready edits at 4 PM. Nobody asked me to.",
+  "want": "delete",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H3",
+  "speaker": "Coordinator",
+  "note": "The 4 PM batch is an old habit, no rule requires it.",
+  "want": "delete",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H4",
+  "speaker": "Coordinator",
+  "note": "It used to be required. It is not required any more.",
+  "want": "delete",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H5",
+  "speaker": "Coordinator",
+  "note": "I collect them and send one batch at 4 PM, as I always have.",
+  "want": "delete",
+  "beside_i2": false
+ },
+ {
+  "name": "qa H6",
+  "speaker": "Coordinator",
+  "note": "We kept the 4 PM round although the policy that required it is gone.",
+  "want": "delete",
+  "beside_i2": false
+ }
+]

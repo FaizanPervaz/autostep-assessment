@@ -77,7 +77,7 @@ def untimed(name, events, warnings):
     """The given order with no clock: a length computed from times that contradict would be a false statement."""
     warnings.append(f"{name}: the event times contradict the order of the process, so no wait of this record is "
                     "computed; if the times pass midnight, give dates or set times_may_cross_midnight")
-    clock = [e for e in events if e["at"] is not None]
+    clock = sorted((e for e in events if e["at"] is not None), key=lambda e: e["at"])
     CONTRADICTIONS[name] = next((f"{later['state']} {later.get('time')} before {earlier['state']} {earlier.get('time')}"
                                  for i, later in enumerate(clock) for earlier in clock[i + 1:]
                                  if earlier.get("flow_rank", 0) < later.get("flow_rank", 0)), "the times do not fit")

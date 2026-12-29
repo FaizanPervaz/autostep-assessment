@@ -94,7 +94,7 @@ def clauses(text: str) -> list:
     return [part.strip() for part in re.split(r";|(?<=[.!?])\s+", str(text)) if part.strip()]
 
 
-def view(data: dict, flow: list, step: str, holds, once, keeps) -> dict:
+def view(data: dict, flow: list, step: str, holds, once, keeps, hours, ends: dict, records: dict) -> dict:
     """The policy and notes as they concern ``step``: what is bound to it, and notes bound nowhere.
 
     ``holds(text)`` says a text holds something back or sets a time, ``once(text)`` that it asks for speed.
@@ -126,9 +126,22 @@ def view(data: dict, flow: list, step: str, holds, once, keeps) -> dict:
     notes = []
     for note in data.get("interview_notes") or []:
         told = [note["applies_to"]] if note.get("applies_to") else named(flow, note["note"])
-        # A step named after "until" or "because" is the reason, not the subject: a note that holds something back
-        # or gives a time is left out only when the input itself says it belongs elsewhere.
-        if not told or step in told or not note.get("applies_to") and keeps(note["note"]):
+        if not told or step in told:
             notes.append(note | {"_here": step in told})
+            continue
+        if note.get("applies_to"):
+            continue
+        # A step named in passing ("for billing") never drops a note that may explain this wait: it names the hour
+        # the wait ends or a record of it, its speaker does this step, or it holds something back. It drops only
+        # when the step it names has a wait of its own ending at the hour it gives.
+        said = hours(note["note"])
+        if any(said & ends.get(other, set()) for other in told):
+            continue
+        speaker = " ".join(words(str(note.get("speaker") or "")))
+        doer = any(" ".join(words(role)) in speaker and step in named(flow, told_.get("expected") or "")
+                   for role, told_ in (data.get("roles") or {}).items())
+        mentioned = any(re.search(rf"\b{re.escape(name)}\b", note["note"]) for name in records.get(step, ()))
+        if said & ends.get(step, set()) or mentioned or doer or keeps(note["note"]):
+            notes.append(note | {"_here": False, "_judge": True})
     return data | {"policy": kept | ({"source": source} if source else {}), "interview_notes": notes,
                    "_bound": True, "_loose": loose, "_unjudged": unjudged, "_full": full}

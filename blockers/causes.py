@@ -197,9 +197,13 @@ def _required_until(vocabulary, entries, start):
                     best = ((due - now) % 1440, entry)
                 continue
             rhythm = any(vocabulary.has(clause, p) for p in vocabulary.schedule)
-            later = [hour - now for hour in _times(clause) if hour > now]
+            # The hour of the rule stands before its reason; of several, the one after "until", "at", "not before".
+            clause = re.split(r"(?i)\bbecause\b|\bsince\b|,\s*as\b", clause)[0]
+            meant = set().union(*(_times(part) for part in re.findall(
+                r"(?i)\b(?:until|at|not before)\s+(\d{1,2}(?:[:.]\d{2})?(?:\s*[ap]\.?m\.?)?)", clause)), set())
+            later = [hour - now for hour in (meant or _times(clause)) if hour > now]
             if later:
-                length = min(later)
+                length = max(later) if meant else min(later)
             elif rhythm and _times(clause):
                 length = min(_times(clause)) + 1440 - now
             elif rhythm:
@@ -225,7 +229,7 @@ def _view(data, vocabulary, step):
         vocabulary.views[step] = binding.view(
             data, vocabulary.full_flow, step, lambda text: _holds(vocabulary, text),
             lambda text: any(vocabulary.has(text, p, False) for p in vocabulary.at_once),
-            lambda text: _holds(vocabulary, text))
+            lambda text: _holds(vocabulary, text), _times, vocabulary.ends, vocabulary.ended)
     return vocabulary.views[step]
 
 
@@ -391,7 +395,8 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         whole, speaker = note["note"], str(note.get("speaker") or "").lower()
         if not note.get("_here") and set(words(whole)) & vocabulary.money_words and not _holds(vocabulary, whole):
             continue  # talk of prices explains no wait; one that gives a time or holds something back is heard
-        if not (note.get("_here") or touches(whole) or any(said_by(role, speaker) for role in near)):
+        if not (note.get("_here") or note.get("_judge") or touches(whole)
+                or any(said_by(role, speaker) for role in near)):
             # Not tied is not harmless: "I keep them until the courier comes" names neither step nor thing. A note
             # that holds something back, or says when, is asked about; talk of prices and goals stays out.
             holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
@@ -605,7 +610,7 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
                               []).append((record.name, end, minutes))
             key = (step, demanded[1]["id"], demanded[1]["fact"])
             required.setdefault(key, []).append((record.name, minutes))
-            lengths[key] = demanded[0]
+            lengths[key] = max(lengths.get(key, 0), demanded[0])
             continue
         excess = None
         if demanded:  # the minimum is met and used up: above it the rule is no reason, the rest is its own wait
@@ -629,8 +634,10 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             key = (step, scheduled[0]["id"], scheduled[0]["fact"])
             required.setdefault(key, []).append((record.name, minutes))
             if timed:
-                lengths[key] = timed[0]
-            without = f"{peer['record']} went without it" if quick else \
+                lengths[key] = max(lengths.get(key, 0), timed[0])
+            due = None if not timed else (start["at"] + timed[0]) % 1440
+            early = quick and due is not None and peer["to"]["at"] % 1440 < due  # at the hour is following the rule
+            without = f"{peer['record']} went without it" if early else \
                 "a note doubts it" if any(note["stale"] for note in notes) else None
             if without:  # no money: the requirement is questioned, the first rung
                 asking[key] = f"The rule asks for it ({scheduled[0]['id']}); {without}: worth asking who set it."
@@ -911,6 +918,7 @@ def analyse(data, vocabulary_path=None):
                 prepared[index] = tracing.untimed(entry["record"], prepared[index], warnings)
     vocabulary.present = {e["kind"] for events in prepared for e in events}
     vocabulary.full_flow, vocabulary.views = list(vocabulary.flow), {}
+    vocabulary.ends, vocabulary.ended = {}, {}
     binding.check_applies_to(data, vocabulary.full_flow)
     shown = [entry for entry in vocabulary.flow if entry["state"] in vocabulary.present]
     if shown:  # a step of the word list that no record ever reaches does not exist for this business
@@ -927,6 +935,14 @@ def analyse(data, vocabulary_path=None):
     traced, judged = records, _Records()
     judged.extend(r for r in records if r.name not in bad)
     records = judged
+    vocabulary.ends, vocabulary.ended, vocabulary.views = {}, {}, {}  # when each wait ends, and whose it is
+    for record in records:
+        by_id = {e["id"]: e for e in record.events}
+        for segment in record.trace["segments"]:
+            at = by_id[segment["to"]]["at"]
+            if segment["kind"] in ("waiting", "elapsed_work") and at is not None and (segment["minutes"] or 0) >= vocabulary.long_wait:
+                vocabulary.ends.setdefault(segment["step"], set()).add(at % 1440)
+                vocabulary.ended.setdefault(segment["step"], set()).add(record.name)
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)
         _wait_causes(found, normal, required, asking, lengths, record, records, data, vocabulary)
