@@ -89,7 +89,7 @@ does not turn `run.py` red. Removing where asking or keeping was right is always
 
 ## How often it asks, and the unseen tests
 
-Of 18 short policy and note cases written by hand in this version it advises removing a
+Of 18 short policy and note cases written by hand, in this version it advises removing a
 wait that had to stay in none of the 13 such cases. Of the 5 where removing was right it **said so in none and asked in all 5**. Of 300 made-up businesses: 157
 pass, 143 cautious, 0 fail.
 
