@@ -1,0 +1,308 @@
+{
+  "schema_version": "traces/1",
+  "traces": [
+    {
+      "record": "CUT-04",
+      "outcome": "completed",
+      "billable_observed": true,
+      "events": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "segments": [
+        {
+          "from": "s1",
+          "to": "s2",
+          "minutes": 1,
+          "kind": "waiting",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s2",
+          "to": "s3",
+          "minutes": 419,
+          "kind": "waiting",
+          "step": "route",
+          "basis": "observed"
+        },
+        {
+          "from": "s3",
+          "to": "s4",
+          "minutes": 20,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        },
+        {
+          "from": "s4",
+          "to": "s5",
+          "minutes": 10,
+          "kind": "waiting",
+          "step": "bill",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 20,
+      "rework": "none observed",
+      "open_ended": false
+    },
+    {
+      "record": "CUT-05",
+      "outcome": "completed",
+      "billable_observed": true,
+      "events": [
+        "s6",
+        "s7",
+        "s8",
+        "s9"
+      ],
+      "segments": [
+        {
+          "from": "s6",
+          "to": "s7",
+          "minutes": 2,
+          "kind": "waiting",
+          "step": "route",
+          "basis": "observed"
+        },
+        {
+          "from": "s7",
+          "to": "s8",
+          "minutes": 18,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        },
+        {
+          "from": "s8",
+          "to": "s9",
+          "minutes": 10,
+          "kind": "waiting",
+          "step": "bill",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 18,
+      "rework": "none observed",
+      "open_ended": false
+    },
+    {
+      "record": "CUT-06",
+      "outcome": "open",
+      "billable_observed": false,
+      "events": [
+        "s10",
+        "s11",
+        "s12"
+      ],
+      "segments": [
+        {
+          "from": "s10",
+          "to": "s11",
+          "minutes": 420,
+          "kind": "external_wait",
+          "step": "receive_input",
+          "basis": "observed"
+        },
+        {
+          "from": "s11",
+          "to": "s12",
+          "minutes": 5,
+          "kind": "external_wait",
+          "step": "receive_input",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": null,
+      "rework": "none observed",
+      "open_ended": true
+    },
+    {
+      "record": "CUT-07",
+      "outcome": "completed",
+      "billable_observed": false,
+      "events": [
+        "s13",
+        "s14",
+        "s15",
+        "s16"
+      ],
+      "segments": [
+        {
+          "from": "s13",
+          "to": "s14",
+          "minutes": 1,
+          "kind": "waiting",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s14",
+          "to": "s15",
+          "minutes": 2,
+          "kind": "missing_owner",
+          "step": "assign",
+          "basis": "observed"
+        },
+        {
+          "from": "s15",
+          "to": "s16",
+          "minutes": 17,
+          "kind": "elapsed_work",
+          "step": "review",
+          "basis": "observed"
+        }
+      ],
+      "active_minutes": null,
+      "active_minutes_at_most": 17,
+      "rework": "none observed",
+      "open_ended": false
+    }
+  ],
+  "causes": [
+    {
+      "cause_type": "internal_wait",
+      "step": "route",
+      "records": [
+        "CUT-04"
+      ],
+      "records_completed_anyway": [
+        "CUT-04"
+      ],
+      "controllable": true,
+      "rule_status": "no policy found that requires it",
+      "avoidable_minutes": {
+        "CUT-04": 418
+      },
+      "benchmark": {
+        "record": "CUT-05",
+        "minutes": 2,
+        "events": [
+          "s6",
+          "s7"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "s1",
+          "time": "09:00",
+          "system": "Editor",
+          "fact": "Ready"
+        },
+        {
+          "id": "s2",
+          "time": "09:01",
+          "system": "Order book",
+          "fact": "Jo assigned reviewer"
+        },
+        {
+          "id": "s3",
+          "time": "16:00",
+          "system": "Spreadsheet",
+          "fact": "Coordinator batch routes to Jo"
+        },
+        {
+          "id": "i2",
+          "time": null,
+          "system": "interview",
+          "fact": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+        },
+        {
+          "id": "review_policy_v2",
+          "time": null,
+          "system": "policy",
+          "fact": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required"
+        }
+      ],
+      "symptoms": [],
+      "confidence": {
+        "level": "high",
+        "reasons": [
+          "an event, a statement and the policy agree"
+        ],
+        "scope": {
+          "records": 1,
+          "of": 4
+        }
+      }
+    },
+    {
+      "cause_type": "external_wait",
+      "step": "receive_input",
+      "records": [
+        "CUT-06"
+      ],
+      "records_completed_anyway": [],
+      "controllable": false,
+      "rule_status": null,
+      "avoidable_minutes": {},
+      "benchmark": null,
+      "evidence": [
+        {
+          "id": "s10",
+          "time": "09:00",
+          "system": "Editor",
+          "fact": "Waiting for client footage"
+        },
+        {
+          "id": "s12",
+          "time": "16:05",
+          "system": "CRM",
+          "fact": "Client has not supplied footage"
+        }
+      ],
+      "symptoms": [
+        "s11"
+      ],
+      "confidence": {
+        "level": "high",
+        "reasons": [
+          "two systems agree"
+        ],
+        "scope": {
+          "records": 1,
+          "of": 4
+        }
+      }
+    }
+  ],
+  "working_controls": [
+    {
+      "record": "CUT-05",
+      "why": "routed 2 minutes after it was ready",
+      "evidence": [
+        "s6",
+        "s7",
+        "s8"
+      ]
+    },
+    {
+      "record": "CUT-07",
+      "why": "the missing owner was set 2 minutes after it was noticed",
+      "evidence": [
+        "s14",
+        "s15",
+        "s16"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "record": "CUT-07",
+      "what": "approved, but no billing event in the data",
+      "meaning": "unknown, to be checked; not a loss",
+      "evidence": [
+        "s16"
+      ]
+    }
+  ],
+  "unmapped_states": [],
+  "warnings": []
+}
