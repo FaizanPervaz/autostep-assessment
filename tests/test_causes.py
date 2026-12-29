@@ -272,9 +272,10 @@ FLOW = {"flow": [{"state": "packed", "step": "pack", "phrases": ["packed"]},
 class StructureTest(unittest.TestCase):
     """The rung comes from the policy and the order of events, never from how a note is worded."""
 
-    def shop(self, policy, other="16:50", notes=()):
+    def shop(self, policy, other="09:00", notes=()):
+        left = "17:00" if other == "08:10" else "09:10"  # "08:10": it waits like the first and leaves with it
         return business(record("a", ("08:00", "Packed"), ("17:00", "Collected by courier")),
-                        record("b", (other, "Packed"), ("17:00", "Collected by courier")),
+                        record("b", (other, "Packed"), (left, "Collected by courier")),
                         vocabulary=FLOW, policy=policy, interview_notes=list(notes))
 
     def only(self, data):
@@ -402,3 +403,34 @@ class ReworkTest(unittest.TestCase):
         twice = business(*[record(n, ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Revision"), ("10:00", "Approved"))
                            for n in ("a", "b")])
         self.assertTrue(causes(analyse(twice))[("rework", "review")]["controllable"])
+
+
+class RequiredTimeTest(unittest.TestCase):
+    def test_a_schedule_nobody_went_without_and_nobody_doubts_is_required(self):
+        data = business(record("a", ("09:00", "Ready"), ("16:00", "Routed"), ("16:20", "Approved")),
+                        record("b", ("09:30", "Ready"), ("16:00", "Routed"), ("16:30", "Approved")),
+                        policy={"routing": "Ready items are routed at 16:00"})
+        result = analyse(data)
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(any("required by" in o["meaning"] for o in result["observations"]))
+
+    def test_a_minimum_a_person_states_is_required_time_too(self):
+        data = business(record("a", ("08:00", "Ready"), ("11:00", "Routed"), ("11:10", "Approved")),
+                        record("b", ("08:00", "Ready"), ("08:05", "Routed"), ("08:20", "Approved")),
+                        interview_notes=[{"id": "n", "speaker": "Chemist",
+                                          "note": "Ready items are routed after at least 3 hours of settling."}])
+        self.assertEqual(analyse(data)["causes"], [])
+
+
+class SharedDepartureTest(unittest.TestCase):
+    def shop(self, other_leaves):
+        return business(record("a", ("08:00", "Packed"), ("17:00", "Collected by courier")),
+                        record("b", ("16:50", "Packed"), (other_leaves, "Collected by courier")), vocabulary=FLOW)
+
+    def test_records_that_leave_together_show_the_normal_course(self):
+        result = analyse(self.shop("17:00"))
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(result["observations"])
+
+    def test_one_that_left_at_its_own_time_shows_it_can_go_sooner(self):
+        self.assertIn(("internal_wait", "collect"), causes(analyse(self.shop("16:55"))))

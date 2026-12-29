@@ -30,9 +30,12 @@ _MINIMUM = re.compile(rf"\b(?:at least|a minimum of|minimum of|minimum|no (?:soo
 
 
 def _minimum(data, vocabulary, step, phrases, state):
-    """The longest minimum wait a policy entry about this step demands, in minutes, with that entry."""
+    """The longest minimum wait a policy entry or a note about this step demands, in minutes, with its source."""
     found = None
-    for entry in _policies(data, vocabulary, step, [*phrases, state], False):
+    sought = _stems(" ".join([step, state, *phrases]))
+    told = [{"id": note.get("id") or f"interview_notes[{i}]", "fact": note["note"]}
+            for i, note in enumerate(data.get("interview_notes") or []) if sought & _stems(note["note"])]
+    for entry in _policies(data, vocabulary, step, [*phrases, state], False) + told:
         for hit in _MINIMUM.finditer(entry["fact"]):
             count, unit = (hit[1], hit[2]) if hit[1] else (hit[3], hit[4])
             length = _number(count) * _UNIT[unit.lower()]
@@ -122,6 +125,13 @@ class _Record:
 
     def first(self, state):
         return next((e for e in self.events if e["kind"] == state and e["at"] is not None), None)
+
+
+def _leaves_with(record, records, end):
+    """Whether a finished record took the same step at the same time of day: a departure they share."""
+    return any(other is not record and other.trace["outcome"] == "completed"
+               and any(e["kind"] == end["kind"] and e["at"] is not None and abs(e["at"] - end["at"]) <= 2
+                       for e in other.events) for other in records)
 
 
 def _peers(record, records, states, target):
@@ -224,11 +234,22 @@ def _wait_causes(found, normal, record, records, data, vocabulary):
         asked, kept = _expected(data, vocabulary, step, entry_words, start["at"], end["at"])
         demanded = _minimum(data, vocabulary, step, entry_words, end["state"])
         if demanded and minutes <= demanded[0] + vocabulary.long_wait:
-            normal.setdefault((step, f"the policy demands at least {demanded[0]} minutes here; not a blocker"),
+            normal.setdefault((step, f"required by {demanded[1]['id']}: at least {demanded[0]} minutes; left as it is"),
                               []).append((record.name, end, minutes))
             continue
         if demanded:  # only what runs past the minimum could be removed, and the minimum itself stays
             scheduled, asked, own = [demanded[1]], [], minutes - demanded[0]
+        quick = peer is not None and peer["took"] * 2 <= own
+        doubted = any(note["stale"] for note in notes)
+        # The rule itself sets when, nothing went without the wait and nobody doubts it: required time.
+        if scheduled and not asked and not demanded and not working and not quick and not doubted:
+            normal.setdefault((step, f"required by {scheduled[0]['id']}: it sets when this happens; left as it is"),
+                              []).append((record.name, end, minutes))
+            continue
+        if not asked and not scheduled and not working and _leaves_with(record, records, end):
+            normal.setdefault((step, "every record waits here and they go on together; if that is a fixed time, "
+                                     "it is no blocker"), []).append((record.name, end, minutes))
+            continue
         if working:  # work that took far longer than the same work elsewhere
             if peer is None or own < vocabulary.multiple * max(peer["took"], 1):
                 continue
