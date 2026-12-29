@@ -80,7 +80,7 @@ class SampleTest(unittest.TestCase):
         data["interview_notes"] = [n for n in data["interview_notes"] if n["id"] != "i2"]
         finding = causes(analyse(data))[("internal_wait", "route")]
         self.assertEqual(finding["confidence"]["level"], "medium")
-        self.assertFalse(finding["obsolete_rule_suspected"])
+        self.assertTrue(finding["obsolete_rule_suspected"])  # the policy, not the note, says so
 
     def test_the_note_about_the_batch_is_not_attached_to_the_outside_wait(self):
         found = causes(analyse(sample()))[("external_wait", "receive_input")]
@@ -263,3 +263,72 @@ class UnknownStateTest(unittest.TestCase):
         result = analyse(business(record("a", ("09:00", "Ready"), ("09:05", "Frobnicated"), ("09:10", "Approved"))))
         self.assertEqual(result["causes"], [])
         self.assertEqual(len(result["unmapped_states"]), 1)
+
+
+FLOW = {"flow": [{"state": "packed", "step": "pack", "phrases": ["packed"]},
+                 {"state": "collected", "step": "collect", "phrases": ["collected by courier"], "completes": True}]}
+
+
+class StructureTest(unittest.TestCase):
+    """The rung comes from the policy and the order of events, never from how a note is worded."""
+
+    def shop(self, policy, other="16:50", notes=()):
+        return business(record("a", ("08:00", "Packed"), ("17:00", "Collected by courier")),
+                        record("b", (other, "Packed"), ("17:00", "Collected by courier")),
+                        vocabulary=FLOW, policy=policy, interview_notes=list(notes))
+
+    def only(self, data):
+        return causes(analyse(data)).get(("internal_wait", "collect"))
+
+    def test_a_policy_that_asks_at_once_is_contradicted_whatever_a_note_says(self):
+        for text in ("Collect as soon as packed", "Collection follows immediately", "Hand over without delay"):
+            for said in ("The auditor still insists we wait for five o'clock.", "Nobody knows why we wait."):
+                found = self.only(self.shop({"collect": text}, notes=[{"id": "n", "note": said}]))
+                self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("contradicts", True), text)
+
+    def test_when_every_record_waits_and_the_policy_asks_at_once_it_stays_at_medium(self):
+        found = self.only(self.shop({"collect": "Collect as soon as packed"}, other="08:10"))
+        self.assertEqual((found["policy_relation"], found["confidence"]["level"], found["benchmark"]),
+                         ("contradicts", "medium", None))
+
+    def test_a_policy_that_sets_the_time_is_required(self):
+        for text in ("Parcels are collected once a day", "Collect at 17:00", "One batch for collection"):
+            self.assertEqual(self.only(self.shop({"collect": text}))["policy_relation"], "requires", text)
+
+    def test_silent_policy_and_a_quick_record_is_a_finding(self):
+        self.assertEqual(self.only(self.shop({}))["policy_relation"], "silent")
+
+    def test_silent_policy_and_everybody_waiting_is_the_normal_course(self):
+        result = analyse(self.shop({}, other="08:10"))
+        self.assertEqual(result["causes"], [])
+        self.assertTrue(any("every record waits" in o["meaning"] for o in result["observations"]))
+
+    def test_a_wait_the_policy_allows_is_not_a_fault(self):
+        for text in ("Collect packed parcels the same day", "Collect within 2 days", "Collect within 10 hours"):
+            self.assertEqual(analyse(self.shop({"collect": text}))["causes"], [], text)
+
+    def test_a_bound_that_is_broken_counts(self):
+        self.assertIsNotNone(self.only(self.shop({"collect": "Collect within 2 hours"})))
+
+    def test_a_note_is_found_by_the_hour_in_words(self):
+        note = {"id": "n", "speaker": "Packer", "note": "The courier takes them at five o'clock."}
+        found = self.only(self.shop({}, notes=[note]))
+        self.assertIn("n", [e["id"] for e in found["evidence"]])
+
+
+class NeverBothTest(unittest.TestCase):
+    def test_a_record_in_a_finding_is_not_listed_as_working(self):
+        data = business(record("a", ("09:00", "Ready"), ("09:01", "No owner"), ("09:03", "Assigned"),
+                               ("09:05", "Waiting for client file")))
+        result = analyse(data)
+        blocked = {name for c in result["causes"] for name in c["records"]}
+        self.assertFalse(blocked & {c["record"] for c in result["working_controls"]})
+
+
+class UnreadableTest(unittest.TestCase):
+    def test_when_most_states_cannot_be_read_no_cause_is_claimed(self):
+        result = analyse(business(record("a", ("08:00", "Ready"), ("08:01", "Zug"), ("15:00", "Routed"),
+                                         ("15:10", "Flim"), ("15:20", "Flam")),
+                                  record("b", ("08:00", "Blorp"), ("12:00", "Snib"))))
+        self.assertEqual({c["cause_type"] for c in result["causes"]} - {"unknown"}, set())
+        self.assertTrue(any("could not be read" in w for w in result["warnings"]))
