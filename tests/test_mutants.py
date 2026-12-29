@@ -141,3 +141,35 @@ class LeftCapacityAndOrderTest(unittest.TestCase):
         self.assertIn("add 6 units and lose $600", below["consequence"])
         above = finding(run(*room, "economics.asset_blocked_order_value_each=900"), "external_wait")
         self.assertIn("at most 6 units, $600 of contribution", above["consequence"])
+
+
+class SecondReadingTest(unittest.TestCase):
+    def test_a_time_that_is_empty_null_or_absent_is_named_like_an_unreadable_one(self):
+        for value in ("", None, "absent"):
+            def change(data):
+                event = data["record_samples"][0]["source_events"][2]
+                if value == "absent":
+                    del event["time"]
+                else:
+                    event["time"] = value
+            result = run(change=change)
+            self.assertTrue([w for w in result["warnings"] if w.startswith("CUT-04 left out")], (value, result["warnings"]))
+
+    def test_two_demands_that_disagree_are_unknown_and_both_named(self):
+        found = money(paid_demand=10, paid_order_backlog_available=24)
+        self.assertIsNone(found.demand)
+        self.assertTrue(any("paid_demand" in w and "paid_order_backlog_available" in w for w in found.warnings))
+        self.assertEqual(economics.read(load(SAMPLE)).demand, 24)
+
+    def test_billed_hours_or_revenue_are_no_count_of_units(self):
+        for key in ("billed_hours_last_month", "billed_days", "billed_minutes", "billed_revenue_last_month"):
+            self.assertIsNone(money(**{key: 900}).billed_now, key)
+        self.assertEqual(economics.read(load(SAMPLE, [])).billed_now, 192)
+        self.assertEqual(run(change=lambda d: d["economics"].update(billed_hours_last_month=900))
+                         ["findings"][0]["verification"]["baseline"]["value"], 192)
+
+    def test_a_total_beside_the_free_figure_of_the_same_step_costs_nothing(self):
+        for key in ("total_review_slots", "review_capacity_total", "used_review_slots"):
+            result = run(change=lambda d: d["economics"].update({key: 208}))
+            self.assertEqual(result["findings"][0]["potential"]["units"], 16, key)
+            self.assertFalse([q for q in result["questions"] if key in q["question"]], key)

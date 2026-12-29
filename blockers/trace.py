@@ -33,7 +33,9 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
         seen.add(content)
         ids[raw["id"]] = content
         events.append(dict(raw, kind=vocabulary.classify(raw["state"]), at=minutes_of(raw.get("time"))))
-        if raw.get("time") and events[-1]["at"] is None:
+        if raw.get("time") in (None, ""):  # a time nobody gave is as unusable as one nobody can read
+            UNREADABLE[name] = f"the time of event {raw['id']} is not given"
+        elif events[-1]["at"] is None:
             warnings.append(f"{name}: the time of event {raw['id']} cannot be read")
             UNREADABLE[name] = f"the time of event {raw['id']} cannot be read ({str(raw['time'])[:40]!r})"
 

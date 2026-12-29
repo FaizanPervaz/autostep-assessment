@@ -102,10 +102,12 @@ class Money:
     def missing(self) -> list:
         """(what, input key) for each figure the estimate cannot do without."""
         found = [(f"the value of {key}", f"economics.{key}") for key in self.unusable]
-        found += [(f"what economics.{key} limits (a capacity is read as unused_<step>_slots)", f"economics.{key}")
+        found += [(f"how many units economics.{key} still allows", f"economics.{key}")
                   for key in self.unread]
         if self.demand is None:
-            found.append(("the number of paid orders waiting", "economics.demand"))
+            which = self.either.get("demand")
+            found.append(("the number of paid orders waiting" + (f" ({' or '.join(which)}?)" if which else ""),
+                          "economics.demand"))
         if not self.capacities and not self.unusable:
             found.append(("the spare capacity of the next steps", "economics.unused_next_step_slots"))
         found += [(f"the capacity of the {step} step", key) for step, key in self.not_given]
@@ -150,6 +152,10 @@ def need(money: Money, causes: list) -> None:
                 money.not_given.append(entry)
 
 
+_NOT_UNITS = re.compile(r"hours?|minutes?|days?|revenue|amount|value")
+_OF_THE_WHOLE = re.compile(r"(?:^|_)(?:total|max|maximum|used|planned)(?:_|$)")
+
+
 def read(data: dict) -> Money:
     """The figures of the input object. Unreadable figures are warnings, not errors."""
     given = data.get("economics") if isinstance(data.get("economics"), dict) else {}
@@ -158,6 +164,18 @@ def read(data: dict) -> Money:
     def take(pattern, attribute: str) -> None:
         keys = sorted(k for k in given if pattern.match(k))
         keys = [k for k in keys if given[k] not in (None, "")] or keys  # an empty key never wins
+        if attribute == "billed_now":  # a count of units: hours, days or money billed are another figure
+            keys = [k for k in keys if not _NOT_UNITS.search(k)]
+        if attribute in ("demand", "billed_now") and len({str(given[k]) for k in keys}) > 1:
+            for_this_run = [k for k in keys if f"economics.{k}" in (data.get("changed_for_this_run") or [])]
+            units = [w for w in re.split("_", money.sources.get("price", "").rpartition("_per_")[2]) if len(w) > 2]
+            named = [k for k in keys if attribute == "billed_now" and any(word in k for word in units)]
+            if not (for_this_run or len({str(given[k]) for k in named}) == 1):
+                money.either[attribute] = keys  # two figures for one thing: none is taken
+                money.warnings.append(f"several inputs could be the {attribute.replace('_now', '')}: "
+                                      f"{', '.join(keys)}; none is used")
+                return
+            keys = for_this_run or named
         if attribute in _TIERS:
             keys = [k for k in keys if not _NEVER.search(k)]
             for_this_run = [k for k in keys if f"economics.{k}" in (data.get("changed_for_this_run") or [])]
@@ -212,7 +230,10 @@ def read(data: dict) -> Money:
     read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution",
                   "blocked_orders_inside_demand", "review_capacity_fixed", "capacity_fixed"}
     read_keys |= {key for attribute in money.either.values() for key in attribute}
-    money.unread = sorted(k for k in given if k not in read_keys and _LIMITING.search(k) and given[k] not in (None, ""))
+    # A total, a maximum or what is used up, for a step whose free capacity is given, limits nothing more.
+    known = [set(name.split()) for name in money.capacities]
+    money.unread = sorted(k for k in given if k not in read_keys and _LIMITING.search(k) and given[k] not in (None, "")
+                          and not (_OF_THE_WHOLE.search(k) and any(words <= set(k.split("_")) for words in known)))
     for key in sorted(given):
         if key not in read_keys and _LOOKS_LIKE.search(key):
             money.warnings.append(f"economics.{key} is not used in the estimate")
