@@ -14,7 +14,8 @@ counts here; "since" says what happened afterwards. "Wrong delete" means advisin
 | 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 157 passed, 143 cautious, 0 failed |
 | Five new action traces | 3 passed, 2 failed | mended |
 | 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
-| Last judges: one business, three more businesses | __ | |
+| Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | open |
+| Last judges: three more businesses | __ | |
 
 Reading the code found more that no sealed test had: a wrong delete when a note names neither step nor thing, and
 one when a business uses its own state names.
