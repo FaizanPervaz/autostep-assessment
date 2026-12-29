@@ -1,0 +1,7 @@
+# What is needed to run: Python 3.11 or newer, the standard library, nothing else.
+[project]
+name = "autostep-assessment"
+version = "1.0.0"
+description = "Finds what blocks paid work in exported records, and turns recorded work into a procedure."
+requires-python = ">=3.11"
+dependencies = []

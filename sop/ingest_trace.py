@@ -32,7 +32,7 @@ def _event(row, number: int, source: str, person_fields) -> Event:
     if not _number(start) or end is not None and (not _number(end) or end < start):
         raise InputError(f'{where} needs a number "start_s" and, if given, an "end_s" not before it')
     return Event(row["event_id"].strip(), start, end, row["app"].strip(), row["action"].strip(),
-                 str(row.get("screen_text") or ""), str(row.get("url") or ""), str(row.get("record_hint") or ""), source,
+                 str(row.get("screen_text") or ""), str(row.get("url") or ""), " ".join(str(row.get("record_hint") or "").split()).replace("|", "/"), source,
                  who=next((str(row[name]).strip() for name in person_fields if row.get(name)), ""))
 
 

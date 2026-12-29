@@ -174,14 +174,21 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         elsewhere = not best and any(set(signature(other)) & set(signature(m)) for m in members)
         verbs = sorted({a for _, a in signature(other)} & {a for _, a in core})
         together = [i["id"] for i in others if i["group"] == other["group"] and i["id"] != other["id"]]
+        if any(kind == "same" for kind, _ in kinds):  # it fits here too, but went to the runs it is closest to
+            reason = f"it would count here too; it is grouped with {', '.join(together[:3])}, which it is closer to"
+            close = "also fits this workflow"
+        elif close == "similar workflow" and not any(same_thing(other, m, config) for m in members):
+            reason = "similar: same way, other subject"
+        elif close == "similar workflow" and best < config["same_at_least"] and any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
+                                                 if kind == "similar"):
+            reason = (f"it ends on the same screen, but the weighted share of the way ({best:.2f}) is under the "
+                      f"{config['same_at_least']} that counts as the same")
+        else:
+            reason = None
         left_out.append({"instance": other["id"], "score": round(best, 3), "grouped_with": together,
                          "status": other["status"],
                          "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
-                         "why": (("similar: same way, other subject" if not any(
-                                  same_thing(other, m, config) for m in members) else "it ends on the same screen, but too little of the way there is shared to count it as "
-                                  "the same workflow" if any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
-                                                             if kind == "similar")
-                                  else "it shares the way there but ends somewhere else") if close == "similar workflow"
+                         "why": reason or ("it shares the way there but ends somewhere else" if close == "similar workflow"
                                  else "the same application and action, but its screens are about something else: "
                                  + ", ".join(sorted(subject(other))[:4]) if elsewhere else "it shares the action " + ", ".join(verbs) + " but in another application"
                                  if verbs and not best else "too few steps in the same application and action"

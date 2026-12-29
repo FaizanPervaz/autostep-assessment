@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -21,6 +22,14 @@ def load_config(path: Path | str | None = None) -> dict:
             config |= json.loads(Path(path).read_text(encoding="utf-8-sig"))
         except (OSError, ValueError) as error:
             raise InputError(f"cannot use the config file: {type(error).__name__}") from None
+        for key, shipped in json.loads(CONFIG.read_text(encoding="utf-8")).items():
+            kind = (int, float) if isinstance(shipped, (int, float)) else type(shipped)
+            if not isinstance(config.get(key), kind) or isinstance(config.get(key), bool):
+                raise InputError(f'the config value "{key}" must be a {type(shipped).__name__}')
+        try:
+            re.compile(config["record_pattern"])
+        except re.error:
+            raise InputError('the config value "record_pattern" is not a valid pattern') from None
     return config
 
 
@@ -42,9 +51,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         adapter = ingest_wonderbread if args.trace.is_dir() or args.trace.suffix.lower() == ".zip" else ingest_trace
         config = load_config(args.config)
+        notes: list = []
         events = (adapter.load(args.trace, config.get("person_fields", [])) if adapter is ingest_trace
-                  else adapter.load(args.trace))
+                  else adapter.load(args.trace, notes))
         result = pipeline.analyse(events, config)
+        result["warnings"] += notes
         if adapter is ingest_wonderbread:
             for instance in result["instances"]:
                 instance["recording"] = adapter.recording(args.trace, instance["steps"][0]["source"])
@@ -61,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     labels = evaluate.templates(args.trace, [i["steps"][0]["source"] for i in result["instances"]]) \
         if adapter is ingest_wonderbread else {}
     result["evaluation"] = evaluate.evaluate(result, labels)  # last: the labels never reach what is above
+    if adapter is ingest_wonderbread and result["evaluation"] is not None:
+        result["evaluation"]["procedures"] = evaluate.compare_procedures(args.trace, result)
     calls = [d for d in result["video"].get("demos", []) if not d["cached"]]
     result["run"] = {"duration_s": round(time.perf_counter() - started, 3), "model_calls": len(calls),
                      "tokens": sum(d["tokens"] for d in calls), "connector_calls": 0,

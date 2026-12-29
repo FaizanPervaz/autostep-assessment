@@ -655,10 +655,12 @@
     "tested": false,
     "note": "video inference not tested: only the action trace was read"
   },
-  "warnings": [],
+  "warnings": [
+    "the source names no person, so people cannot be told apart: if several worked at once, one's work may show as an interruption of another's"
+  ],
   "evaluation": null,
   "run": {
-    "duration_s": 0.019,
+    "duration_s": 0.033,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

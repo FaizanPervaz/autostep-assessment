@@ -41,12 +41,30 @@ with the same label. "Recall": of the pairs with the same label, the share put t
 The task number is low on precision because one template asked with other dates gets another number, while the
 clicks are the same. The second label (task template) was added after seeing this on the first nine.
 
+## Checked afterwards against the dataset's written procedures
+
+Each demonstration comes with numbered steps written by a person or a model for the dataset. Nothing here reads them
+to build a procedure; they are compared once the result exists, and no rule was changed by what they show. The rule:
+a written step is found when the first button or field it quotes that one of our steps also names; order holds when
+the found steps follow ours.
+
+| Workflow | Runs | Written steps found in ours | Our steps written there | Runs in our order |
+|---|---|---|---|---|
+| Bestsellers report (chosen) | 12 | 60 of 105 | 4 of 4 | 12 of 12 |
+| Order comment | 2 | 17 of 18 | 6 of 6 | 0 of 2 |
+
+The misses of the chosen workflow are of three kinds. Setting the report period from its list, which our common
+steps do not hold. Typing a date in a sentence that quotes no field name, which the rule cannot match although we
+have the step. Reading the table and telling the answer, which leaves no click in a trace and which we cannot see.
+In the second workflow the order differs by the rule because the written steps name "Submit Comment" first as a place
+to scroll to, before the comment is typed.
+
 ## Reading the recording
 
 For three demonstrations, up to eight screenshots taken at the actions were read by a vision model that saw
 neither the trace nor any label. The video files themselves were not read. The replies are kept in
 `fixtures/t2/vision/` with prompt, model and tokens, so the run repeats without an account. The one live run used
-86,258 tokens, more than the 60,000 planned: the limit was then checked only before each demonstration. It is now
+86,258 tokens (about $0.36 at list price), more than the 60,000 planned: the limit was then checked only before each demonstration. It is now
 checked against an estimate before the call.
 
 ## What the screenshots showed that the click log does not
