@@ -86,5 +86,6 @@
   "instances[id=CL-107].interruptions[0].events": {
    "contains": "n3"
   }
- }
+ },
+ "worked_out": "CL-107 10+8+12 = 30; the chat from 3020 to 3050 (30 s) and the two pauses are not its time; 5 + 1 = 6 runs, the chat is none."
 }

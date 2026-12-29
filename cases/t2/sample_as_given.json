@@ -28,5 +28,6 @@
   "workflows[0].common[2].action": "paste",
   "workflows[0].common[3].app": "Spreadsheet",
   "workflows[0].common[3].action": "save"
- }
+ },
+ "worked_out": "CL-101 12+8+20+15 = 55; CL-102 10+15+20 = 45 (the second e06 counts once); CL-103 10+8+12 = 30; CL-104 10+10 = 20 (previewed, never exported); IN-77 10+10 = 20; 5 runs, 1 doubled event."
 }

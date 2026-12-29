@@ -70,5 +70,6 @@
   "workflows[0].common[2].action": "paste",
   "workflows[0].common[3].app": "Spreadsheet",
   "workflows[0].common[3].action": "save"
- }
+ },
+ "worked_out": "AU-9 10+10+10 = 30; of its steps only Analytics open is also a step of the procedure, 1 of 3, so it is another kind of work; 5 + 1 = 6 runs."
 }
