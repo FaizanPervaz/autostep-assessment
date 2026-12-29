@@ -330,6 +330,18 @@ def _also(finding: dict, result: dict) -> str:
     return said + "."
 
 
+def _change_cost(finding: dict, cur: str) -> list:
+    """What the change itself costs and when it pays back, where the business has said."""
+    cost = finding.get("change_cost")
+    if not cost:
+        return []
+    net = cost.get("net_per_period") or {}
+    return [f"Change costs (assumed): {amount(cost.get('one_off'), cur)} once, "
+            f"{amount(cost.get('recurring_per_period'), cur)} a period.",
+            f"Net a period: {amount(net.get('at_floor'), cur)} to {amount(net.get('at_ceiling'), cur)}; "
+            f"{cost.get('payback') or 'payback unknown'}."]
+
+
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     cur, findings = result["currency"], result["findings"]
@@ -356,7 +368,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             out += [_sentence(top["contradiction"]), ""]
         lines = [f"Worth: {_short_worth(top, cur)}", _why_units(top), _approved(top, result), *_answered(result),
                  None if against else _who(top, result),
-                 f"Cost: {_short_cost(top['action'])}.",
+                 *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
                  f"Check (our proposal): {top['verification']['metric']}; two weeks.",
                  f"Sure of the cause: {top['cause']['confidence'].get('level')} ({len(top['records'])} of "
                  f"{top['records_traced']} records); of the money: {top['value_confidence']['level']}. Not yet a return."]
@@ -403,7 +415,8 @@ def details(result: dict, changed: list | None = None) -> str:
         out += ["Hours released: unknown, since no working time is recorded. They are not money.", ""]
         out += [f"Stop rule: {top['verification']['stop_rule']}", ""]
         for f in findings:
-            out += [f"## {f['title']}", "", f"Cost: {_cost(f['action'])}.", f"Next step: {f['action']['next_step']}", ""]
+            out += [f"## {f['title']}", "", f"Cost: {_cost(f['action'])}.", *_change_cost(f, cur),
+                    f"Next step: {f['action']['next_step']}", ""]
             if f["exposure"]["value"] is not None:
                 out += [f"The {amount(f['exposure']['value'], cur)} is exposed: not a gain, and added to nothing.", ""]
             out += [f"Assumed: {a}" for a in f["assumptions"]] + [""]

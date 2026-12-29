@@ -79,3 +79,15 @@ class AnswerWithTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissingCapacityTest(unittest.TestCase):
+    def test_without_the_review_capacity_no_finding_has_units(self):
+        for gone in (("unused_review_slots",),):
+            data = load(SAMPLE)
+            for key in gone:
+                del data["economics"][key]
+            for finding in report.analyse(data, analyse(data), economics.read(data))["findings"]:
+                potential = finding["potential"] or {}
+                self.assertIsNone(potential.get("units"), finding["title"])
+                self.assertIsNone((potential.get("marginal_after_higher_ranks") or {}).get("units"), finding["title"])

@@ -336,8 +336,17 @@ def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/contract.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
     warnings, unmapped, records = [], [], []
-    for entry in data["record_samples"]:
-        events = tracing.prepare(entry, vocabulary, data.get("times_may_cross_midnight"), warnings)
+    midnight = data.get("times_may_cross_midnight")
+    prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
+    if not midnight and any("contradict" in w for w in warnings):
+        # One record shows that the clock passes something it does not say. A record whose states cannot show it
+        # (a wait with no steps) is then not trusted either, if its list and its times disagree.
+        for index, entry in enumerate(data["record_samples"]):
+            given = {e["id"]: e for e in prepared[index]}
+            listed = [given[e["id"]] for e in entry["source_events"] if e["id"] in given]
+            if tracing.runs_backwards(listed):
+                prepared[index] = tracing.untimed(entry["record"], listed, warnings)
+    for entry, events in zip(data["record_samples"], prepared):
         result = tracing.trace(entry, events, vocabulary)
         unmapped += [{"record": entry["record"], "event": e["id"], "state": e["state"]}
                      for e in events if e["kind"] in ("unmapped", "waiting_unknown")]

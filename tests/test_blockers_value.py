@@ -334,6 +334,13 @@ class Sample(unittest.TestCase):
         self.assertNotIn("allows none", text)
         self.assertNotIn("0 orders", text)
 
+    def test_the_cost_of_the_change_stands_on_the_page_when_the_business_says_it(self):
+        data = load("fixtures/t1/change_costs_illustrative.json")
+        text = report.page(report.analyse(data, causes.analyse(data)))
+        self.assertIn("Change costs (assumed): $280 once, $100 a period.", text)
+        self.assertIn("no payback at the floor", text)
+        self.assertLessEqual(len(text.split()), 300)
+
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))
 

@@ -9,7 +9,7 @@ import hashlib
 
 import re
 
-from blockers import actions, economics
+from blockers import actions, costs, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
@@ -80,9 +80,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
 
 def _capacity(money: Money) -> float | None:
     """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
-    # A capacity that was needed and not given, or given and unreadable: nobody can say there is room for them.
-    missing = money.unusable or getattr(money, "not_given", None)
-    return min(money.capacities.values()) if money.capacities and not missing else None
+    if not money.capacities or money.unusable or money.not_given:
+        return None
+    return min(money.capacities.values())
 
 
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:
@@ -249,5 +249,8 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         best["rank"] = len(ranked) + 1
         best["consequence"] = _say(best, money)
         _note(best, money, data)
+        costs.apply(best, str(next((c.get("step") for c in causes
+                                     if finding_id(c.get("cause_type", "unknown"), str(c.get("step"))) == best["id"]),
+                                    "")), data)
         ranked.append(best)
     return ranked
