@@ -32,7 +32,7 @@
   "habit_phrases": ["out of habit"],
   "outside_decides": ["approved", "confirmed", "accepted", "agreed", "replied", "answered", "signed", "yes", "chose", "decided", "paid"],
   "holding_words": ["until", "wait", "waits", "waiting", "keep", "keeps", "hold", "holds", "because"],
-  "order_words": ["after", "before", "when", "for the", "so that", "them", "it", "these", "those"],
+  "order_words": ["after", "when", "for the", "so that"],
   "money_words": ["price", "prices", "cost", "costs", "revenue", "cash", "margin", "invoice", "billed", "billing"],
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],

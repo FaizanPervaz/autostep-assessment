@@ -121,7 +121,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over would still follow the rule's timing.",
             "automate": "Automating the hand-over would keep the wait.",
         }
-    elif kind == "internal_wait" and relation == "silent":
+    elif kind == "internal_wait" and relation == "silent" and not cause.get("in_the_way") \
+            and cause.get("answered") != "no":
         proof = (cause.get("benchmark") or {}).get("record")
         shows = f" {proof} shows it can go at once." if proof else ""
         chosen, next_step = "question", f"Ask who holds work back before it is {noun.replace('being ', '')}, and why.{shows}"
@@ -137,7 +138,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
         }
-    elif (kind == "internal_wait" and relation == "contradicts" and cause.get("policy_clause")
+    elif (kind == "internal_wait" and (cause.get("answered") == "no"
+                                       or relation == "contradicts" and cause.get("policy_clause"))
           and not cause.get("wait_required_by") and not cause.get("in_the_way") and (cause.get("benchmark") or {}).get("record")):
         # Delete needs all three: the policy asks for it at once, nothing asks for the wait (that would read
         # "requires"), and a comparable record went through without it.
@@ -157,7 +159,8 @@ def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         by = (blocker or {}).get("by")
         if by == "untied":
             by, blocker = "unnamed", dict(blocker, by="unnamed")
-        said = (f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
+        said = (str(blocker.get("text")) if by == "excess" else
+                f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
                 f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
                 + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")

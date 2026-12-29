@@ -296,6 +296,30 @@
           },
           "note": {
             "type": "string"
+          },
+          "applies_to": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "policy_applies_to": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "answers": {
+      "type": "object",
+      "properties": {
+        "wait_required": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
           }
         }
       }
