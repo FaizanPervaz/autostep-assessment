@@ -40,6 +40,9 @@ def main(argv: list[str] | None = None) -> int:
         adapter = ingest_wonderbread if args.trace.is_dir() or args.trace.suffix.lower() == ".zip" else ingest_trace
         config = load_config(args.config)
         result = pipeline.analyse(adapter.load(args.trace), config)
+        if adapter is ingest_wonderbread:
+            for instance in result["instances"]:
+                instance["recording"] = adapter.recording(args.trace, instance["steps"][0]["source"])
         if adapter is ingest_wonderbread and args.vision != "off":
             vision.add(result, lambda source, limit: adapter.frames(args.trace, source, limit), CACHE,
                        args.vision == "live", config)
@@ -62,6 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         (args.out / f"{args.name}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
                                                     encoding="utf-8", newline="\n")
         (args.out / f"{args.name}.md").write_text(report.text(result), encoding="utf-8", newline="\n")
+        (args.out / f"{args.name}_detail.md").write_text(report.appendix(result), encoding="utf-8", newline="\n")
     except (OSError, UnicodeError) as error:
         print(f"cannot write to {args.out}: {type(error).__name__}", file=sys.stderr)
         return 2
