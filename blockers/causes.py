@@ -583,7 +583,15 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             continue
         unsure = {"source": "vocabulary", "kind": "not_understood", "by": "work",
                   "text": f"between '{start['state']}' and '{end['state']}'"} if segment.get("work_unknown") else None
-        if not asked and not scheduled and not working and _leaves_with(record, records, end):
+        # A call for speed about this step that does not name what waits in words we know: never a reason to drop
+        # the wait, and never enough to delete on.
+        hinted = [] if asked or working else [
+            entry | {"asks": clause.strip()}
+            for entry in _policies(data, vocabulary, step, entry_words, False)
+            for clause in re.split(r";|\.\s", entry["fact"])
+            if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once) and not _AFTER.search(clause)
+            and _stems(clause) & _stems(" ".join([step, *entry_words]))]
+        if not asked and not scheduled and not working and not hinted and _leaves_with(record, records, end):
             normal.setdefault((step, "every record waits here and they go on together; if that is a fixed time, "
                                      "it is no blocker"), []).append((record.name, end, minutes))
             continue
@@ -594,13 +602,14 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             if kept:
                 normal.setdefault((step, "the policy allows a wait of this length"), []).append((record.name, end, minutes))
                 continue
-            if peer is None or peer["took"] * 2 > own:  # the other record waits there too, or there is none
+            if not hinted and (peer is None or peer["took"] * 2 > own):  # the other waits there too, or none
                 normal.setdefault((step, "every record waits here; if that is a fixed time, it is no blocker"),
                                   []).append((record.name, end, minutes))
                 continue
         # An "at once" about what waits that names no word of this step judges a finding and never makes one.
         loose = [] if asked or working else _unmatched(data, vocabulary, step, target,
                                                     _policies(data, vocabulary, step, entry_words, False))
+        loose = loose or hinted[:1]
         asked = asked + loose
         before = events[:events.index(end) + 1]
         finding = _finding(found, "slow_step" if working else "internal_wait", step, record, before, True)
