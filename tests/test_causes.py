@@ -285,7 +285,8 @@ class StructureTest(unittest.TestCase):
         for text in ("Collect as soon as packed", "Packed parcels leave immediately", "Hand over the packed ones without delay"):
             for said in ("The auditor still insists we wait for five o'clock.", "Nobody knows why we wait."):
                 found = self.only(self.shop({"collect": text}, notes=[{"id": "n", "note": said}]))
-                self.assertEqual((found["policy_relation"], found["obsolete_rule_suspected"]), ("contradicts", True), text)
+                # the clause says delete; a note that is in the way turns the advice into a question, never the relation
+                self.assertEqual((found["policy_relation"], bool(found["in_the_way"])), ("contradicts", True), text)
 
     def test_when_every_record_waits_and_the_policy_asks_at_once_it_stays_at_medium(self):
         found = self.only(self.shop({"collect": "Collect as soon as packed"}, other="08:10"))
@@ -480,3 +481,39 @@ class ClauseSubjectTest(unittest.TestCase):
         cause = found[("internal_wait", "collect")]
         self.assertEqual((cause["wait_required_by"], cause["obsolete_rule_suspected"]), ("n", False))
         self.assertIn("n", [e["id"] for e in cause["evidence"]])
+
+
+class InDoubtTest(unittest.TestCase):
+    def way(self, extra_policy="", note=None):
+        data = sample()
+        if extra_policy:
+            data["policy"]["ready_routing"] += "; " + extra_policy
+        if note:
+            data["interview_notes"].append(note)
+        return causes(analyse(data))[("internal_wait", "route")]
+
+    def test_the_sample_has_nothing_in_the_way(self):
+        self.assertEqual(self.way()["in_the_way"], [])
+
+    def test_a_clause_about_the_step_nobody_can_sort_is_in_the_way(self):
+        found = self.way(extra_policy="ready edits sometimes travel with the courtesy folder in the evening")
+        self.assertEqual([x["kind"] for x in found["in_the_way"]], ["not_understood"])
+
+    def test_a_note_of_whoever_does_or_owns_the_step_is_sorted_too(self):
+        for text, kind in (("Ready edits stay until the evening round.", "asks_wait"),
+                           ("Ready edits and the insurance people, you know how it is.", "not_understood")):
+            found = self.way(note={"id": "n9", "speaker": "Lead", "note": text})
+            self.assertEqual([(x["source"], x["kind"]) for x in found["in_the_way"]], [("n9", kind)], text)
+
+
+class NotAboutWaitingTest(unittest.TestCase):
+    def test_an_opening_hour_and_a_rule_without_time_are_not_in_the_way(self):
+        for clause in ("the ready queue opens at 08:00", "a ready edit needs a final sign-off"):
+            data = sample()
+            data["policy"]["ready_routing"] += "; " + clause
+            self.assertEqual(causes(analyse(data))[("internal_wait", "route")]["in_the_way"], [], clause)
+
+    def test_a_later_hour_is(self):
+        data = sample()
+        data["policy"]["ready_routing"] += "; ready edits go out at 16:00"
+        self.assertTrue(causes(analyse(data))[("internal_wait", "route")]["in_the_way"])

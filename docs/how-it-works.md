@@ -17,6 +17,12 @@ and either the policy asks for it at once or another record did it in less than 
 sets a time or a rhythm makes the wait required. Notes from people are quoted, never taken as proof of a rule.
 A figure that is not given stays unknown.
 
+A limit: the policy and the notes are read by short cues (`config/vocabulary.json`), not by meaning. Deleting a
+wait is advised only when the policy asks for the step at once, another record went through without the wait,
+every policy clause
+about the step that speaks of time is understood, so is every note of whoever does or owns the step, and none
+asks for the wait. In doubt it asks.
+
 ## The second tool, `sop`
 
 Adapters return a list of events (`sop/events.py`); `sop/pipeline.py` removes duplicates, cuts the events into

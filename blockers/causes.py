@@ -187,6 +187,68 @@ def _owner_asks(data, vocabulary, step, phrases, end, waiting):
     return None
 
 
+def _speaks_of_time(vocabulary, clause, ready):
+    """Whether a policy clause says anything about when. An hour no later than the ready time asks for no wait."""
+    cued = any(vocabulary.has(clause, p, False) for p in
+               (*vocabulary.requirement, *vocabulary.wait_cues, *vocabulary.schedule, *vocabulary.at_once))
+    if cued or _MINIMUM.search(clause) or _AFTER.search(clause):
+        return True
+    hours = _times(clause)
+    if hours:
+        return ready is None or any(hour > ready % 1440 for hour in hours)
+    return bool(vocabulary.time_words & set(words(clause)))
+
+
+def _in_the_way(data, vocabulary, step, target, end, record, ready):
+    """Every sentence that touches this step and does not clearly leave the delete open.
+
+    A sentence touches the step when it names the step or what waits, the time of day, or the record, or comes
+    from who does or owns it. It is sorted: asks for it at once, asks for the wait, or not understood. This reads
+    short cues, not meaning, so whatever is not recognised stands in the way and the answer is a question.
+    """
+    roles = data.get("roles") or {}
+    own = _stems(" ".join([step, *vocabulary.flow[target]["phrases"]]))
+    here = own | _waiting_here(data, vocabulary, step, target) - {
+        word for role in roles for word in _stems(role)}
+    near = {role.lower() for role, told in roles.items()
+            if role.lower() in _APPROVERS or own & _stems(told.get("expected") or "")}
+
+    def sort(sentence):
+        cued = any(vocabulary.has(sentence, p, False)
+                   for p in (*vocabulary.requirement, *vocabulary.wait_cues, *vocabulary.schedule))
+        if _MINIMUM.search(sentence) or _AFTER.search(sentence) or cued:
+            return "asks_wait"
+        return None if any(vocabulary.has(sentence, p, False) for p in vocabulary.at_once) else "not_understood"
+
+    def touches(sentence):
+        return bool(here & _stems(sentence)) or record.lower() in sentence.lower() \
+            or end["at"] is not None and end["at"] % 1440 in _times(sentence)
+
+    found = []
+    policy = data.get("policy") or {}
+    for key, text in policy.items():
+        if key == "source" or not text:
+            continue
+        for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
+            if clause and touches(clause) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
+                found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
+    for number, note in enumerate(data.get("interview_notes") or []):
+        whole, speaker = note["note"], str(note.get("speaker") or "").lower()
+        if any(vocabulary.has(whole, p, False) for p in vocabulary.stale):
+            continue  # it speaks against the wait
+        if touches(whole) or any(role in speaker for role in near):
+            kinds = [(sentence, sort(sentence)) for sentence in _sentences(whole)]
+            worst = next((x for x in kinds if x[1] == "asks_wait"), None) or next((x for x in kinds if x[1]), None)
+            if worst:
+                found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": worst[0],
+                              "kind": worst[1]})
+    for role, told in roles.items():
+        for sentence in _sentences(told.get("expected") or ""):
+            if touches(sentence) and sort(sentence) == "asks_wait":
+                found.append({"source": f"roles.{role}", "text": sentence, "kind": "asks_wait"})
+    return found
+
+
 def _leaves_with(record, records, end):
     """Whether a finished record took the same step at the same time of day: a departure they share."""
     return any(other is not record and other.trace["outcome"] == "completed"
@@ -339,6 +401,10 @@ def _wait_causes(found, normal, required, record, records, data, vocabulary):
         finding["policy_clause"] = finding.get("policy_clause") or (None if working else _clause(asked))
         finding["wait_required_by"] = finding.get("wait_required_by") or (owner or {}).get("id") \
             or _requirer(data, vocabulary, step, end["state"])
+        if not working:
+            for item in _in_the_way(data, vocabulary, step, target, end, record.name, events[0]["at"]):
+                if item not in finding.setdefault("in_the_way", []):
+                    finding["in_the_way"].append(item)
         if owner and owner["id"] not in [note["id"] for note in finding["notes"]]:
             finding["notes"].append(dict(owner))
         if not working and finding["wait_ended_at"] is None:
@@ -389,6 +455,8 @@ def _finish(entry, total, has_policy, vocabulary):
     scheduled, asked = entry.pop("scheduled", False), entry.pop("asked", False)
     entry.setdefault("policy_clause", None)
     entry.setdefault("wait_required_by", None)
+    entry.setdefault("in_the_way", [])
+    entry["in_the_way"].sort(key=lambda item: item["kind"] != "asks_wait")
     entry["policy_relation"] = "requires" if scheduled else "contradicts" if asked else "silent"
     if entry["cause_type"] in ("internal_wait", "slow_step"):
         doubting = [note["id"] for note in notes if note["id"] in entry.pop("doubts", ())]
@@ -396,7 +464,8 @@ def _finish(entry, total, has_policy, vocabulary):
             entry["contradiction"] = (f"the policy asks for this wait, while {', '.join(doubting)} says the rule "
                                       "may no longer be needed")
         # The policy and the events decide; a note is testimony, quoted and not judged.
-        entry["obsolete_rule_suspected"] = entry["policy_relation"] == "contradicts" and not entry["wait_required_by"]
+        entry["obsolete_rule_suspected"] = entry["policy_relation"] == "contradicts" \
+            and not entry["wait_required_by"] and not entry["in_the_way"]
         entry["rule_status"] = "the policy requires it" if scheduled \
             else "no policy found that requires it" if has_policy else "unknown"
         level = 2 if asked and notes and entry["benchmark"] else 1 if asked or policies or notes or entry["benchmark"] else 0
