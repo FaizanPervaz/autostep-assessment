@@ -21,6 +21,8 @@ def _run(args, started: float) -> int:
     from common import runinfo
 
     data = ingest.load(args.input, args.set)
+    if args.set:
+        data["changed_for_this_run"] = [change.split("=", 1)[0] for change in args.set]
     traced = causes.analyse(data, args.vocabulary)
     result = report.analyse(data, traced)
     result["run"] = runinfo.run_block(started)

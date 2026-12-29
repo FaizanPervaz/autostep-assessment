@@ -83,7 +83,7 @@ how many of the waiting orders are finished and ready; whether the waiting order
 
 - Have the waiting orders already been paid for? If they have, delivering them is revenue recognised and brings no new cash; if not, up to $32,000 could be collected.
 - How many of the 24 waiting paid orders are finished and ready for review? Only ready work can use a freed slot: the estimate lies between $0 and $19,200.
-- Is unused capacity lost at the end of the day, or can it be used later? If it carries over, the delay may cost no units at all: the $19,200 could be $0.
+- Is unused capacity lost daily, or can it be used later? If it carries over, the delay may cost no units at all: the $19,200 could be $0.
 
 ## Looked at and not counted
 

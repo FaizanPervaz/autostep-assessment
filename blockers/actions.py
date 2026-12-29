@@ -3,6 +3,7 @@
 The first rung that removes the cause is chosen. Costs that nobody has stated are unknown, not guessed.
 """
 
+OUR_THRESHOLD = 30  # minutes: a shorter wait is not treated as a blocker
 RUNGS = ("question", "delete", "simplify", "accelerate", "automate")
 
 
@@ -151,7 +152,7 @@ def verification(cause: dict, money, step: str) -> dict:
     external = cause.get("cause_type") == "external_wait"
     metric = (f"records with {step} there by the agreed date" if external
               else f"share of ready records that wait no longer than {within} minutes before {step}" if within is not None
-              else f"share of ready records that do not wait overnight before {step}")
+              else f"share of ready records that wait no longer than {OUR_THRESHOLD} minutes before {step}")
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",

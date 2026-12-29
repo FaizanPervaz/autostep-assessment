@@ -56,11 +56,17 @@ def ask(findings: list, money: Money) -> list:
                     0, top["contribution"], "contribution", "--set economics.blocked_orders_inside_demand=<true|false>"))
         if money.slots_expire is None and best:
             found.append(_question(
-                "q-expire", "Is unused capacity lost at the end of the day, or can it be used later?",
+                "q-expire", "Is unused capacity lost daily, or can it be used later?",
                 f"If it carries over, the delay may cost no units at all: the {amount(best, cur)} could be "
                 f"{amount(0, cur)}.", 0, best, "contribution",
                 "--set economics.unused_slots_expire=<true|false>"))
         above = money.next_constraint()
+        if above and best and "paid demand" in money.binding():
+            more = (above["units"] - units) * each
+            found.append(_question(
+                "q-demand", "Can more paid orders be had?",
+                f"Demand is the limit: up to {count(above['units'])} units could add {amount(more, cur)} more before "
+                f"{above['name']} runs out.", 0, more, "contribution", "--set economics.demand=<number>"))
         if above and best and money.binding() and "paid demand" not in money.binding() and money.capacity_fixed is None:
             more = (above["units"] - units) * each
             found.append(_question(

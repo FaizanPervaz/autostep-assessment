@@ -1,5 +1,6 @@
 {
   "schema_version": "t1/1",
+  "changed_for_this_run": [],
   "currency": "USD",
   "unit_contribution": 1200,
   "limits": {
@@ -780,7 +781,7 @@
     },
     {
       "id": "q-expire",
-      "question": "Is unused capacity lost at the end of the day, or can it be used later?",
+      "question": "Is unused capacity lost daily, or can it be used later?",
       "why_it_matters": "If it carries over, the delay may cost no units at all: the $19,200 could be $0.",
       "swing": {
         "from": 0,

@@ -100,7 +100,49 @@
           "evidence": {
             "type": "array"
           },
-          "change_cost": {"type": "object", "required": ["one_off", "recurring_per_period", "net_per_period", "payback_periods", "payback", "basis"], "properties": {"one_off": {"type": ["number", "null"]}, "recurring_per_period": {"type": ["number", "null"]}, "net_per_period": {"type": "object"}, "payback_periods": {"type": "object"}, "payback": {"type": "string"}, "period": {"type": ["string", "null"]}, "basis": {"type": "string"}}},
+          "change_cost": {
+            "type": "object",
+            "required": [
+              "one_off",
+              "recurring_per_period",
+              "net_per_period",
+              "payback_periods",
+              "payback",
+              "basis"
+            ],
+            "properties": {
+              "one_off": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "recurring_per_period": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "net_per_period": {
+                "type": "object"
+              },
+              "payback_periods": {
+                "type": "object"
+              },
+              "payback": {
+                "type": "string"
+              },
+              "period": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "basis": {
+                "type": "string"
+              }
+            }
+          },
           "realized": {
             "type": "null"
           },
@@ -542,6 +584,13 @@
     "answers": {
       "type": "object",
       "description": "the questions already answered in the input"
+    },
+    "changed_for_this_run": {
+      "type": "array",
+      "description": "price or cost inputs given on the command line",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }
