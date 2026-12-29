@@ -1,0 +1,241 @@
+{
+"trace": [
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:48.609040",
+"secs_from_start": 4.234994,
+"tab": "Dashboard / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/admin/dashboard/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/0.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-05T01:57:48.609040",
+"secs_from_start": 4.234994,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "REPORTS",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:50.594592",
+"secs_from_start": 6.220546,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/1.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-05T01:57:50.594592",
+"secs_from_start": 6.220546,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "Bestsellers",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:54.023294",
+"secs_from_start": 9.649248,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/2.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-05T01:57:54.023294",
+"secs_from_start": 9.649248,
+"element_attributes": {
+"element": {
+"tag": "input",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": "text"
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:54.715345",
+"secs_from_start": 10.341299,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/3.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "keystroke",
+"timestamp": "2024-01-05T01:57:56.998651",
+"secs_from_start": 12.624605,
+"key": "'0' '1' '/' '0' '1' '/' '2' '0' '2' '2'",
+"element_attributes": {
+"element": {
+"tag": "input",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": "text"
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:57.628763",
+"secs_from_start": 13.254717,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/4.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-05T01:57:57.628763",
+"secs_from_start": 13.254717,
+"element_attributes": {
+"element": {
+"tag": "input",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": "text"
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:57:58.902749",
+"secs_from_start": 14.528703,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/5.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "keystroke",
+"timestamp": "2024-01-05T01:58:00.993614",
+"secs_from_start": 16.619568,
+"key": "'0' '3' '/' '3' '1' '/' '2' '0' '2' '2'",
+"element_attributes": {
+"element": {
+"tag": "input",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": "text"
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:58:03.459588",
+"secs_from_start": 19.085542,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9ZGF5JmZyb209MDElMkYwMSUyRjIwMjImdG89MDMlMkYzMSUyRjIwMjImc2hvd19lbXB0eV9yb3dzPTA=/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/6.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-05T01:58:03.459588",
+"secs_from_start": 19.085542,
+"element_attributes": {
+"element": {
+"tag": "button",
+"text": "Show Report",
+"label": null,
+"placeholder": null,
+"type": "button"
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:58:06.127549",
+"secs_from_start": 21.753503,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9ZGF5JmZyb209MDElMkYwMSUyRjIwMjImdG89MDMlMkYzMSUyRjIwMjImc2hvd19lbXB0eV9yb3dzPTA=/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/7.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "scroll",
+"timestamp": "2024-01-05T01:58:06.127549",
+"secs_from_start": 21.753503,
+"element_attributes": {
+"element": {
+"tag": null,
+"text": null,
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-05T01:58:22.876784",
+"secs_from_start": 38.502738,
+"tab": "Bestsellers Report / Products / Reports / Magento Admin",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:7780/admin/reports/report_sales/bestsellers/filter/cGVyaW9kX3R5cGU9ZGF5JmZyb209MDElMkYwMSUyRjIwMjImdG89MDMlMkYzMSUyRjIwMjImc2hvd19lbXB0eV9yb3dzPTA=/",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/1 @ 2024-01-05-01-57-42/screenshots/8.png"
+}
+}
+]
+}

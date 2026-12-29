@@ -263,6 +263,16 @@ class Recording(unittest.TestCase):
                                                    {"title": 'Click "Sales" on Home'}]})
         self.assertEqual((2, 1), (score["click_targets_in_trace"], score["also_named_from_frames"]))
 
+    def test_no_call_is_made_that_would_pass_the_budget(self):
+        def call(images, prompt, system):
+            raise AssertionError("called")
+
+        result = analyse(raw())
+        with tempfile.TemporaryDirectory() as folder:
+            vision.add(result, lambda source, limit: [b"a"] * 8, Path(folder), True,
+                       cli.load_config() | {"vision_token_budget": 30000}, call)
+        self.assertTrue(any("budget" in w for w in result["warnings"]))
+
     def test_a_failed_call_is_a_warning_and_video_stays_untested(self):
         def call(images, prompt, system):
             raise vision.VisionError("signed out")

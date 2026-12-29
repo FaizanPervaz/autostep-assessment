@@ -113,14 +113,18 @@ def add(result: dict, frames, cache: Path, live: bool, config: dict, call=claude
     demos, spent = [], 0
     for instance in choose(result, config["vision_demos"]):
         images = frames(instance["steps"][0]["source"], config["vision_frames"])
-        if not images or spent >= config["vision_token_budget"]:
+        if not images:
             continue
+        # A new call is made only when its estimate still fits; a kept reply costs nothing.
+        fits = spent + len(images) * config["vision_tokens_per_frame"] <= config["vision_token_budget"]
         try:
-            seen = read(images, cache, live, call)
+            seen = read(images, cache, live and fits, call)
         except VisionError as error:
             result["warnings"].append(f"frames of {instance['id']} not read: {error}")
             continue
         if seen is None:
+            if live and not fits:
+                result["warnings"].append(f"frames of {instance['id']} not read: the token budget would be passed")
             continue
         spent += 0 if seen["cached"] else seen["tokens"]
         demos.append({"instance": instance["id"], "source": instance["steps"][0]["source"], "frames": len(images),

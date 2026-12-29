@@ -1,0 +1,297 @@
+{
+"trace": [
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:45.128997",
+"secs_from_start": 1.472935,
+"tab": "List of forums",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/0.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:45.128997",
+"secs_from_start": 1.472935,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "Forums",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:46.867258",
+"secs_from_start": 3.211196,
+"tab": "All forums",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums/all",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/1.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:46.867258",
+"secs_from_start": 3.211196,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "Alphabetical",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:49.246010",
+"secs_from_start": 5.589948,
+"tab": "books",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/2.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:49.246010",
+"secs_from_start": 5.589948,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "books",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:50.962677",
+"secs_from_start": 7.306615,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/3.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:50.962677",
+"secs_from_start": 7.306615,
+"element_attributes": {
+"element": {
+"tag": "span",
+"text": "Submit",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:51.779082",
+"secs_from_start": 8.12302,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/4.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:51.779082",
+"secs_from_start": 8.12302,
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:52.034059",
+"secs_from_start": 8.377997,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/5.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "keystroke",
+"timestamp": "2024-01-06T20:29:53.563765",
+"secs_from_start": 9.907703,
+"key": "Key.shift 'L' 'o' 'v' 'e' Key.space Key.shift 'S' 't' 'o' 'r' 'y'",
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:54.229925",
+"secs_from_start": 10.573863,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/6.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:54.229925",
+"secs_from_start": 10.573863,
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:54.548143",
+"secs_from_start": 10.892081,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/7.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "keystroke",
+"timestamp": "2024-01-06T20:29:55.393491",
+"secs_from_start": 11.737429,
+"key": "'i' Key.space 'c' 'r' 'i' 'e' 'd'",
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:56.678535",
+"secs_from_start": 13.022473,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/books",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/8.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "scroll",
+"timestamp": "2024-01-06T20:29:56.678535",
+"secs_from_start": 13.022473,
+"element_attributes": {
+"element": {
+"tag": null,
+"text": null,
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:57.262081",
+"secs_from_start": 13.606019,
+"tab": "Love Story",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books/27/love-story",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/9.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2024-01-06T20:29:57.262081",
+"secs_from_start": 13.606019,
+"element_attributes": {
+"element": {
+"tag": "button",
+"text": "Create submission",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2024-01-06T20:29:58.638143",
+"secs_from_start": 14.982081,
+"tab": "Love Story",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/books/27/love-story",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/613 @ 2024-01-06-20-29-42/screenshots/10.png"
+}
+}
+]
+}

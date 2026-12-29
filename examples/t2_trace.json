@@ -1,0 +1,658 @@
+{
+  "schema_version": "1.0",
+  "instances": [
+    {
+      "id": "CL-101",
+      "steps": [
+        {
+          "app": "Analytics",
+          "action": "open",
+          "event_id": "e01",
+          "start_s": 0,
+          "end_s": 12,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Analytics",
+          "action": "export",
+          "event_id": "e02",
+          "start_s": 12,
+          "end_s": 20,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "paste",
+          "event_id": "e03",
+          "start_s": 20,
+          "end_s": 40,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "save",
+          "event_id": "e04",
+          "start_s": 40,
+          "end_s": 55,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor"
+        }
+      ],
+      "start_s": 0,
+      "end_s": 55,
+      "active_s": 55,
+      "elapsed_s": 55,
+      "idle_s": 0,
+      "interruptions": [],
+      "active_basis": "observed",
+      "group": "g1",
+      "confidence": "high",
+      "why": "shares 4 of 4 common steps",
+      "differences": {
+        "missing": [],
+        "extra": [],
+        "other_order": false
+      },
+      "status": "complete"
+    },
+    {
+      "id": "CL-102",
+      "steps": [
+        {
+          "app": "Analytics",
+          "action": "open",
+          "event_id": "e05",
+          "start_s": 2300,
+          "end_s": 2310,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Analytics",
+          "action": "export",
+          "event_id": "e06",
+          "start_s": 2310,
+          "end_s": 2325,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "paste",
+          "event_id": "e09",
+          "start_s": 2635,
+          "end_s": 2655,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor",
+          "combined": "paste and save"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "save",
+          "event_id": "e09",
+          "start_s": 2635,
+          "end_s": 2655,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor",
+          "combined": "paste and save"
+        }
+      ],
+      "start_s": 2300,
+      "end_s": 2655,
+      "active_s": 45,
+      "elapsed_s": 355,
+      "idle_s": 290,
+      "interruptions": [
+        {
+          "after_event": "e06",
+          "resumed_event": "e09",
+          "from_s": 2325,
+          "to_s": 2635,
+          "by": [
+            "IN-77"
+          ],
+          "events": [
+            "e07",
+            "e08"
+          ]
+        }
+      ],
+      "active_basis": "observed",
+      "group": "g1",
+      "confidence": "high",
+      "why": "shares 4 of 4 common steps",
+      "differences": {
+        "missing": [],
+        "extra": [],
+        "other_order": false
+      },
+      "status": "complete"
+    },
+    {
+      "id": "IN-77",
+      "steps": [
+        {
+          "app": "Billing",
+          "action": "open",
+          "event_id": "e07",
+          "start_s": 2330,
+          "end_s": 2340,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/billing/invoice"
+        },
+        {
+          "app": "Billing",
+          "action": "approve",
+          "event_id": "e08",
+          "start_s": 2340,
+          "end_s": 2350,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/billing/invoice"
+        }
+      ],
+      "start_s": 2330,
+      "end_s": 2350,
+      "active_s": 20,
+      "elapsed_s": 20,
+      "idle_s": 0,
+      "interruptions": [],
+      "active_basis": "observed",
+      "group": "g2",
+      "confidence": "low",
+      "why": "only run of its kind",
+      "differences": {
+        "missing": [],
+        "extra": [],
+        "other_order": false
+      },
+      "status": "lookalike"
+    },
+    {
+      "id": "CL-103",
+      "steps": [
+        {
+          "app": "Analytics",
+          "action": "open",
+          "event_id": "e10",
+          "start_s": 2700,
+          "end_s": 2710,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Analytics",
+          "action": "export",
+          "event_id": "e11",
+          "start_s": 2710,
+          "end_s": 2718,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "paste",
+          "event_id": "e12",
+          "start_s": 2718,
+          "end_s": 2730,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor",
+          "combined": "paste and save"
+        },
+        {
+          "app": "Spreadsheet",
+          "action": "save",
+          "event_id": "e12",
+          "start_s": 2718,
+          "end_s": 2730,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/sheet/processor",
+          "combined": "paste and save"
+        }
+      ],
+      "start_s": 2700,
+      "end_s": 2730,
+      "active_s": 30,
+      "elapsed_s": 30,
+      "idle_s": 0,
+      "interruptions": [],
+      "active_basis": "observed",
+      "group": "g1",
+      "confidence": "high",
+      "why": "shares 4 of 4 common steps",
+      "differences": {
+        "missing": [],
+        "extra": [],
+        "other_order": false
+      },
+      "status": "complete"
+    },
+    {
+      "id": "CL-104",
+      "steps": [
+        {
+          "app": "Analytics",
+          "action": "open",
+          "event_id": "e13",
+          "start_s": 2740,
+          "end_s": 2750,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        },
+        {
+          "app": "Analytics",
+          "action": "view",
+          "event_id": "e14",
+          "start_s": 2750,
+          "end_s": 2760,
+          "source": "activity_trace.json",
+          "url": "https://example.invalid/analytics/report"
+        }
+      ],
+      "start_s": 2740,
+      "end_s": 2760,
+      "active_s": 20,
+      "elapsed_s": 20,
+      "idle_s": 0,
+      "interruptions": [],
+      "active_basis": "observed",
+      "group": "g1",
+      "confidence": "low",
+      "why": "shares 1 of 4 common steps: one step cannot show that it is the same work",
+      "differences": {
+        "missing": [
+          "analytics: export",
+          "spreadsheet: paste",
+          "spreadsheet: save"
+        ],
+        "extra": [
+          "analytics: view"
+        ],
+        "other_order": false
+      },
+      "status": "incomplete"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "sop-d3fd8fb951",
+      "instances": [
+        "CL-101",
+        "CL-102",
+        "CL-103",
+        "CL-104"
+      ],
+      "complete": [
+        "CL-101",
+        "CL-102",
+        "CL-103"
+      ],
+      "incomplete": [
+        "CL-104"
+      ],
+      "purpose": "Not stated in the source. What the runs do: Open Monday report <record> in Analytics; Export <record> CSV in Analytics; Paste Processor report <record> in Spreadsheet; Save Processor report <record> in Spreadsheet.",
+      "trigger": "Not visible in the source.",
+      "tools": [
+        "Analytics",
+        "Spreadsheet"
+      ],
+      "record": "one run per record, for example CL-101, CL-102, CL-103",
+      "done_when": "Save Processor report <record> in Spreadsheet: the screen reads \"Saved <record> report\"",
+      "common": [
+        {
+          "number": 1,
+          "app": "Analytics",
+          "action": "open",
+          "title": "Open Monday report <record> in Analytics",
+          "inputs": [
+            "https://example.invalid/analytics/report"
+          ],
+          "outputs": [
+            "the record shown in Analytics"
+          ],
+          "screen": [
+            "Monday report <record>",
+            "Monday report: <record>"
+          ],
+          "check": "",
+          "decisions": [
+            "If you only do this: View \"Preview screenshot only; no export\" in Analytics, and not this: Export <record> CSV in Analytics, the work is not done: CL-104 stopped there."
+          ],
+          "exceptions": [],
+          "evidence": [
+            {
+              "instance": "CL-101",
+              "event_id": "e01",
+              "start_s": 0,
+              "end_s": 12,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-102",
+              "event_id": "e05",
+              "start_s": 2300,
+              "end_s": 2310,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-103",
+              "event_id": "e10",
+              "start_s": 2700,
+              "end_s": 2710,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-104",
+              "event_id": "e13",
+              "start_s": 2740,
+              "end_s": 2750,
+              "source": "activity_trace.json"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "app": "Analytics",
+          "action": "export",
+          "title": "Export <record> CSV in Analytics",
+          "inputs": [
+            "the record shown in Analytics",
+            "https://example.invalid/analytics/report"
+          ],
+          "outputs": [
+            "a file exported from Analytics"
+          ],
+          "screen": [
+            "Export <record> CSV",
+            "Export report <record>"
+          ],
+          "check": "",
+          "decisions": [],
+          "exceptions": [
+            "CL-102 was interrupted after this step by IN-77; it went on with the next step afterwards."
+          ],
+          "evidence": [
+            {
+              "instance": "CL-101",
+              "event_id": "e02",
+              "start_s": 12,
+              "end_s": 20,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-102",
+              "event_id": "e06",
+              "start_s": 2310,
+              "end_s": 2325,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-103",
+              "event_id": "e11",
+              "start_s": 2710,
+              "end_s": 2718,
+              "source": "activity_trace.json"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "app": "Spreadsheet",
+          "action": "paste",
+          "title": "Paste Processor report <record> in Spreadsheet",
+          "inputs": [
+            "data copied from the step before",
+            "https://example.invalid/sheet/processor"
+          ],
+          "outputs": [
+            "the data entered in Spreadsheet"
+          ],
+          "screen": [
+            "Processor report <record>"
+          ],
+          "check": "",
+          "decisions": [],
+          "exceptions": [],
+          "evidence": [
+            {
+              "instance": "CL-101",
+              "event_id": "e03",
+              "start_s": 20,
+              "end_s": 40,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-102",
+              "event_id": "e09",
+              "start_s": 2635,
+              "end_s": 2655,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-103",
+              "event_id": "e12",
+              "start_s": 2718,
+              "end_s": 2730,
+              "source": "activity_trace.json"
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "app": "Spreadsheet",
+          "action": "save",
+          "title": "Save Processor report <record> in Spreadsheet",
+          "inputs": [
+            "the data entered in Spreadsheet",
+            "https://example.invalid/sheet/processor"
+          ],
+          "outputs": [
+            "a saved record in Spreadsheet"
+          ],
+          "screen": [
+            "Processor report <record>",
+            "Saved <record> report"
+          ],
+          "check": "the screen reads \"Saved <record> report\"",
+          "decisions": [],
+          "exceptions": [],
+          "evidence": [
+            {
+              "instance": "CL-101",
+              "event_id": "e04",
+              "start_s": 40,
+              "end_s": 55,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-102",
+              "event_id": "e09",
+              "start_s": 2635,
+              "end_s": 2655,
+              "source": "activity_trace.json"
+            },
+            {
+              "instance": "CL-103",
+              "event_id": "e12",
+              "start_s": 2718,
+              "end_s": 2730,
+              "source": "activity_trace.json"
+            }
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "step": "analytics: view",
+          "title": "View \"Preview screenshot only; no export\" in Analytics",
+          "instances": [
+            "CL-104"
+          ],
+          "events": [
+            "e14"
+          ]
+        },
+        {
+          "step": "spreadsheet: paste and save",
+          "title": "Paste and save in one action in Spreadsheet",
+          "instances": [
+            "CL-102",
+            "CL-103"
+          ],
+          "events": [
+            "e09",
+            "e12"
+          ]
+        }
+      ],
+      "matches": [
+        {
+          "instance": "CL-101",
+          "status": "complete",
+          "confidence": "high",
+          "why": "shares 4 of 4 common steps",
+          "missing": []
+        },
+        {
+          "instance": "CL-102",
+          "status": "complete",
+          "confidence": "high",
+          "why": "shares 4 of 4 common steps",
+          "missing": []
+        },
+        {
+          "instance": "CL-103",
+          "status": "complete",
+          "confidence": "high",
+          "why": "shares 4 of 4 common steps",
+          "missing": []
+        },
+        {
+          "instance": "CL-104",
+          "status": "incomplete",
+          "confidence": "low",
+          "why": "shares 1 of 4 common steps: one step cannot show that it is the same work",
+          "missing": [
+            "analytics: export",
+            "spreadsheet: paste",
+            "spreadsheet: save"
+          ]
+        }
+      ],
+      "other_order": [],
+      "median_active_s_complete": 45,
+      "similarity": [
+        {
+          "a": "CL-101",
+          "b": "CL-102",
+          "score": 1.0,
+          "shared": [
+            "analytics: export",
+            "analytics: open",
+            "spreadsheet: paste",
+            "spreadsheet: save"
+          ]
+        },
+        {
+          "a": "CL-101",
+          "b": "CL-103",
+          "score": 1.0,
+          "shared": [
+            "analytics: export",
+            "analytics: open",
+            "spreadsheet: paste",
+            "spreadsheet: save"
+          ]
+        },
+        {
+          "a": "CL-101",
+          "b": "CL-104",
+          "score": 0.5,
+          "shared": [
+            "analytics: open"
+          ]
+        },
+        {
+          "a": "CL-102",
+          "b": "CL-103",
+          "score": 1.0,
+          "shared": [
+            "analytics: export",
+            "analytics: open",
+            "spreadsheet: paste",
+            "spreadsheet: save"
+          ]
+        },
+        {
+          "a": "CL-102",
+          "b": "CL-104",
+          "score": 0.5,
+          "shared": [
+            "analytics: open"
+          ]
+        },
+        {
+          "a": "CL-103",
+          "b": "CL-104",
+          "score": 0.5,
+          "shared": [
+            "analytics: open"
+          ]
+        }
+      ],
+      "similar_at_least": 0.5,
+      "left_out": [
+        {
+          "instance": "IN-77",
+          "score": 0.0,
+          "status": "lookalike",
+          "relation": "unrelated",
+          "confidence": "high",
+          "why": "it shares the action open but in another application"
+        }
+      ]
+    }
+  ],
+  "lookalikes": [
+    "IN-77"
+  ],
+  "removed_duplicates": [
+    {
+      "event_id": "e06",
+      "same_as": "e06",
+      "start_s": 2310,
+      "reason": "same action, time and screen"
+    }
+  ],
+  "idle_gaps": [
+    {
+      "after_event": "e04",
+      "before_event": "e05",
+      "seconds": 2245,
+      "source": "activity_trace.json"
+    },
+    {
+      "after_event": "e08",
+      "before_event": "e09",
+      "seconds": 285,
+      "source": "activity_trace.json"
+    }
+  ],
+  "active_basis": "observed",
+  "video": {
+    "tested": false,
+    "note": "video inference not tested: only the action trace was read"
+  },
+  "warnings": [],
+  "evaluation": null,
+  "run": {
+    "duration_s": 0.009,
+    "model_calls": 0,
+    "tokens": 0,
+    "connector_calls": 0,
+    "cost_usd": 0,
+    "source": "activity_trace.json"
+  }
+}

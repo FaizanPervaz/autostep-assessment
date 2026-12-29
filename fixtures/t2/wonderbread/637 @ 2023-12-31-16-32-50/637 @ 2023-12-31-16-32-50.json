@@ -1,0 +1,212 @@
+{
+"trace": [
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:32:55.118288",
+"secs_from_start": 3.039882,
+"tab": "List of forums",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/0.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:32:55.118288",
+"secs_from_start": 3.039882,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "Forums",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:32:57.140363",
+"secs_from_start": 5.061957,
+"tab": "All forums",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/forums/all",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/1.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:32:57.140363",
+"secs_from_start": 5.061957,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "Alphabetical",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:32:59.532260",
+"secs_from_start": 7.453854,
+"tab": "headphones",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/2.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:32:59.532260",
+"secs_from_start": 7.453854,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": "headphones",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:33:01.932375",
+"secs_from_start": 9.853969,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/3.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:33:01.932375",
+"secs_from_start": 9.853969,
+"element_attributes": {
+"element": {
+"tag": "a",
+"text": " Submit",
+"label": "Submit",
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:33:03.638718",
+"secs_from_start": 11.560312,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/4.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:33:03.638718",
+"secs_from_start": 11.560312,
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:33:04.658758",
+"secs_from_start": 12.580352,
+"tab": "Create submission",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/submit/headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/5.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "keystroke",
+"timestamp": "2023-12-31T16:33:17.285916",
+"secs_from_start": 25.20751,
+"key": "Key.shift_r 'R' 'e' 'c' 'o' 'm' 'm' 'e' 'n' 'd' 'a' 't' 'i' 'o' 'n' 's' Key.space 'f' 'o' 'r' Key.space Key.shift_r '$' '5' '0' '0' Key.space 's' 'o' 'n' 'y' Key.space 'h' 'e' 'a' 'd' 'p' 'h' 'o' 'n' 'e' 's' Key.shift_r '?'",
+"element_attributes": {
+"element": {
+"tag": "textarea",
+"text": "",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:33:19.441057",
+"secs_from_start": 27.362651,
+"tab": "Recommendations for $500 sony headphones?",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/headphones/40/recommendations-for-500-sony-headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/6.png"
+}
+},
+{
+"type": "action",
+"data": {
+"type": "mouseup",
+"timestamp": "2023-12-31T16:33:19.441057",
+"secs_from_start": 27.362651,
+"element_attributes": {
+"element": {
+"tag": "button",
+"text": "Create submission",
+"label": null,
+"placeholder": null,
+"type": null
+}
+}
+}
+},
+{
+"type": "state",
+"data": {
+"timestamp": "2023-12-31T16:33:20.828971",
+"secs_from_start": 28.750565,
+"tab": "Recommendations for $500 sony headphones?",
+"url": "http://ec2-13-59-140-179.us-east-2.compute.amazonaws.com:9999/f/headphones/40/recommendations-for-500-sony-headphones",
+"active_application_name": "Google Chrome",
+"path_to_screenshot": "./outputs/637 @ 2023-12-31-16-32-50/screenshots/7.png"
+}
+}
+]
+}
