@@ -71,7 +71,7 @@ format of `config/vocabulary.json`: a `flow` you give **replaces** the whole lis
 each `phrases`; words under `conditions` are added. A complete example:
 
 ```
-python -m blockers cases/inputs/order_desk.json --vocabulary cases/inputs/order_desk_words.json --out out/desk
+python -m blockers cases/inputs/garage.json --vocabulary cases/inputs/garage_words.json --out out/garage
 ```
 
 **Demonstrations:** `python -m sop PATH/debug_demos.zip --out out/demos` reads all 24 (download the zip from
