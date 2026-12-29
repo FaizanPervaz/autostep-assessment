@@ -91,6 +91,14 @@ class Page(unittest.TestCase):
         for said in ("nothing here explains", "No blocker is visible", "traced step by step", "4 records judged)**\n\n**CUT-07"):
             self.assertNotIn(said, page)
 
+    def test_one_record_more_is_said_in_the_singular_and_a_question_asks_once(self):
+        data = changed()
+        for record in data["record_samples"]:
+            record["source_events"][0]["time"] = "noon"
+        self.assertIn("**1 more record is left out, named in the JSON.**", report.page(analysed(data)))
+        asked = [q["question"] for q in analysed(changed(incremental_price_per_video=2400))["questions"]]
+        self.assertTrue(all(q.count("?") == 1 for q in asked), asked)
+
     def test_the_details_say_how_the_findings_are_ordered(self):
         self.assertIn("ordered by strength of proof, since money cannot tell them apart",
                       report.details(analysed(SAMPLE)))

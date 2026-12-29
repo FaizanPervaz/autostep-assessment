@@ -106,6 +106,7 @@ What falls under which is shown case by case in `tests/` and `cases/t1/`.
 Full list: `docs/how-it-works.md`.
 
 - State words are matched as written.
+- A missing time leaves its record out, named.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
 - After an answer it trusts the answer over a note, but not over an hour a written rule sets.
 - A rule's time can be printed as the wait's length.
@@ -114,7 +115,7 @@ Full list: `docs/how-it-works.md`.
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 23 s on an idle
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 25 s on an idle
 PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
 stored), model trials 135,869 (about $0.46).
 

@@ -106,18 +106,18 @@ class Money:
                   for key in self.unread]
         if self.demand is None:
             which = self.either.get("demand")
-            found.append(("the number of paid orders waiting" + (f" ({' or '.join(which)}?)" if which else ""),
+            found.append(("the number of paid orders waiting" + (f" ({' or '.join(which)})" if which else ""),
                           "economics.demand"))
         if not self.capacities and not self.unusable:
             found.append(("the spare capacity of the next steps", "economics.unused_next_step_slots"))
         found += [(f"the capacity of the {step} step", key) for step, key in self.not_given]
         if self.price is None:
             which = self.either.get("price")
-            found.append(("the price realised for one more unit" + (f" ({' or '.join(which)}?)" if which else ""),
+            found.append(("the price realised for one more unit" + (f" ({' or '.join(which)})" if which else ""),
                           "economics.unit_price"))
         if self.unit_cost is None:
             which = self.either.get("unit_cost")
-            found.append(("the variable cost of one more unit" + (f" ({' or '.join(which)}?)" if which else ""),
+            found.append(("the variable cost of one more unit" + (f" ({' or '.join(which)})" if which else ""),
                           "economics.unit_cost"))
         return found
 

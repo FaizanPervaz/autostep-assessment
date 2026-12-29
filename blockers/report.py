@@ -591,7 +591,8 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     skipped = [w for w in result["warnings"] if " left out: " in w]
     out += [line for w in skipped[:3] for line in (f"**{w}**", "")]
     if len(skipped) > 3:
-        out += [f"**{len(skipped) - 3:,} more records are left out; each is named in the JSON.**", ""]
+        more = len(skipped) - 3
+        out += [f"**{more:,} more record{'s are' if more != 1 else ' is'} left out, named in the JSON.**", ""]
     none_judged = bool(result["traces"]) and len(skipped) >= len(result["traces"])
     if _doubtful(result):
         out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
@@ -685,7 +686,8 @@ def details(result: dict, changed: list | None = None) -> str:
         out += [f"Figures are for {result['context']['period']}.", ""]
     if result["traces"]:
         table = _records_table(result)
-        more = [f"", f"{len(table) - 52:,} more records are in the JSON."] if len(table) > 52 else []
+        over = len(table) - 52
+        more = ["", f"{over:,} more record{'s are' if over != 1 else ' is'} in the JSON."] if over > 0 else []
         out += ["## Record by record", ""] + table[:52] + more + [""]
     if result.get("flags"):
         out += result["flags"] + [""]
