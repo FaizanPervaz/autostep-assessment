@@ -80,7 +80,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
 
 def _capacity(money: Money) -> float | None:
     """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
-    return min(money.capacities.values()) if money.capacities and not money.unusable else None
+    if not money.capacities or money.unusable or money.not_given:
+        return None
+    return min(money.capacities.values())
 
 
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:

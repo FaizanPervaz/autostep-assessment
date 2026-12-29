@@ -59,8 +59,23 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
         ordered.insert(place, event)
     ranks = [rank(e) for e in ordered if rank(e) is not None]
     if ranks != sorted(ranks) and not any(e["kind"] == "rework" for e in ordered):
-        warnings.append(f"{name}: the event times contradict the order of the process")
+        return untimed(name, events, warnings)
     return ordered
+
+
+def untimed(name, events, warnings):
+    """The given order with no clock: a length computed from times that contradict would be a false statement."""
+    warnings.append(f"{name}: the event times contradict the order of the process, so no wait of this record is "
+                    "computed; if the times pass midnight, give dates or set times_may_cross_midnight")
+    for event in events:
+        event["at"] = None
+    return events
+
+
+def runs_backwards(events):
+    """Whether the list order and the clock disagree."""
+    clock = [e["at"] for e in events if e["at"] is not None]
+    return clock != sorted(clock)
 
 
 def trace(record, events, vocabulary):

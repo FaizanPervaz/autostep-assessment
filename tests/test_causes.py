@@ -332,3 +332,25 @@ class UnreadableTest(unittest.TestCase):
                                   record("b", ("08:00", "Blorp"), ("12:00", "Snib"))))
         self.assertEqual({c["cause_type"] for c in result["causes"]} - {"unknown"}, set())
         self.assertTrue(any("could not be read" in w for w in result["warnings"]))
+
+
+class ContradictingTimesTest(unittest.TestCase):
+    def shifted(self, hours):
+        data = sample()
+        for entry in data["record_samples"]:
+            for event in entry["source_events"]:
+                h, m = event["time"].split(":")
+                event["time"] = f"{(int(h) + hours) % 24:02d}:{m}"
+        return analyse(data)
+
+    def test_times_that_run_against_the_process_are_not_computed_with(self):
+        result = self.shifted(9)
+        for trace in result["traces"]:
+            if trace["record"] in ("CUT-04", "CUT-06"):
+                self.assertEqual({s["minutes"] for s in trace["segments"]}, {None}, trace["record"])
+                self.assertNotIn("waited_at_least_minutes", trace)
+        self.assertTrue(any("contradict" in w for w in result["warnings"]))
+        self.assertNotIn("route", [c["step"] for c in result["causes"]])
+
+    def test_a_shift_within_the_day_changes_no_length(self):
+        self.assertEqual([s["minutes"] for s in self.shifted(3)["traces"][0]["segments"]], [1, 419, 20, 10])

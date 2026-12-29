@@ -122,7 +122,7 @@ def need(money: Money, causes: list) -> None:
     """A change feeds a work step. Without a capacity that is that step's, nothing says how much it can take."""
     for cause in causes:
         fed = cause.get("feeds")
-        if not fed or not money.capacities or not cause.get("controllable"):
+        if not fed or not money.capacities:  # held orders, once freed, go into the same step
             continue
         named = {word[:4] for name in money.capacities for word in name.split()}
         if not named & set(fed["stems"]):
