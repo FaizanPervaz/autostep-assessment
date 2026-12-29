@@ -178,6 +178,10 @@ def build(seed: int) -> tuple[dict, dict, dict]:
         "policy": policy, "economics": economics, "record_samples": records,
         "interview_notes": [{"id": "n1", "speaker": doer_role.capitalize(), "note": note}],
     }
+    if rng.random() < 0.5:  # the input may say which step a clause or note is about
+        truth["applies_to"] = True
+        given["interview_notes"][0]["applies_to"] = "route"
+        given["policy_applies_to"] = {"sending": "route"} | ({"billing": "bill"} if "billing" in extras else {})
     if midnight and not iso:
         given["times_may_cross_midnight"] = True
     flow = [{"state": s, "step": step, "do": do, "noun": noun, "phrases": [words[s]]} | more for s, step, do, noun, more in (
@@ -253,8 +257,7 @@ def judge(truth: dict, result: dict) -> tuple[str, list[str]]:
     return ("fail" if wrong else "cautious" if careful else "pass"), wrong + careful
 
 
-def run_seed(seed: int) -> dict:
-    given, vocabulary, truth = build(seed)
+def _tool(given: dict, vocabulary: dict) -> tuple[dict | None, str]:
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         (folder / "input.json").write_text(json.dumps(given), encoding="utf-8", newline="\n")
@@ -264,10 +267,38 @@ def run_seed(seed: int) -> dict:
                               cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         written = folder / "out" / "t1.json"
         if done.returncode or "Traceback" in done.stderr or not written.exists():
-            outcome, said = "fail", [f"exit {done.returncode}: {done.stderr.strip()[-200:]}"]
-        else:
-            outcome, said = judge(truth, json.loads(written.read_text(encoding="utf-8")))
-    return {"seed": seed, "planted": truth["planted"], "wording": truth["wording"], "outcome": outcome, "said": said}
+            return None, f"exit {done.returncode}: {done.stderr.strip()[-200:]}"
+        return json.loads(written.read_text(encoding="utf-8")), ""
+
+
+def answered(given: dict, vocabulary: dict, truth: dict) -> tuple[str, list[str]]:
+    """A cautious seed asked whether the wait is required. The person answers with the truth: what then?"""
+    reply = "no" if "delete" in truth else "yes"
+    result, problem = _tool(given | {"answers": {"wait_required": {"route": reply}}}, vocabulary)
+    if result is None:
+        return "fail", [problem]
+    outcome, said = judge(truth, result)
+    if reply == "yes":  # required: no money on that record any more
+        record = truth["required"]
+        left = [f for f in result.get("findings", []) if record in f.get("records", [])
+                and f["cause"]["type"] == "internal_wait"]
+        if left and outcome != "fail":
+            return "cautious", [f"still a finding after the answer yes ({record})"]
+    return outcome, said
+
+
+def run_seed(seed: int) -> dict:
+    given, vocabulary, truth = build(seed)
+    result, problem = _tool(given, vocabulary)
+    outcome, said = ("fail", [problem]) if result is None else judge(truth, result)
+    found = {"seed": seed, "planted": truth["planted"], "wording": truth["wording"],
+             "applies_to": truth.get("applies_to", False), "outcome": outcome, "said": said, "after_answer": None}
+    if outcome == "cautious":
+        after, told = answered(given, vocabulary, truth)
+        found["after_answer"] = after
+        if after == "fail":  # an answer must never lead to a wrong one
+            found |= {"outcome": "fail", "said": [f"after the answer: {s}" for s in told]}
+    return found
 
 
 def run(seeds) -> list[dict]:
@@ -278,8 +309,11 @@ def run(seeds) -> list[dict]:
 def line(results: list[dict]) -> str:
     """One line for the scorecard."""
     count = {name: sum(r["outcome"] == name for r in results) for name in ("pass", "cautious", "fail")}
+    asked = [r for r in results if r.get("after_answer")]
+    reached = sum(r["after_answer"] == "pass" for r in asked)
     return (f"Made-up businesses with a planted truth: {len(results)} seeds, {count['pass']} pass, "
-            f"{count['cautious']} cautious, {count['fail']} fail.")
+            f"{count['cautious']} cautious, {count['fail']} fail."
+            + (f" Told the answer, {reached} of {len(asked)} cautious ones reach the right advice." if asked else ""))
 
 
 def main(argv=None) -> int:
