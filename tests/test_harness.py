@@ -31,7 +31,7 @@ class ScorecardTest(unittest.TestCase):
             self.assertFalse(run_case(path)["pass"], path.stem)
         out = Path(self.folder.name) / "out"
         self.assertEqual(main(["--cases", self.folder.name, "--out", str(out)]), 1)
-        self.assertIn("0 cases pass, 3 fail", (out / "scorecard.md").read_text(encoding="utf-8"))
+        self.assertIn("0 cases pass, 0 cautious, 3 fail", (out / "scorecard.md").read_text(encoding="utf-8"))
 
     def test_a_case_that_cannot_fail_or_is_not_understood_fails(self):
         for name, parts in (("expects nothing", {}), ("unknown key", {"expect": {"findings.length": 2}, "exits": 0}),
@@ -109,3 +109,30 @@ class LeakRuleTest(unittest.TestCase):
         for page in ("This is an internal_wait.", "Ask the reviewer.", "It waited Overnight."):
             self.assertTrue(compare.leaks(page, given, others), page)
         self.assertEqual(compare.leaks("Ask the reviewer.", '{"role": "reviewer"}', others), [])
+
+
+class CautiousTest(unittest.TestCase):
+    setUp, case = ScorecardTest.setUp, ScorecardTest.case
+
+    def parts(self, **cautious):
+        return {"expect": {"findings[rank=1].potential.units": 17},
+                "cautious": {"why": "asked where removing was right", "expect": cautious}}
+
+    def test_the_named_other_answer_is_cautious_counted_apart_and_not_red(self):
+        path = self.case("asks", **self.parts(**{"findings[rank=1].potential.units": 16}))
+        result = run_case(path)
+        self.assertEqual((result["pass"], result["cautious"]), (False, True), result["checks"])
+        out = Path(self.folder.name) / "out"
+        self.assertEqual(main(["--cases", self.folder.name, "--out", str(out)]), 0)
+        said = (out / "scorecard.md").read_text(encoding="utf-8")
+        self.assertIn("0 cases pass, 1 cautious, 0 fail", said)
+        self.assertIn("asked where removing was right", said)
+
+    def test_any_other_answer_still_fails(self):
+        result = run_case(self.case("wrong", **self.parts(**{"findings[rank=1].potential.units": 15})))
+        self.assertEqual((result["pass"], result["cautious"]), (False, False))
+
+    def test_delete_can_never_be_the_cautious_answer(self):
+        result = run_case(self.case("turned", **self.parts(**{"findings[rank=1].action.chosen": "delete"})))
+        self.assertFalse(result["cautious"])
+        self.assertEqual(result["checks"][0]["check"], "the case itself")

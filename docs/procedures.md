@@ -18,6 +18,13 @@ end. Typing, clicking into a field and picking a number or a date are parameters
 the other; **similar** when they share the way but end elsewhere; **unrelated** otherwise. A run is finished when
 the last common step is seen in it. All thresholds are in `config/sop.json`.
 
+The thing worked on must agree too: the title and screen words of the last step both runs take, without record
+numbers, dates and verbs (for a run that broke off, of all the steps the two share). If they differ, the runs are
+similar ("same way, other subject") and give two procedures.
+
+Where the source names who acts (`person_fields` in `config/sop.json`: user, actor, person, machine, session), each
+person's events are cut into runs on their own, so nobody's work interrupts another's.
+
 ## What was measured
 
 The weighting was chosen on nine of the 24 demonstrations, frozen, then run once on the other fifteen. The
@@ -64,6 +71,9 @@ The screenshots missed things too: 3 of 4, 3 of 3 and 5 of 7 clicked labels of t
   the recall above. The rule was not changed for them, since that would be tuning on the test runs.
 - Why a person chose one way is not in a trace; differences are reported as observed.
 - Purpose and trigger of a workflow are not in the source and are said to be unknown.
+- Subjects are told apart by words, not meaning. Two kinds of work whose last screens use mostly the same words are
+  merged; one kind of work whose last screen names something different each time (a customer) can be split.
+- Without a name of who acts in the source, two people working at once cannot be told apart, and the page warns.
 - Demonstrations give moments, not intervals: active time is an estimate from gaps capped at 30 s.
 - A step that only some runs add at the end can make the others read as unfinished.
 - A trace that names no record is split by pauses and applications, and the output warns.

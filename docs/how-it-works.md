@@ -47,6 +47,15 @@ other steps, adds a `vocabulary` block to the same file (or passes `--vocabulary
 `{"state": "packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for
 outside parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
 
+Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
+and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
+may be either, and removing it is never advised.
+
+The state names `ready`, `assigned`, `routed`, `approved` and `billable` belong to the tool, not to a business: a
+business's words go under `phrases`. Stages of its own may be added under new names. Renaming one of the five
+loses what the tool knows about it and the advice gets more cautious; this keeps it:
+`{"state": "routed", "step": "route", "phrases": ["sent to the kiln"]}`.
+
 To have the cost of the change priced, add `change_costs`; `fixtures/t1/change_costs_illustrative.json` shows it.
 
 ## Adding an adapter

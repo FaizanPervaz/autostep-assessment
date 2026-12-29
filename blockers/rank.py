@@ -39,6 +39,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
     do = cause.get("step_do") or f'start the step "{step}"'
     noun = cause.get("step_label") or f'the step "{step}"'
+    if kind == "external_wait":  # their words for what is waited for, not a word of ours
+        noun = actions.outside_thing(cause) or "an answer from outside"
+        do = f"follow up {noun}"
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
@@ -74,7 +77,12 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "policy_relation": cause.get("policy_relation"),
         "policy_clause": cause.get("policy_clause"),
         "proof": _proof(cause),
+        "rule_missed": cause.get("rule_missed"),
+        "set_hour": (cause.get("rule_missed") or {}).get("set_at") if plan["chosen"] == "question" else None,
+        "compared_with": (cause.get("benchmark") or {}).get("record"),
+        "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
+        "untied_rule": cause.get("untied_rule"),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),
         "step_noun": noun,
         "contradiction": cause.get("contradiction"),
@@ -84,7 +92,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "binding": [],
         "next_constraint": None,
         "assumptions": [],
-        "unknowns": [],
+        "unknowns": [x for x in [cause.get("not_in_the_data")] if x],
         "action": plan,
         "verification": actions.verification(cause, money, noun),
     }
@@ -177,6 +185,8 @@ def _say(finding: dict, money: Money) -> str:
             return head + (f"; freeing them could add at most {count(on_top['units'])} units, "
                            f"{amount(on_top['contribution'], cur)} of contribution, on top.")
         return head + "; what freeing them would add is unknown."
+    if finding.get("untied_rule"):
+        return "No figure: a rule of the policy may require this wait. Ask which step it means."
     if potential is None:
         return "What this is worth is unknown: the input gives no figure for this step."
     if potential["units"] is None:
@@ -283,9 +293,17 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
         if best["potential"]:
             used += best["potential"]["marginal_after_higher_ranks"]["units"] or 0
         best["rank"] = len(ranked) + 1
+        if best.get("untied_rule") and best["potential"]:  # a rule that may mean this wait: no amount up front
+            amounts = ("contribution", "revenue", "floor", "ceiling", "new_cash")
+            best["if_the_rule_means_another_step"] = {k: best["potential"].get(k) for k in amounts}
+            best["potential"] = best["potential"] | {k: None for k in amounts}
+            best["potential"]["marginal_after_higher_ranks"] = {
+                "units": best["potential"]["marginal_after_higher_ranks"]["units"], "revenue": None,
+                "contribution": None}
         best["consequence"] = _say(best, money)
         if best["conditional"] and (best["potential"] or {}).get("ceiling"):
-            best["consequence"] = "If the wait is not required: " + best["consequence"][0].lower() + best["consequence"][1:]
+            unless = "If the set hour is kept: " if best["set_hour"] else "If the wait is not required: "
+            best["consequence"] = unless + best["consequence"][0].lower() + best["consequence"][1:]
         _note(best, money, data)
         _bounds(best)
         costs.apply(best, str(next((c.get("step") for c in causes

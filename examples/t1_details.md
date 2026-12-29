@@ -10,7 +10,7 @@ Figures are for one modeled month.
 |---|---|---|---|---|
 | CUT-04 | 6 h 59 min (route) | 20 min | Ready work waits before being sent to its reviewer | billed |
 | CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | billed |
-| CUT-06 | at least 7 h 5 min (receive input) | - | Work waits on the material from outside | open |
+| CUT-06 | at least 7 h 5 min (receive input) | - | Work waits on client footage | open |
 | CUT-07 | 2 min (assign) | 17 min | Nothing: the missing owner was set 2 minutes after it was noticed | approved; no billing event |
 
 The Spreadsheet says "Marked overdue" of CUT-06 (s11): a sign, not the cause. It has waited at least 7 h 5 min.
@@ -59,10 +59,10 @@ Evidence:
 - interview: I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this. (i2)
 - policy: Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required (review_policy_v2)
 
-## Work waits on the material from outside
+## Work waits on client footage
 
 Cost: one-off unknown; recurring unknown; development 0 (assumed); setup time unknown; training time unknown; time to value unknown.
-Next step: Ask whether the material from outside is really needed before work can start, and give the outside party a date and one named person who follows it up.
+Next step: Nothing of ours to remove here: agree a date for client footage and name one person who follows it up.
 
 The $16,000 is exposed: not a gain, and added to nothing.
 
@@ -77,7 +77,7 @@ Evidence:
 
 ## Not known
 
-how many of the waiting orders are finished and ready; whether the waiting orders are already paid, so whether delivery brings new cash; whether unused capacity is lost or can be used later; active working time: no event records when work on a step began; when the missing input arrives, and whether it arrives at all; whether the 8 orders held outside are already among the waiting ones; whether those orders are paid.
+Not in the data: whether the coordinator was busy or away; how many of the waiting orders are finished and ready; whether the waiting orders are already paid, so whether delivery brings new cash; whether unused capacity is lost or can be used later; active working time: no event records when work on a step began; when the missing input arrives, and whether it arrives at all; whether the 8 orders held outside are already among the waiting ones; whether those orders are paid.
 
 ## Why the questions matter
 
@@ -88,3 +88,7 @@ how many of the waiting orders are finished and ready; whether the waiting order
 ## Looked at and not counted
 
 - CUT-07: approved, but no billing event in the data (unknown, to be checked; not a loss).
+
+## Who read what
+
+Read by the rules, offline: no model was called.

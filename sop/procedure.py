@@ -6,7 +6,7 @@ from statistics import median
 
 from sop import words
 
-from sop.similar import goal_reached, relation, score, signature, subject
+from sop.similar import goal_reached, relation, same_thing, score, signature, subject
 
 
 def cut_short(members: list[dict]) -> set[int]:
@@ -162,9 +162,10 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
     values = [{"instance": m["id"], "field": s.get("field") or "not named in the click log", "value": s["value"]}
               for m in members for s in m["steps"] if s.get("value")]
     goal = steps[-1]["title"] if steps else ""
+    compared = _compared(members)
     scores = [{"a": a["id"], "b": b["id"], "score": round(score(a, b, config), 3),
         "shared": sorted(_named(s) for s in set(signature(a)) & set(signature(b)))}
-        for n, a in enumerate(members) for b in members[n + 1:]]
+        for n, a in enumerate(compared) for b in compared[n + 1:]]
     left_out = []
     for other in others:
         kinds = [relation(other, m, config) for m in members]
@@ -176,7 +177,8 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         left_out.append({"instance": other["id"], "score": round(best, 3), "grouped_with": together,
                          "status": other["status"],
                          "relation": close, "confidence": "high" if close == "unrelated" and not best else "low",
-                         "why": (("it ends on the same screen, but too little of the way there is shared to count it as "
+                         "why": (("similar: same way, other subject" if not any(
+                                  same_thing(other, m, config) for m in members) else "it ends on the same screen, but too little of the way there is shared to count it as "
                                   "the same workflow" if any(goal_reached(other, m) for (kind, _), m in zip(kinds, members)
                                                              if kind == "similar")
                                   else "it shares the way there but ends somewhere else") if close == "similar workflow"
@@ -200,6 +202,21 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
         "similarity": scores, "similar_at_least": config["similar_at_least"], "left_out": left_out,
     }
+
+
+EVERY_PAIR = 60  # above this many runs, a pair of runs that look alike is listed once, not once for each
+
+
+def _compared(members: list[dict]) -> list[dict]:
+    """The runs whose scores against each other are listed: all of a small group, else two of each look."""
+    if len(members) <= EVERY_PAIR:
+        return members
+    taken: dict = {}
+    for member in members:
+        same = taken.setdefault(member.get("look", member["id"]), [])
+        if len(same) < 2:
+            same.append(member)
+    return [m for m in members if m in taken[m.get("look", m["id"])]]
 
 
 def _menu(steps: list[dict], core: list, members: list[dict]) -> list[dict]:

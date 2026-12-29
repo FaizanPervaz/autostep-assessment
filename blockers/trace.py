@@ -86,10 +86,11 @@ def trace(record, events, vocabulary):
     def step_of(index):
         return vocabulary.flow[min(index, len(states) - 1)]["step"]
 
-    owner_step = step_of(states.index("assigned")) if "assigned" in states else "assign"
+    holds = next((i for i, entry in enumerate(vocabulary.flow) if entry.get("hands_over")), None)
+    owner_step = step_of(holds) if holds is not None else "assign"
     sign_off = next((i for i, entry in enumerate(vocabulary.flow) if entry.get("completes")), len(states) - 1)
     since = None
-    begun = states.index("assigned") if "assigned" in states else 1
+    begun = holds if holds is not None else 1
     for event in events:  # something "returned" before anyone had work is a delivery, not rework
         if event["kind"] in states:
             progress = max(progress, states.index(event["kind"]))
@@ -127,10 +128,19 @@ def trace(record, events, vocabulary):
             what, step = "unknown", step_of(target)
         else:
             entry = vocabulary.flow[min(target, len(states) - 1)]
-            works = entry.get("work") and after["kind"] == entry["state"]
+            before = vocabulary.flow[states.index(kind)] if kind in states else None
+            reached = after["kind"] == entry["state"]
+            # Once someone has it, the time until the next result is their work, not waiting. Marks say so.
+            has_it = bool(before and before.get("hands_over") and reached and not entry.get("hands_over")
+                          and not entry.get("billed"))
+            works = has_it or entry.get("work") and after["kind"] == entry["state"]
             what, step = "elapsed_work" if works else "waiting", entry["step"]
+            # In a list of their own, after a state that is neither the start nor marked: wait or work, not known.
+            unsure = not works and bool(before) and states.index(kind) > 0 and "hands_over" not in before \
+                and not entry.get("work")
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
-                         "basis": "observed" if minutes is not None else "unknown"})
+                         "basis": "observed" if minutes is not None else "unknown"}
+                        | ({"work_unknown": True} if what == "waiting" and unsure else {}))
     work = [s["minutes"] for s in segments if s["kind"] == "elapsed_work"]
     known = [e for e in events if e["kind"] != "unmapped"]
     result = {

@@ -185,7 +185,7 @@ class Sample(unittest.TestCase):
     def test_the_decision_goes_where_something_is_to_be_gained(self):
         text = self.real(paid_order_backlog_available=0)
         first = text.split("## The one decision")[1].split("## Also")[0]
-        self.assertIn("material from outside", first)
+        self.assertIn("client footage", first)
         self.assertIn("$9,600", first)
         self.assertIn("review allows none", self.real(unused_review_slots=0))
 
@@ -426,7 +426,7 @@ class Sample(unittest.TestCase):
             {"records": ["R1"], "step": "check", "step_label": "waiting for the check", "source": "house_rules",
              "text": "Parts rest four hours", "minutes": 245}]}
         text = report.page(report.analyse(self.data, traced))
-        self.assertIn("Required, left as it is: 4 h 5 min before the check step (house_rules).", text)
+        self.assertIn("Required, left as it is: 4 h 5 min before waiting for the check, set by house_rules.", text)
         self.assertNotIn("nothing here explains", text)
 
     def test_where_demand_is_none_more_orders_are_still_asked_about(self):
@@ -447,6 +447,21 @@ class Sample(unittest.TestCase):
         self.assertIn('"Hold edits until four" (i9) asks for the wait', text)
         self.assertIn("Worth, if the wait is not required:", text)
         self.assertIn("Worth: ", self.brief()[0])
+
+    def test_no_capacity_question_when_no_capacity_binds(self):
+        asked = self.analyse(paid_orders_ready_for_review=5, backlog_prepaid=False, unused_slots_expire=True)["questions"]
+        self.assertNotIn("q-capacity", [q["id"] for q in asked])
+        self.assertNotIn("the the", " ".join(q["question"] for q in asked))
+
+    def test_beside_a_question_no_wait_is_called_too_long_and_a_said_reason_is_asked_about(self):
+        traced = causes.analyse(self.data)
+        traced["causes"][0].update(policy_relation="silent", in_the_way=[],
+                                   evidence=[e for e in traced["causes"][0]["evidence"] if e.get("system") != "policy"])
+        text = report.page(report.analyse(self.data, traced))
+        self.assertNotIn("too long", text)
+        self.assertIn("longer than CUT-", text)
+        self.assertIn('Ask the lead whether this still holds: "I batch ready edits', text)
+        self.assertNotIn("who holds work back", text)
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

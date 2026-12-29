@@ -10,7 +10,7 @@ import random
 import re
 from pathlib import Path
 
-KEYS = {"name", "proves", "base", "input", "edits", "args", "exit", "expect", "absent", "worked_out"}
+KEYS = {"name", "proves", "base", "input", "edits", "args", "exit", "expect", "absent", "worked_out", "cautious"}
 TOOLS = {"t1": "blockers", "t2": "sop"}
 OPS = {"set": {"path", "value"}, "remove": {"path"}, "append": {"path", "value"}, "replace_text": {"from", "to"},
        "shuffle": {"path", "seed"}, "raw": {"value"}}
@@ -39,6 +39,14 @@ def read(path):
             raise CaseError(f"'{key}' must be {'an object' if kind is dict else 'a list'}")
     if case["exit"] == 0 and not case.get("expect") and not case.get("absent"):
         raise CaseError("the case expects nothing, so it cannot fail")
+    cautious = case.get("cautious")
+    if cautious is not None:
+        if not isinstance(cautious, dict) or set(cautious) != {"why", "expect"} or not cautious["why"] \
+                or not isinstance(cautious["expect"], dict) or not cautious["expect"]:
+            raise CaseError("'cautious' needs 'why' and 'expect'")
+        for path, value in cautious["expect"].items():  # asking where removing was right; never the reverse
+            if value == "delete" or "rung=delete" in path and value == "chosen":
+                raise CaseError("removing can never be the cautious answer")
     for text in case.get("absent", []):
         if not str(text).startswith("text:") or len(str(text)) == 5:
             raise CaseError(f"'absent' takes \"text:...\", not {text!r}")

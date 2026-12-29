@@ -2,6 +2,10 @@
 
 import copy
 import json
+from pathlib import Path
+
+
+INPUT_SCHEMA = Path(__file__).resolve().parent.parent / "schemas" / "t1_input.schema.json"
 
 
 class OverrideError(ValueError):
@@ -43,7 +47,9 @@ def _known(name):
     """Names the input may gain: any capacity, demand, price and unit cost."""
     answers = ("backlog_prepaid", "paid_orders_ready_for_review", "unused_slots_expire",
                "blocked_orders_inside_demand", "capacity_fixed")  # what the questions tell the reader to set
-    return name.startswith("unused_") and name.endswith("_slots") or name in ("demand", "unit_price", "unit_cost", *answers)
+    documented = json.loads(INPUT_SCHEMA.read_text(encoding="utf-8"))["properties"]["economics"]["properties"]
+    return name.startswith("unused_") and name.endswith("_slots") \
+        or name in ("demand", "unit_price", "unit_cost", *answers, *documented)
 
 
 def _child(node, step, path):

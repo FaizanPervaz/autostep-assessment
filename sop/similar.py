@@ -31,6 +31,14 @@ def weigh(instances: list[dict], config: dict) -> None:
             for position, step in enumerate(own)}
 
 
+def look(instance: dict) -> tuple:
+    """Everything a comparison reads of a run, its own record name left out: runs that look alike compare alike."""
+    return tuple((s["app"].lower(), s["action"], bool(s.get("parameter")), s.get("url", ""),
+                  tuple(_WORD.findall(s.get("title", "").replace(instance["id"], " ").lower())),
+                  tuple(_WORD.findall(s.get("text", "").replace(instance["id"], " ").lower())))
+                 for s in instance["steps"])
+
+
 def signature(instance: dict) -> list[tuple[str, str]]:
     return [(s["app"].lower(), s["action"]) for s in instance["steps"]]
 
@@ -51,6 +59,33 @@ def goal_reached(first: dict, second: dict) -> bool:
     text = [[w for w in words if w != s["action"] and w != s["action"] + "d" and w != s["action"] + "ed"]
             for words, s in zip(text, (a, b))]
     return bool(a.get("url")) and a.get("url") == b.get("url") or text[0] == text[1]
+
+
+_DATES = {"january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+
+
+def _thing(instance: dict, step: dict) -> set[str]:
+    """What the step works on: the words of its title and screen, without its record, numbers, dates and verbs."""
+    said = f"{step.get('title', '')} {step.get('text', '')}".replace(instance["id"], " ").lower()
+    verbs = {s["action"] for s in instance["steps"]}
+    verbs |= {v + "d" for v in verbs} | {v + "ed" for v in verbs}
+    return set(_WORD.findall(said)) - verbs - _DATES
+
+
+def same_thing(first: dict, second: dict, config: dict) -> bool:
+    """At the last step both runs take, the screens speak of the same thing.
+
+    A run that broke off has no last step of its own to compare, so all the steps the two share are read.
+    """
+    shared = set(signature(first)) & set(signature(second))
+    partial = work(first) != work(second) and broken_off(work(first), work(second))  # equal runs are not broken off
+    ends = []
+    for instance in (first, second):
+        steps = [s for s in reversed(instance["steps"]) if (s["app"].lower(), s["action"]) in shared]
+        ends.append(set().union(*(_thing(instance, s) for s in steps[:None if partial else 1])))
+    a, b = ends
+    return not a or not b or len(a & b) >= config["thing_at_least"] * min(len(a), len(b))
 
 
 def broken_off(first: list, second: list) -> bool:
@@ -74,12 +109,23 @@ def _weighted(first: dict, second: dict, config: dict) -> float:
 
 
 def relation(first: dict, second: dict, config: dict) -> tuple[str, float]:
-    """``("same" | "similar" | "unrelated", score)``."""
+    """``("same" | "similar" | "unrelated", score)``; worked out once for each pair of looks."""
+    if "seen" not in first:
+        return _relation(first, second, config)
+    key = (first["look"], second["look"])
+    if key not in first["seen"]:
+        first["seen"][key] = _relation(first, second, config)
+    return first["seen"][key]
+
+
+def _relation(first: dict, second: dict, config: dict) -> tuple[str, float]:
     ours, theirs = subject(first), subject(second)
     if ours and theirs and len(ours & theirs) < config["subject_at_least"] * min(len(ours), len(theirs)):
         return "unrelated", 0.0
     a, b = work(first), work(second)
     plain, weighted = similarity(a, b, config["order_weight"]), _weighted(first, second, config)
+    if not same_thing(first, second, config) and plain >= config["similar_at_least"]:
+        return "similar", weighted  # the same way, on something else
     if broken_off(a, b):
         return "same", plain
     if weighted >= config["same_at_least"] and goal_reached(first, second):
@@ -113,18 +159,25 @@ def _common_order(first: list, second: list) -> int:
 def group(instances: list[dict], config: dict) -> list[list[dict]]:
     """Groups of the same workflow, the largest first. The fullest runs seed them."""
     weigh(instances, config)
+    numbers: dict = {}  # a small number for each distinct look, so that looking one up stays cheap
+    seen: dict = {}
+    for instance in instances:
+        instance["look"], instance["seen"] = numbers.setdefault(look(instance), len(numbers)), seen
     groups: list[list[dict]] = []
+    distinct: list[dict] = []  # per group, one member of each look
     for instance in sorted(instances, key=lambda i: (-len(set(signature(i))), i["start_s"])):
         best, chosen = 0.0, None
-        for number, members in enumerate(groups):
-            for member in members:
+        for number, members in enumerate(distinct):
+            for member in members.values():
                 kind, value = relation(instance, member, config)
                 if kind == "same" and (chosen is None or value > best):
                     best, chosen = value, number
         if chosen is None:
             groups.append([instance])
+            distinct.append({instance["look"]: instance})
         else:
             groups[chosen].append(instance)
+            distinct[chosen].setdefault(instance["look"], instance)
     for members in groups:
         members.sort(key=lambda i: i["start_s"])
     return sorted(groups, key=lambda g: (-len(g), g[0]["start_s"]))

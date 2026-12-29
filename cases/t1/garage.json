@@ -1,0 +1,25 @@
+{
+ "name": "garage",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/garage.json",
+ "edits": [],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/garage_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].records": [
+   "JOB-41"
+  ],
+  "findings[rank=1].potential.units": 6,
+  "findings[rank=1].potential.revenue": 2700,
+  "findings[rank=1].potential.ceiling": 900
+ },
+ "absent": [],
+ "worked_out": "min(20, lift 6, inspection 14) = 6; 6 x 450 = 2,700; 6 x 150 = 900; delete or asking are both acceptable"
+}

@@ -37,5 +37,11 @@
   }
  },
  "absent": [],
- "worked_out": "min(40 paid, 35, 30, 12 pickups) = 12; 12 x 850 = 10,200; 12 x (850 - 610) = 2,880; blocked 5 x 850 = 4,250; next limit picking 30"
+ "worked_out": "min(40 paid, 35, 30, 12 pickups) = 12; 12 x 850 = 10,200; 12 x (850 - 610) = 2,880; blocked 5 x 850 = 4,250; next limit picking 30",
+ "cautious": {
+  "why": "the clerk's note does not name the step and gives its reason in words the tool does not read; it asks",
+  "expect": {
+   "findings[rank=1].action.ladder[rung=question].verdict": "chosen"
+  }
+ }
 }

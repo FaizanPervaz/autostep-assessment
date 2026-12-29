@@ -1,0 +1,28 @@
+{
+ "name": "lettings demand given",
+ "proves": [
+  8,
+  21,
+  39
+ ],
+ "input": "cases/inputs/lettings.json",
+ "edits": [
+  {
+   "op": "set",
+   "path": "economics.demand",
+   "value": 25
+  }
+ ],
+ "args": [
+  "--vocabulary",
+  "cases/inputs/lettings_words.json"
+ ],
+ "exit": 0,
+ "expect": {
+  "findings[rank=1].potential.units": 10,
+  "findings[rank=1].potential.revenue": 2000,
+  "findings[rank=1].potential.ceiling": 800
+ },
+ "absent": [],
+ "worked_out": "min(25, contractor 10) = 10; 10 x 200 = 2,000; 10 x 80 = 800"
+}

@@ -143,6 +143,15 @@
               }
             }
           },
+          "untied_rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "if_the_rule_means_another_step": {
+            "type": "object"
+          },
           "realized": {
             "type": "null"
           },
@@ -562,6 +571,34 @@
           "conditional": {
             "type": "boolean",
             "description": "the money holds only if the wait turns out not to be required"
+          },
+          "compared_with": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the record that did the same step quickly"
+          },
+          "quoted_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "the note tied to this wait, quoted on the page"
+          },
+          "set_hour": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "an hour the policy sets that the step missed"
+          },
+          "rule_missed": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "set_at, went_at and late_minutes where a set hour was missed"
           }
         }
       }
@@ -623,6 +660,10 @@
       "items": {
         "type": "object"
       }
+    },
+    "reader": {
+      "type": "object",
+      "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
     }
   }
 }

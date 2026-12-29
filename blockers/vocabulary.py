@@ -37,7 +37,13 @@ class Vocabulary:
             if path:
                 table = _merge(table, json.loads(Path(path).read_text(encoding="utf-8-sig")))
             table = _merge(table, data.get("vocabulary") or {})
-            self.flow = table["flow"]
+            # "hands_over": after this state somebody has the thing. A state of ours in a given list keeps our mark;
+            # a state of their own without one is not known.
+            ours = {e["state"]: e["hands_over"] for e in json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]}
+            self.flow = [dict(e) for e in table["flow"]]
+            for entry in self.flow:
+                if "hands_over" not in entry and entry["state"] in ours:
+                    entry["hands_over"] = ours[entry["state"]]
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]
@@ -48,7 +54,14 @@ class Vocabulary:
             self.at_once = table["at_once_phrases"]
             self.requirement = table["requirement_phrases"]
             self.wait_cues = table["wait_cues"]
+            self.holding, self.order_words = table["holding_words"], table["order_words"]
+            self.money_words = set(table["money_words"])
             self.time_words = set(table["time_words"])
+            self.bare_act_words = set(table["bare_act_words"])
+            self.rule_gone = [re.compile(form) for form in table["rule_gone_forms"]]
+            self.habit = table["habit_phrases"]
+            self.outside_decides = set(table["outside_decides"])
+            self.present = set()  # the states the records actually show; set once they are read
             self.stale = table["stale_rule_phrases"]
             self.schedule = table["schedule_phrases"]
             self.long_wait = table["thresholds"]["long_wait_minutes"]

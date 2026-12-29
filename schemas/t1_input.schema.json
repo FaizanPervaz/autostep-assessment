@@ -1,49 +1,304 @@
 {
   "$comment": "Input of the blockers tool, t1_input/1. Only the records are required; an unknown number stays unknown.",
   "type": "object",
-  "required": ["record_samples"],
+  "required": [
+    "record_samples"
+  ],
   "properties": {
-    "company": {"type": ["string", "null"]},
-    "period": {"type": ["string", "null"]},
-    "currency": {"type": ["string", "null"]},
-    "objectives": {"type": "array", "items": {"type": "string"}},
-    "roles": {"type": "object", "additionalProperties": {"type": "object", "properties": {
-      "expected": {"type": ["string", "null"]},
-      "loaded_hourly_cost": {"type": ["number", "null"], "minimum": 0}
-    }}},
-    "policy": {"type": "object", "additionalProperties": {"type": ["string", "null"]}},
-    "economics": {"type": "object", "additionalProperties": {"type": ["number", "string", "boolean", "object", "null"]}},
-    "capacities": {"type": "object", "additionalProperties": {"type": ["number", "null"], "minimum": 0}},
-    "change_costs": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "properties": {
-      "development": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
-      "setup": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
-      "training": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
-      "recurring": {"type": "object", "additionalProperties": false, "properties": {"hours": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}, "amount": {"type": "number", "minimum": 0}}},
-      "days_to_value": {"type": "number", "minimum": 0}
-    }}},
-    "times_may_cross_midnight": {"type": "boolean"},
-    "vocabulary": {"type": "object"},
-    "record_samples": {"type": "array", "items": {
-      "type": "object",
-      "required": ["record", "source_events"],
-      "properties": {
-        "record": {"type": "string"},
-        "source_events": {"type": "array", "items": {
-          "type": "object",
-          "required": ["id", "state"],
-          "properties": {
-            "id": {"type": "string"},
-            "time": {"type": ["string", "null"]},
-            "system": {"type": ["string", "null"]},
-            "state": {"type": "string"}
-          }
-        }}
+    "company": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "period": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
-    }},
-    "interview_notes": {"type": "array", "items": {
+    },
+    "roles": {
       "type": "object",
-      "required": ["note"],
-      "properties": {"id": {"type": "string"}, "speaker": {"type": ["string", "null"]}, "note": {"type": "string"}}
-    }}
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "expected": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loaded_hourly_cost": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "economics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean",
+          "object",
+          "null"
+        ]
+      },
+      "properties": {
+        "paid_order_backlog_available": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "unused_review_slots": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "unused_export_slots": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "realized_price_per_incremental_approved_video": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "incremental_cost_per_video": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "current_monthly_billed_videos": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "asset_blocked_unrelated_orders": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "asset_blocked_order_value_each": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "estimated_attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "capacities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      }
+    },
+    "change_costs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "development": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hours": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hours": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "training": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hours": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "recurring": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hours": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "days_to_value": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "times_may_cross_midnight": {
+      "type": "boolean"
+    },
+    "vocabulary": {
+      "type": "object"
+    },
+    "record_samples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "record",
+          "source_events"
+        ],
+        "properties": {
+          "record": {
+            "type": "string"
+          },
+          "source_events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "state"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "system": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "interview_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "speaker": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
   }
 }
