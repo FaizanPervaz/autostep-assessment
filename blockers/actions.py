@@ -225,16 +225,16 @@ def verification(cause: dict, money, noun: str) -> dict:
     name = str(cause.get("step") or "next").replace("_", " ")
     limit = OUR_THRESHOLD if within is None else within
     metric = (f"records with {noun} there by the agreed date" if external
-              else f"share of ready records {noun.removeprefix('being ')} within {limit} minutes"
+              else f"share of ready records {noun.removeprefix('being ')} within {limit} minute{'' if limit == 1 else 's'}"
               if noun.startswith("being ")  # "sent to its reviewer"; any other name does not make a sentence here
-              else f'share of ready records whose wait before the step "{name}" is at most {limit} minutes')
+              else f'share of ready records whose wait before the step "{name}" is at most {limit} minute{"" if limit == 1 else "s"}')
     return {
         "metric": metric,
         "business_metric": "approved and billed units in the period",
         "baseline": {"value": money.billed_now,
                      "basis": "stated in the input" if money.billed_now is not None else "unknown"},
         "period": "two weeks, then one full billing month",
-        "control": (f"record {benchmark['record']}, handled in {within} minutes" if benchmark.get("record")
+        "control": (f"record {benchmark['record']}, handled in {within} minute{'' if within == 1 else 's'}" if benchmark.get("record")
                     else "the month before the change"),
         "usage_indicators": [metric, "spare capacity slots that get used"],
         "stop_rule": "Stop if after two weeks the waiting has not fallen or no additional unit is billed.",
