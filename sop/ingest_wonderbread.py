@@ -11,14 +11,16 @@ import zipfile
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
+from sop import page as page_of
 from sop.events import Event, InputError
 
 _NUMBER = re.compile(r"#?\d{2,}(?:[.,]\d+)*")
 # A target that only picks a value: numbers, or a list of month or weekday names from a date picker or menu.
 _PICKED = re.compile(r"(?i)^(?:<number>|\d+|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
                      r"sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|mon|tue|wed|thu|fri|sat|sun|\W|\s)+$")
-_SECRET = re.compile(r"pass|secret|token|key|card|cvv|pin", re.I)
+_SECRET = re.compile(r"\b(?:pass(?:word|code)?|secret|token|api.?key|card|cvv|cvc|pin)\b", re.I)
 
 
 def load(path: Path | str) -> list[Event]:
@@ -39,6 +41,20 @@ def load(path: Path | str) -> list[Event]:
     if not events:
         raise InputError(f"the traces in {path.name} hold no actions")
     return events
+
+
+def recording(path: Path | str, source: str) -> str:
+    """The video file beside a trace, as a path inside the input; empty when there is none."""
+    path, folder = Path(path), PurePosixPath(source).parent
+    try:
+        if path.is_dir():
+            found = sorted((path / folder).glob("*.mp4"))
+            return (folder / found[0].name).as_posix() if found else ""
+        with zipfile.ZipFile(path) as archive:
+            return next((n for n in archive.namelist()
+                         if n.endswith(".mp4") and PurePosixPath(n).parent == folder), "")
+    except (OSError, zipfile.BadZipFile):
+        return ""
 
 
 def frames(path: Path | str, source: str, limit: int) -> list[bytes]:
@@ -118,18 +134,24 @@ def _target(data: dict) -> tuple[str, dict]:
     return ({"input": "an input field", "textarea": "a text box", "select": "a list"}.get(tag, "the page")), element
 
 
+_FIELDS = ("input", "textarea", "select")
+
+
 def _events(items: list, record: str, source: str) -> list[Event]:
-    """One event per thing the person did; what they typed into one field is one step."""
-    out, screen, typed = [], {}, None
+    """One event per thing the person did. Clicking into a field and typing there is one step.
+
+    The recorder keeps the last element it saw for typed text, which is wrong once the person has moved on, so
+    typing belongs to a field only when it follows a click into one.
+    """
+    out, screen, field, last_state = [], {}, None, {}
+    first_page = next((str(i["data"].get("html") or "") for i in items if i.get("type") == "state"), "")
     for index, item in enumerate(items):
         data = item.get("data") or {}
         if item.get("type") == "state":
             page = _page(data)
-            if out and page and page != out[-1].text:
-                out[-1] = replace(out[-1], after=page)
-            elif out:
-                out[-1] = replace(out[-1], after="")
-            screen = data
+            if out:
+                out[-1] = replace(out[-1], after=page if page != out[-1].text else "")
+            screen = last_state = data
             continue
         kind = data.get("type")
         if kind not in ("mouseup", "keystroke", "keypress"):
@@ -137,31 +159,45 @@ def _events(items: list, record: str, source: str) -> list[Event]:
         parts = [p.strip() for p in str(screen.get("tab") or "").split(" / ") if p.strip()]
         app = parts[-1] if len(parts) > 1 else str(screen.get("active_application_name") or "unknown application")
         page = _page(screen)
+        where = page or app
+        common = {"id": f"{record}-{index}", "app": app, "url": _address(screen.get("url")), "record": record,
+                  "source": source, "text": page, "when": str(data.get("timestamp") or "")}
         start = _seconds(data)
-        common = {"id": f"{record}-{index}", "app": app, "url": _address(screen.get("url")),
-                  "record": record, "source": source, "text": page}
+        target, element = _target(data)
         if kind == "keystroke":
-            target, element = _target(data)
-            if typed and typed[0] == (target, page):
-                previous = out[typed[1]]
-                out[typed[1]] = replace(previous, end=start, value=previous.value + _key(data, element))
-                continue
-            typed = ((target, page), len(out))
-            out.append(Event(start=start, end=None, action=f"type into {target}".lower(),
-                             title=f'Type into "{target}" on {page or app}', value=_key(data, element), parameter=True,
+            if field is not None:
+                previous = out[field[0]]
+                name = field[1]
+                out[field[0]] = replace(previous, end=start, action=f"enter a value in {name}".lower(),
+                                        title=f'Enter a value in "{name}" on {previous.text or app}',
+                                        value=previous.value + _key(data, element))
+            else:
+                out.append(Event(start=start, end=None, action="type text", parameter=True, value=_key(data, element),
+                                 title=f"Type text on {where} (the click log does not say into which field)", **common))
+            continue
+        field = None
+        if kind == "keypress":
+            key = str(data.get("key") or "").removeprefix("Key.")
+            out.append(Event(start=start, end=None, action=f"press {key}".lower(), title=f"Press {key} on {where}",
                              **common))
             continue
-        typed = None
-        if kind == "mouseup":
-            target, element = _target(data)
-            picks = str(element.get("tag")).lower() in ("input", "textarea", "select", "option") \
-                or bool(_PICKED.match(target))
-            out.append(Event(start=start, end=None, action=f"click {target}".lower(),
-                             title=f'Click "{target}" on {page or app}', parameter=picks, **common))
+        tag = str(element.get("tag") or "").lower()
+        if tag in _FIELDS:
+            name, how = next(((_clean(element[k]), "click log") for k in ("label", "placeholder")
+                              if _clean(element.get(k)) not in ("", "undefined", "null")), ("", ""))
+            if not name:
+                name, how = page_of.field_name(str(screen.get("html") or ""), str(element.get("xpath") or ""))
+            name = _clean(name) or target
+            field = (len(out), name)
+            out.append(Event(start=start, end=None, action=f"click {name}".lower(), parameter=True, field=name,
+                             field_source=how, title=f'Click the "{name}" field on {where}', **common))
         else:
-            key = str(data.get("key") or "").removeprefix("Key.")
-            out.append(Event(start=start, end=None, action=f"press {key}".lower(),
-                             title=f"Press {key} on {page or app}", **common))
+            out.append(Event(start=start, end=None, action=f"click {target}".lower(), parameter=bool(_PICKED.match(target)),
+                             title=f'Click "{target}" on {where}', **common))
+    if out:
+        seen = page_of.outcome(str(last_state.get("html") or ""), first_page)
+        final = _page(last_state)
+        out[-1] = replace(out[-1], outcome=(f'the page "{final}"' + (f": {seen}" if seen else "")) if final else seen)
     return out
 
 
@@ -170,10 +206,11 @@ def _page(state: dict) -> str:
 
 
 def _address(url) -> str:
-    """Without the query and without encoded state: what a person would recognise."""
-    parts = str(url or "").split("?")[0].split("/")
-    cut = next((n for n, part in enumerate(parts) if n > 2 and len(part) > 40), len(parts))
-    return "/".join(parts[:cut])
+    """The path alone, numbers as <id>, without query or encoded state: what stays true on another system."""
+    path = urlsplit(str(url or "")).path
+    parts = path.split("/")
+    cut = next((n for n, part in enumerate(parts) if len(part) > 40), len(parts))
+    return "/".join("<id>" if part.isdigit() else part for part in parts[:cut])
 
 
 def _key(data: dict, element: dict) -> str:

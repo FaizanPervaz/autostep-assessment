@@ -62,7 +62,7 @@ class Sample(unittest.TestCase):
     def test_the_document_reads_as_a_procedure(self):
         said = report.text(self.result)
         for part in ("Finished when:", "the work is not done: CL-104 stopped there", "IN-77: unrelated",
-                     "Paste and save in one action", "e01 0-12s"):
+                     "Paste and save done in one action", "e01 0-12s"):
             self.assertIn(part, said)
         self.assertNotIn("none observed", said)
 
@@ -215,7 +215,7 @@ class Demonstrations(unittest.TestCase):
         result = self.analyse("x")
         self.assertEqual([("demo-01", "complete"), ("demo-02", "incomplete"), ("demo-03", "lookalike")],
                          [(i["id"], i["status"]) for i in result["instances"]])
-        self.assertEqual('Click "Reports" on Home', result["workflows"][0]["common"][0]["title"])
+        self.assertEqual("Open Reports > Sales", result["workflows"][0]["common"][0]["title"])
 
 
 class Keys(unittest.TestCase):
@@ -282,6 +282,72 @@ class Recording(unittest.TestCase):
             vision.add(result, lambda source, limit: [b"a"], Path(folder), True, cli.load_config(), call)
         self.assertFalse(result["video"]["tested"])
         self.assertTrue(any("signed out" in w for w in result["warnings"]))
+
+
+class ReadableProcedure(unittest.TestCase):
+    """Made-up demonstrations with a form: the field names, values, menu, ending and sources."""
+
+    PAGE = ('<label for="d1">Start day</label><input id="d1"><input id="d2" placeholder="End day">'
+            '<div class="ok success">Saved for you</div>')
+
+    def demo(self, folder, name, hour, day):
+        def state(page, html=""):
+            return {"type": "state", "data": {"tab": f"{page} / Shop Admin", "url": "http://host.invalid:81/a/7/b",
+                                              "html": html}}
+
+        def act(second, kind, element=None, key=None):
+            data = {"type": kind, "timestamp": f"2024-01-01T{hour:02d}:00:{second:02d}", "secs_from_start": second,
+                    "element_attributes": {"element": element or {}}}
+            return {"type": "action", "data": data | ({"key": key} if key else {})}
+
+        def box(ident):
+            return {"tag": "input", "xpath": f"//*[@id='{ident}']"}
+
+        stale = box("d1")
+        items = [state("Home"), act(1, "mouseup", {"tag": "a", "text": "Menu"}), state("Home"),
+                 act(2, "mouseup", {"tag": "a", "text": "Totals"}), state("Totals", self.PAGE.split("<div")[0]),
+                 act(3, "mouseup", box("d1")), state("Totals", self.PAGE.split("<div")[0]),
+                 act(4, "keystroke", stale, day), state("Totals", self.PAGE.split("<div")[0]),
+                 act(5, "mouseup", box("d2")), state("Totals", self.PAGE.split("<div")[0]),
+                 act(6, "keystroke", stale, "9/9/99"), state("Totals", self.PAGE.split("<div")[0]),
+                 act(7, "mouseup", {"tag": "button", "text": "Run"}), state("Totals", self.PAGE)]
+        (folder / name).mkdir()
+        (folder / name / f"{name}.json").write_text(json.dumps({"trace": items}), encoding="utf-8")
+        (folder / name / f"{name}.mp4").write_bytes(b"")
+
+    def setUp(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            self.demo(folder, "4 @ a", 9, "1/1/24")
+            self.demo(folder, "5 @ b", 10, "2/2/24")
+            self.result = pipeline.analyse(ingest_wonderbread.load(folder), cli.load_config())
+            for run in self.result["instances"]:
+                run["recording"] = ingest_wonderbread.recording(folder, run["steps"][0]["source"])
+        self.result["evaluation"] = None
+        [self.flow] = self.result["workflows"]
+        self.titles = [s["title"] for s in self.flow["common"]]
+
+    def test_fields_are_named_from_the_page_and_typing_is_one_step_with_a_placeholder(self):
+        self.assertEqual('Enter the date in "Start day" (<start day>, for example "1/1/24")', self.titles[1])
+        self.assertIn('"End day"', self.titles[2])
+        self.assertEqual(4, len(self.titles))
+        self.assertEqual(4, len(self.flow["values"]))
+
+    def test_menu_clicks_that_go_together_are_one_step(self):
+        self.assertEqual("Open Menu > Totals", self.titles[0])
+
+    def test_addresses_have_no_host_and_no_numbers(self):
+        self.assertIn("/a/<id>/b", self.flow["common"][0]["inputs"])
+        self.assertNotIn("host.invalid", report.text(self.result))
+
+    def test_the_ending_and_purpose_come_from_the_screens(self):
+        self.assertIn('the message "Saved for you" is shown', self.flow["done_when"])
+        self.assertTrue(self.flow["purpose"].startswith("Derived, not stated in the source"))
+
+    def test_sources_and_time_are_in_the_report(self):
+        said = report.appendix(self.result)
+        for part in ("4 @ a/4 @ a.mp4", "2024-01-01T09:00:01", "estimated", "at most 30 s", "Nothing here was used"):
+            self.assertIn(part, said)
 
 
 class Broken(unittest.TestCase):

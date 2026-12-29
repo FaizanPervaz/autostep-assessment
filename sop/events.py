@@ -23,3 +23,7 @@ class Event:
     value: str = ""  # what was entered
     after: str = ""  # the page shown afterwards, when it changed
     parameter: bool = False  # enters or picks a value: how the value was set is not what the work is
+    field: str = ""  # the field a value was entered in, and where its name was found
+    field_source: str = ""
+    outcome: str = ""  # on the last action of a run: what the screen showed afterwards
+    when: str = ""  # wall clock of the action, as recorded

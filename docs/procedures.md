@@ -5,6 +5,8 @@
     python -m sop PATH/debug_demos.zip --out out                   # all 24 (download it from Zenodo first)
     python -m sop PATH/debug_demos.zip --out out --vision live     # also read screenshots (signed-in claude CLI)
 
+Each run writes the result as JSON, the chosen workflow as `.md`, and everything else as `_detail.md`.
+
 ## How runs are matched
 
 A step is an application and an action. It counts for more the fewer runs have it and the nearer it is to the
@@ -36,6 +38,21 @@ neither the trace nor any label. The video files themselves were not read. The r
 `fixtures/t2/vision/` with prompt, model and tokens, so the run repeats without an account. The one live run used
 86,258 tokens, more than the 60,000 planned: the limit was then checked only before each demonstration. It is now
 checked against an estimate before the call.
+
+## What the screenshots showed that the click log does not
+
+From the three demonstrations read by the vision model, checked against the page text stored with the traces:
+
+- **Where typing went.** The log credits every typed text of one run, up to several hundred characters, to the
+  search box it last saw. The screens show a product's short description being written. Typing is therefore
+  attributed to a field only when it follows a click into one.
+- **What was chosen.** The log shows clicks on a period list; the screens show which period was picked (year).
+- **What was read.** Before writing, the person scrolls through customer reviews and reuses their wording. The
+  log has one click on the reviews section.
+- **What came out.** The screens show the result table with its record count and total, and the confirmation
+  after saving. The log ends with the click. (The procedure now takes the confirmation from the stored page.)
+
+The screenshots missed things too: 3 of 4, 3 of 3 and 5 of 7 clicked labels of the log were named from them.
 
 ## Limits
 

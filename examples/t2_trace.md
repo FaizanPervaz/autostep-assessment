@@ -5,7 +5,7 @@
 - Purpose: Not stated in the source. What the runs do: Open Monday report <record> in Analytics; Export <record> CSV in Analytics; Paste Processor report <record> in Spreadsheet; Save Processor report <record> in Spreadsheet.
 - Starts when: Not visible in the source.
 - Tools: Analytics, Spreadsheet
-- Done for: one run per record, for example CL-101, CL-102, CL-103
+- Seen in 4 runs, 3 finished
 - Finished when: Save Processor report <record> in Spreadsheet: the screen reads "Saved <record> report"
 
 ### Steps
@@ -14,7 +14,7 @@
    - Needs: https://example.invalid/analytics/report
    - Gives: the record shown in Analytics
    - Decision: If you only do this: View "Preview screenshot only; no export" in Analytics, and not this: Export <record> CSV in Analytics, the work is not done: CL-104 stopped there.
-   - Seen: CL-101 e01 0-12s; CL-102 e05 2300-2310s; CL-103 e10 2700-2710s; CL-104 e13 2740-2750s
+   - Seen: CL-101 e01 0-12s; CL-102 e05 2300-2310s; CL-103 e10 2700-2710s; and 1 more (in the JSON)
 2. **Export <record> CSV in Analytics.**
    - Needs: the record shown in Analytics; https://example.invalid/analytics/report
    - Gives: a file exported from Analytics
@@ -32,29 +32,44 @@
 
 ### Variants
 
-- View "Preview screenshot only; no export" in Analytics: CL-104 (e14).
-- Paste and save in one action in Spreadsheet: CL-102, CL-103 (e09, e12).
+- Also seen: View "Preview screenshot only; no export" in Analytics (1 of 4 runs).
+- Paste and save done in one action (2 of 4 runs).
 
-### The runs
+## The runs
 
-- CL-101: complete, confidence high (shares 4 of 4 common steps).
-- CL-102: complete, confidence high (shares 4 of 4 common steps).
-- CL-103: complete, confidence high (shares 4 of 4 common steps).
-- CL-104: incomplete, confidence low (shares 1 of 4 common steps: one step cannot show that it is the same work); did not do: analytics: export, spreadsheet: paste, spreadsheet: save.
+| Run | Status | Confidence | Active (s) | Elapsed (s) | Did not do |
+|---|---|---|---|---|---|
+| CL-101 | complete | high | 55 | 55 | - |
+| CL-102 | complete | high | 45 | 355 | - |
+| CL-103 | complete | high | 30 | 30 | - |
+| CL-104 | incomplete | low | 20 | 20 | analytics: export, spreadsheet: paste, spreadsheet: save |
 
-### Why these runs
+Counted as one workflow: the telling steps are shared and the runs end in the same place (similarity 0.5 to 1.0, grouped from 0.5).
 
-- CL-101, CL-102, CL-103, CL-104 count as the same workflow: they share application and action steps, similarity 0.5 to 1.0 (grouped from 0.5).
+## Left out, and why
+
 - IN-77: unrelated (lookalike, confidence high), similarity 0.0: it shares the action open but in another application.
 
-## Time (observed)
+## Active time per run (observed)
 
-- CL-101: complete, active 55s of 55s elapsed
-- CL-102: complete, active 45s of 355s elapsed; interrupted by IN-77
-- IN-77: lookalike, active 20s of 20s elapsed
-- CL-103: complete, active 30s of 30s elapsed
-- CL-104: incomplete, active 20s of 20s elapsed
+- CL-101: complete, active 55 s of 55 s
+- CL-102: complete, active 45 s of 355 s; interrupted by IN-77
+- IN-77: lookalike, active 20 s of 20 s
+- CL-103: complete, active 30 s of 30 s
+- CL-104: incomplete, active 20 s of 20 s
 
 Doubled events left out: 1. Pauses left out: 2.
+
+## Where each run comes from
+
+For checking against the dataset. Nothing here was used to build or group anything.
+
+| Run | Trace file | Recording | Started |
+|---|---|---|---|
+| CL-101 | activity_trace.json | - | - |
+| CL-102 | activity_trace.json | - | - |
+| IN-77 | activity_trace.json | - | - |
+| CL-103 | activity_trace.json | - | - |
+| CL-104 | activity_trace.json | - | - |
 
 Video inference not tested: only the action trace was read.
