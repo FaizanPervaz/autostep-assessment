@@ -16,6 +16,8 @@
     "rework": {"phrases": ["revision", "revise", "rework", "rejected", "returned", "changes requested", "sent back"]},
     "late_flag": {"phrases": ["overdue", "late", "escalated", "past due"]}
   },
+  "labels": {"prepare": "getting the work ready", "assign": "assigning the work", "route": "sending ready work on",
+             "review": "the review", "bill": "billing", "receive_input": "the material from outside"},
   "external_step": "receive_input",
   "negations": ["not", "no", "never", "un"],
   "timing_expectations": ["as soon as", "immediately", "without delay", "same day", "within", "promptly"],

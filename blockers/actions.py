@@ -26,7 +26,7 @@ def _owner(roles: dict) -> str:
     return next((name for name in roles if name.lower() in ("lead", "owner", "manager", "head")), "process owner")
 
 
-def plan(cause: dict, data: dict) -> dict:
+def plan(cause: dict, data: dict, label: str) -> dict:
     """The ladder, the one next step and its cost for one cause of part A."""
     kind, step = cause.get("cause_type"), str(cause.get("step") or "the next step").replace("_", " ")
     owner = _owner(data.get("roles") if isinstance(data.get("roles"), dict) else {})
@@ -34,8 +34,8 @@ def plan(cause: dict, data: dict) -> dict:
     cost = {"one_off": UNKNOWN, "recurring": _known(0, "assumed: nothing new to run"), "development": software,
             "setup": UNKNOWN, "training": UNKNOWN, "time_to_value": UNKNOWN}
     if kind == "internal_wait" and cause.get("obsolete_rule_suspected"):
-        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back before the '{step}' step: "
-                                       f"do it as soon as the record is ready.")
+        chosen, next_step = "delete", (f"With the {owner}'s approval, stop holding work back: do {label} as soon as "
+                                       f"the record is ready.")
         reasons = {
             "question": f"Ask the {owner} whether anything still requires the delay; the person doing it says it used to.",
             "delete": "If nothing requires it, the delay itself goes. Nothing has to be built.",
@@ -44,7 +44,7 @@ def plan(cause: dict, data: dict) -> dict:
             "automate": "Automating the hand-over would keep a rule that may not be needed.",
         }
     elif kind == "internal_wait":
-        chosen, next_step = "simplify", f"Give {step} one trigger: the record being ready. Name who acts on it."
+        chosen, next_step = "simplify", f"Give {label} one trigger, the record being ready, and name who acts on it."
         reasons = {
             "question": f"Ask why ready records wait before {step}; the input does not say.",
             "delete": f"{step.capitalize()} itself looks necessary: working records pass through it too.",
@@ -53,8 +53,8 @@ def plan(cause: dict, data: dict) -> dict:
             "automate": "Only if the one trigger is still missed.",
         }
     elif kind == "external_wait":
-        chosen, next_step = "question", (f"Ask whether what '{step}' supplies is really required before work can start, "
-                                         f"and give the outside party a date and one named person who follows it up.")
+        chosen, next_step = "question", (f"Ask whether {label} is really needed before work can start, and give the "
+                                         f"outside party a date and one named person who follows it up.")
         cost["recurring"] = UNKNOWN
         reasons = {
             "question": "The wait is outside the team: first find out whether the input is needed at all.",

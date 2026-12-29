@@ -109,6 +109,36 @@ class Sample(unittest.TestCase):
         for key in ("demand", "unit_cost", "unused_review_slots", "cost_of_delay", "backlog_prepaid"):
             self.assertIn(key, said)
 
+    def test_orders_held_outside_are_not_cut_by_the_other_demand(self):
+        for demand, units, ceiling in ((0, 8, 9600), (10, 6, 7200), (24, 0, 0)):
+            with self.subTest(demand=demand):
+                second = self.analyse(paid_order_backlog_available=demand)["findings"]
+                outside = next(f for f in second if f["cause"]["type"] == "external_wait")
+                top = outside["potential"]["marginal_after_higher_ranks"]
+                self.assertEqual((top["units"], top["contribution"]), (units, ceiling))
+                self.assertNotIn("already fills", outside["consequence"])
+                self.assertNotIn("paid orders", outside["consequence"])
+
+    def test_whether_they_are_among_the_waiting_orders_is_asked_only_when_it_matters(self):
+        asked = lambda **c: [q["id"] for q in self.analyse(**c)["questions"]]
+        self.assertNotIn("q-overlap", asked())
+        self.assertIn("q-overlap", asked(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
+                                         backlog_prepaid=False))
+        inside = self.analyse(paid_order_backlog_available=10, blocked_orders_inside_demand=True)["findings"][1]
+        self.assertEqual(inside["potential"]["marginal_after_higher_ranks"]["units"], 0)
+
+    def test_good_records_alone_are_said_to_show_nothing(self):
+        text = report.page(report.analyse(self.data, {"traces": [], "causes": []}))
+        self.assertIn("No blocker is visible", text)
+        self.assertIn("16 review", text)
+
+    def test_the_page_names_the_hour_the_goal_and_the_step_in_words(self):
+        text = report.page(self.analyse())
+        self.assertIn("ended at 16:00", text)
+        self.assertIn("sending ready work on", text)
+        self.assertIn("without increasing headcount", text)
+        self.assertNotIn("before route", text)
+
     def test_the_scenarios_of_the_config_run(self):
         found = scenarios.run(self.data, self.traced, load("config/scenarios.json"))
         ceilings = {s["name"]: s["findings"][0]["contribution_ceiling"] for s in found}

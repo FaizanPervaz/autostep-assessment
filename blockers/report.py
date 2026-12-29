@@ -1,9 +1,42 @@
 """The result object and the one page an executive reads."""
 
+import json
+from pathlib import Path
+
 from blockers import economics, questions, rank
 from blockers.economics import amount
 
 SCHEMA_VERSION = "t1/1"
+_WORDS = Path(__file__).resolve().parents[1] / "config" / "vocabulary.json"
+
+
+def labels(data: dict, vocabulary_path=None) -> dict:
+    """What each step is called in plain English: the word list, then this business's own words."""
+    found = {}
+    for path in (_WORDS, vocabulary_path):
+        if path:
+            try:
+                found.update(json.loads(Path(path).read_text(encoding="utf-8-sig")).get("labels") or {})
+            except (OSError, ValueError, AttributeError):
+                pass  # the trace module reports an unreadable word list
+    own = data.get("vocabulary")
+    found.update((own.get("labels") or {}) if isinstance(own, dict) else {})
+    return found
+
+
+def _what_happened(finding: dict, traces: list) -> str | None:
+    """When the wait ended, in the first record that shows it, and which note speaks of it."""
+    times = {e.get("id"): e.get("time") for e in finding["evidence"]}
+    notes = [e.get("id") for e in finding["evidence"] if e.get("system") == "interview"]
+    for trace in traces:
+        if trace.get("record") not in finding["records"]:
+            continue
+        for segment in trace.get("segments") or []:
+            step = str(segment.get("step") or "").replace("_", " ")
+            if step in finding["steps"] and str(segment.get("kind")).endswith("waiting") and times.get(segment.get("to")):
+                said = f"In {trace['record']} the wait ended at {times[segment['to']]}"
+                return said + (f"; interview note {', '.join(notes)} speaks of this." if notes else ".")
+    return None
 
 
 def context(data: dict, money) -> dict:
@@ -37,17 +70,19 @@ def _not_findings(traced: dict) -> list:
     return found
 
 
-def analyse(data: dict, traced: dict, money=None) -> dict:
+def analyse(data: dict, traced: dict, money=None, vocabulary_path=None) -> dict:
     """The whole result for one input and what was traced in it. ``money``: the figures, when changed."""
     money = money or economics.read(data)
     traces = traced.get("traces") or []
-    findings = rank.rank(traced.get("causes") or [], data, money, len(traces))
+    findings = rank.rank(traced.get("causes") or [], data, money, len(traces), labels(data, vocabulary_path))
+    for finding in findings:
+        finding["what_happened"] = _what_happened(finding, traces)
     warnings = list(traced.get("warnings") or []) + money.warnings
     warnings += [f"state not understood and left out of the reasoning: {s}" for s in traced.get("unmapped_states") or []]
     return {
         "schema_version": SCHEMA_VERSION,
         "currency": money.currency,
-        "context": context(data, money),
+        "context": context(data, money) | {"derived": traced.get("context") or []},
         "traces": traces,
         "contrast": [{"blocked": f["records"], "worked": [c.get("record") for c in traced.get("working_controls") or []],
                       "finding": f["id"]} for f in findings],
@@ -62,11 +97,17 @@ def page(result: dict) -> str:
     """Plain English, one page: the decision first, then why, what is unknown and what to ask."""
     cur, findings = result["currency"], result["findings"]
     out = [f"# {result['context'].get('company') or 'This business'}: what is blocked and what to do", ""]
+    objectives = [o["text"] for o in result["context"]["objectives"]]
+    if objectives:
+        out += [f"Goal: {objectives[0]}" + (f" Kept as they are: {' '.join(objectives[1:])}" if objectives[1:] else ""), ""]
     if not findings:
-        out += ["No blocker is shown by these records. Nothing is proposed.", ""]
+        free = ", ".join(f"{value:g} {name}" for name, value in result["context"]["spare_capacity"].items())
+        out += ["No blocker is visible in these records. Nothing is proposed."
+                + (f" Spare slots ({free}) are free and nothing here explains why." if free else ""), ""]
     else:
         top = findings[0]
-        out += ["## The decision", "", f"**{top['action']['next_step']}**", "", top["consequence"], "",
+        out += ["## The decision", "", f"**{top['action']['next_step']}**", "",
+                " ".join(filter(None, (top["what_happened"], top["consequence"]))), "",
                 f"How sure: cause {top['cause']['confidence'].get('level')}, money {top['value_confidence']['level']}. "
                 f"Nothing here has been achieved yet: this is a proposal, not a return.", ""]
         out += ["## What is blocked, in order", ""]

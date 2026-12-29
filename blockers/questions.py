@@ -21,6 +21,8 @@ def ask(findings: list, money: Money) -> list:
                        "Without it the value of every finding stays unknown.", None, None, "the whole estimate",
                        f"--set {key}=<number>") for what, key in money.missing()]
     units = money.units()
+    if money.blocked_inside is not None:
+        findings = [f for f in findings if f["cause"]["type"] != "external_wait"]
     if not found and findings and units:
         cur, each = money.currency, money.per_unit()
         best = max(units * each, 0) if each is not None else 0
@@ -39,6 +41,15 @@ def ask(findings: list, money: Money) -> list:
                 f"If they have, delivering them is revenue recognised and brings no new cash; if not, up to "
                 f"{amount(revenue, cur)} could be collected.", 0, revenue, "cash",
                 "--set economics.backlog_prepaid=<true|false>"))
+        # Only where capacity is left does it matter whether orders held outside are among the waiting ones.
+        for finding in findings:
+            top = (finding.get("potential") or {}).get("marginal_after_higher_ranks") or {}
+            if finding["cause"]["type"] == "external_wait" and money.demand and finding["potential"] \
+                    and (top.get("contribution") or 0) > 0 and findings[0] is not finding:
+                found.append(_question(
+                    "q-overlap", f"Are the {money.blocked_count:g} orders held outside among the {money.demand:g} "
+                                 f"waiting paid orders?", "If they are, they add nothing on top.",
+                    0, top["contribution"], "contribution", "--set economics.blocked_orders_inside_demand=<true|false>"))
         if money.slots_expire is None and best:
             found.append(_question(
                 "q-expire", "Is unused capacity lost at the end of the day, or can it be used later?",

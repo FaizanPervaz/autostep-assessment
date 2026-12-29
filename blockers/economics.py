@@ -32,6 +32,7 @@ class Money:
     ready: float | None = None  # answered: paid orders finished and ready for the constrained step
     prepaid: bool | None = None  # answered: the backlog is already paid for
     slots_expire: bool | None = None  # answered: unused capacity is lost, not carried over
+    blocked_inside: bool | None = None  # answered: the orders held outside are part of the paid demand
     sources: dict = field(default_factory=dict)  # what was read -> where in the input
     warnings: list = field(default_factory=list)
 
@@ -135,13 +136,15 @@ def read(data: dict) -> Money:
         if (number := _number(value, key, money.warnings)) is not None:
             money.capacities[name.replace("_", " ")] = number
             money.sources[f"capacity {name}"] = f"economics.{key}"
-    for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire")):
+    for key, attribute in (("backlog_prepaid", "prepaid"), ("unused_slots_expire", "slots_expire"),
+                           ("blocked_orders_inside_demand", "blocked_inside")):
         if isinstance(given.get(key), bool):
             setattr(money, attribute, given[key])
         elif key in given:
             money.warnings.append(f"economics.{key} is not true or false, so it is treated as not answered")
     read_keys = {source.split(".", 1)[1].split(".")[0] for source in money.sources.values()}
-    read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution"}
+    read_keys |= {"capacities", "blocked_orders", "backlog_prepaid", "unused_slots_expire", "estimated_attribution",
+                  "blocked_orders_inside_demand"}
     for key in sorted(given):
         if key not in read_keys and _LOOKS_LIKE.search(key):
             money.warnings.append(f"economics.{key} is not used in the estimate")

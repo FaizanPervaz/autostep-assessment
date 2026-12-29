@@ -24,18 +24,19 @@ def _minutes(cause: dict) -> str:
     return f", up to {max(values):g} avoidable minutes for one record" if values else ""
 
 
-def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
+def _finding(cause: dict, data: dict, money: Money, total: int, labels: dict) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
+    label = labels.get(str(cause.get("step"))) or f"the '{step}' step"
     records = list(cause.get("records") or [])
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
-    plan = actions.plan(cause, data)
+    plan = actions.plan(cause, data, label)
     titles = {
-        "internal_wait": f"Ready work waits before the '{step}' step",
-        "external_wait": f"Work is held by an outside party at the '{step}' step",
-        "missing_owner": f"Work stops at {step} without an owner",
-        "rework": f"Work goes round again at {step}",
-        "slow_step": f"{step.capitalize()} itself takes long",
+        "internal_wait": f"Ready work waits for {label}",
+        "external_wait": f"Work waits on {label}",
+        "missing_owner": f"Work stops without an owner before {label}",
+        "rework": f"Work goes round again at {label}",
+        "slow_step": f"{label[:1].upper()}{label[1:]} itself takes long",
     }
     return {
         "id": finding_id(kind, str(cause.get("step"))),
@@ -67,23 +68,30 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     }
 
 
+def _capacity(money: Money) -> float | None:
+    """The tightest capacity, paid demand left out: orders held outside are demand of their own."""
+    return min(money.capacities.values()) if money.capacities else None
+
+
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:
     """Units this finding could add if it were the only change made."""
-    units = money.units()
     if finding["controllable"]:
-        return units
+        return money.units()
     if finding["cause"]["type"] != "external_wait" or not group_left or money.blocked_count is None:
         return None
-    return None if units is None else min(money.blocked_count, units)
+    capacity = _capacity(money)
+    return None if capacity is None else min(money.blocked_count, capacity)
 
 
 def _value(finding: dict, money: Money, used: float, group_left: list) -> dict | None:
     alone = _alone(finding, money, group_left)
     if not finding["controllable"] and (finding["cause"]["type"] != "external_wait" or not group_left):
         return None
-    units = money.units()
+    units = money.units() if finding["controllable"] else _capacity(money)
     left = None if units is None else max(units - used, 0)
     marginal = None if alone is None or left is None else min(alone, left)
+    if marginal and not finding["controllable"] and money.blocked_inside:
+        marginal = 0  # they are among the waiting orders already counted above
     worth = money.worth(alone)
     # A unit that brings in less than it costs is no gain: the ceiling is nothing, and the advice says so.
     ceiling = None if worth["contribution"] is None else max(worth["contribution"], 0)
@@ -102,12 +110,16 @@ def _say(finding: dict, money: Money) -> str:
     """The one line an executive reads."""
     cur, potential = money.currency, finding["potential"]
     if finding["cause"]["type"] == "external_wait" and finding["exposure"]["value"] is not None:
-        head = (f"{money.blocked_count:g} paid orders worth {amount(finding['exposure']['value'], cur)} are held "
+        head = (f"{money.blocked_count:g} orders worth {amount(finding['exposure']['value'], cur)} are held "
                 f"outside the team")
-        if potential and potential["marginal_after_higher_ranks"]["units"] == 0:
-            return head + "; freeing them adds nothing on top of the change above, which already fills the capacity."
-        if potential and potential["ceiling"] is not None:
-            return head + f"; freeing them could add at most {amount(potential['ceiling'], cur)} of contribution."
+        on_top = potential["marginal_after_higher_ranks"] if potential else {"units": None}
+        if on_top["units"] == 0 and potential["units"]:
+            return head + "; freeing them adds nothing on top if the change above fills the capacity."
+        if on_top["units"] == 0:
+            return head + "; no capacity is free for them."
+        if on_top.get("contribution") is not None:
+            return head + (f"; freeing them could add at most {on_top['units']:g} units, "
+                           f"{amount(max(on_top['contribution'], 0), cur)} of contribution, on top.")
         return head + "; what freeing them would add is unknown."
     if potential is None:
         return "What this is worth is unknown: the input gives no figure for this step."
@@ -156,9 +168,9 @@ def _note(finding: dict, money: Money) -> None:
     unknowns.extend(f"{what} ({key})" for what, key in money.missing())
 
 
-def rank(causes: list, data: dict, money: Money, total: int) -> list:
+def rank(causes: list, data: dict, money: Money, total: int, labels: dict | None = None) -> list:
     """The findings in order. Capacity and demand are shared: a unit given to one finding is gone for the next."""
-    waiting = [_finding(cause, data, money, total) for cause in causes]
+    waiting = [_finding(cause, data, money, total, labels or {}) for cause in causes]
     group_left = [True] if money.blocked_count is not None else []
     ranked, used = [], 0
     while waiting:
