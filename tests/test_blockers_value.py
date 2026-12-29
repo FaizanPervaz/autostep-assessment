@@ -204,8 +204,8 @@ class Sample(unittest.TestCase):
         result = report.analyse(data, traced)
         changed = scenarios.run(data, traced, load("config/scenarios.json"))
         text = report.page(result, changed) + report.details(result, changed)
-        for said in ("Why 16: free review 16 < free export 20 < paid demand 24. Next limit: export", "coordinator does it (roles.coordinator)",
-                     "lead approves a change of rule (roles.lead)", "Why delete and not automate", "our proposal",
+        for said in ("Why 16: free review 16 < free export 20 < paid demand 24. Next limit: export", "Who: the coordinator; the lead approves.",
+                     "Why delete and not automate", "our proposal",
                      "| CUT-04 | 6 h 59 min (route) |", "| CUT-05 | 10 min (bill) |", "marked late",
                      "is an assumption", "| review slots 4 | 4 |", "Hours released: unknown"):
             self.assertIn(said, text)
@@ -257,7 +257,7 @@ class Sample(unittest.TestCase):
         first, second = result["findings"]
         self.assertNotIn("how many of the waiting orders are finished and ready", second["unknowns"])
         self.assertTrue(any("(i3)" in a for a in first["assumptions"]))
-        self.assertIn("marked late (s11)", report.page(result))
+        self.assertIn("is marked late (s11) but waits", report.page(result))
         self.assertIn("(s11): a sign, not the cause", report.details(result))
         self.assertIn("1 of 4 records", report.page(result))
 
@@ -340,6 +340,44 @@ class Sample(unittest.TestCase):
         self.assertIn("Change costs (assumed): $280 once, $100 a period.", text)
         self.assertIn("no payback at the floor", text)
         self.assertLessEqual(len(text.split()), 300)
+
+    def test_the_late_record_lost_nothing_and_no_key_stands_on_the_page(self):
+        text, _ = self.brief()
+        self.assertIn("CUT-04: only late, not lost, billed all the same.", text)
+        self.assertNotIn("roles.", text)
+        self.assertIn("at most 16 more units", text)
+        self.assertIn("nothing while review is full", text)
+        self.assertIn("up to $7,200 on top", self.brief(paid_order_backlog_available=10)[0])
+
+    def test_who_does_it_follows_the_step_of_the_finding(self):
+        who = lambda kind, step: report.analyse(self.data, {"traces": [], "causes": [
+            {"cause_type": kind, "step": step, "records": ["R1"]}]})
+        for kind, step, said in (("slow_step", "review", "Who: the reviewer."), ("missing_owner", "assign", "Who: the lead."),
+                                 ("external_wait", "receive_input", None)):
+            with self.subTest(kind=kind):
+                text = report.page(who(kind, step))
+                if said:
+                    self.assertIn(said, text)
+                else:
+                    self.assertNotIn("Who:", text)
+
+    def test_a_wait_without_a_comparison_is_checked_against_minutes(self):
+        traced = {"traces": [], "causes": [{"cause_type": "missing_owner", "step": "assign", "records": ["R1"]}]}
+        metric = report.analyse(self.data, traced)["findings"][0]["verification"]["metric"]
+        self.assertIn("30 minutes", metric)
+        self.assertNotIn("overnight", metric)
+
+    def test_a_figure_changed_for_this_run_is_not_called_approved(self):
+        data = dict(self.data, changed_for_this_run=["economics.realized_price_per_incremental_approved_video"])
+        text = report.page(report.analyse(data, causes.analyse(self.data)))
+        self.assertIn("(changed for this run)", text)
+        self.assertNotIn("(note i3)", text)
+
+    def test_where_demand_binds_more_orders_are_asked_about(self):
+        ids = [q["id"] for q in self.analyse(paid_order_backlog_available=10, paid_orders_ready_for_review=10,
+                                             backlog_prepaid=False, unused_slots_expire=True,
+                                             blocked_orders_inside_demand=True)["questions"]]
+        self.assertEqual(ids, ["q-demand"])
 
     def test_no_records_is_said_as_that(self):
         self.assertIn("has no records", report.page(report.analyse(self.data, {"traces": [], "causes": []})))

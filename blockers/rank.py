@@ -45,7 +45,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     return {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
-        "title": titles.get(kind, f"Something holds work at {step}; the cause is not shown"),
+        "title": titles.get(kind, f"Something holds work before {noun}; the cause is not shown"),
         "consequence": "",
         "records": records,
         "records_delayed_only": list(cause.get("records_completed_anyway") or []),
@@ -181,6 +181,8 @@ def _sources(data: dict, money: Money) -> list:
                                                                               money.unit_cost)) if value is not None]
     notes = [n for n in data.get("interview_notes") or [] if isinstance(n, dict)
              and re.search(r"(?i)\bprices?\b|\bcosts?\b", str(n.get("note")))]
+    if any(re.search(r"price|cost", key) for key in data.get("changed_for_this_run") or []):
+        notes = []  # a figure given for this run is nobody's approved assumption
     return said + [f"About price and cost ({n.get('id')}): {n.get('note')}" for n in notes]
 
 
