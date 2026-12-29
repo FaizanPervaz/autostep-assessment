@@ -250,10 +250,10 @@ def _look_alikes(findings: list) -> list:
     for finding in findings:
         if finding["cause"]["type"] != "external_wait":
             continue
-        for record in finding["records"]:
-            if finding["symptoms"]:
-                said.append(f"{record} is flagged late and can look like the same delay. It is not: it waits on "
-                            f"{finding['step_noun']}, and faster hand-over changes nothing for it.")
+        for record in finding["flagged"]:
+            said.append(f"{record} is flagged late and can look like the same delay. It is not: it waits on "
+                        f"{finding['waits_for'].get(record, finding['step_noun'])}, and faster hand-over changes nothing "
+                        f"for it.")
         if finding["exposure"]["value"] is not None:
             said.append("That the orders held outside share this cause is an assumption: the input names none of them.")
     return said
@@ -261,7 +261,8 @@ def _look_alikes(findings: list) -> list:
 
 def _records_table(result: dict) -> list:
     """One line a record: how long it waited, how long the work took, why, and where it ended."""
-    because = {record: f["title"] for f in result["findings"] for record in f["records"]}
+    because = {record: f"Work waits on {f['waits_for'][record]}" if len(set(f["waits_for"].values())) > 1
+               and record in f["waits_for"] else f["title"] for f in result["findings"] for record in f["records"]}
     for n in result["not_findings"]:
         if n["record"] not in because and n["what"] == "worked as it should":
             because[n["record"]] = f"Nothing: {n['meaning']}"
@@ -496,7 +497,9 @@ def _also(finding: dict, result: dict) -> str:
     """One line for what else is blocked."""
     cur, exposed = result["currency"], finding["exposure"]["value"]
     top = (finding["potential"] or {}).get("marginal_after_higher_ranks") or {}
-    said = f"{finding['title']} ({_few(finding['records'], result)})"
+    said = finding["title"]
+    if len(set(finding["waits_for"].values())) <= 1:  # else the title already names each with its records
+        said += f" ({_few(finding['records'], result)})"
     if exposed:
         said += f": {amount(exposed, cur)} exposed"
     if top.get("contribution") is not None:
@@ -601,8 +604,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                  f"Sure: cause {top['cause']['confidence'].get('level')} ({len(top['records'])} of "
                  f"{top['records_traced']} records), money {top['value_confidence']['level']}. Not yet a return."]
         out += [f"- {line}" for line in lines if line] + [""]
-        alike = [f"{record} is marked late ({', '.join(f['symptoms'])}) but waits on {f['step_noun']}, not on us." for f in findings if f["cause"]["type"] == "external_wait" and f["symptoms"]
-                 for record in f["records"][:1]]
+        alike = [f"{record} is marked late ({', '.join(f['symptoms'])}) but waits on "
+                 f"{f['waits_for'].get(record, f['step_noun'])}, not on us."
+                 for f in findings if f["cause"]["type"] == "external_wait" for record in f["flagged"][:1]]
         if alike:
             out += [alike[0], ""]
         out += [line for required in _required(result)[:2] for line in (required, "")]

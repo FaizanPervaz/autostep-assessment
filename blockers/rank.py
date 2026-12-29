@@ -35,6 +35,31 @@ def _proof(cause: dict) -> list:
                                                   ("comparison", (cause.get("benchmark") or {}).get("record"))) if there]
 
 
+def _outside(cause: dict, data: dict, records: list) -> tuple[dict, list]:
+    """``({record: what it waits for, in its own words}, [records that carry an overdue flag])``."""
+    flags = set(cause.get("symptoms") or cause.get("symptoms_not_causes") or [])
+    waits, flagged = {}, []
+    for entry in data.get("record_samples") or []:
+        if entry.get("record") not in records:
+            continue
+        events = entry.get("source_events") or []
+        if thing := actions.outside_thing({"evidence": [{"fact": e.get("state")} for e in events]}):
+            waits[entry["record"]] = thing
+        if flags & {e.get("id") for e in events}:
+            flagged.append(entry["record"])
+    return waits, flagged
+
+
+def _each(waits: dict) -> str:
+    """"footage (C-1, C-2); signature (C-3)", the records named under what they wait for."""
+    things: dict = {}
+    for record, thing in waits.items():
+        things.setdefault(thing, []).append(record)
+    said = [f"{thing} ({', '.join(names[:3])}{f' and {len(names) - 3} more' if len(names) > 3 else ''})"
+            for thing, names in things.items()]
+    return "; ".join(said[:4]) + (f"; and {len(said) - 4} other things" if len(said) > 4 else "")
+
+
 def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     kind, step = cause.get("cause_type", "unknown"), str(cause.get("step") or "unknown").replace("_", " ")
     do = cause.get("step_do") or f'start the step "{step}"'
@@ -43,9 +68,16 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         noun = actions.outside_thing(cause) or "an answer from outside"
         do = f"follow up {noun}"
     records = list(cause.get("records") or [])
+    waits, flagged = _outside(cause, data, records) if kind == "external_wait" else ({}, [])
+    several = len(set(waits.values())) > 1
+    if several:  # one reason for all would ask nobody for the others
+        noun, do = "others outside the team", "follow up each"
     controllable = bool(cause.get("controllable", kind in CONTROLLABLE))
     confidence = cause.get("confidence") or {"level": "low", "reasons": ["no confidence was given"]}
     plan = actions.plan(cause, data, do, noun)
+    if several:
+        plan["next_step"] = (f"Nothing of ours to remove here: agree a date for each of these and name one person who "
+                             f"follows them up: {_each(waits)}.")
     titles = {
         "internal_wait": f"Ready work waits before {noun}",
         "external_wait": f"Work waits on {noun}",
@@ -53,6 +85,12 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "rework": f"Work goes round again before {noun}",
         "slow_step": f"The work itself takes long while {noun}",
     }
+    if several:
+        titles["external_wait"] = f"Work waits on others outside the team: {_each(waits)}"
+    check = actions.verification(cause, money, noun)
+    if several:
+        check["metric"] = "records with what is waited for there by the agreed date"
+        check["usage_indicators"][0] = check["metric"]
     return {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
@@ -99,7 +137,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "assumptions": [],
         "unknowns": [x for x in [cause.get("not_in_the_data")] if x],
         "action": plan,
-        "verification": actions.verification(cause, money, noun),
+        "verification": check,
+        "waits_for": waits,
+        "flagged": flagged,
     }
 
 
