@@ -96,8 +96,9 @@ it and its author.
 A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
 when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
 other clause turns the removal into a question that quotes it, in any wording or language, so harmless rules of a
-business ask too. After "not required", a clause that names the hour or the wait, or holds work back, still stands. Three of twenty unseen
-rules still passed (an hour written as words, a queue the lead opens each afternoon).
+business ask too. After "not required", a clause that names the hour or the wait, or holds work back, still stands. Each clause set aside stands under the removal
+with its reason. A rule can still pass where it reads like a later step ("Invoices need all approvals of the day at
+once").
 
 A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
 when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
