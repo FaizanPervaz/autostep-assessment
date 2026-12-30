@@ -44,6 +44,15 @@ class UnreadTest(unittest.TestCase):
         self.assertIn("| B-1 | not judged: 1 state unread |", text)
 
 
+    def test_a_stretch_with_an_unread_wait_inside_is_compared_with_nothing(self):
+        slow = record("B-1", ("08:30", "Ready"), ("08:40", "Waiting for spare part"), ("15:00", "Routed"),
+                      ("15:20", "Approved"), ("15:30", "Billed"))
+        result, text = run(slow, QUICK)
+        self.assertEqual([f for f in result["findings"] if "B-1" in f["records"]], [])
+        self.assertNotIn("can go at once", text)
+        self.assertIn('"Waiting for spare part"', text)
+
+
 class MisreadTest(unittest.TestCase):
     def test_a_word_read_out_of_a_longer_text_is_blamed_before_the_clock(self):
         _, text = run(record("B-7", ("08:00", "Approved"), ("09:00", "Ready to bill")), QUICK)

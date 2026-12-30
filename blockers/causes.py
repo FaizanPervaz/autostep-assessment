@@ -577,9 +577,9 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             continue
         end = next(e for e in events if e["id"] == segment["to"])
         start = next(e for e in events if e["id"] == segment["from"])
-        # A long stretch beside a state nobody can read is not explained away: it is kept, as unknown.
-        if minutes >= vocabulary.long_wait and "unmapped" in (start["kind"], end["kind"]):
-            _finding(found, "unknown", segment["step"], record, events[:events.index(end) + 1], False)
+        # A stretch that starts, ends or runs under a state nobody can read is compared with nothing: the words
+        # are asked for.
+        if segment["kind"] == "unknown" or "unmapped" in (start["kind"], end["kind"]):
             continue
         if end["kind"] not in states or states.index(end["kind"]) == 0:
             continue
