@@ -96,6 +96,7 @@ class Vocabulary:
         self.roles = [words(role) for role in data.get("roles") or {}]
         self.later = _later_forms(table, self.roles)
         self.taught = teach.taught(data, self.states)
+        self.by_person = set(self.taught) - set(data.get("read_by_model") or [])
         # Read only as a whole state text, and not as a phrase: phrases also tie policy and notes to a step.
         ours_only = table["flow"] == json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]
         self.billable = [re.compile(form) for form in table["billable_forms"]] if ours_only else []

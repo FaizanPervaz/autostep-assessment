@@ -114,7 +114,8 @@ class WordsTest(unittest.TestCase):
                                         ("09:10", "Approved"))))
         self.assertEqual(early["traces"][0]["rework"], "none observed")
         late = analyse(business(record("b", ("09:00", "Ready"), ("09:05", "Routed to reviewer"),
-                                       ("09:30", "Returned for changes"), ("10:00", "Approved"))))
+                                       ("09:30", "Returned for changes"), ("09:45", "Routed to reviewer"),
+                                       ("10:00", "Approved"))))
         self.assertEqual(late["traces"][0]["rework"], "observed")
 
     def test_an_event_without_a_time_leaves_both_waits_beside_it_unknown(self):
@@ -400,10 +401,11 @@ class RequiredMinimumTest(unittest.TestCase):
 class ReworkTest(unittest.TestCase):
     def test_one_redo_is_no_pattern_and_names_the_step_that_was_running(self):
         data = business(record("a", ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Rejected, new one from the customer"),
-                               ("16:00", "Approved")))
+                               ("15:00", "Routed"), ("16:00", "Approved")))
         found = causes(analyse(data))[("rework", "review")]
         self.assertEqual((found["confidence"]["level"], found["controllable"]), ("low", False))
-        twice = business(*[record(n, ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Revision"), ("10:00", "Approved"))
+        twice = business(*[record(n, ("09:00", "Ready"), ("09:05", "Routed"), ("09:30", "Revision"), ("09:45", "Routed"),
+                                  ("10:00", "Approved"))
                            for n in ("a", "b")])
         self.assertTrue(causes(analyse(twice))[("rework", "review")]["controllable"])
 

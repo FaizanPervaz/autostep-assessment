@@ -207,8 +207,9 @@ def _run(args, started: float) -> int:
     figures = [value.split("=")[0] for value in settings if not value.endswith("=null")]
     if states and (step := teach.unmatched_capacity(data, args.vocabulary, [s["state"] for s in states])):
         figures.append(f"economics.unused_{step}_slots")
-    chosen = facts.within(result, states, found, figures)
-    wanted = {kind: [what for k, what in chosen if k == kind] for kind in ("fact", "word", "figure", "question")}
+    returned = traced.get("maybe_returned") or []
+    chosen = facts.within(result, states, found, figures, returned)
+    wanted = {kind: [what for k, what in chosen if k == kind] for kind in ("fact", "word", "figure", "question", "returned")}
     found = [fact for fact in found if fact["name"].split("@")[0] in wanted["fact"]]
     result["questions"] = [q for q in result["questions"]
                            if (q["id"] == "q-decision" and wanted["fact"]) or q["id"] in wanted["question"]
@@ -217,6 +218,8 @@ def _run(args, started: float) -> int:
     changed = scenarios.run(data, traced, json.loads(Path(args.scenarios).read_text(encoding="utf-8")))
     behind = target.with_name(f"{target.stem}_details.md")
     asked_states = [s for s in states if s["state"] in wanted["word"]]
+    asked_back = [entry for entry in returned if entry["state"] in wanted["returned"]]
+    may = [teach.came_back(entry) for entry in asked_back]
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
                  "answer": args.answer, "word": words, "reader": None if args.reader == "rules" else args.reader}
@@ -231,7 +234,7 @@ def _run(args, started: float) -> int:
     def ready_for(line_settings: list) -> dict:
         arguments["set"] = line_settings
         ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside else s
-                                          for s in asked_states])
+                                          for s in [*asked_states, *asked_back]])
         return ready | {"more": len(states) - len(asked_states)}
 
     # One line for all: a proposed figure takes the place of the blank for it.
@@ -250,8 +253,8 @@ def _run(args, started: float) -> int:
     if settings:
         ready = ready | {"asked": [*(ready.get("asked") or []), *named,
                                    "If all of that is right, the line below says so; take out what is not."]}
-    on_page = bool(asked_states or blanks or wanted["figure"] and states)
-    again = teach.ready_lines(ready, [*above]) if on_page or settings else []
+    on_page = bool(asked_states or asked_back or blanks or wanted["figure"] and states)
+    again = [*may, *([""] if may else []), *teach.ready_lines(ready, [*above])] if on_page or settings else []
     if unclear:
         again = [*unclear, "", *again]
     text = report.page(result, changed, behind.name, (again or None) if on_page else None, one_line_only=bool(blanks),
@@ -267,6 +270,9 @@ def _run(args, started: float) -> int:
                                            + (" a month" if "month" in str(period or "").lower() else
                                               " (period not given)" if not period else f" (period: {period})") + ", if"),
                               shown_as.unit_of(result))
+        if returned:  # the question about the gap stands for the words; this one is still said
+            text = "\n".join([text.rstrip("\n"), "", "## Also open", "",
+                              *(teach.came_back(entry, asked=False) for entry in returned), ""])
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))
