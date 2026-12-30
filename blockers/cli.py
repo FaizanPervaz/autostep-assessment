@@ -36,7 +36,9 @@ def _control(args, data, traced, result, words, causes):
         confirm = found["confirm"]
         record = confirm["record"]
         asked.add(record)
-        print(f'\nYou said "{teach.printable(confirm["state"])}" means {confirm["meaning"]}.')
+        said = "The model read" if teach.key(confirm["state"]) in data.get("read_by_model", []) else "You said"
+        print(f'\n{said} "{teach.printable(confirm["state"])}" {"as" if said == "The model read" else "means"} '
+              f'{confirm["meaning"]}.')
         answer = _yes_no(confirm["question"])
         if answer is None:
             continue
@@ -65,7 +67,7 @@ def _control(args, data, traced, result, words, causes):
 
 
 def _run(args, started: float) -> int:
-    from blockers import causes, ingest
+    from blockers import causes, ingest, readers
     from common import runinfo
 
     data = ingest.load(args.input, args.set)
@@ -80,6 +82,13 @@ def _run(args, started: float) -> int:
         data.setdefault("answers", {}).setdefault(kind, {})[about] = value
     teach.merge(data, teach.read_words(args.word))
     words = [item for item in args.word if not item.rstrip().endswith("=" + teach.BLANK)]
+    data.pop("read_by_model", None)  # these two come from a reader only, never from the input
+    data.pop("model_cautions", None)
+    folder = Path(args.out).parent if args.out.endswith(".json") else Path(args.out)
+    reader = readers.read(data, args.reader, args.vocabulary,
+                          cache=folder / "reader_replies" if args.reader == "claude" else None)
+    if args.reader != "rules":
+        readers.hand_over(data, reader)
     traced = causes.analyse(data, args.vocabulary)
     if args.teach and sys.stdin and sys.stdin.isatty() and (states := teach.unread(data, traced)):
         try:
@@ -98,6 +107,10 @@ def _run(args, started: float) -> int:
         except (EOFError, KeyboardInterrupt):
             print("\nStopped: nothing was written.", file=sys.stderr)
             return 2
+    if args.reader != "rules":
+        result["reader"] = reader
+    if reader["fallback"]:
+        result["warnings"].append(f"the model reader was not used: {reader['fallback']}; the rules alone read this input")
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
     target = out if out.suffix == ".json" else out / "t1.json"
@@ -107,7 +120,7 @@ def _run(args, started: float) -> int:
     states = result["words_to_teach"]
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
-                 "answer": args.answer, "word": words}
+                 "answer": args.answer, "word": words, "reader": None if args.reader == "rules" else args.reader}
     ready = teach.command(arguments, states)
     text = report.page(result, changed, behind.name, teach.ready_lines(ready) if states else None)
     _write(target.with_suffix(".md"), text)
@@ -136,6 +149,8 @@ def main(argv: list | None = None) -> int:
     parser.add_argument("--vocabulary", help="JSON file with the state words of this business")
     parser.add_argument("--answer", action="append", default=[], metavar="wait_required.STEP=yes|no",
                         help="your answer whether the wait before a step is required")
+    parser.add_argument("--reader", default="rules", choices=("rules", "claude", "replay"),
+                        help="claude: a model reads what the rules cannot (sends records and notes to Anthropic)")
     parser.add_argument("--scenarios", default=DEFAULT_SCENARIOS, help="JSON file of changes to compare")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

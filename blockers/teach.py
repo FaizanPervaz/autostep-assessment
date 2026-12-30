@@ -141,7 +141,7 @@ def command(arguments: dict, states: list) -> dict:
     out = arguments["out"].rstrip("\\/") or "."
     parts = ["python", "-m", "blockers", f'"{arguments["input"]}"', "--out", f'"{out}"']
     values, block = [arguments["input"], out], {}
-    for flag in ("vocabulary", "scenarios", "set", "answer"):
+    for flag in ("vocabulary", "scenarios", "set", "answer", "reader"):
         listed = arguments.get(flag)
         for value in listed if isinstance(listed, list) else [listed]:
             if value:

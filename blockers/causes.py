@@ -887,6 +887,19 @@ def _notes_of(data, vocabulary, steps) -> set:
     return found
 
 
+def _held_back(data, causes):
+    """A reason to wait that a model reads in the input stands in the way like any other. It only ever holds back."""
+    for cause in causes:
+        if cause.get("cause_type") != "internal_wait":
+            continue
+        for found in data.get("model_cautions") or []:
+            here = found["step"] in (None, cause["step"])
+            if here and not any(found["text"] in item["text"] for item in cause.get("in_the_way") or []):
+                cause["in_the_way"] = [*(cause.get("in_the_way") or []), {
+                    "source": found["source"], "text": found["text"], "kind": "asks_wait", "by": "model"}]
+                cause["obsolete_rule_suspected"] = False
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -1128,6 +1141,7 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
+    _held_back(data, finished)
     finished = _answered(data, vocabulary, finished, required, warnings)
     _confirmed(data, vocabulary, finished, records)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
