@@ -202,9 +202,24 @@ def seen(states: list) -> list:
     return out
 
 
-def help_text(states: list, ready: dict) -> str:
-    """The line, the table of meanings under it, and the unread states in their records."""
-    return "\n".join([*ready_lines(ready), *table(), "", "The unread states:", *seen(states), ""])
+def help_text(states: list) -> str:
+    """Under the line: the table of meanings and the unread states in their records."""
+    return "\n".join([*table(), "", "The unread states:", *seen(states), ""])
+
+
+def unmatched_capacity(data: dict, vocabulary_path=None) -> str | None:
+    """The work step, where the input gives a free capacity under a name of its own that is not that step's: the
+    line then asks for it too."""
+    given = data.get("economics") or {}
+    names = [m[1] for key_ in given if (m := re.match(r"unused_(.+)_slots$", key_))]
+    from blockers.vocabulary import Vocabulary, words  # it imports this module
+
+    vocabulary = Vocabulary(data, vocabulary_path)
+    step = next((e for e in vocabulary.flow if e.get("work")), None)
+    if not names or not step or f"unused_{step['step']}_slots" in given:
+        return None
+    own = {word[:4] for text in [step["step"], step["state"], *step["phrases"]] for word in words(text)}
+    return step["step"] if any(not own & {word[:4] for word in words(n)} for n in names) else None
 
 
 def ask(states: list, say=None, answer=None) -> dict:
