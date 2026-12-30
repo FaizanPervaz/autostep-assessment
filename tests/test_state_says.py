@@ -81,5 +81,20 @@ class AnEndNobodyCanRead(gap.Base):
             self.assertNotIn("taken over", head)
 
 
+class TheJsonSaysWhatItRestsOn(gap.Base):
+    def rests_on(self, given, end):
+        return self.removal(given)[2]["stretch"]["only_if_read_right"]
+
+    def test_an_end_no_rule_reads_is_named_and_two_read_ends_leave_it_empty(self):
+        self.assertEqual(["Stitched", "Kunde hat storniert"],
+                         self.rests_on(renamed("Stitched", "Kunde hat storniert"), None))
+        given = gap.data()
+        given["words"] = {"Lugged to Ed": "handed over"}
+        if "stretch." in self.run_tool(given)[1]:
+            self.assertEqual(["Stitched"], self.rests_on(given, None))
+        _, _, result = self.run_tool(gap.data())
+        self.assertEqual([], result["stretch"]["only_if_read_right"])
+
+
 if __name__ == "__main__":
     unittest.main()
