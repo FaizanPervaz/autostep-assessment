@@ -112,8 +112,10 @@ What falls under which is shown case by case in `tests/` and `cases/t1/`.
 Full list: `docs/how-it-works.md`.
 
 - State words are read by a list, and a new wording can be misread: look at the two quoted states before acting.
-- It errs towards asking: 9 of 10 harmless extra notes and 6 of 10 harmless house rules did so to the sample; of 5 short cases
-  where removing was right it said so in none, in all 5 after one answer.
+- It errs towards asking: 9 of 10 harmless extra notes, and 8 of 10 harmless house rules, turned the sample's removal
+  into a question; of 5 short cases where removing was right it said so in none, in all 5 after one answer.
+- A written rule can still be passed over: 1 of 24 disguised to look like another matter was. Each clause set aside
+  stands under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - "Not required" outweighs a note, never a policy clause that sets a time for that wait.
 - Under a removal the page lists what it did not weigh; it keeps to about 300 words of its own, plus quotes.

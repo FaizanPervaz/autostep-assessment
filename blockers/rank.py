@@ -126,6 +126,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "compared_minutes": (cause.get("benchmark") or {}).get("minutes"),
         "quoted_note": (actions.tied_note(cause) or {}).get("source"),
         "speak_for": list(cause.get("speak_for") or []),  # shown with every question about this wait
+        "set_aside": list(cause.get("set_aside") or []),  # shown with a removal, each with why it did not count
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
         "untied_rule": cause.get("untied_rule"),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),

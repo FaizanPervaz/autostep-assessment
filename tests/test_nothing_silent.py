@@ -19,6 +19,8 @@ def our_words(page):
     """The words of the page that are ours: quoted notes stand on top of the 300, they are the input's."""
     lines, quoting = [], False
     for line in page.split("\n"):
+        if line.startswith('- "'):  # a clause set aside: its words are the input's, the reason is ours
+            line = re.sub(r'"[^"]*"', "", line)
         if line.startswith("Not weighed, read before acting"):
             quoting = True
         elif quoting and line and not line.startswith("- "):
@@ -201,8 +203,8 @@ class ShortBlockTest(unittest.TestCase):
     def test_the_sample_shows_three_after_the_reason_and_counts_the_rest(self):
         _, page, _ = run(SAMPLE)
         lines, at, shown = self.block(page)
-        self.assertEqual([x.split(":")[0] for x in shown], ["- Finance", "- policy"])
-        self.assertIn("Morning review queue opens at 09:00", shown[1])
+        self.assertEqual([x.split(":")[0] for x in shown], ["- Finance", "- role"])
+        self.assertIn('- "Morning review queue opens at 09:00" (before the work was ready)', lines)  # set aside, with why
         self.assertRegex(lines[at], r"\(\d+ more in t1_details\.md\):$")
         self.assertGreater(at, next(i for i, x in enumerate(lines) if x.startswith("- Cause: ")))
         self.assertLess(at, lines.index("## Ask before acting"))

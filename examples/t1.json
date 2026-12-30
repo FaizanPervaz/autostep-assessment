@@ -496,6 +496,23 @@
           "text": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
         }
       ],
+      "set_aside": [
+        {
+          "source": "review_policy_v2",
+          "text": "Morning review queue opens at 09:00",
+          "why": "before the work was ready"
+        },
+        {
+          "source": "review_policy_v2",
+          "text": "final sign-off is required",
+          "why": "the check stays"
+        },
+        {
+          "source": "review_policy_v2",
+          "text": "Route to lead, not a random reviewer",
+          "why": "a missing reviewer"
+        }
+      ],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [],
@@ -704,6 +721,7 @@
       "compared_minutes": null,
       "quoted_note": null,
       "speak_for": [],
+      "set_aside": [],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [
