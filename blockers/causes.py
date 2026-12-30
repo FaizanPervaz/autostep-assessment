@@ -690,6 +690,8 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
         # Only the same step is compared, and for work only the same two steps: from where it began to where it ended.
         peer = _peers(record, records, states, target, end,
                       start if segment["kind"] == "elapsed_work" else None)
+        # Nobody else has the step it began with: the stretch from the last state both have is the same two steps too.
+        peer = peer or _peers(record, records, states, target, end)
         if minutes < vocabulary.long_wait:  # short in itself, whatever happened before it
             continue
         working = segment["kind"] == "elapsed_work"
