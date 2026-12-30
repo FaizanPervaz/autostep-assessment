@@ -96,6 +96,17 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class LeftOutRecordTest(unittest.TestCase):
+    def test_an_answer_about_a_record_left_out_for_its_times_is_no_error(self):
+        data = {"record_samples": [record("K-1", ("08:00", "Approved"), ("09:00", "Ready")), SLOW, QUICK]}
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as said:
+            source = Path(folder, "in.json")
+            source.write_text(json.dumps(data), encoding="utf-8")
+            code = cli.main([str(source), "--out", str(Path(folder, "o")), "--word", "Intake done=ready",
+                             "--answer", "work_done.K-1=yes"])
+        self.assertEqual(code, 0, said.getvalue())
+
+
 class RuleAboveTheQuestionTest(unittest.TestCase):
     def test_a_rule_that_names_the_hour_the_wait_ended_stands_above_the_question(self):
         data = {"policy": {"source": "rules", "yard": "No finished builds go across to QA before 15:00"},

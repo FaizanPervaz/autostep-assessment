@@ -1029,8 +1029,9 @@ def _confirmed(data, vocabulary, causes, records):
     done = (data.get("answers") or {}).get("work_done") or {}
     tags = data.get("answer_tags") or {}
     by_name = {record.name: record for record in records}
+    given = {entry["record"] for entry in data.get("record_samples") or []}
     for name, answer in done.items():
-        if name not in by_name:
+        if name not in given:  # a record left out for its times is still in the input: its answer just has no use
             raise InputError(f"there is no record '{name}' to answer for")
         if answer not in ("yes", "no"):
             raise InputError(f"the answer for the work on '{name}' is yes or no")
