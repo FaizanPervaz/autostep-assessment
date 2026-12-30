@@ -47,8 +47,7 @@ python -m blockers fixtures/t1/business_context.json --set economics.backlog_pre
 python -m blockers fixtures/t1/business_context.json --answer wait_required.route=no --out out/answered
 ```
 
-In the input the answer is `{"answers": {"wait_required": {"route": "no"}}}`. The cost of a change goes in as
-`change_costs`:
+The cost of a change goes in as `change_costs`:
 
 ```
 python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
@@ -72,16 +71,17 @@ Zenodo); `--vision live` also reads screenshots with a signed-in `claude`.
    team share that one ceiling, so the best proven comes first; the rest is ranked by what it adds on top.
 3. Exposure, potential, labor, billed and collected stay separate. A proposal is not a return.
 4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
-   the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the
-   wait is not required and another record went without it. **It reads cues, not meaning, and asks in doubt.**
+   the wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is
+   only quoted); or when the person answers that the wait is not required and another record went without it.
+   **It reads cues, not meaning, and asks in doubt.**
 
-More in `docs/`; prior art: `docs/prior-art.md`.
+What was asked and where it is: `docs/requirements.md`. More in `docs/`; prior art: `docs/prior-art.md`.
 
 ## What was tested
 
-37 cases pass, 10 are cautious (it asked where removing was right), 1 differs, 0 fail; each first-tool case
-is also held to advice written by hand from its input (`fixtures/advice/`). The one that differs: another true wait
-is named first. Of 300 made-up
+A first-tool case passes when its amounts, records, causes and advice agree with what was worked out by hand from
+its input (`fixtures/advice/`): 37 cases pass, 10 are cautious (it asked where removing was right), 1 differs
+(another true wait is named first), 0 fail, 2 claims not shown. Of 300 made-up
 businesses: 204 pass, 96 cautious, 0 fail; told the answer, all 96 reach the right advice.
 
 Tests written by separate AI agents: most had not looked at the code, the reviewer and one engineer had (marked),
@@ -101,16 +101,17 @@ Two model uses missed their bars: `docs/reader.md`.
 ## When something is wrong
 
 Bad input ends in one sentence and exit 2 (among demonstrations a file that is no trace is left out and named); a figure that is missing or unusable stays empty with the reason, exit 0.
-What falls under which is shown case by case in `tests/` and `cases/t1/`.
 
 ## Limits
 
 Full list: `docs/how-it-works.md`.
 
-- State words are matched as written.
-- A missing time leaves its record out, named.
-- In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
-- After an answer it trusts the answer over a note, but not over an hour a written rule sets.
+- State words are read by a list, and a new wording can be misread: look at the two quoted states before acting.
+- It errs towards asking: 9 of 10 harmless extra notes turned the sample's removal into a question; of 5 short cases
+  where removing was right it said so in none, in all 5 after one answer.
+- A record with a missing time, or with times only partly dated, is left out, named.
+- "Not required" outweighs a note, never a policy clause that sets a time for that wait.
+- Under a removal the page lists what it did not weigh; its 300-word limit counts its own words, not quotes.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - **Screenshots, not video:** a model read key frames of three demonstrations, not the `.mp4` files.

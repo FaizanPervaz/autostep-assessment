@@ -78,9 +78,8 @@ are asked about: the work may be still to come, or may be the step itself. Some 
 way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
 A state written as a question ("Ready?") is asked about, never deleted, with any list.
 
-Who wrote a note never decides whether it is heard. A note from anybody that speaks of a duty, names the wait as
-the event does, points at something ("it", "this") or is in another language turns a removal into a question that
-quotes it and its author. A note that may matter in words none of these cover can still be passed over.
+Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
+it and its author.
 
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
@@ -204,7 +203,7 @@ Those are not shown to be harmless. `sop/segment.py` and the other files were no
 
 A note the tool cannot read turns a removal into a question that quotes it; only talk of prices and of the objective
 passes, and every note that is not behind a removal stands under it, word for word with its author. More than three
-such notes also ask. A note plainly about another step does not ask.
+such notes also ask. A note that another finding or rule already used does not ask.
 Of the other sentences that are not behind it (policy, roles, objectives, money texts) the page shows one only where
 fewer than three notes leave a place, those with a time or a duty first; the heading says how many more
 `t1_details.md` lists. The page's limit of 300 words is this tool's own and counts its words; quotes come on top.
@@ -218,7 +217,7 @@ quoted as such: only a person can say whether the step is meant, and no removal 
   states it could not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.
-- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+- An answer 'not required' does not override a time set by a written rule; the page then says who has to change the
   rule.
 - After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
