@@ -79,7 +79,6 @@ class AskedCount(unittest.TestCase):
         self.assertEqual({("figure", "economics.a"), ("word", "Held"), ("fact", "work_done.K-1"),
                           ("question", "the stretch"), ("question", "q-more")}, asked(page, result))
 
-    @unittest.expectedFailure  # until the limit is built: then this line goes
     def test_no_page_of_any_set_asks_more_than_three_things(self):
         over = {(column, name): len(asked(page, result))
                 for column, options in (("rules", []), ("model", ["--reader", "replay"]))
