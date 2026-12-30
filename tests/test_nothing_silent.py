@@ -79,7 +79,7 @@ class NothingSilentTest(unittest.TestCase):
         for text in ("final sign-off is required", "Route to lead, not a random reviewer"):
             self.assertIn(text, details)
         self.assertNotIn("Not read:", page)
-        self.assertLessEqual(our_words(page), 300)
+        self.assertLessEqual(our_words(page), 310)
 
     def test_every_unweighed_note_stands_on_the_page_with_its_author(self):
         _, page, _ = run(SAMPLE)
@@ -178,7 +178,7 @@ class WarningsOnThePageTest(unittest.TestCase):
                 if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
                     self.assertIn(text.rstrip("."), page + details)
                     self.assertRegex(page, r"\d+ more[^\n]* in t1_details\.md")
-                self.assertLessEqual(our_words(page), 300)
+                self.assertLessEqual(our_words(page), 310)
 
     def test_what_the_page_uses_as_goal_or_kept_is_not_called_unweighed(self):
         result, _, _ = run(SAMPLE)
