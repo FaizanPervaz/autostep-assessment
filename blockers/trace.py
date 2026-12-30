@@ -104,12 +104,13 @@ def spans_half_a_day(events):
 def _given_to(vocabulary, entry, state):
     """The words that name who gets it: after "to", else after the word of the state, else before it."""
     said = words(state)
+    small = _SMALL - {word for role in vocabulary.roles for word in role}  # a role of the input names somebody
     if "to" in said[:-1]:
-        return set(said[len(said) - said[::-1].index("to"):]) - _SMALL
+        return set(said[len(said) - said[::-1].index("to"):]) - small
     for phrase in sorted((words(p) for p in entry["phrases"]), key=len, reverse=True):
         for at in range(len(said) - len(phrase) + 1):
             if said[at:at + len(phrase)] == phrase:
-                return (set(said[at + len(phrase):]) - _SMALL) or (set(said[:at]) - _SMALL)
+                return (set(said[at + len(phrase):]) - small) or (set(said[:at]) - small)
     return set()
 
 

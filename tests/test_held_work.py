@@ -10,9 +10,9 @@ def job(name, *events):
                                               for i, (at, state) in enumerate(events)]}
 
 
-def deletes(first, second):
+def deletes(first, second, **roles):
     data = {"policy": {"routing": "Send ready work as soon as ready"},
-            "roles": {"clerk": {"expected": "Prepare"}, "inspector": {"expected": "Inspect"}},
+            "roles": {"clerk": {"expected": "Prepare"}, "inspector": {"expected": "Inspect"}} | roles,
             "record_samples": [job("a", ("09:00", "Ready"), ("09:05", first), ("12:00", second), ("12:30", "Approved")),
                                job("b", ("09:00", "Ready"), ("09:05", first), ("09:07", second), ("09:30", "Approved"))]}
     result = report.analyse(data, causes.analyse(data), economics.read(data))
@@ -37,6 +37,9 @@ class HeldWorkTest(unittest.TestCase):
                               ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed"),
                               ("Lead assigned reviewer", "Coordinator batch routes to Jo")):
             self.assertEqual(deletes(first, second), [["a"]], (first, second))
+
+    def test_a_role_of_the_input_is_never_a_word_that_names_nobody(self):
+        self.assertEqual(deletes("Assigned to owner", "Sent to inspector", owner={"expected": "Repair"}), [])
 
 
 if __name__ == "__main__":
