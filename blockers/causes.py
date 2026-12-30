@@ -1044,7 +1044,7 @@ def analyse(data, vocabulary_path=None):
         finding["answered"] = None
     blocked = {name for finding in found.values() for name in finding["records"]}
     controls = list({(c["record"], c["why"]): c for c in controls if c["record"] not in blocked}.values())
-    total_events = sum(len(r.events) for r in records)
+    total_events = sum(len(r.events) for r in traced)  # the unread ones are counted over all records too
     if total_events and len(unmapped) * 2 > total_events:
         found = {key: finding for key, finding in found.items() if key[0] == "unknown"}
         controls = []
