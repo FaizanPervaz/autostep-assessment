@@ -101,7 +101,7 @@ def _control(args, data, traced, result, words, causes, budget):
 
 
 def _run(args, started: float) -> int:
-    from blockers import causes, economics, ingest, names, readers
+    from blockers import causes, economics, ingest, names, readers, stretch
     from blockers.vocabulary import Vocabulary
     from common import runinfo
 
@@ -114,6 +114,15 @@ def _run(args, started: float) -> int:
     for given in args.answer:  # the person's answer to a question of the page; a blank is none
         name, _, value = given.rpartition("=")
         kind, _, about = name.partition(".")
+        if kind in ("stretch", "required") and about:  # the one question about one gap, and what follows it
+            said = value.strip().lower()
+            if said in (stretch.CHOICES if kind == "stretch" else ("yes", "no")):
+                data.setdefault("answers", {}).setdefault(kind, {})[about] = said
+                answered.append(f"{kind}.{about}={said}")
+            elif said not in ("", teach.BLANK):
+                choices = ", ".join(stretch.CHOICES) if kind == "stretch" else "yes or no"
+                unclear.append(f"the answer {value!r} is not one of {choices}, so that question stays open")
+            continue
         if kind not in ("wait_required", "work_done") or not about:
             raise ingest.InputError(f"--answer takes wait_required.STEP or work_done.RECORD, then =yes or =no, "
                                     f"not {given!r}")
@@ -165,6 +174,9 @@ def _run(args, started: float) -> int:
     if reader["fallback"]:
         result["warnings"].append(f"the model reader was not used: {reader['fallback']}; the rules alone read this input")
     result["warnings"] += unclear
+    asking = stretch.find(data, args.vocabulary, result)
+    if asking:
+        result["stretch"] = asking
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
     target = out if out.suffix == ".json" else out / "t1.json"
@@ -174,6 +186,12 @@ def _run(args, started: float) -> int:
     settings, named, unclear = names.propose(data.get("economics"), economics.read(data), sign_off)
     if settings and (need := names.still_needed(data.get("economics"), settings, sign_off)):
         settings, named = [*settings, need[0]], [*named, need[1]]
+
+    # A figure that is proposed is not asked for a second time as a numbered question.
+    proposed = {value.split("=")[0] for value in settings if not value.endswith("=null")}
+    retired = {"q-" + value.split("=")[0].partition(".")[2] for value in settings if value.endswith("=null")}
+    result["questions"] = [q for q in result["questions"]
+                           if facts.figure_of(q) not in proposed and q["id"] not in retired]
 
     # What this run asks: at most three things, whatever they are.
     found = facts.find(data, args.vocabulary, result)
@@ -208,13 +226,17 @@ def _run(args, started: float) -> int:
         return ready | {"more": len(states) - len(asked_states)}
 
     # One line for all: a proposed figure takes the place of the blank for it.
-    kept = [(value, said) for value, said in zip(settings, named)
-            if value.endswith("=null") or value.split("=")[0] in wanted["figure"]]
-    if all(value.endswith("=null") for value, _ in kept):
-        kept = []  # nothing is left to propose: retiring a key alone says nothing
-    settings, named = [value for value, _ in kept], [said for _, said in kept]
+    proposals, sentences = [], iter(named)  # a proposal is its setting, any key it retires, and its one question
+    for value in settings:
+        if value.endswith("=null"):
+            proposals[-1][0].append(value)
+        else:
+            proposals.append(([value], next(sentences)))
+    kept = [(values, said) for values, said in proposals if values[0].split("=")[0] in wanted["figure"]]
+    settings, named = [v for values, _ in kept for v in values], [said for _, said in kept]
     taken = {value.split("=")[0] for value in settings}
-    line_settings = [*args.set, *(f"{name}={teach.BLANK}" for name in wanted["figure"] if name not in taken), *settings]
+    line_settings = [*args.set, *(f"{name}={teach.BLANK}" for name in wanted["figure"]
+                                  if name not in taken and "<" not in name), *settings]  # <step> is no key
     ready = ready_for(line_settings)
     if settings:
         ready = ready | {"asked": [*(ready.get("asked") or []), *named,
@@ -229,12 +251,14 @@ def _run(args, started: float) -> int:
         head, mark, rest = text.partition("## Ask before acting")
         said = "\n".join(["## Figures under names of your own", "", *again])
         text = f"{head}{said}\n\n{mark}{rest}" if mark else f"{text}\n{said}\n"
+    if asking:  # one question about one gap stands for the words and the confirmations
+        text = stretch.page(asking, data, result, arguments | {"set": args.set, "answer": args.answer, "word": words})
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))
     _write(target.parent / "scenarios.json", json.dumps(changed, indent=2, ensure_ascii=False) + "\n")
     print(text)
-    if states:
+    if states and not asking:
         print(teach.help_text(states))
         print("Or be asked one by one: add --teach to the command.")
     elif args.teach and words:
