@@ -93,15 +93,33 @@ outside party, "customer" where the input says supplier. Three (O012, O015, O018
 and billing, where billing sooner adds no unit; 2 of the 35 sealed and 2 of the 26 fresh ones hold the same fault, and
 their figures stand. Results measured before stand with the old truths, and no correction is counted as progress.
 
-## Found by an attack after 478b49c
+## Found by an attack
 
 The page of one gap advised ending a wait although one of its states said the step was open, cancelled, failed, held or
 with somebody outside. Those words are now read from the state itself, and advice on a state no rule reads states first
 what it takes for granted. No figure above was measured with this change.
 
-## Twenty-four blind businesses, first figures
+## Blind businesses on two versions
 
-Twelve from each of two testers, truth and answers sealed before any run, a conditional removal counted as a removal.
-On the code as it stood then: 13 right, 8 could not, 3 wrong. On a second version, kept apart from this one: 17 right,
-4 could not, 3 wrong; better on 4, worse on none. The three wrong kinds (units after the work had left, a queue read as
-a habit, a slow record held up as proof) are mended since; no figure above was measured with those mends.
+Two sets of 24, each twelve from each of two testers (separate AI agents, no human tester), truth and answers sealed
+before any run, each business run once on both versions with the same answers, a conditional removal counted as a
+removal. Right means after true answers; at once no page was right in either set.
+
+| Set | Version | Right | Could not or missed | Wrong |
+|---|---|---|---|---|
+| first 24 | first version as it stood | 13 | 8 | 3 |
+| first 24 | second version as it stood | 17 | 4 | 3 |
+| second 24, new | first version, mended | 15 | 8 | 1 |
+| second 24, new | second version, mended | 20 | 3 | 1 |
+
+The first set was answered up to three runs, the second to the end of the page's questions, five runs at most. Pages
+were judged by eye against the truth. With the scorer program in place of the eye for one tester's half, which calls a
+page not right while any word is unread, the second set gives 11 and 15 right.
+
+The second version was taken, by a rule written before the run: more right, more than half right, not more wrong, no
+wrong removal, none of the old cases worse.
+
+Wrong in the first set: units claimed for a step after the work had left, a queue read as a habit and removed, and a
+slow record held up as proof. Wrong in the second set, on both versions: a record whose times ran backwards, a slip in
+the input, named as the example. All are mended since; no figure here was measured with those mends.
+
