@@ -154,3 +154,7 @@ class Scoring(unittest.TestCase):
             stretch = {"record": record, "from": "Ready", "to": "Sent", "state": "no gain"}
             found = score(given, truth, {"findings": [], "unread_states": ["x"], "stretch": stretch}, "")
             self.assertEqual(verdict, found["verdict"], (record, given["economics"]))
+        stretch = {"record": "CUT-04", "from": "Ready", "to": "Sent", "state": "no gain"}
+        found = score(loss, truth, {"findings": [], "unread_states": ["x"], "stretch": stretch},
+                      "ending it adds no more units while that stands.")
+        self.assertEqual("cannot", found["verdict"])

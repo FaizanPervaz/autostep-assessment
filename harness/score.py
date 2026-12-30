@@ -461,8 +461,10 @@ def verdict(facts, result, page):
     if gap.get("state") == "removal" and planted(facts, gap):
         return "right"
     # the planted wait, answered as not required, and the page says why ending it is not worth doing
+    # ("adds no more units" is true only where no unit fits; where each unit loses money, units would be added)
     if gap.get("state") == "no gain" and planted(facts, gap) and no_gain(facts):
-        return "right"
+        if "adds no more units" not in page or (facts.truth.get("money") or {}).get("units") == 0:
+            return "right"
     if kind == "habit":
         hit = next((f for f in findings[:1] if facts.blocked.get("record") in f.get("records", [])
                     and same_step(facts, f.get("step_id"))), None)
