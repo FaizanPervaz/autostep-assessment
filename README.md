@@ -61,12 +61,13 @@ businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 | 30 by others | rules, first tries | 0 | 16 (7 after one run) | 11 | **3** |
 | 12 more | rules, once | 1 | 5 (all after one run) | 4 | **2** |
 
-The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words will do worse.
-The first sealed model run found a fault (a lapsing answer); its figure stands.
+The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words do worse.
+The first sealed model run found a fault (a lapsing answer); its figure stands. 5 of the 65 truths were corrected
+after a first run (`scenarios/CORRECTIONS.md`).
 
 **3 of the 30 were wrong:** a check, "revision done", read as work come back; "hand it on at once" to an assessor with
 no free capacity; two checks read as one step. **2 of the last 12:** "hand it on at once" for work that waited on the
-only worker's shift (answerable now, not tested blind); money on a wait of ours where only an outsider holds work.
+only worker's shift (answerable now, untested blind); money on a wait of ours where only an outsider holds work.
 
 Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15 held-back demonstrations: precision
 1.00, recall 0.80. Models tried: `docs/reader.md`.
@@ -81,7 +82,7 @@ Price and variable cost as given, one month; a removed habit costs nothing (mark
   still be wrong.
 - It errs towards asking: 9 of 10 harmless notes and 9 of 10 harmless house rules turned the sample's removal into a
   question; of 5 short cases where removing was right it said so in none, in all 5 after one answer.
-- A written rule can be passed over: 1 of 24 disguised ones was. Each clause set aside stands under the removal with why.
+- A written rule can be passed over: 1 of 24 disguised ones was. Set-aside clauses are shown, with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - A wait the business books itself can pass unseen, such as a pickup booked long ago.
 - "It just lay there", said wrongly, still removes the wait.
@@ -89,15 +90,14 @@ Price and variable cost as given, one month; a removed habit costs nothing (mark
   test this, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
-- A trace's bad result worded like the usual one, with no failure word ("Payment on hold" beside "Payment sent"), is
-  not seen.
-- **Video:** only 16 frames of three `.mp4` files were read, once; procedures come from the traces.
+- A bad result worded like the usual one ("Payment on hold" beside "Payment sent") is not seen.
+- **Video:** 16 frames of three `.mp4` files read once; procedures come from the traces.
 
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 50 s on an idle
 PC, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932
-tokens (the agents' own sessions not counted). Screenshots and video about $0.65; no total price known.
+tokens (the agents' own sessions not counted). Screenshots and video about $0.65.
 
 [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
