@@ -147,12 +147,19 @@ class Attacks(Base):
         self.assertRegex(page, r"stretch\.[0-9a-f]+=\?")
 
     def test_more_than_six_sentences_mean_no_removal_in_this_run(self):
-        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six")])
+        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six",
+                                                                  "seven")])
         _, page, _ = self.run_tool(given)
         self.assertNotIn("required.", page)
-        self.assertIn("read these 7", page)
+        self.assertIn("read these 8", page)  # seven rules and the note
         tag = self.tag(page)
         self.assertNotIn(END, self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")[1])
+
+    def test_notes_stand_in_the_list_and_do_not_count_toward_the_six(self):
+        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six")])
+        page = self.run_tool(given)[1]
+        self.assertIn('7 "I carry them over at three." (Maker)', page)
+        self.assertIn(END, self.removal(given)[1])
 
     def test_spans_shifts_whole_sets_and_ripening_hold_clearly_and_an_opening_hour_does_not(self):
         for clause in ("Glue needs a full day", "The evening shift takes them over", "They go as one complete set",
