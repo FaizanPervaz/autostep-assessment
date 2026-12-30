@@ -6,7 +6,7 @@
 ``--reader claude --max-tokens 300000``  stops before a scenario there is no room for, and says which are missing
 
 right at once     right and useful on the first run
-right after one   right after the one thing the page asks for: its question answered, or its words added
+right after one   right after the one step the page asks for: the line it prints, with its blanks filled
 says it cannot    asks for something or cannot read, claims nothing false, and one step is not enough
 missed            nothing false on the page, and not the answer either
 WRONG             a figure, a removal or a sentence that the input or the truth contradicts, on either
@@ -51,28 +51,47 @@ def one_run(scenario, out, options):
     return found, result
 
 
-def printed_line(page, truth):
-    """The options of a printed command that changes figures (--set), typed as printed; blanks filled truthfully."""
-    for line in page.splitlines():
-        if not (line.lstrip().startswith("python -m blockers ") and " --set " in line):
-            continue
-        options = []
-        for name, quoted, bare in re.findall(r'(--(?:set|word|answer)) (?:"([^"]*)"|(\S+))', line):
-            value = quoted or bare
-            if value.endswith("=?"):
-                state = value[:-2]
-                value = f"{state}={(truth.get('states') or {}).get(state, 'none')}"
-                if value.endswith("=none"):
-                    continue
-            options += [name, value]
-        return options
-    return None
+def blank_filled(flag, key, truth, economics):
+    """What this business would write in one blank of the printed line; None where the scenario does not know."""
+    name, _, about = key.partition(".")
+    if flag == "--word":
+        kind = (truth.get("states") or {}).get(key, "none")
+        return None if kind == "none" else kind
+    if name == "wait_required":
+        required = truth.get("required_wait") or {}
+        return "yes" if required.get("step") == about else "no"
+    if name == "work_done":  # in these scenarios the work was done unless somebody outside is waited on
+        return "no" if about.split("@")[0] in {o["record"] for o in truth.get("outside") or []} else "yes"
+    return economics.get(about) if name == "economics" else None
 
 
-def the_step(result, truth, out, base_words):
+def printed_line(page, truth, economics=None):
+    """What the page asks to do in one go, its blanks filled truthfully; None when it prints nothing to do.
+
+    That is the line to run again, and beside it the "words" entry for state texts that cannot be pasted into a
+    shell: here they are passed as --word too, which says the same.
+    """
+    options, lines = [], [line.strip() for line in page.splitlines()]
+    command = next((line for line in lines if line.startswith("python -m blockers ")), "")
+    given = [(flag, quoted or bare)
+             for flag, quoted, bare in re.findall(r'(--(?:set|word|answer)) (?:"([^"]*)"|(\S+))', command)]
+    for line in lines:
+        if line.startswith('"words": {'):
+            given += [("--word", f"{state}={meaning}") for state, meaning in json.loads("{" + line + "}")["words"].items()]
+    for flag, value in given:
+        if value.endswith("=?"):
+            key = value[:-2]
+            filled = blank_filled(flag, key, truth, economics or {})
+            if filled is None:
+                continue
+            value = f"{key}={filled}"
+        options += [flag, value]
+    return options or None
+
+
+def the_step(result, truth, out, base_words, economics=None):
     """The options a user adds after the first page: the one thing it asks for, answered truthfully."""
-    page = out / "run" / "t1.md"
-    if line := printed_line(read(page), truth):
+    if line := printed_line(read(out / "run" / "t1.md"), truth, economics):
         return line
     # Was the work done? In these scenarios it is for every record but the ones that wait on somebody outside.
     outside = {o["record"] for o in truth.get("outside") or []}
@@ -113,7 +132,8 @@ def measure(scenario, out, options):
     elif first["verdict"] == "right":
         record["count"] = "right at once"
     else:
-        step = the_step(result, truth, out, ROOT / "config/vocabulary.json") if result else None
+        given = json.loads(read(scenario / "input.json")).get("economics") or {}
+        step = the_step(result, truth, out, ROOT / "config/vocabulary.json", given) if result else None
         second = None
         if step:
             second, _ = one_run(scenario, out / "run", [*options, *step])
