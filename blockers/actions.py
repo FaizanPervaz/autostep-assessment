@@ -178,7 +178,7 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = (str(blocker.get("text")) if by == "excess" else
                 f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
-                f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
+                f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
                 + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")
                    if blocker.get("kind") == "asks_wait"
                    else "does not name this step, so it is not clear that it is meant" if blocker.get("by") == "unnamed"

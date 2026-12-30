@@ -78,6 +78,10 @@ are asked about: the work may be still to come, or may be the step itself. Some 
 way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
 A state written as a question ("Ready?") is asked about, never deleted, with any list.
 
+Who wrote a note never decides whether it is heard. A note from anybody that speaks of a duty, names the wait as
+the event does, points at something ("it", "this") or is in another language turns a removal into a question that
+quotes it and its author. A note that may matter in words none of these cover can still be passed over.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.

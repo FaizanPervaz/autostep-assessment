@@ -33,6 +33,7 @@
   "habit_phrases": ["out of habit"],
   "outside_decides": ["approved", "confirmed", "accepted", "agreed", "replied", "answered", "signed", "yes", "chose", "decided", "paid"],
   "holding_words": ["until", "wait", "waits", "waiting", "keep", "keeps", "hold", "holds", "because"],
+  "duty_words": ["require", "requires", "required", "requirement", "requirements", "mandatory", "compulsory", "obligatory", "obliged", "obligation", "demands", "demanded", "insists", "insist", "insisted", "law", "legal", "legally", "regulation", "regulations", "regulator", "contract", "contractual", "insurer", "insurance", "auditor", "audit", "compliance", "allowed", "permitted", "forbidden", "prohibited", "safety", "rule", "rules", "must", "has to", "have to", "needs to", "need to", "do not", "don t", "never", "cannot", "sooner", "earlier", "asked for", "asks for", "wants", "wanted", "prefers", "needs", "need", "delay", "on purpose", "deliberate", "deliberately"],
   "order_words": ["after", "when", "for the", "so that"],
   "money_words": ["price", "prices", "cost", "costs", "revenue", "cash", "margin", "invoice", "billed", "billing"],
   "still_to_come": ["to be", "to get", "will", "waiting", "awaiting", "need", "needs", "pending", "partly", "almost", "not yet", "before"],

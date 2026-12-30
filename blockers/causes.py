@@ -345,6 +345,18 @@ def _whose(vocabulary, roles, step, note):
     return "note" if note.get("_here") or _does(vocabulary, roles, step, str(note.get("speaker") or "")) else "unnamed"
 
 
+_POINTS = {"it", "its", "this", "that", "them", "they", "these", "those", "so", "otherwise", "then"}
+
+
+# Small words of other languages that English does not have: two of them and the note cannot be read here.
+_FOREIGN = set("la el los las que une est pas avec pour der das und nicht ist werden il che non sono por para uma "
+               "voor het een niet de en".split()) - {"non", "en"}
+
+
+def _cannot_be_read(text) -> bool:
+    return any(c.isalpha() and not c.isascii() for c in text) or len(_FOREIGN & set(words(text))) >= 2
+
+
 def _in_the_way(data, vocabulary, step, target, end, record, ready):
     """Every sentence that touches this step and does not clearly leave the delete open.
 
@@ -374,8 +386,11 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         others = _roots(" ".join(w for e in vocabulary.flow if e["step"] != step for w in [e["step"], *e["phrases"]]))
         return bool(named & others) and not named & ending
 
+    # What the end of the wait is called ("batch"), apart from the step and the people in it.
+    called = {w for w in words(end["state"]) if len(w) > 3} & {w for p in vocabulary.schedule for w in words(p)}
+
     def touches(sentence):
-        return bool(here & _stems(sentence)) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
+        return bool(here & _stems(sentence)) or bool(called & set(words(sentence))) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
             or end["at"] is not None and end["at"] % 1440 in _times(sentence)
 
     found = []
@@ -402,11 +417,15 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
             timed = bool(_times(whole)) or not set(words(whole)) & vocabulary.money_words \
                 and any(vocabulary.has(whole, p, False) for p in vocabulary.order_words)
-            if (holds or timed) and not of_another_step(whole) \
+            # Somebody who says that something is required, or must not change, is heard whoever it is.
+            owed = _cannot_be_read(whole) or not set(words(whole)) & vocabulary.money_words and (
+                any(vocabulary.has(whole, p, False) for p in vocabulary.duty)
+                or bool(_POINTS & set(words(whole))))  # "The evening crew relies on it": on what, nobody can tell
+            if (holds or timed or owed) and not of_another_step(whole) \
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
                                         True):
                 found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note)})
+                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
             continue
         own_name = set(words(speaker))
         waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
@@ -421,7 +440,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                 else "not_understood"
             # Quoted whole: the next sentence may be the one that takes the reason back.
             found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                          "kind": kind, "by": _whose(vocabulary, roles, step, note)})
+                          "kind": kind, "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":
