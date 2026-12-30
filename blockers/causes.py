@@ -984,7 +984,10 @@ def _answered(data, vocabulary, causes, required, warnings):
     for cause in causes:  # a note that speaks of an answered step is used up: it is quoted for no other
         if cause["step"] not in answers:
             for key in ("in_the_way", "evidence", "unjudged"):
-                cause[key] = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                kept_here = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                # An answer about one wait never opens another: the last thing in its way stays there.
+                if key != "in_the_way" or kept_here:
+                    cause[key] = kept_here
             if (cause.get("proof_sentence") or {}).get("note") in used:
                 cause["proof_sentence"] = None
     kept = []

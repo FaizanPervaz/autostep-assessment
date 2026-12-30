@@ -900,23 +900,23 @@
     },
     {
       "place": "review_policy_v2, ready_routing",
-      "text": "final sign-off is required"
+      "text": "final sign-off is required",
+      "quote": true
     },
     {
       "place": "review_policy_v2, missing_reviewer",
-      "text": "Route to lead, not a random reviewer"
-    },
-    {
-      "place": "objectives[1]",
-      "text": "Preserve all required final reviewer sign-offs"
+      "text": "Route to lead, not a random reviewer",
+      "quote": true
     },
     {
       "place": "objectives[2]",
-      "text": "Do not assume demand beyond paid orders"
+      "text": "Do not assume demand beyond paid orders",
+      "quote": true
     },
     {
       "place": "economics.estimated_attribution",
-      "text": "unknown until a change is tested"
+      "text": "unknown until a change is tested",
+      "quote": true
     },
     {
       "place": "roles.coordinator",
@@ -933,10 +933,6 @@
     {
       "place": "roles.lead",
       "text": "Own exceptions, approve rule changes"
-    },
-    {
-      "place": "objectives[0]",
-      "text": "Deliver and bill more approved videos without increasing headcount"
     }
   ],
   "run": {

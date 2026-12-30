@@ -82,14 +82,12 @@ Evidence:
 - review_policy_v2, ready_routing: "Morning review queue opens at 09:00;"
 - review_policy_v2, ready_routing: "final sign-off is required"
 - review_policy_v2, missing_reviewer: "Route to lead, not a random reviewer"
-- objectives[1]: "Preserve all required final reviewer sign-offs"
 - objectives[2]: "Do not assume demand beyond paid orders"
 - economics.estimated_attribution: "unknown until a change is tested"
 - roles.coordinator: "lead resolves missing reviewer"
 - roles.reviewer: "Review assigned edit;"
 - roles.reviewer: "record approval or revision"
 - roles.lead: "Own exceptions, approve rule changes"
-- objectives[0]: "Deliver and bill more approved videos without increasing headcount"
 
 ## How the findings are ordered
 

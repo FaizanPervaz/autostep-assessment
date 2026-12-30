@@ -19,11 +19,18 @@ _FIRST = re.compile(r"(?i)\d|\b(only|must|not|never|no|before|until|after|at mos
                     r"daily|weekly|mandatory|insist\w*|wait\w*)\b")
 
 
-# A rule that names a time or a number of times: it is quoted beside a removal, never only counted.
-_TIMED = re.compile(r"(?i)\d|\b(noon|midday|midnight|o'clock|half past|quarter (past|to)|morning|afternoon|evening|night|"
-                    r"hours?|minutes?|daily|weekly|once|twice|a day|a week|per day|until|monday|tuesday|wednesday|"
-                    r"thursday|friday|saturday|sunday)\b|\b(before|after|by|at|from) (one|two|three|four|five|six|"
-                    r"seven|eight|nine|ten|eleven|twelve)\b")
+# A sentence with a time, a duty or a limit: it is quoted beside a removal, never only counted.
+_WARNS = re.compile(r"(?i)\d|\b(noon|midday|midnight|o'clock|half past|quarter (past|to)|morning|afternoon|evening|"
+                    r"night|hours?|minutes?|daily|weekly|once|twice|a day|a week|per day|until|before|after|monday|"
+                    r"tuesday|wednesday|thursday|friday|saturday|sunday|only|must|never|not|no|may|limit\w*|at most|"
+                    r"at least|required?|requires|insist\w*|mandatory|wait\w*|hold\w*|keep\w*)\b")
+
+
+def _used_on_the_page(objectives) -> set:
+    """The goal the page heads with and what it says is kept."""
+    said = [str(text) for text in objectives or []]
+    kept = [t for t in said[1:] if t.split()[:1] and t.split()[0].lower() in ("preserve", "keep", "maintain", "retain")]
+    return set(said[:1] + kept)
 
 
 def _sentences(text) -> list:
@@ -118,7 +125,9 @@ def not_weighed(data: dict, finding: dict) -> list:
             entry = {"place": place, "text": " ".join(text.split())}
             if kind in ("note", "unread", "state"):  # what a person said or wrote: it must be read, not counted
                 entry["who"] = (who.get(place) or "no name given") if kind == "note" else place
-            elif kind in ("policy", "role") and _TIMED.search(text):
+            elif kind == "objective" and text in _used_on_the_page(data.get("objectives")):
+                continue
+            elif _WARNS.search(text):
                 entry["quote"] = True
             found.append(entry)
     return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))

@@ -148,6 +148,42 @@ class NothingSilentTest(unittest.TestCase):
         self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
 
 
+class OrderDeskTest(unittest.TestCase):
+    def test_answering_that_one_wait_is_required_offers_no_other_removal(self):  # order PO-5525
+        root = Path(__file__).resolve().parent.parent / "cases" / "inputs"
+        data = ingest.load(root / "order_desk.json")
+        data["answers"] = {"wait_required": {"route": "yes"}}
+        result = report.analyse(data, causes.analyse(data, str(root / "order_desk_words.json")))
+        self.assertEqual([f["records"] for f in result["findings"] if f["action"]["chosen"] == "delete"], [])
+
+
+class UsedUpOrdersTest(unittest.TestCase):
+    def test_orders_the_first_finding_used_are_not_called_none_waiting(self):
+        finding = {"title": "Work waits", "records": ["A"], "waits_for": {}, "exposure": {"value": None},
+                   "limits": {"paid demand": 0}, "potential": {"marginal_after_higher_ranks":
+                                                             {"contribution": 0, "units": 0}}}
+        self.assertIn("the 7 waiting orders are already counted above",
+                      report._also(finding, {"limits": {"paid demand": 7}, "currency": "USD", "traces": []}))
+
+
+class WarningsOnThePageTest(unittest.TestCase):
+    def test_every_sentence_with_a_time_a_duty_or_a_limit_stands_on_the_page_itself(self):
+        for text in ("The reviewer must see it last.", "Nothing leaves before noon.", "At most one hand-over a day.",
+                     "Only the lead may release it."):
+            with self.subTest(rule=text):
+                data = copy.deepcopy(SAMPLE)
+                data["policy"]["desk"] = text
+                result, page, _ = run(data)
+                if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+                    self.assertIn(text.rstrip("."), page)
+                self.assertLessEqual(our_words(page), 300)
+
+    def test_what_the_page_uses_as_goal_or_kept_is_not_called_unweighed(self):
+        result, _, _ = run(SAMPLE)
+        texts = [s["text"] for s in result["not_weighed"]]
+        self.assertFalse([t for t in SAMPLE["objectives"][:2] if t in texts])
+
+
 class TimedRuleTest(unittest.TestCase):
     def test_a_policy_sentence_that_speaks_of_a_time_stands_beside_every_removal(self):
         for text in ("Edits leave at half past three.", "Nothing goes out before noon.",

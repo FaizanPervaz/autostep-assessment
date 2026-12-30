@@ -571,8 +571,10 @@ def _also(finding: dict, result: dict) -> str:
             said += f"; would lose {amount(-top['contribution'], cur)}"
         elif top["contribution"] > 0:
             said += f"; up to {amount(top['contribution'], cur)} on top"
-        elif "paid demand" in full:
-            said += "; no paid order is waiting"
+        elif "paid demand" in full:  # none waiting at all, or all of them used by the findings above
+            waiting = (result.get("limits") or {}).get("paid demand")
+            said += f"; the {count(waiting)} waiting orders are already counted above" if waiting \
+                else "; no paid order is waiting"
         elif "orders ready" in full:
             said += "; no order is ready"
         elif full:
@@ -619,23 +621,16 @@ def _make_room(out: list, needed: int) -> None:
         out[:] = [new for line in out if (new := change(line)) is not None]
 
 
-def _not_weighed(left: list, details: str, room: int) -> list:
-    """The block under a removal: every unweighed note, word for word with its author, and in its heading how many
-    other sentences the advice rests on nothing of. With no note, that count and as many of them as still fit."""
-    notes = [s for s in left if "who" in s or s.get("quote")]
-    others = [s for s in left if s not in notes]
-    if notes:
-        more = f" ({len(others)} more in {details})" if others else ""
-        return [f"{READ_FIRST}{more}:", ""] + [f'- {s.get("who") or s["place"]}: "{s["text"]}"' for s in notes] + [""]
-    count = f"{len(others)} sentence{'s' if len(others) != 1 else ''}"
-    shown, room = [], room - 9
-    for entry in others[:3]:
-        line = f'- "{entry["text"]}" ({entry["place"]})'
-        if len(line.split()) > room:
-            break
-        shown.append(line)
-        room -= len(line.split())
-    return [f"Not weighed for this advice: {count}; see {details}.", ""] + shown + ([""] if shown else [])
+def _not_weighed(left: list, details: str) -> list:
+    """The block under a removal: every unweighed note and every sentence with a time, a duty or a limit, word for
+    word, and in its heading how many other sentences stand in the details. These are the input's words and come
+    on top of the page's own."""
+    quoted = [s for s in left if "who" in s or s.get("quote")]
+    others = len(left) - len(quoted)
+    more = f" ({others} more in {details})" if others else ""
+    if not quoted:
+        return [f"Not weighed for this advice: {others} sentence{'s' if others != 1 else ''}; see {details}.", ""]
+    return [f"{READ_FIRST}{more}:", ""] + [f'- {s.get("who") or s["place"]}: "{s["text"]}"' for s in quoted] + [""]
 
 
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
@@ -743,7 +738,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     if mark is not None and (left := result.get("not_weighed")):
         if any(f["action"]["chosen"] == "delete" for f in findings) or any("who" in s for s in left):
             _make_room(out, 9)
-            out[mark:mark] = _not_weighed(left, details, 299 - _words(out))
+            out[mark:mark] = _not_weighed(left, details)
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")
