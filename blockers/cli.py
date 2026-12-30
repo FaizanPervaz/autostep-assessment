@@ -2,11 +2,12 @@
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
-from blockers import report, scenarios, teach
+from blockers import facts, report, scenarios, teach
 
 DEFAULT_SCENARIOS = Path(__file__).resolve().parents[1] / "config" / "scenarios.json"
 
@@ -96,13 +97,25 @@ def _run(args, started: float) -> int:
     data = ingest.load(args.input, args.set)
     if args.set:
         data["changed_for_this_run"] = [change.split("=", 1)[0] for change in args.set]
-    for given in args.answer:  # the person's answer to a question of the page
+    data.pop("answer_tags", None)
+    unclear, answered = [], []
+    for given in args.answer:  # the person's answer to a question of the page; a blank is none
         name, _, value = given.rpartition("=")
         kind, _, about = name.partition(".")
-        if kind not in ("wait_required", "work_done") or not about or value not in ("yes", "no"):
+        if kind not in ("wait_required", "work_done") or not about:
             raise ingest.InputError(f"--answer takes wait_required.STEP or work_done.RECORD, then =yes or =no, "
                                     f"not {given!r}")
-        data.setdefault("answers", {}).setdefault(kind, {})[about] = value
+        said = {"yes": "yes", "y": "yes", "no": "no", "n": "no"}.get(value.strip().lower())
+        if said is None:
+            if value.strip() not in ("", teach.BLANK):  # a typing error leaves this fact open; the others count
+                unclear.append(f"the answer for '{about}' is yes or no, not {value!r}, so it stays open")
+            continue
+        about, _, tag = about.partition("@") if re.search(r"@[0-9a-f]{6}$", about) else (about, "", "")
+        if tag:
+            data.setdefault("answer_tags", {})[about] = tag
+        data.setdefault("answers", {}).setdefault(kind, {})[about] = said
+        answered.append(f"{kind}.{about}{'@' + tag if tag else ''}={said}")
+    args.answer = answered
     teach.merge(data, teach.read_words(args.word))
     words = [item for item in args.word if not item.rstrip().endswith("=" + teach.BLANK)]
     data.pop("read_by_model", None)  # these two come from a reader only, never from the input
@@ -135,6 +148,7 @@ def _run(args, started: float) -> int:
         result["reader"] = reader
     if reader["fallback"]:
         result["warnings"].append(f"the model reader was not used: {reader['fallback']}; the rules alone read this input")
+    result["warnings"] += unclear
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
     target = out if out.suffix == ".json" else out / "t1.json"
@@ -145,35 +159,48 @@ def _run(args, started: float) -> int:
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
                  "answer": args.answer, "word": words, "reader": None if args.reader == "rules" else args.reader}
-    if states and (step := teach.unmatched_capacity(data, args.vocabulary)):
+    if states and (step := teach.unmatched_capacity(data, args.vocabulary, [s["state"] for s in states])):
         arguments["set"] = [*args.set, f"economics.unused_{step}_slots={teach.BLANK}"]
     outside = {teach.key(left["state"]) for left in reader["left_unread"] if left.get("guess") == "waiting_external"}
+    above, blanks = facts.lines(facts.find(data, args.vocabulary, result))
+    open_names = {value.split("=")[0].split("@")[0] for value in blanks}
+    arguments["answer"] = [a for a in args.answer if a.split("=")[0].split("@")[0] not in open_names] + blanks
+    asked = [q["answer_with"].split()[1].split("=")[0] for q in result["questions"]
+             if q["answer_with"].startswith("--set ") and "<" not in q["answer_with"].split("=")[0]]
+    if teach.may_name_a_capacity(data, [s["state"] for s in states]):  # its number is given: ask after the words
+        asked = [name for name in asked if not re.fullmatch(r"economics\.unused_.+_slots", name)]
+    if states or blanks:
+        arguments["set"] = [*arguments["set"], *(f"{name}={teach.BLANK}" for name in asked
+                                                 if f"{name}={teach.BLANK}" not in arguments["set"])]
     ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside else s
                                       for s in states])
-    settings, asked, unclear = names.propose(data.get("economics"), economics.read(data))
-    block = []
-    if settings:
-        again = teach.command(arguments | {"set": [*(arguments.get("set") or []), *settings]}, states)
-        ready = again | {"asked": [*(ready.get("asked") or []), *asked,
-                                   "If all of that is right, the line below says so; take out what is not."]}
-    if (settings or unclear) and not states:
-        block = [*unclear, "", *teach.ready_lines(ready)] if settings else unclear
-    lines = [*unclear, "", *teach.ready_lines(ready)] if states and unclear else teach.ready_lines(ready)
-    text = report.page(result, changed, behind.name, lines if states else None)
-    if block:
+    settings, named, unclear = names.propose(data.get("economics"), economics.read(data))
+    if settings:  # one line for all: a proposed figure takes the place of the blank for it
+        taken = {value.split("=")[0] for value in settings}
+        arguments["set"] = [*(v for v in arguments.get("set") or [] if v.split("=")[0] not in taken), *settings]
+        again_ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside
+                                                else s for s in states])
+        ready = again_ready | {"asked": [*(ready.get("asked") or []), *named,
+                                         "If all of that is right, the line below says so; take out what is not."]}
+    again = teach.ready_lines(ready, [*above]) if states or blanks or settings else []
+    if unclear:
+        again = [*unclear, "", *again]
+    on_page = states or blanks
+    text = report.page(result, changed, behind.name, (again or None) if on_page else None, one_line_only=bool(blanks))
+    if (settings or unclear) and not on_page:
         head, mark, rest = text.partition("## Ask before acting")
-        said = "\n".join(["## Figures under names of your own", "", *block])
+        said = "\n".join(["## Figures under names of your own", "", *again])
         text = f"{head}{said}\n\n{mark}{rest}" if mark else f"{text}\n{said}\n"
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
-    _write(behind, full + ("\n" + "\n".join(teach.ready_lines(ready)) + "\n" + teach.help_text(states) if states else ""))
+    _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))
     _write(target.parent / "scenarios.json", json.dumps(changed, indent=2, ensure_ascii=False) + "\n")
     print(text)
     if states:
         print(teach.help_text(states))
         print("Or be asked one by one: add --teach to the command.")
     elif args.teach and words:
-        print("\n".join(["Next time:", "", *teach.ready_lines(ready)[2:]] if ready["line"] else teach.ready_lines(ready)))
+        print("\n".join(["Next time:", "", f"    {ready['line']}", ""] if ready["line"] else teach.ready_lines(ready)))
     print(f"written: {target}")
     return 0
 
