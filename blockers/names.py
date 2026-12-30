@@ -47,3 +47,12 @@ def propose(given: dict, money) -> tuple[list, list, list]:
         asked.append(f"Is economics.{key} = {given[key]} the free capacity of "
                      f"{'the check of the finished work' if checking else 'a step the work must pass'}?")
     return settings, asked, unclear
+
+
+def still_needed(given: dict, settings: list) -> tuple[str, str] | None:
+    """A capacity proposed for another step does not say what the check can take: the same line asks for it."""
+    proposed = [value.split("=")[0] for value in settings if value.startswith("economics.unused_")]
+    if not proposed or "economics.unused_review_slots" in proposed or "unused_review_slots" in (given or {}):
+        return None
+    return ("economics.unused_review_slots=?",
+            "How many more can the check of the finished work take (economics.unused_review_slots)?")

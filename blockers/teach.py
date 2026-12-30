@@ -32,7 +32,8 @@ _PLAIN = {cls: name for cls, name, _, _ in CLASSES}
 _OTHER_NAMES = {"waiting outside": "waiting_external", "outside": "waiting_external", "late": "late_flag"}
 
 # Only these go into a line a person pastes into a shell; the state text is somebody else's.
-_SAFE_STATE = re.compile(r"(?!-)[\w .,:/()-]+")
+# An apostrophe is plain text between the double quotes of bash, PowerShell and cmd alike.
+_SAFE_STATE = re.compile(r"(?!-)[\w .,:/()'-]+")
 _UNSAFE_ARGUMENT = re.compile("[\"$`%!\r\n\u201c\u201d\u201e]")
 
 

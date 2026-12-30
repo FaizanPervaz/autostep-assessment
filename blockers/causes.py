@@ -145,6 +145,11 @@ def _waiting_here(data, vocabulary, step, target):
     return named
 
 
+# "If a claim has no assessor, ... the same day": a time limit for that case, not for one that had somebody.
+_ONLY_WHEN_NOBODY = re.compile(r"(?i)^\s*(if|when|where|should)\b[^,]*\b(no|nobody|without|missing|unassigned|not "
+                               r"(yet )?(named|assigned))\b")
+
+
 def _expected(data, vocabulary, step, phrases, start, end, target):
     """What the policy entries about this step ask: (asked at once, allowed by a bound that was kept)."""
     asked, kept, here = [], [], _waiting_here(data, vocabulary, step, target)
@@ -155,6 +160,8 @@ def _expected(data, vocabulary, step, phrases, start, end, target):
             if any(vocabulary.has(clause, p, False) for p in vocabulary.at_once) and _stems(clause) & here \
                     and not _AFTER.search(clause):
                 asked.append(entry | {"asks": clause.strip()})
+            if _ONLY_WHEN_NOBODY.search(clause):
+                continue
             bound = _BOUND.search(clause)
             if bound and end - start <= _number(bound[1]) * _UNIT[bound[2].lower()] \
                     or vocabulary.has(clause, "same day", False) and end // 1440 == start // 1440:

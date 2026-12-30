@@ -184,6 +184,8 @@ def _run(args, started: float) -> int:
                                       for s in states])
     settings, named, unclear = names.propose(data.get("economics"), economics.read(data))
     if settings:  # one line for all: a proposed figure takes the place of the blank for it
+        if need := names.still_needed(data.get("economics"), settings):
+            settings, named = [*settings, need[0]], [*named, need[1]]
         taken = {value.split("=")[0] for value in settings}
         arguments["set"] = [*(v for v in arguments.get("set") or [] if v.split("=")[0] not in taken), *settings]
         again_ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside
