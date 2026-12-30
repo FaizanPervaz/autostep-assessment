@@ -70,6 +70,22 @@ class Question(Base):
         _, page, _ = self.run_tool(data(quick=False))
         self.assertNotIn("stretch.", page)
 
+    def test_both_questions_stand_on_one_line_with_the_clauses_above_the_second(self):
+        given = data(AT_ONCE, "Grab the chef and they'll put someone on it")
+        _, page, _ = self.run_tool(given)
+        line = next(x for x in page.splitlines() if "python -m blockers" in x)
+        tag = self.tag(page)
+        self.assertIn(f'"stretch.{tag}=?"', line)
+        self.assertIn(f'"required.{tag}=?"', line)
+        self.assertIn("counts only if the first is lay", page)
+        above = page.split("Run again with")[0]
+        for said in ("Grab the chef", "I carry them over at three.", "Does anyone require"):
+            self.assertIn(said, above)
+
+    def test_where_a_clause_holds_anyway_the_second_question_is_not_asked(self):
+        _, page, _ = self.run_tool(data(AT_ONCE, "Nothing goes to Ed before 15:00"))
+        self.assertNotIn("required.", page)
+
     def test_lay_alone_removes_nothing_and_then_asks_whether_it_is_required(self):
         tag = self.tag(self.run_tool(data())[1])
         _, page, _ = self.run_tool(data(), f"stretch.{tag}=lay")

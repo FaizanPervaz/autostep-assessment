@@ -200,8 +200,12 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     ask, said = [], []
     if state == "open" and found["choice"] != "part":
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
-        said = ["Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
+        said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
+        if not found["holding"]:  # both in one run; a clause that clearly holds would stand whatever is answered
+            said += ["", f'2. Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)? '
+                         "It counts only if the first is lay."]
+            ask += [f"required.{found['tag']}={teach.BLANK}"]
     elif state == "ask required":
         head = f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?'
         ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}={teach.BLANK}"]
