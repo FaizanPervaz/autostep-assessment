@@ -27,6 +27,10 @@ class Four(unittest.TestCase):
     def test_a_time_limit_for_a_claim_with_no_assessor_excuses_no_claim_that_had_one(self):
         self.assertTrue(found(claims("If a claim has no assessor, tell the manager the same day")))
 
+    def test_whoever_the_policy_sends_the_work_to_counts_although_no_role_is_named_so(self):
+        data = claims("A claim is sent to the checker when it is ready. If a claim has no checker, tell him the same day")
+        self.assertTrue(found(data))
+
     def test_a_no_about_something_else_leaves_the_limit_standing(self):
         for clause in ("Where nobody objects, a claim is sent to the assessor the same day",
                        "If no courier is booked, a claim is sent to the assessor the same day"):

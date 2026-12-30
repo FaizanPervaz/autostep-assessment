@@ -147,12 +147,14 @@ def _waiting_here(data, vocabulary, step, target):
 
 def _only_when_nobody(data, clause) -> bool:
     """"If a claim has no assessor, ... the same day": a limit for that case, not for one that had somebody. The
-    "no" must be about who does the work: an owner, or a role of the input."""
+    "no" must be about who does the work: an owner, a role of the input, or whom the policy sends work "to the"."""
     condition = re.match(r"(?i)\s*(?:if|when|where|should)\b([^,]*)", clause)
     if not condition:
         return False
     roles = {word for name in data.get("roles") or {} for word in re.split(r"[\W_]+", str(name).lower()) if word}
-    who = "|".join(map(re.escape, sorted(roles | {"owner", "one"})))
+    sent_to = {word.lower() for text in (data.get("policy") or {}).values() if isinstance(text, str)
+               for word in re.findall(r"(?i)\bto the (\w+)", text)}
+    who = "|".join(map(re.escape, sorted(roles | sent_to | {"owner", "one"})))
     return bool(re.search(rf"(?i)\b(?:no|without)\s+(?:\w+\s+){{0,2}}?(?:{who})\b|\b(?:{who})\s+(?:is\s+)?(?:missing|not\b)|"
                           r"\bunassigned\b|\bnobody\b[^,]*\b(?:assigned|named)\b|\bnot\s+(?:yet\s+)?(?:assigned|named)\b",
                           condition[1]))
