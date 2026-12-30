@@ -7,7 +7,7 @@ import sys
 import time
 from pathlib import Path
 
-from blockers import facts, report, scenarios, teach
+from blockers import shown_as, facts, report, scenarios, teach
 
 DEFAULT_SCENARIOS = Path(__file__).resolve().parents[1] / "config" / "scenarios.json"
 
@@ -253,6 +253,11 @@ def _run(args, started: float) -> int:
         text = f"{head}{said}\n\n{mark}{rest}" if mark else f"{text}\n{said}\n"
     if asking:  # one question about one gap stands for the words and the confirmations
         text = stretch.page(asking, data, result, arguments | {"set": args.set, "answer": args.answer, "word": words})
+        period = result["context"].get("period")  # the same words as on the other pages
+        text = shown_as.units(text.replace(" of contribution, if", " of contribution"
+                                           + (" a month" if "month" in str(period or "").lower() else
+                                              " (period not given)" if not period else f" (period: {period})") + ", if"),
+                              shown_as.unit_of(result))
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))

@@ -359,7 +359,7 @@ class Sample(unittest.TestCase):
         text, _ = self.brief()
         self.assertIn("CUT-04: only late, not lost, billed all the same.", text)
         self.assertNotIn("roles.", text)
-        self.assertIn("at most 16 more units", text)
+        self.assertIn("at most 16 more videos", text)
         self.assertIn("nothing once review is full after this change", text)
         self.assertIn("up to $7,200 on top", self.brief(paid_order_backlog_available=10)[0])
 
@@ -455,8 +455,8 @@ class Sample(unittest.TestCase):
         traced["causes"][0]["in_the_way"] = [{"source": "i9", "text": "Hold edits until four.", "kind": "asks_wait"}]
         text = report.page(report.analyse(self.data, traced))
         self.assertIn('"Hold edits until four" (i9) asks for the wait', text)
-        self.assertIn("Worth, if the wait is not required:", text)
-        self.assertIn("Worth: ", self.brief()[0])
+        self.assertIn("Worth a month, if the wait is not required:", text)
+        self.assertIn("Worth a month: ", self.brief()[0])
 
     def test_no_capacity_question_when_no_capacity_binds(self):
         asked = self.analyse(paid_orders_ready_for_review=5, backlog_prepaid=False, unused_slots_expire=True)["questions"]

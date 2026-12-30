@@ -297,8 +297,8 @@ def _decisions(step, core, members, titles) -> list[str]:
             after = own[own.index(step) + 1:]
             if after and after[0] not in core:
                 out.setdefault(after[0], []).append(member["id"])
-    return [f"If you only do this: {titles[what]}, and not this: {titles[usual]}, the work is not done: "
-            f"{', '.join(who)} stopped there." for what, who in out.items()]
+    return [f"{', '.join(who)} did this instead of the next step ({titles[usual]}): {titles[what]}. The run stopped "
+            "there, so the work was not done." for what, who in out.items()]
 
 
 def _said(member: dict, entry: dict) -> str:

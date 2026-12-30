@@ -1,6 +1,8 @@
 # Procedure from recorded work
 
-## Procedure sop-d3fd8fb951
+**In short:** Open Monday report in Analytics, through to Save Processor report in Spreadsheet. Seen 4 times, finished 3; a finished run takes 45 s of active work. Where it breaks: CL-104 did not finish (stopped after step 1).
+
+## Procedure: Open Monday report in Analytics, through to Save Processor report in Spreadsheet
 
 - Purpose: Not stated in the source. What the runs do: Open Monday report <record> in Analytics; Export <record> CSV in Analytics; Paste Processor report <record> in Spreadsheet; Save Processor report <record> in Spreadsheet.
 - Starts when: Not visible in the source.
@@ -10,30 +12,26 @@
 
 ### Steps
 
+Where a step lists no decision or exception, none was seen in 4 runs.
+
 1. **Open Monday report <record> in Analytics.**
    - Needs: https://example.invalid/analytics/report
    - Gives: the record shown in Analytics
-   - Decision: If you only do this: View "Preview screenshot only; no export" in Analytics, and not this: Export <record> CSV in Analytics, the work is not done: CL-104 stopped there.
-   - Exception: none seen in 4 runs.
+   - Decision: CL-104 did this instead of the next step (Export <record> CSV in Analytics): View "Preview screenshot only; no export" in Analytics. The run stopped there, so the work was not done.
    - Seen: CL-101 e01 0-12s; CL-102 e05 2300-2310s; CL-103 e10 2700-2710s; and 1 more (in the JSON)
 2. **Export <record> CSV in Analytics.**
    - Needs: the record shown in Analytics; https://example.invalid/analytics/report
    - Gives: a file exported from Analytics
-   - Decision: none seen in 4 runs.
    - Exception: CL-102 was interrupted after this step by IN-77; it went on with the next step afterwards.
    - Seen: CL-101 e02 12-20s; CL-102 e06 2310-2325s; CL-103 e11 2710-2718s
 3. **Paste Processor report <record> in Spreadsheet.**
    - Needs: data copied from the step before; https://example.invalid/sheet/processor
    - Gives: the data entered in Spreadsheet
-   - Decision: none seen in 4 runs.
-   - Exception: none seen in 4 runs.
    - Seen: CL-101 e03 20-40s; CL-102 e09 2635-2655s; CL-103 e12 2718-2730s
 4. **Save Processor report <record> in Spreadsheet.**
    - Needs: the data entered in Spreadsheet; https://example.invalid/sheet/processor
    - Gives: a saved record in Spreadsheet
    - Check: the screen reads "Saved <record> report".
-   - Decision: none seen in 4 runs.
-   - Exception: none seen in 4 runs.
    - Seen: CL-101 e04 40-55s; CL-102 e09 2635-2655s; CL-103 e12 2718-2730s
 
 ### Variants
@@ -78,5 +76,5 @@ For checking against the dataset. Nothing here was used to build or group anythi
 | CL-104 | activity_trace.json | - | - |
 | IN-77 | activity_trace.json | - | - |
 
-Video inference not tested: only the action trace was read.
+No recording came with this trace, so no video was read for it; frames of three videos of the public demonstrations were read separately (docs/procedures.md).
 Warning: the source names no person, so people cannot be told apart: if several worked at once, one's work may show as an interruption of another's.

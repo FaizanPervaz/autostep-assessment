@@ -202,7 +202,7 @@ class ShortBlockTest(unittest.TestCase):
     def test_the_sample_shows_three_after_the_reason_and_counts_the_rest(self):
         _, page, _ = run(SAMPLE)
         lines, at, shown = self.block(page)
-        self.assertEqual([x.split(":")[0] for x in shown], ["- Finance", "- role"])
+        self.assertEqual([x.split(":")[0] for x in shown], ["- Finance", "- coordinator's role"])
         self.assertIn('- "Morning review queue opens at 09:00" (before the work was ready)', lines)  # set aside, with why
         self.assertRegex(lines[at], r"\(\d+ more in t1_details\.md\):$")
         self.assertGreater(at, next(i for i, x in enumerate(lines) if x.startswith("- Cause: ")))

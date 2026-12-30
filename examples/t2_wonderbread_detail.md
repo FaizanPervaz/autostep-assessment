@@ -1,6 +1,8 @@
 # Other workflows and detail
 
-## Procedure sop-51042b8b7b
+Workflow ids: sop-b0416ab6bb = Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report; sop-51042b8b7b = Open SALES > Orders, through to Click "Submit Comment" on the record's page; sop-8d9ef709fb = Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report.
+
+## Procedure: Open SALES > Orders, through to Click "Submit Comment" on the record's page
 
 - Purpose: Derived, not stated in the source: use "<number>" for a chosen Search by keyword, Comment.
 - Starts when: Not visible in the source.
@@ -10,41 +12,31 @@
 
 ### Steps
 
+Where a step lists no decision or exception, none was seen in 2 runs.
+
 1. **Open SALES > Orders.**
    - Needs: /admin/admin/dashboard/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-1 1.6-7.1s; demo-10 demo-10-1 3.5-8s
 2. **Enter the text in "Search by keyword" (<search by keyword>, for example "Alex Thomas").**
    - Needs: /admin/sales/order/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-5 7.1-11.4s; demo-10 demo-10-5 8-11.8s
 3. **Click "View" on the record's page.**
    - Needs: /admin/sales/order/view/order_id/<id>/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-15 33.2-33.8s; demo-17 demo-17-17 33.8-56.5s; demo-10 demo-10-11 19.1-25.2s
 4. **Enter the text in "Comment" (<comment>, for example "Yo, your order will be shipped soon!").**
    - Needs: /admin/sales/order/view/order_id/<id>/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-21 56.5-62.4s; demo-10 demo-10-15 25.2-38.2s
 5. **Click "Notify Customer by Email" on the record's page.**
    - Needs: /admin/sales/order/view/order_id/<id>/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-25 63.5-64.1s; demo-10 demo-10-19 40.5-43.1s
 6. **Click "Submit Comment" on the record's page.**
    - Needs: /admin/sales/order/view/order_id/<id>/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-17 demo-17-27 64.1-64.1s; demo-10 demo-10-21 43.1-43.1s
 
 ### Variants
@@ -52,7 +44,7 @@
 - Also seen: Press enter on Orders (1 of 2 runs).
 - Also seen: Click "Search" on Orders (1 of 2 runs).
 
-## Procedure sop-8d9ef709fb
+## Procedure: Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report
 
 - Purpose: Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To.
 - Starts when: Not visible in the source.
@@ -62,23 +54,19 @@
 
 ### Steps
 
+Where a step lists no decision or exception, none was seen in 2 runs.
+
 1. **Open REPORTS > Bestsellers.**
    - Needs: /admin/admin/dashboard/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-19 demo-19-1 4-11.3s; demo-23 demo-23-3 6.5-11.7s
 2. **Click a part without a label on Bestsellers Report.**
    - Needs: /admin/admin/dashboard/; /admin/reports/report_sales/bestsellers/
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-19 demo-19-9 13.7-14.7s; demo-19 demo-19-17 18.9-20s; demo-23 demo-23-1 4.4-6.5s
 3. **Click "Show Report" on Bestsellers Report.**
    - Needs: /admin/reports/report_sales/bestsellers/filter
    - Gives: not recorded in the trace
-   - Decision: none seen in 2 runs.
-   - Exception: none seen in 2 runs.
    - Seen: demo-19 demo-19-29 27.7-27.7s; demo-23 demo-23-15 24.9-24.9s
 
 ### Variants

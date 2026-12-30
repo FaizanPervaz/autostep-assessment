@@ -2,7 +2,9 @@
 
 Read here: every run's action trace, and key frames (screenshots taken at the actions) of 3 recordings, and frames taken from 3 video files.
 
-## Procedure sop-b0416ab6bb
+**In short:** Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report. Seen 12 times, finished 12; a finished run takes an estimated 13.6 s of active work. Where it breaks: no run broke off.
+
+## Procedure: Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report
 
 - Purpose: Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To.
 - Starts when: Not visible in the source.
@@ -12,29 +14,23 @@ Read here: every run's action trace, and key frames (screenshots taken at the ac
 
 ### Steps
 
+Where a step lists no decision or exception, none was seen in 12 runs.
+
 1. **Open REPORTS > Bestsellers.**
    - Needs: /admin/admin/dashboard/
    - Gives: not recorded in the trace
-   - Decision: none seen in 12 runs.
-   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-1 2.3-5.8s; demo-20 demo-20-1 2.5-5.7s; demo-06 demo-06-1 2.8-7.9s; and 9 more (in the JSON)
 2. **Enter the date in "From" (<from>, for example "01/01/2022").**
    - Needs: /admin/reports/report_sales/bestsellers/
    - Gives: not recorded in the trace
-   - Decision: none seen in 12 runs.
-   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-9 7.5-9.4s; demo-20 demo-20-5 5.7-7.5s; demo-06 demo-06-9 10.8-13.3s; and 9 more (in the JSON)
 3. **Enter the date in "To" (<to>, for example "12/31/2022").**
    - Needs: /admin/reports/report_sales/bestsellers/
    - Gives: not recorded in the trace
-   - Decision: none seen in 12 runs.
-   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-13 10.4-13.4s; demo-20 demo-20-9 8.6-13.3s; demo-06 demo-06-13 14.2-17.1s; and 9 more (in the JSON)
 4. **Click "Show Report" on Bestsellers Report.**
    - Needs: /admin/reports/report_sales/bestsellers/filter
    - Gives: not recorded in the trace
-   - Decision: none seen in 12 runs.
-   - Exception: none seen in 12 runs.
    - Seen: demo-21 demo-21-17 15.1-15.1s; demo-20 demo-20-13 15.4-15.4s; demo-06 demo-06-17 18.7-18.7s; and 9 more (in the JSON)
 
 ### Variants
@@ -76,8 +72,8 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 
 ## Also repeated in this recording
 
-- sop-51042b8b7b: 2 runs, 2 finished (demo-10, demo-17). Derived, not stated in the source: use "<number>" for a chosen Search by keyword, Comment. To write it here: run again with `--workflow sop-51042b8b7b`.
-- sop-8d9ef709fb: 2 runs, 2 finished (demo-19, demo-23). Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To. To write it here: run again with `--workflow sop-8d9ef709fb`.
+- Open SALES > Orders, through to Click "Submit Comment" on the record's page: 2 runs, 2 finished (demo-10, demo-17). Derived, not stated in the source: use "<number>" for a chosen Search by keyword, Comment. To write it here: run again with `--workflow sop-51042b8b7b`.
+- Open REPORTS > Bestsellers, through to Click "Show Report" on Bestsellers Report: 2 runs, 2 finished (demo-19, demo-23). Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To. To write it here: run again with `--workflow sop-8d9ef709fb`.
 
 ## Checked against the dataset's labels afterwards
 

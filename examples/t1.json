@@ -969,22 +969,22 @@
     {
       "place": "roles.coordinator",
       "text": "lead resolves missing reviewer",
-      "label": "role: coordinator"
+      "label": "coordinator's role"
     },
     {
       "place": "roles.reviewer",
       "text": "Review assigned edit;",
-      "label": "role: reviewer"
+      "label": "reviewer's role"
     },
     {
       "place": "roles.reviewer",
       "text": "record approval or revision",
-      "label": "role: reviewer"
+      "label": "reviewer's role"
     },
     {
       "place": "roles.lead",
       "text": "Own exceptions, approve rule changes",
-      "label": "role: lead"
+      "label": "lead's role"
     }
   ],
   "run": {

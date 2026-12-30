@@ -324,7 +324,7 @@
           ],
           "check": "",
           "decisions": [
-            "If you only do this: View \"Preview screenshot only; no export\" in Analytics, and not this: Export <record> CSV in Analytics, the work is not done: CL-104 stopped there."
+            "CL-104 did this instead of the next step (Export <record> CSV in Analytics): View \"Preview screenshot only; no export\" in Analytics. The run stopped there, so the work was not done."
           ],
           "exceptions": [],
           "evidence": [
@@ -519,29 +519,29 @@
         {
           "instance": "CL-101",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 4 of 4 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "CL-102",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 4 of 4 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "CL-103",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 4 of 4 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "CL-104",
           "status": "incomplete",
-          "confidence": "low",
           "why": "shares 1 of 4 common steps: one step cannot show that it is the same work",
+          "confidence": "low",
           "missing": [
             "analytics: export",
             "spreadsheet: paste",
@@ -660,7 +660,7 @@
   ],
   "evaluation": null,
   "run": {
-    "duration_s": 0.009,
+    "duration_s": 0.05,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

@@ -587,7 +587,8 @@ def _approved(finding: dict, result: dict) -> str | None:
 
 def _worth_line(finding: dict, result: dict) -> str:
     """What it is worth, with the price and cost it rests on inside the same line."""
-    said = f"Worth{_unless(finding)}: {_short_worth(finding, result['currency'])}"
+    label = shown_as.worth_label(result["context"].get("period"))
+    said = f"{label}{_unless(finding)}: {_short_worth(finding, result['currency'])}"
     priced = _approved(finding, result)
     if not priced:
         return said
@@ -939,7 +940,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")
-    return shown_as.plain(text, shown_as.of(result))
+    return shown_as.units(shown_as.plain(text, shown_as.of(result)), shown_as.unit_of(result))
 
 
 def details(result: dict, changed: list | None = None) -> str:

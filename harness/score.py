@@ -354,7 +354,7 @@ RULES = [
     (rf'^\*\*Between "(?P<a>.+?)" and "(?P<b>.+?)" (?P<x>\S+) took (?P<d>{DUR}), (?P<y>\S+) took (?P<e>{DUR}|0 min)\.\*\*',
      two_records),
     (rf'^What was it for (?P<x>\S+) between "(?P<a>.+?)" and "(?P<b>.+?)" \((?P<d>{DUR})\):', one_stretch),
-    (r"^If it just lay there: at most (?P<u>[\d,]+) more units", at_most),
+    (r"^If it just lay there: at most (?P<u>[\d,]+) more [a-z]+", at_most),
     (r"they contradict the order of work for (?P<records>.+?)\.$", contradicts),
     (r"^- (?P<x>\S+): approved, but no billing event in the data", never_billed),
     (r"^- Ready work waits [^()]*\((?P<records>[^)]+)\)", also_blocked),
@@ -372,7 +372,7 @@ RULES = [
     (r"Work waits on (?P<party>[^():|]+?) \((?P<records>[^)]+)\)",
      lambda c, m, s: outside_list(c, m.group("records"), m.group("party"), s)),
     (rf"(?P<n>\d[\d,]*) orders worth (?P<v>{AMOUNT}) are held outside", held_outside),
-    (rf"Between {AMOUNT} and (?P<top>{AMOUNT}) of contribution \(at most (?P<units>[\d,]+) more units?, "
+    (rf"Between {AMOUNT} and (?P<top>{AMOUNT}) of contribution \(at most (?P<units>[\d,]+) more [a-z]+, "
      rf"(?P<revenue>{AMOUNT}) revenue(?:\)|;)", worth),
     (r"Why (?P<n>[\d,]+): (?P<chain>.+?)\. ", why_units),
     (rf"Required, left as it is: .*?, waited (?P<waited>{DUR})", required),

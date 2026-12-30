@@ -1,5 +1,7 @@
 # Other workflows and detail
 
+Workflow ids: sop-d3fd8fb951 = Open Monday report in Analytics, through to Save Processor report in Spreadsheet.
+
 ## Active time per run (observed)
 
 - CL-101: complete, active 55 s of 55 s
