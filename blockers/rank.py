@@ -14,6 +14,7 @@ from blockers import actions, costs, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
+AFTER_DONE = "No more units: the work was done before this wait began. Its money can come sooner, not more of it."
 CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
 _CONFIDENCE = {"high": 0, "medium": 1, "low": 2}
 
@@ -118,6 +119,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "proof": _proof(cause),
         "rule_missed": cause.get("rule_missed"),
         "step_id": str(cause.get("step")),
+        "after_done": bool(cause.get("after_done")),
         "answered": cause.get("answered"),
         "excess": cause.get("excess"),
         "unjudged": list(cause.get("unjudged") or []),
@@ -158,6 +160,8 @@ def _capacity(money: Money) -> float | None:
 
 def _alone(finding: dict, money: Money, group_left: list) -> float | None:
     """Units this finding could add if it were the only change made."""
+    if finding.get("after_done"):
+        return 0  # the work was done before the wait began: no unit is made by ending it
     if finding["controllable"]:
         return money.units()
     if finding["cause"]["type"] != "external_wait" or not group_left or money.blocked_count is None:
@@ -192,7 +196,7 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
                                   else "it is not known whether the missing input comes, and when"),
         "marginal_after_higher_ranks": worth_of(marginal),
         # The answer is about the waiting backlog; it says nothing about orders held outside.
-        "new_cash": None if money.prepaid is None or not finding["controllable"] else 0 if money.prepaid
+        "new_cash": None if money.prepaid is None or not finding["controllable"] or finding.get("after_done") else 0 if money.prepaid
         else worth["revenue"],
         "basis": "modelled",
     }
@@ -201,6 +205,8 @@ def _value(finding: dict, money: Money, used: float, group_left: list) -> dict |
 def _limits(finding: dict, money: Money, used: float) -> dict:
     """What bounds the units this finding adds, by name: the smallest of them is its number."""
     if not finding["potential"] or (finding["potential"].get("marginal_after_higher_ranks") or {}).get("units") is None:
+        return {}
+    if finding.get("after_done"):
         return {}
     if finding["controllable"]:
         return {name: max(value - used, 0) for name, value in money.limits().items()}
@@ -238,6 +244,8 @@ def _say(finding: dict, money: Money) -> str:
             return head + (f"; freeing them could add at most {count(on_top['units'])} units, "
                            f"{amount(on_top['contribution'], cur)} of contribution, on top.")
         return head + "; what freeing them would add is unknown."
+    if finding.get("after_done"):
+        return AFTER_DONE
     if finding.get("untied_rule"):
         return "No figure: a rule of the policy may require this wait. Ask which step it means."
     if potential is None:
@@ -330,9 +338,9 @@ def rank(causes: list, data: dict, money: Money, total: int) -> list:
             value = _value(finding, money, used, group_left)
             marginal = value["marginal_after_higher_ranks"] if value else {"contribution": None, "units": None}
             if finding["controllable"]:  # they share one ceiling, so money cannot order them: strength of proof does
-                return (False, -len(finding["proof"]), -len(finding["records"]), -(finding["avoidable_minutes"] or 0),
+                return (False, finding.get("after_done"), -len(finding["proof"]), -len(finding["records"]), -(finding["avoidable_minutes"] or 0),
                         finding["id"])
-            return (True, -(marginal["contribution"] or 0), -(marginal["units"] or 0),
+            return (True, False, -(marginal["contribution"] or 0), -(marginal["units"] or 0),
                     _CONFIDENCE.get(finding["cause"]["confidence"].get("level"), 3), finding["id"])
         best = min(waiting, key=key)
         waiting.remove(best)

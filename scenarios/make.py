@@ -158,6 +158,8 @@ def build(spec: dict, words: dict) -> tuple[dict, dict]:
     truth["money"] = {"units": units, "revenue": units * e["price"],
                       "ceiling": units * (e["price"] - e["cost"]) if gains else None,
                       "binding": [n for n in ("demand", "review", "export") if e[n] == units], "exposure": exposure}
+    if stage == "bill":  # approved work that waits to be billed: ending the wait brings its money sooner, no more of it
+        truth["money"] |= {"units": 0, "revenue": 0, "ceiling": 0, "binding": []}
     truth["must_not_blame"] = truth["smooth"] + [o["record"] for o in truth["outside"]]
     truth["states"] = states
 
