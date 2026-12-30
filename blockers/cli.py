@@ -274,8 +274,11 @@ def _run(args, started: float) -> int:
             text = "\n".join([text.rstrip("\n"), "", "## Also open", "",
                               *(teach.came_back(entry, asked=False) for entry in returned), ""])
     if asking and (blamed := report._blamed(result)):
+        # Three things at most on a page: beside the gap question one word, and none where it asks a figure too.
+        room = not re.search(r'--set "[^"]*=\?"', text)
         again = teach.ready_lines(teach.command(arguments | {"set": args.set, "answer": args.answer, "word": words},
-                                                _to_check(data, result)))
+                                                _to_check(data, result)[:1])) if room else \
+            ['To change it, add --word "STATE TEXT=meaning" to the line above.', ""]
         text = "\n".join([text.rstrip("\n"), "", "## To check a word", "", blamed, "", *again])
     if "python -m blockers " not in text:  # what the page says it asks, it asks on that page
         if "check that word first" in text or "Check the state words first" in text:

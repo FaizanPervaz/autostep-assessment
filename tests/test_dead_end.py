@@ -2,6 +2,7 @@
 line that leads on, and states said to fit no meaning are not promised for later."""
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -30,6 +31,21 @@ class DeadEndTest(unittest.TestCase):
                      if x.strip().startswith("python -m blockers ") and '"Zed=?"' in x), "")
         self.assertIn('--word "Zed=?"', line)
         self.assertNotIn('"Zed=ready"', line)
+
+
+class ThreeAtMostTest(unittest.TestCase):
+    WORDS = {"Ira assigned reviewer": "ready", "Coordinator batch routes to Ira": "handed over",
+             "Waiting for client footage": "waiting outside", "Ready": "approved", "Reviewer missing": "handed over",
+             "Billable": "billed", "Routed directly to reviewer": "none", "Lead assigned reviewer": "billed",
+             "Marked overdue": "approved", "Approved": "none"}
+
+    def test_the_gap_question_and_the_word_to_check_ask_three_things_at_most(self):
+        _, page, result = words("O001", self.WORDS)
+        self.assertIn("stretch", result)
+        self.assertIn("check that word first", page)
+        blanks = {blank for line in page.splitlines() if line.strip().startswith("python -m blockers ")
+                  for blank in re.findall(r'"([^"]*)=\?"', line)}
+        self.assertLessEqual(len(blanks), 3, blanks)
 
 
 if __name__ == "__main__":
