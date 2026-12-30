@@ -1,6 +1,6 @@
 """The advice each first-tool case must give, judged by hand from its input before any output was read.
 
-``harness/advice/*.json`` holds it, by case file name: what the page should advise (remove a wait, ask a question,
+``cases/advice/*.json`` holds it, by case file name: what the page should advise (remove a wait, ask a question,
 say the data cannot be read, say nothing is blocked inside the team, or refuse the file), for which record and
 between which states or before which step. A case without an entry fails. A hand value is never changed to suit
 the tool: where the two differ, the case stays red and the difference is written down.
@@ -9,7 +9,7 @@ the tool: where the two differ, the case stays red and the difference is written
 import json
 from pathlib import Path
 
-FOLDER = Path(__file__).parent / "advice"
+FOLDER = Path(__file__).resolve().parent.parent / "cases" / "advice"
 _SAME = {"delete": "remove", "none": "nothing_blocked"}
 
 
