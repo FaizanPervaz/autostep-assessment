@@ -89,7 +89,7 @@ def _control(args, data, traced, result, words, causes):
 
 
 def _run(args, started: float) -> int:
-    from blockers import causes, ingest, readers
+    from blockers import causes, economics, ingest, names, readers
     from common import runinfo
 
     args.set = [change for change in args.set if not change.endswith("=" + teach.BLANK)]  # a blank left unfilled
@@ -150,7 +150,20 @@ def _run(args, started: float) -> int:
     outside = {teach.key(left["state"]) for left in reader["left_unread"] if left.get("guess") == "waiting_external"}
     ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside else s
                                       for s in states])
-    text = report.page(result, changed, behind.name, teach.ready_lines(ready) if states else None)
+    settings, asked, unclear = names.propose(data.get("economics"), economics.read(data))
+    block = []
+    if settings:
+        again = teach.command(arguments | {"set": [*(arguments.get("set") or []), *settings]}, states)
+        ready = again | {"asked": [*(ready.get("asked") or []), *asked,
+                                   "If all of that is right, the line below says so; take out what is not."]}
+    if (settings or unclear) and not states:
+        block = [*unclear, "", *teach.ready_lines(ready)] if settings else unclear
+    lines = [*unclear, "", *teach.ready_lines(ready)] if states and unclear else teach.ready_lines(ready)
+    text = report.page(result, changed, behind.name, lines if states else None)
+    if block:
+        head, mark, rest = text.partition("## Ask before acting")
+        said = "\n".join(["## Figures under names of your own", "", *block])
+        text = f"{head}{said}\n\n{mark}{rest}" if mark else f"{text}\n{said}\n"
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(teach.ready_lines(ready)) + "\n" + teach.help_text(states) if states else ""))

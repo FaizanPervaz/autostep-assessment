@@ -7,6 +7,7 @@
 | **First tool** | |
 | `blockers/cli.py`, `__main__.py` | command line |
 | `blockers/ingest.py` | reads and checks the input |
+| `blockers/names.py` | proposes a `--set` for a figure given under a name of your own |
 | `blockers/vocabulary.py` | what a state text means |
 | `blockers/teach.py` | words taught for one run, the line to copy, and `--teach` |
 | `blockers/verify.py` | two periods compared: did the change happen, did it bring more, how do we know |

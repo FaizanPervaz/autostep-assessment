@@ -176,7 +176,8 @@ def ready_lines(ready: dict) -> list:
     """The line to copy and, where a state must not be pasted, the entry for the input file."""
     out = [line for question in ready.get("asked") or [] for line in (question, "")]
     if ready["line"]:
-        out += [f"Run again with each {BLANK} replaced by a meaning:", "", f"    {ready['line']}", ""]
+        how = f"Run again with each {BLANK} replaced by a meaning:" if f"={BLANK}" in ready["line"] else "Run again with:"
+        out += [how, "", f"    {ready['line']}", ""]
     if ready["block"]:
         said = json.dumps(ready["block"], ensure_ascii=False)
         said = "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in said)
