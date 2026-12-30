@@ -278,6 +278,8 @@ def _sentence(text: str) -> str:
 
 
 def _worth(finding: dict, cur: str) -> str:
+    if finding.get("after_done"):
+        return rank.AFTER_DONE
     potential = finding["potential"] or {}
     top = potential.get("marginal_after_higher_ranks") or {}
     if potential.get("ceiling") is None or top.get("contribution") is None:
@@ -599,6 +601,8 @@ def _approved(finding: dict, result: dict) -> str | None:
 def _worth_line(finding: dict, result: dict) -> str:
     """What it is worth, with the price and cost it rests on inside the same line."""
     label = shown_as.worth_label(result["context"].get("period"))
+    if finding.get("after_done"):
+        return f"Worth: {rank.AFTER_DONE[:1].lower()}{rank.AFTER_DONE[1:]}"
     said = f"{label}{_unless(finding)}: {_short_worth(finding, result['currency'])}"
     priced = _approved(finding, result)
     if not priced:
@@ -670,6 +674,9 @@ def _only_late(finding: dict, result: dict) -> str | None:
         return None
     billed = {t.get("record") for t in result["traces"] if t.get("billable_observed")}
     end = "billed all the same" if set(late) <= billed else "completed all the same"
+    if not (finding.get("compared_with") or finding.get("rule_missed") or finding.get("policy_clause") or finding.get("flagged")
+            or finding.get("symptoms") or finding.get("set_hour")):
+        return f"{_few(late, result)}: {end}. Nothing here says it was late."  # no rule, no mark, no other record
     return f"{_few(late, result)}: only late, not lost, {end}."
 
 
@@ -920,7 +927,8 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                  *_answered(result),
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
-                 f"Check (our proposal): {top['verification']['metric']}; two weeks. Stop if nothing more is billed.",
+                 f"Check (our proposal): {top['verification']['metric']}; two weeks. "
+                 f"Stop if {'nothing is billed sooner' if top.get('after_done') else 'nothing more is billed'}.",
                  _how_sure(top)]
         out += [f"- {line}" for line in lines if line] + [""]
         rest_said = [] if decision.startswith(("Settle", "Check the state words")) else [f for f in findings if f is not top][:2]

@@ -793,6 +793,13 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
                 continue
         before = events[:events.index(end) + 1]
         finding = _finding(found, "slow_step" if working else "internal_wait", step, record, before, True)
+        # Approved work that waits only to be billed: what waits is its money, not a unit. Shipping, say, is not that:
+        # it has a capacity of its own.
+        # The last step before it, whatever stands between: a late mark or "waiting for" somebody undoes no approval.
+        reached = next((e["kind"] for e in reversed(events[:events.index(start) + 1]) if e["kind"] in states), None)
+        done = reached is not None and bool(vocabulary.flow[states.index(reached)].get("completes")) \
+            and bool(vocabulary.flow[target].get("billed"))
+        finding["after_done"] = done and finding.get("after_done", True)
         finding["notes"] += notes
         finding["policies"] += [{k: v for k, v in entry.items() if k != "asks"} for entry in asked] + scheduled + _policies(data, vocabulary, step, entry_words, True)
         # Was whoever does it busy or away? A person who batches is at work all day, so a single event says

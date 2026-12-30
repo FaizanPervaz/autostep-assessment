@@ -659,6 +659,10 @@
             "type": "string",
             "description": "the step's own name, for --answer wait_required.<step>"
           },
+          "after_done": {
+            "type": "boolean",
+            "description": "the work was approved before this wait began and waits only to be billed: ending the wait adds no unit"
+          },
           "answered": {
             "type": [
               "string",

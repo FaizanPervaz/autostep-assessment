@@ -32,12 +32,10 @@
   "CUT-122"
  ],
  "money": {
-  "units": 17,
-  "revenue": 10370,
-  "ceiling": 7990,
-  "binding": [
-   "demand"
-  ],
+  "units": 0,
+  "revenue": 0,
+  "ceiling": 0,
+  "binding": [],
   "exposure": null
  },
  "states": {

@@ -34,12 +34,10 @@
   "CUT-128"
  ],
  "money": {
-  "units": 6,
-  "revenue": 16860,
-  "ceiling": 8280,
-  "binding": [
-   "review"
-  ],
+  "units": 0,
+  "revenue": 0,
+  "ceiling": 0,
+  "binding": [],
   "exposure": null
  },
  "states": {
