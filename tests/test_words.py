@@ -166,7 +166,8 @@ class SecondLookTest(unittest.TestCase):
         self.assertIn('You said "Intake done" means ready.', page)
 
     def test_a_set_left_blank_in_the_line_says_nothing(self):
-        data = shop(words=None, economics={"unused_inspection_slots": 7})
+        data = shop(words=None, economics={"unused_inspection_slots": 7, "paid_order_backlog_available": 12,
+                                          "unit_price": 900, "unit_cost": 650})  # else they are asked before it
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder, "in.json")
             source.write_text(json.dumps(data), encoding="utf-8")

@@ -86,3 +86,31 @@ def lines(found: list) -> tuple[list, list]:
         shown.append("A record name here is not safe to paste: add the answer under \"answers\": {\"work_done\": ...} "
                      "in the input.")
     return shown, values
+
+
+MOST_ASKED = 3  # the brief: a page asks at most three things in all, whether words, facts, figures or questions
+
+
+def figure_of(question: dict) -> str | None:
+    """The key a numbered question is answered with, where ``--set`` answers it."""
+    how = str(question.get("answer_with"))
+    return how.split()[1].split("=")[0] if how.startswith("--set ") else None
+
+
+def within(result: dict, states: list, found: list, figures: list) -> list:
+    """Which at most three things this run asks, ``[(kind, what)]``, the ones that decide first.
+
+    Where nothing can be judged without the words, the words come first; else the facts that decide the advice,
+    then the words, then the figures and the other questions. A later run asks what is left.
+    """
+    blind = bool(states) and not any(f["controllable"] and f["cause"]["type"] != "unknown" for f in result["findings"])
+    facts = [("fact", fact["name"].split("@")[0]) for fact in found]
+    if not facts and any(q["id"] == "q-decision" for q in result["questions"]):
+        facts = [("fact", "the decision")]
+    words = [("word", entry["state"]) for entry in states]
+    rest = [("figure", figure_of(q)) if figure_of(q) else ("question", q["id"])
+            for q in result["questions"] if q["id"] != "q-decision"]
+    rest += [("figure", key) for key in figures]
+    stretch = 1 if (result.get("pointer") or {}).get("record") else 0  # the words-free page asks about it
+    ordered = [*words, *facts, *rest] if blind else [*facts, *words, *rest]
+    return list(dict.fromkeys(ordered))[: MOST_ASKED - stretch]

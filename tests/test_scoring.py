@@ -91,11 +91,19 @@ class Scoring(unittest.TestCase):
         line = '"words": {"Ready": "waiting outside"}'
         self.assertEqual([], score(self.given, self.truth, {"findings": []}, line)["wrong"])
 
-    def test_a_printed_line_with_figures_is_typed_as_printed(self):
-        page = 'python -m blockers in.json --out o --set economics.unit_price=40 --word "Done it=?"'
-        self.assertEqual(["--set", "economics.unit_price=40", "--word", "Done it=ready"],
-                         printed_line(page, {"states": {"Done it": "ready"}}))
-        self.assertIsNone(printed_line('python -m blockers in.json --word "Done it=?"', {}))
+    def test_the_printed_line_is_typed_with_its_blanks_filled_truthfully(self):
+        page = ('    python -m blockers in.json --out o --set "economics.unit_price=40" --word "Done it=?" '
+                '--word "Odd=?" --answer "wait_required.route=?" --answer "wait_required.release=?" '
+                '--answer "work_done.R-1=?" --answer "work_done.R-9=?" --set "economics.orders_ready=?"')
+        truth = {"states": {"Done it": "ready"}, "required_wait": {"step": "release"}, "outside": [{"record": "R-9"}]}
+        self.assertEqual(["--set", "economics.unit_price=40", "--word", "Done it=ready",
+                          "--answer", "wait_required.route=no", "--answer", "wait_required.release=yes",
+                          "--answer", "work_done.R-1=yes", "--answer", "work_done.R-9=no"],
+                         printed_line(page, truth, {}))
+        self.assertIsNone(printed_line('python -m blockers in.json --word "Odd=?"', {}))
+        both = 'python -m blockers in.json --word "A=?"\n    "words": {"Not rec\'d": "?"}'
+        self.assertEqual(["--word", "A=ready", "--word", "Not rec'd=late_flag"],
+                         printed_line(both, {"states": {"A": "ready", "Not rec'd": "late_flag"}}))
 
     def test_wording_whose_outside_party_is_not_the_truth_is_written_again(self):
         from scenarios import make
