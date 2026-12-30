@@ -333,6 +333,17 @@ class TeachTest(unittest.TestCase):
         result = run(shop([known, QUICK], words=None, answers={"work_done": {"B-1": "no"}}))
         self.assertNotIn("delete", advice(result))
 
+    def test_the_notes_stand_before_the_question_about_the_work_too(self):
+        data = shop(words=None, policy={"source": "rules", "hand": "Give it on as soon as it is finished"},
+                    interview_notes=[{"id": "n1", "speaker": "Builder", "note": "It must dry before it goes."}])
+        keys = iter(["1", "", "n", "y"])
+        with mock.patch("builtins.input", lambda *_: next(keys, "")):
+            _, said, _ = self.command(mock.Mock(isatty=lambda: True), data)
+        self.assertIn("You said", said)
+        note = "Note n1 (Builder): It must dry before it goes."
+        self.assertEqual(said.count(note), 2)  # before each of the two questions
+        self.assertEqual(said[said.rindex(note) + len(note):said.index("You said")].strip(), "")
+
     def test_the_dialogue_names_the_step_in_plain_words(self):
         keys, prompts = iter(["1", "", "n", "y"]), []
 

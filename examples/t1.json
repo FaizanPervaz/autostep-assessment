@@ -912,43 +912,61 @@
     {
       "place": "review_policy_v2, ready_routing",
       "text": "Morning review queue opens at 09:00;",
-      "quote": true
+      "label": "policy (ready routing)",
+      "first": false,
+      "clocked": true,
+      "duty": false,
+      "warns": true
     },
     {
       "place": "review_policy_v2, ready_routing",
       "text": "final sign-off is required",
-      "quote": true
+      "label": "policy (ready routing)",
+      "first": false,
+      "clocked": false,
+      "duty": true,
+      "warns": true
     },
     {
       "place": "review_policy_v2, missing_reviewer",
       "text": "Route to lead, not a random reviewer",
-      "quote": true
+      "label": "policy (missing reviewer)",
+      "first": false,
+      "clocked": false,
+      "duty": true,
+      "warns": true
     },
     {
       "place": "objectives[2]",
       "text": "Do not assume demand beyond paid orders",
-      "quote": true
+      "label": "goal 3",
+      "last": true
     },
     {
       "place": "economics.estimated_attribution",
       "text": "unknown until a change is tested",
-      "quote": true
+      "label": "economics",
+      "last": true
     },
     {
       "place": "roles.coordinator",
-      "text": "lead resolves missing reviewer"
+      "text": "lead resolves missing reviewer",
+      "label": "role: coordinator"
     },
     {
       "place": "roles.reviewer",
-      "text": "Review assigned edit;"
+      "text": "Review assigned edit;",
+      "label": "role: reviewer"
     },
     {
       "place": "roles.reviewer",
-      "text": "record approval or revision"
+      "text": "record approval or revision",
+      "label": "role: reviewer"
     },
     {
       "place": "roles.lead",
-      "text": "Own exceptions, approve rule changes"
+      "text": "Own exceptions, approve rule changes",
+      "label": "role: lead"
     }
   ],
   "run": {

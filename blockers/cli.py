@@ -40,6 +40,12 @@ def _at_terminal() -> bool:
     return bool(ctypes.windll.kernel32.GetConsoleMode(ctypes.c_void_p(msvcrt.get_osfhandle(handle)), ctypes.byref(mode)))
 
 
+def _say_notes(finding: dict) -> None:
+    """What speaks for the wait, before anyone is asked about it or about the work before it."""
+    for note in finding.get("speak_for") or []:
+        print(f"Note {teach.printable(note['source'])} ({teach.printable(note['who'])}): {teach.printable(note['text'])}")
+
+
 def _control(args, data, traced, result, words, causes):
     """What the page would still ask, asked in the same dialogue: whether anyone requires the wait, and, before a
     delete that rests on a taught word, whether the work was finished.
@@ -58,6 +64,7 @@ def _control(args, data, traced, result, words, causes):
             confirm = work["confirm"]
             record = confirm["record"]
             records.add(record)
+            _say_notes(work)
             if teach.key(confirm["state"]) in data.get("read_by_model", []):
                 print(f'\nThe model read "{teach.printable(confirm["state"])}" as {confirm["meaning"]}.')
             else:
@@ -76,9 +83,7 @@ def _control(args, data, traced, result, words, causes):
                 words += [f"{text}={name}" for text, name in chosen.items()]
         elif wait:
             steps.add(wait["step_id"])
-            for note in wait.get("speak_for") or []:  # what speaks for the wait, before anyone is asked
-                print(f"Note {teach.printable(note['source'])} ({teach.printable(note['who'])}): "
-                      f"{teach.printable(note['text'])}")
+            _say_notes(wait)
             noun = wait["step_noun"]
             asked = f"work to wait before it is {noun[6:]}" if noun.startswith("being ") else f"a wait before {noun}"
             answer = _yes_no(f"\nDoes anyone require {asked}?")

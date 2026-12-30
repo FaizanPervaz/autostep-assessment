@@ -105,6 +105,40 @@ def _said(data: dict) -> list:
     return found
 
 
+# A clock time or a part of the day: of the warnings, these take a free place first.
+_CLOCKED = re.compile(r"(?i)\d|\b(noon|midday|midnight|o'clock|half past|quarter (past|to)|morning|afternoon|"
+                      r"evening|night)\b")
+
+
+_DUTY = re.compile(r"(?i)\b(only|must|never|not|no|nothing|may|required?|requires|mandatory|insist\w*|at most|"
+                   r"at least|limit\w*|before|until|after)\b")
+
+
+def _label(place: str, kind: str, data: dict) -> str:
+    """How a sentence's place is named on the page: in words, never by a path into the input."""
+    if kind == "policy":
+        return f"policy ({place.rsplit(', ', 1)[-1].replace('_', ' ')})"
+    if kind == "role":
+        return f"role: {place.partition('.')[2]}"
+    if kind == "objective":
+        return f"goal {int(place[place.index('[') + 1:-1]) + 1}"
+    return {"money": "economics", "unread": "a field that is not read", "state": "a state text"}.get(kind, place)
+
+
+def _other_steps(data: dict, finding: dict) -> set:
+    """Word stems that name a step other than the one the advice is about."""
+    from blockers.vocabulary import Vocabulary, words
+
+    vocabulary = Vocabulary(data)
+    ours, others = set(), {word[:4] for word in words(" ".join(vocabulary.conditions["missing_owner"]["phrases"]))
+                           if word == "missing"}
+    for entry in vocabulary.flow:
+        texts = [entry["step"].replace("_", " "), entry["state"], *entry["phrases"]]
+        stems = {word[:4] for text in texts for word in words(text) if len(word) >= 4}
+        (ours if entry["step"] == finding.get("step_id") else others).update(stems)
+    return others - ours
+
+
 def not_weighed(data: dict, finding: dict) -> list:
     """Each sentence of the input that is not behind the advice of ``finding``: ``{"place", "text"}``, those that
     give a time, a duty or a limit first."""
@@ -116,7 +150,8 @@ def not_weighed(data: dict, finding: dict) -> list:
     used = [" ".join(u.split()).strip(" .;") for u in used if u]
     who = {note.get("id") or f"interview_notes[{i}]": str(note.get("speaker") or "")
            for i, note in enumerate(data.get("interview_notes") or [])}
-    found = []
+    found, elsewhere = [], _other_steps(data, finding)
+    people = {word for role in data.get("roles") or {} for word in re.findall(r"[a-z]+", role.lower())}
     for place, text, kind in _said(data):
         plain = " ".join(text.split()).strip(" .;")
         weighed = kind == "note" and place == quoted or kind == "role" and _AT_ONCE.search(text) \
@@ -127,8 +162,18 @@ def not_weighed(data: dict, finding: dict) -> list:
                 entry["who"] = (who.get(place) or "no name given") if kind == "note" else place
             elif kind == "objective" and text in _used_on_the_page(data.get("objectives")):
                 continue
-            elif _WARNS.search(text):
-                entry["quote"] = True
+            else:
+                entry["label"] = _label(place, kind, data)
+                if kind in ("policy", "role") and _WARNS.search(text):
+                    said = f"{place.rsplit(', ', 1)[-1]} {text}" if kind == "policy" else text  # the key names it too
+                    named = {word[:4] for word in re.findall(r"[a-z]{4,}", said.lower().replace("_", " "))
+                             if word not in people}  # "to the reviewer" is a person, not the review
+                    entry["first"] = not named & elsewhere
+                    entry["clocked"] = bool(_CLOCKED.search(text))
+                    entry["duty"] = bool(_DUTY.search(text))
+                    entry["warns"] = True
+                if kind in ("objective", "money"):
+                    entry["last"] = True
             found.append(entry)
     return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))
 
