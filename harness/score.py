@@ -136,7 +136,9 @@ def outside_list(card, records, party, line):
         card.claim(record in card.facts.outside, "outside", line, f"{record} does not wait on anyone outside")
         real = str(card.facts.outside.get(record) or "").lower()
         if record in card.facts.outside and real and party and PARTIES.search(party):
-            card.claim(real in party.lower(), "party", line, f"{record} waits on {real}, not on {party}")
+            said = party.lower()
+            alike = ("client", "customer") if real in ("client", "customer") else (real,)
+            card.claim(any(word in said for word in alike), "party", line, f"{record} waits on {real}, not on {party}")
 
 
 def held_outside(card, m, line):
