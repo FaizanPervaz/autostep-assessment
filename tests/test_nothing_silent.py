@@ -1,0 +1,96 @@
+"""Nothing is left out in silence: a removal says which sentences it did not weigh, every page which fields it did
+not read."""
+
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from blockers import causes, ingest, report
+
+SAMPLE = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "t1" / "business_context.json")
+                    .read_text(encoding="utf-8"))
+WARNINGS = ["The 16:00 batch is required by our insurer.", "Our insurer requires that edits are sent once a day.",
+            "This is mandatory: one hand-over a day.", "Ready edits may only go to the reviewer in the afternoon."]
+
+
+def places(data, warning):
+    """The warning put everywhere an input can carry text."""
+    def put(change):
+        copied = copy.deepcopy(data)
+        change(copied)
+        return copied
+
+    def added(key):
+        return lambda d: d["policy"].__setitem__(key, str(d["policy"][key]).rstrip(".") + ". " + warning)
+
+    event = lambda d: d["record_samples"][0]["source_events"][2]
+    changes = {f"policy added to {k}": added(k) for k in data["policy"] if k != "source"}
+    changes |= {
+        "new policy key": lambda d: d["policy"].__setitem__("insurance", warning),
+        "objective": lambda d: d["objectives"].append(warning),
+        **{f"role {r}": (lambda r: lambda d: d["roles"][r].__setitem__(
+            "expected", str(d["roles"][r].get("expected") or "") + " " + warning))(r) for r in data["roles"]},
+        "new role": lambda d: d["roles"].__setitem__("insurer", {"expected": warning}),
+        "note on the record": lambda d: d["record_samples"][0].__setitem__("note", warning),
+        "note on the event": lambda d: event(d).__setitem__("note", warning),
+        "reason in the state text": lambda d: event(d).__setitem__("state", event(d)["state"] + ": " + warning),
+        "top level notes": lambda d: d.__setitem__("notes", warning),
+        "economics text": lambda d: d["economics"].__setitem__("comment", warning),
+        "note without speaker": lambda d: d["interview_notes"].append({"id": "z", "note": warning}),
+        "note by finance": lambda d: d["interview_notes"].append({"id": "z", "speaker": "Finance", "note": warning})}
+    return {name: put(change) for name, change in changes.items()}
+
+
+def run(data):
+    result = report.analyse(data, causes.analyse(data))
+    return result, report.page(result), report.details(result, [])
+
+
+class NothingSilentTest(unittest.TestCase):
+    def test_every_warning_is_a_question_or_stands_word_for_word_where_the_page_points(self):
+        for warning in WARNINGS:
+            for name, data in places(SAMPLE, warning).items():
+                with self.subTest(warning=warning, place=name):
+                    ingest.check(data)
+                    result, page, details = run(data)
+                    if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+                        sentence = warning.rstrip(".")
+                        self.assertIn(sentence, page + details)
+                        self.assertIn("Not weighed for this advice", page)
+
+    def test_the_sample_page_says_what_it_did_not_weigh_and_stays_short(self):
+        _, page, details = run(SAMPLE)
+        self.assertIn("Not weighed for this advice:", page)
+        self.assertIn("## Not weighed for this advice", details)
+        for text in ("final sign-off is required", "Route to lead, not a random reviewer"):
+            self.assertIn(text, details)
+        self.assertNotIn("Not read:", page)
+        self.assertLessEqual(len(page.split()), 300)
+
+    def test_a_field_that_is_not_read_is_named_on_every_page(self):
+        for name in ("note on the record", "top level notes"):
+            data = places(SAMPLE, WARNINGS[0])[name]
+            data["record_samples"] = data["record_samples"][:2][::-1]
+            data["record_samples"] = data["record_samples"][1:] + data["record_samples"][:1]
+            data["policy"] = {}  # nothing asks for speed, so nothing is removed: the field is still named
+            with self.subTest(place=name):
+                _, page, details = run(data)
+                self.assertIn("Not read: ", page)
+                self.assertIn(WARNINGS[0].rstrip("."), details)
+
+    def test_a_policy_that_names_the_receiver_is_said_plainly_and_removes_nothing(self):
+        def record(name, at, approved):
+            return {"record": name, "source_events": [{"id": f"{name}-{i}", "time": t, "system": "s", "state": s}
+                    for i, (t, s) in enumerate((("08:30", "Ready"), (at, "Sent to inspector"), (approved, "Approved")))]}
+
+        data = {"roles": {"inspector": {"expected": "Inspect"}},
+                "policy": {"source": "shop", "hand": "Hand a repaired bike to the inspector as soon as it is done"},
+                "record_samples": [record("B-1", "15:00", "15:20"), record("B-2", "08:34", "08:50")]}
+        result, page, _ = run(data)
+        self.assertIn("It names the same receiver; whether this step is meant, only you can say", page)
+        self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

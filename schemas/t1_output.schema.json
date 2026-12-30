@@ -716,6 +716,18 @@
       "type": "object",
       "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
     },
+    "not_read": {
+      "type": "array",
+      "description": "fields of the input that nothing reads; absent when there are none"
+    },
+    "not_read_texts": {
+      "type": "array",
+      "description": "what those fields say, word for word"
+    },
+    "not_weighed": {
+      "type": "array",
+      "description": "with a removal: each sentence of the input that is not behind it, with its place"
+    },
     "unread_states": {
       "type": "array",
       "description": "state words that are not in the word list",

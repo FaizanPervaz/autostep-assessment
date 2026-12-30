@@ -197,6 +197,13 @@ One comparison, min or max, sign, connective or constant changed at a time. Run 
 counted again), and the three delete proofs in `blockers/causes.py` 450 and 144, of which 105 are still unnoticed.
 Those are not shown to be harmless. `sop/segment.py` and the other files were not run.
 
+## Nothing left out in silence
+
+With a removal, the page says how many sentences of the input are not behind it (policy, roles, notes, objectives,
+money texts) and prints up to three where they fit; `t1_details.md` lists all of them word for word. Every page names
+the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
+quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
+
 ## Limits in full
 
 - State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five

@@ -3,7 +3,7 @@
 import re
 
 from common.text import cell, one_line
-from blockers import economics, questions, rank
+from blockers import economics, questions, rank, unweighed
 from blockers.actions import count, duration
 from blockers.economics import amount
 
@@ -140,6 +140,12 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
+    if names := unweighed.names(data):
+        result["not_read"] = names
+        result["not_read_texts"] = unweighed.unread_texts(data)
+    if removal := next((f for f in result["findings"] if f["action"]["chosen"] == "delete"), None):
+        if left := unweighed.not_weighed(data, removal):
+            result["not_weighed"] = left
     _keep_required_time(result)
     _count_the_decision(result)
     return result
@@ -582,11 +588,42 @@ def _words_to_add(unread: list) -> str:
     return f"Not everything could be read: {states}. Add these words to the word list, then run again: {named}{more}."
 
 
+def _words(out: list) -> int:
+    return len("\n".join(out).split())
+
+
+def _make_room(out: list, needed: int) -> None:
+    """Where a warning would not fit on the page, what the details also hold gives way: the line pointing there
+    (the warning names the file), the cost items nobody has stated, and the note an amount comes from."""
+    shorter = (lambda line: None if line.startswith("Details: ") else line,
+               lambda line: line.replace("setup, training, time to value unknown.", "rest unknown."),
+               lambda line: re.sub(r" \(note [^()]+\)", "", line) if line.startswith("- Price ") else line)
+    for change in shorter:
+        if _words(out) + needed <= 299:
+            return
+        out[:] = [new for line in out if (new := change(line)) is not None]
+
+
+def _not_weighed(left: list, details: str, room: int) -> list:
+    """The note under a removal: how many sentences it rests on nothing of, and as many of them as still fit."""
+    count = f"{len(left)} sentence{'s' if len(left) != 1 else ''}"
+    note = [f"Not weighed for this advice: {count}; see {details}.", ""]
+    room -= len(note[0].split())
+    for entry in left[:3]:
+        line = f'- "{entry["text"]}" ({entry["place"]})'
+        if len(line.split()) > room:
+            break
+        note.insert(len(note) - 1, line)
+        room -= len(line.split())
+    return note
+
+
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     result = one_line(result)
     cur, findings = result["currency"], result["findings"]
     out = _head(result, brief=True)
+    mark = None
     unread = result["unread_states"]
     words = _words_to_add(unread)
     left_out = any(" left out: " in warning for warning in result["warnings"])
@@ -636,6 +673,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]
+        mark = len(out)  # what was not weighed stands right under the decision
         if not decision.startswith("Settle"):
             out += _answer(top)
         if not unread and not any(f["controllable"] for f in findings):
@@ -678,7 +716,13 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             kind = "cash" if q["swing"]["unit"] == "cash" else "contribution"
             out.append(f"{n}. {q['question']}" + (f" (up to {amount(swing, cur)} {kind})" if swing else ""))
         out.append("")
+    if names := result.get("not_read"):
+        more = f" and {len(names) - 4} more" if len(names) > 4 else ""
+        out += [f"Not read: {', '.join(names[:4])}{more}. See {details}.", ""]
     out += [f"Details: {details}", ""]
+    if mark is not None and (left := result.get("not_weighed")):
+        _make_room(out, 9)
+        out[mark:mark] = _not_weighed(left, details, 299 - _words(out))
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")
@@ -722,6 +766,11 @@ def details(result: dict, changed: list | None = None) -> str:
             out += ["Evidence:"] + [
                 f"- {e.get('time') + ' ' if e.get('time') else ''}{e.get('system')}: {e.get('fact')} ({e.get('id')})"
                 for e in f["evidence"]] + [""]
+    if left := result.get("not_weighed"):
+        out += ["## Not weighed for this advice", ""] + [f'- {s["place"]}: "{s["text"]}"' for s in left] + [""]
+    if names := result.get("not_read"):
+        out += ["## Not read", "", f"{', '.join(names)}.", ""]
+        out += [f'- {s["place"]}: "{s["text"]}"' for s in result.get("not_read_texts") or []] + [""]
     unjudged = {(u.get("source"), u.get("text")) for f in findings for u in f.get("unjudged") or []}
     if unjudged:
         out += ["## May concern a step, not judged", ""] + [f'- {source}: "{text}"' for source, text in sorted(
