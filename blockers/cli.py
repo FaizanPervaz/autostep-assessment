@@ -223,7 +223,8 @@ def _run(args, started: float) -> int:
     again = teach.ready_lines(ready, [*above]) if on_page or settings else []
     if unclear:
         again = [*unclear, "", *again]
-    text = report.page(result, changed, behind.name, (again or None) if on_page else None, one_line_only=bool(blanks))
+    text = report.page(result, changed, behind.name, (again or None) if on_page else None, one_line_only=bool(blanks),
+                       words_held=len(asked_states))
     if (settings or unclear) and not on_page:
         head, mark, rest = text.partition("## Ask before acting")
         said = "\n".join(["## Figures under names of your own", "", *again])

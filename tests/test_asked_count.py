@@ -86,6 +86,18 @@ class AskedCount(unittest.TestCase):
         self.assertEqual({}, over)
 
 
+class UnreadSentenceTest(unittest.TestCase):
+    def test_a_page_never_points_at_the_line_for_words_the_line_does_not_hold(self):
+        wrong = []
+        for column, options in (("rules", []), ("model", ["--reader", "replay"])):
+            for name, page, result in pages(options):
+                unread = len(result["unread_states"])
+                held = sum(kind == "word" for kind, _ in asked(page, result))
+                if unread and held < unread and "Say what they mean with the line below" in page:
+                    wrong.append((column, name, held, unread))
+        self.assertEqual([], wrong)
+
+
 if __name__ == "__main__":
     for column, options in (("rules", []), ("model", ["--reader", "replay"])):
         counts, kinds, total = collections.Counter(), collections.Counter(), 0
