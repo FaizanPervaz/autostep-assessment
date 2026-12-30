@@ -215,9 +215,14 @@ def _why_units(finding: dict) -> str | None:
     if len(limits) < 2:
         return None
     ordered = sorted(((k, v) for k, v in limits.items() if v is not None), key=lambda item: item[1])
-    named = [f"{name if name in ('paid demand', 'orders held outside', 'orders ready') else 'free ' + name} "
-             f"{count(value)}" for name, value in ordered]
-    return f"Why {count(ordered[0][1])}: {' < '.join(named)}. Next limit: {ordered[1][0]}."
+    groups = {}  # equal limits stand together: none of them is less than another
+    for name, value in ordered:
+        plain = name if name in ('paid demand', 'orders held outside', 'orders ready') else 'free ' + name
+        groups.setdefault(value, []).append((name, f"{plain} {count(value)}"))
+    steps = list(groups.values())
+    said = ' < '.join(' = '.join(written for _, written in equal) for equal in steps)
+    following = f" Next limit: {steps[1][0][0]}." if len(steps) > 1 else ""
+    return f"Why {count(ordered[0][1])}: {said}.{following}"
 
 
 def _covers(expected: str, step: str) -> bool:
