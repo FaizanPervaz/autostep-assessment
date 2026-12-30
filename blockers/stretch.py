@@ -300,6 +300,9 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         state = "try one"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
     return gap | {
+        # What the advice rests on, for whoever reads the JSON: the states no rule reads as a step.
+        "only_if_read_right": [gap[end] for end in ("from", "to") if vocabulary.classify(gap[end]) not in vocabulary.states]
+        if state == "removal" else [],
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
         "notes": [list(item) for item in notes], "alike": len(alike),
         "lapsed": bool(given) and tag not in given}
@@ -439,10 +442,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}={teach.BLANK}"]
     elif state == "removal":
         # A state no rule reads as a step may say anything, in any language: the advice then says first on what it rests.
-        steps = vocabulary.states
-        unsure = [f'"{found["from"]}" means that the work was ready'] if vocabulary.classify(found["from"]) not in steps else []
+        open_ends = found["only_if_read_right"]
+        unsure = [f'"{found["from"]}" means that the work was ready'] if found["from"] in open_ends else []
         unsure += [f'"{found["to"]}" that it was taken over' if unsure else f'"{found["to"]}" means that the work was taken over'] \
-            if vocabulary.classify(found["to"]) not in steps else []
+            if found["to"] in open_ends else []
         head = ((f"If {' and '.join(unsure)}: end the wait between them, hand it on at once, as {found['against']}. If not, "
                  "look first at what happened there.") if len(unsure) == 2 else
                 (f'If {unsure[0]}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once, as '
