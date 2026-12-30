@@ -90,6 +90,9 @@ def _number(word):
 
 def _times(text):
     """Clock times a sentence names, as minutes of the day."""
+    # "16h00", "16 Uhr", "4 o'clock" are times as well.
+    text = re.sub(r"(?i)\b(\d{1,2})\s?h\s?(\d{2})\b", r"\1:\2", str(text))
+    text = re.sub(r"(?i)\b(1[3-9]|2[0-3])\s?(?:uhr|h|heures)\b", r"\1:00", text)
     found = set()
     for word in _OCLOCK.findall(text):  # morning or afternoon is not said: both
         found |= {(_number(word) % 12) * 60, (_number(word) % 12 + 12) * 60}
@@ -1061,6 +1064,45 @@ def _written_for_the_wait(data, vocabulary, cause, required, strong=False):
     return found
 
 
+# What a written rule may plainly be about instead of this wait: who steps in when somebody is missing, and that the
+# check itself stays. Any other rule nobody could place asks, in whatever words or language it is written.
+_SOMEBODY_MISSING = re.compile(r"(?i)\b(?:missing|unassigned|not (?:yet )?(?:named|assigned)|at random|random|nobody|no \w+ (?:is )?"
+                               r"(?:named|assigned|listed)|without an? \w+|has no|shows no|escalate|never guess)\b")
+_BEFORE_CHECK = re.compile(r"(?i)\bbefore (?:the |their |its |any )?(?:review|check|inspect|approv|sign|proof|test)")
+_ASK_SOMEBODY = re.compile(r"(?i)(?:ask|tell|call|see|contact|inform|go to|turn to) (?:the |your |an? )?\w+(?: \w+)?")
+_CHECK_STAYS = re.compile(r"(?i)\b(?:sign-?off|signature|approv\w+|review\w*|check\w*|inspect\w*|proof\w*|test\w*)\b[^.;]*\b(?:required|kept|stays?|"
+                          r"needed|mandatory|before|every|each|always)\b|\b(?:every|each|all|keeps?|must|needs?)\b[^.;]*\b(?:sign-?off|signed|approv\w+|review\w*|"
+                          r"check\w*|inspect\w*|test\w*)\b")
+
+
+def _unplaced_rules(data, vocabulary, cause, required):
+    """Policy clauses that nothing explains: not the proof, no later step, no hour before the work was ready."""
+    flow = [entry["step"] for entry in vocabulary.full_flow]
+    at = flow.index(cause["step"]) if cause["step"] in flow else -1
+    far = {step for number, step in enumerate(flow) if at >= 0 and number not in (at, at + 1)}  # before it or later
+    kept = {" ".join(str(fact).split()) for _, _, fact in required}
+    ended = tracing.minutes_of(cause.get("wait_ended_at"))
+    starts = [tracing.minutes_of(m[0]) for item in cause.get("evidence") or [] if item.get("system") not in ("policy", "interview")
+              for m in [re.search(r"\d{1,2}:\d{2}", str(item.get("time") or ""))] if m]
+    first = min((x % 1440 for x in starts if x is not None), default=None)
+    policy = data.get("policy") or {}
+    found = []
+    for key, text in policy.items():
+        if key == "source" or not isinstance(text, str) or (data.get("policy_applies_to") or {}).get(key) in far:
+            continue
+        for clause in binding.clauses(text):
+            times = _times(clause)
+            if any(" ".join(clause.split()) in fact for fact in kept) or any(vocabulary.has(clause, p, False) for p in (*vocabulary.at_once, *vocabulary.timing)) \
+                    or _SOMEBODY_MISSING.search(clause) or _CHECK_STAYS.search(clause) and not times and not _BEFORE_CHECK.search(clause) \
+                    or binding.bind(vocabulary.full_flow, clause)[0] in far \
+                    or times and first is not None and max(times) <= first + 60 and not _KEEPS.search(clause) \
+                    or _ASK_SOMEBODY.fullmatch(clause.strip(" .")):
+                continue
+            found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(), "kind": "not_understood",
+                          "by": "unnamed", "who": ""})
+    return found
+
+
 def _nobody_used(data, vocabulary, causes, required):
     """The last look before a delete: a note that no finding and no rule of this run used, that is not understood
     and speaks of no price or goal, may be the reason for the wait, whatever step its words point at."""
@@ -1071,6 +1113,7 @@ def _nobody_used(data, vocabulary, causes, required):
         if cause["cause_type"] != "internal_wait" or cause.get("in_the_way"):
             continue
         cause.setdefault("in_the_way", []).extend(_written_for_the_wait(data, vocabulary, cause, required))
+        cause["in_the_way"].extend(_unplaced_rules(data, vocabulary, cause, required))
         for number, note in enumerate(data.get("interview_notes") or []):
             name, whole = note.get("id") or f"interview_notes[{number}]", str(note.get("note") or "").strip()
             # Only from whoever does this step is "I hold them" a bare act; from anybody else it is a limit they set.
