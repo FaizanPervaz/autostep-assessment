@@ -955,6 +955,13 @@ def _billable_forms_break_the_order(data, vocabulary, midnight):
         with_them, without = read(record, vocabulary.billable), read(record, [])
         if with_them != without and out_of_order(with_them) and not out_of_order(without):
             return True
+        # Billed afterwards and never approved: the text stood before the work, not after it.
+        ordered = with_them if midnight else sorted(with_them, key=lambda e: (e[1] is None, e[1] or 0))
+        signed = {e["state"] for e in vocabulary.flow if e.get("completes") and not e.get("billed")}
+        for at, (kind, _) in enumerate(ordered):
+            if (kind, _) not in without and kind == "billable" and not any(k in signed for k, _ in ordered[:at]) \
+                    and any(k == "billable" for k, _ in ordered[at + 1:]):
+                return True
     return False
 
 

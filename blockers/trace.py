@@ -128,6 +128,55 @@ def _somebody_else(vocabulary, before, event, entry, after):
     return bool(first & roles) or not second & set(words(event["state"]))
 
 
+def _says_finished(vocabulary, event, later):
+    """Whether the text itself says that the work is done, and not only that something is ready or approved.
+
+    "Ready", "Ready for review", "Ready for the inspector" before it goes to the inspector: yes. "Ready for repair",
+    "Materials ready", "Quote approved": the work may still be to come. A list of one's own is taken at its word."""
+    entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
+    if not vocabulary.built_in or entry is None or entry.get("hands_over") or entry.get("billed"):
+        return True
+    said = words(event["state"])
+    listed = [words(p) for p in entry["phrases"]]
+    if said in listed:
+        return True
+    rest = {w for w in said if not any(w in p for p in listed)} - _SMALL - {"is", "now", "for", "to", "be", "by"}
+    roles = {word for role in vocabulary.roles for word in role}
+    if entry.get("completes"):
+        return rest <= roles
+    goes_to = {w for e in later for w in words(e["state"])}
+    onward = {w for w in rest if w[:6] in _CHECKED or w in goes_to and (w in roles or w[:4] in _ONWARD)}
+    after = said[max(said.index(p[0]) for p in listed if p[0] in said) + 1:] if any(p[0] in said for p in listed) else []
+    return bool(after) and after[0] in ("for", "to") and rest == onward
+
+
+def _is_the_step(vocabulary, event):
+    """Whether a longer text with a listed word is that step: "routed to" a name, "assigned" and a role, "billed"; not
+    "routed cable", "assigned parking slot", "billed deposit". A list of one's own is taken at its word."""
+    entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
+    if not vocabulary.built_in or entry is None or not (entry.get("hands_over") or entry.get("billed")):
+        return True
+    said, roles = words(event["state"]), {word for role in vocabulary.roles for word in role}
+    named = {w for part in re.findall(r"(?<![.:!?] )(?<!^)\b[A-Z][\w-]*", str(event["state"])) for w in words(part)}
+    for phrase in sorted((words(p) for p in entry["phrases"]), key=len, reverse=True):
+        for at in range(len(said) - len(phrase) + 1):
+            if said[at:at + len(phrase)] == phrase:
+                rest = [w for w in said[at + len(phrase):] if w not in _SMALL]
+                if phrase[-1] == "to":
+                    rest = ["to", *rest]
+                if not rest:
+                    return True
+                who = set(rest[1:] if rest[0] == "to" else rest)
+                if entry.get("billed"):
+                    return who <= {"customer", "client"}
+                if rest[0] != "to" and entry["state"] != "assigned" and not who & (roles | named):
+                    return False
+                return bool(who & (roles | named)) or any(w[:4] == e["step"][:4] for w in who for e in vocabulary.flow)
+    return True
+
+
+_CHECKED = {"review", "check", "checki", "inspec", "approv", "sign", "signof"}  # what follows finished work
+_ONWARD = {"send", "sent", "hand"}
 _SMALL = {"the", "a", "an", "our", "directly", "straight", "work", "job", "owner", "task"}  # name nobody
 
 
@@ -194,6 +243,10 @@ def trace(record, events, vocabulary):
             # Handed to one and then handed on: the first had it, and may have been working on it.
             unsure = unsure or bool(not works and before and before.get("hands_over") and (
                 after["kind"] == kind or entry.get("hands_over") and _somebody_else(vocabulary, before, event, entry, after)))
+            begun_with = next((e for e in reversed(events[:index + 1]) if e["kind"] in states
+                               and not vocabulary.flow[states.index(e["kind"])].get("hands_over")), None)
+            unsure = unsure or not works and not (_is_the_step(vocabulary, after) and _is_the_step(vocabulary, event))
+            unsure = unsure or bool(not works and begun_with and not _says_finished(vocabulary, begun_with, events[index + 1:]))
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))

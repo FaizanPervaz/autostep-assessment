@@ -33,6 +33,16 @@ class ReadyToBillTest(unittest.TestCase):
         traced = causes.analyse({"record_samples": [first]})
         self.assertFalse([w for w in traced["warnings"] if "contradict" in w])
 
+    def test_a_question_is_not_a_statement_that_it_is_finished(self):
+        self.assertNotEqual(Vocabulary({}).classify("Ready to bill?"), "billable")
+
+    def test_followed_by_the_billing_with_no_approval_before_it_is_read_as_before(self):
+        records = [job("a", ("08:55", "Ready to bill"), ("15:00", "Billed")),
+                   job("b", ("08:55", "Ready to bill"), ("09:05", "Billed"))]
+        traced = causes.analyse({"record_samples": records})
+        self.assertEqual([s["kind"] for s in traced["traces"][0]["segments"]], ["waiting"])
+        self.assertTrue(traced["causes"])
+
 
 if __name__ == "__main__":
     unittest.main()
