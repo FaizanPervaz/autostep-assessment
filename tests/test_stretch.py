@@ -193,6 +193,23 @@ class Attacks(Base):
                               f"required.{tag}=no"])
                 self.assertIn(END, (out / "t1.md").read_text(encoding="utf-8"), more)
 
+    def test_the_removal_says_who_what_it_costs_how_to_check_and_when_to_stop(self):
+        _, page, _ = self.removal(data())
+        for said in ('- Who: whoever does "Lugged to Ed" today', "no role is guessed", "- Cost: nothing recurring",
+                     "time to value unknown", '- Check (our proposal): share of records that get from "Stitched" to '
+                     '"Lugged to Ed" within 4 min, as B-2 did; two weeks.', "Stop if nothing more is billed."):
+            self.assertIn(said, page)
+
+    def test_a_role_that_the_two_states_name_does_the_change(self):
+        given = data()
+        given["roles"] = {"ed": {"expected": "Inspect"}}
+        self.assertIn("- Who: the ed", self.removal(given)[1])
+
+    def test_no_page_that_removes_nothing_carries_those_lines(self):
+        _, page, _ = self.run_tool(data())
+        self.assertNotIn("- Who:", page)
+        self.assertNotIn("Stop if nothing", page)
+
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
         tag = self.tag(self.run_tool(given)[1])

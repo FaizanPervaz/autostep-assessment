@@ -230,6 +230,21 @@ def _worth(data: dict) -> tuple[list, list]:
     return [f"At most {count(units)} more units{most}, if these limits apply here: {limits}."], []
 
 
+def _plan(found: dict, data: dict) -> list:
+    """Who, cost, check and stop rule of a removal. No step is known, so a role is named only where one of the two
+    states names it."""
+    roles = data.get("roles") if isinstance(data.get("roles"), dict) else {}
+    states = f"{found['from']} {found['to']}".lower()
+    role = next((name for name in (str(r).replace("_", " ") for r in roles)
+                 if re.search(rf"\b{re.escape(name.lower())}\b", states)), None)
+    who = f"the {role}" if role else f'whoever does "{found["to"]}" today (no role is guessed)'
+    return [f"- Who: {who}, once whoever set the rule agrees.",
+            "- Cost: nothing recurring, no software (assumed); setup, training, time to value unknown.",
+            f'- Check (our proposal): share of records that get from "{found["stretch_from"]}" to '
+            f'"{found["stretch_to"]}" within {wordless._duration(found["other_minutes"])}, as {found["against"]} did; '
+            "two weeks. Stop if nothing more is billed."]
+
+
 def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     """The page of one gap. It asks one thing about the gap and at most one figure."""
     record, state = found["record"], found["state"]
@@ -261,7 +276,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         head = (f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as '
                 f'{found["against"]}.')
         said = (["This rests on your answer that none of these requires the wait:", "", *listed]
-                if listed else ["Rests on your two answers."]) + ["", *figure]
+                if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
     else:
         head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
