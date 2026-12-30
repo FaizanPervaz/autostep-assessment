@@ -94,3 +94,30 @@ class OneLineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AskOnlyWhatIsMissingTest(unittest.TestCase):
+    MONEY = {"paid_order_backlog_available": 12, "unused_inspection_slots": 7, "unused_shipping_slots": 15,
+             "unit_price": 900, "unit_cost": 650}
+
+    def asked(self, sign_off, extra=(), **more):
+        data = {"economics": self.MONEY, "record_samples": [
+            record("B-1", ("08:30", "Ready"), ("15:00", "Routed"), ("15:20", sign_off), ("15:40", "Billed")),
+            record("B-2", ("08:30", "Ready"), ("08:34", "Routed"), ("08:50", sign_off), ("09:00", "Billed")), *extra]} | more
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as said:
+            source = Path(folder, "in.json")
+            source.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(cli.main([str(source), "--out", str(Path(folder, "o"))]), 0)
+        return said.getvalue()
+
+    def test_a_capacity_the_page_counts_with_is_not_asked_for_again(self):
+        flow = json.loads((Path(cli.__file__).resolve().parents[1] / "config" / "vocabulary.json")
+                          .read_text(encoding="utf-8"))["flow"]
+        next(e for e in flow if e["state"] == "approved")["phrases"].append("passed inspection")
+        said = self.asked("Passed inspection", vocabulary={"flow": flow},
+                          extra=[record("B-3", ("09:00", "Waiting for spare part"))])
+        self.assertIn("free inspection 7", said)
+        self.assertNotIn("unused_review_slots", said)
+
+    def test_nor_one_an_unread_state_may_turn_out_to_name(self):
+        self.assertNotIn("unused_review_slots=?", self.asked("Passed inspection"))

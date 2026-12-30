@@ -218,9 +218,16 @@ def help_text(states: list) -> str:
     return "\n".join([*table(), "", "The unread states:", *seen(states), ""])
 
 
-def unmatched_capacity(data: dict, vocabulary_path=None) -> str | None:
-    """The work step, where the input gives a free capacity under a name of its own that is not that step's: the
-    line then asks for it too."""
+def may_name_a_capacity(data: dict, unread_states) -> bool:
+    """Whether an unread state shares a word with a capacity the input gives."""
+    said = {word[:4] for state in unread_states for word in re.findall(r"[a-z]{4,}", str(state).lower())}
+    named = (re.match(r"unused_(.+)_slots$", key_) for key_ in data.get("economics") or {})
+    return any(said & {word[:4] for word in m[1].split("_") if len(word) >= 4} for m in named if m)
+
+
+def unmatched_capacity(data: dict, vocabulary_path=None, unread_states=()) -> str | None:
+    """The work step, where the input gives free capacities and none of them is that step's: the line then asks for
+    it too. Not where one is, nor where an unread state shares a word with one and may turn out to name it."""
     given = data.get("economics") or {}
     names = [m[1] for key_ in given if (m := re.match(r"unused_(.+)_slots$", key_))]
     from blockers.vocabulary import Vocabulary, words  # it imports this module
@@ -229,8 +236,12 @@ def unmatched_capacity(data: dict, vocabulary_path=None) -> str | None:
     step = next((e for e in vocabulary.flow if e.get("work")), None)
     if not names or not step or f"unused_{step['step']}_slots" in given:
         return None
-    own = {word[:4] for text in [step["step"], step["state"], *step["phrases"]] for word in words(text)}
-    return step["step"] if any(not own & {word[:4] for word in words(n)} for n in names) else None
+    taught_here = [text for text, cls in vocabulary.taught.items() if cls == step["state"]]
+    texts = [step["step"], step["state"], *step["phrases"], *taught_here, *unread_states]
+    texts += [role for role, told in (data.get("roles") or {}).items()  # who does the step: a capacity may carry it
+              if {w[:4] for w in words(told.get("expected") or "")} & {w[:4] for w in words(step["step"])}]
+    own = {word[:4] for text in texts for word in words(text) if len(word) >= 4}
+    return None if any(own & {word[:4] for word in words(n)} for n in names) else step["step"]
 
 
 def ask(states: list, say=None, answer=None) -> dict:

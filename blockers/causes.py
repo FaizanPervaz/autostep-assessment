@@ -864,9 +864,14 @@ def _feeds(data, vocabulary, step):
     entry = next((e for e in vocabulary.flow[start:] if e.get("work") and e["state"] in vocabulary.present), None)
     if not entry:
         return None
-    # A taught state of this step names its capacity too. It only names a capacity: it ties no rule to the step.
-    taught = [text for text, cls in vocabulary.taught.items() if cls == entry["state"]]
-    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"], *taught]))
+    # A state read as a whole for this step, taught or by a built-in form, names its capacity too. It only names a
+    # capacity: it ties no rule to the step. A listed word inside a longer text ("approved for export") does not.
+    named = [text for text, cls in vocabulary.taught.items() if cls == entry["state"]]
+    forms = [pattern for pattern, meant in vocabulary.later if meant == entry["state"]]
+    if forms:
+        named += sorted({str(e["state"]) for r in data.get("record_samples") or [] for e in r["source_events"]
+                         if any(form.fullmatch(" ".join(words(str(e["state"])))) for form in forms)})
+    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"], *named]))
     for role, told in (data.get("roles") or {}).items():
         if _stems(told.get("expected") or "") & stems:  # who does that work: a capacity may carry their name
             stems = stems | _stems(role)

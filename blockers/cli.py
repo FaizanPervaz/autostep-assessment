@@ -159,7 +159,7 @@ def _run(args, started: float) -> int:
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
                  "answer": args.answer, "word": words, "reader": None if args.reader == "rules" else args.reader}
-    if states and (step := teach.unmatched_capacity(data, args.vocabulary)):
+    if states and (step := teach.unmatched_capacity(data, args.vocabulary, [s["state"] for s in states])):
         arguments["set"] = [*args.set, f"economics.unused_{step}_slots={teach.BLANK}"]
     outside = {teach.key(left["state"]) for left in reader["left_unread"] if left.get("guess") == "waiting_external"}
     above, blanks = facts.lines(facts.find(data, args.vocabulary, result))
@@ -167,6 +167,8 @@ def _run(args, started: float) -> int:
     arguments["answer"] = [a for a in args.answer if a.split("=")[0].split("@")[0] not in open_names] + blanks
     asked = [q["answer_with"].split()[1].split("=")[0] for q in result["questions"]
              if q["answer_with"].startswith("--set ") and "<" not in q["answer_with"].split("=")[0]]
+    if teach.may_name_a_capacity(data, [s["state"] for s in states]):  # its number is given: ask after the words
+        asked = [name for name in asked if not re.fullmatch(r"economics\.unused_.+_slots", name)]
     if states or blanks:
         arguments["set"] = [*arguments["set"], *(f"{name}={teach.BLANK}" for name in asked
                                                  if f"{name}={teach.BLANK}" not in arguments["set"])]
