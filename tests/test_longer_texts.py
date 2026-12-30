@@ -42,6 +42,17 @@ class LongerTextTest(unittest.TestCase):
                     "Sent to stock", "Sent to customer"):
             self.assertNotIn("delete", to_end(end), end)
 
+    def test_a_capital_letter_proves_nobody(self):
+        for end in ("Routed Cable", "ROUTED CABLE", "Sent To Print", "Sent to Stock", "Sent To Customer",
+                    "Dispatched Technician", "Sent to Laser Cutter", "Sent to Paint Shop", "Sent to CNC", "Sent to Ada"):
+            self.assertNotIn("delete", to_end(end), end)
+
+    def test_somebody_an_assignment_names_is_known(self):
+        records = [job("a", ("08:30", "Ready"), ("15:00", "Sent to Ada"), ("15:20", "Approved")),
+                   job("b", ("08:30", "Ready"), ("08:50", "Sent to Ada"), ("09:05", "Approved")),
+                   job("c", ("08:00", "Ready"), ("08:10", "Ada assigned"), ("08:20", "Sent to Ada"))]
+        self.assertIn("delete", chosen(records))
+
     def test_an_approval_of_something_else_is_no_finished_work(self):
         def billed_after(start):
             records = [job("a", ("08:30", start), ("15:00", "Billed")), job("b", ("08:30", start), ("08:50", "Billed"))]
@@ -56,7 +67,7 @@ class LongerTextTest(unittest.TestCase):
     def test_texts_that_say_who_or_what_for_still_delete(self):
         for start in ("Ready", "Ready for review", "Ready for inspection", "Ready for the checker"):
             self.assertIn("delete", from_start(start), start)
-        for end in ("Sent to checker", "Sent to Ada", "Routed directly to checker", "Sent to sander"):
+        for end in ("Sent to checker", "Sent To Checker", "Routed directly to checker", "Sent to sander"):
             self.assertIn("delete", to_end(end), end)
 
     def test_a_list_of_ones_own_is_taken_at_its_word(self):

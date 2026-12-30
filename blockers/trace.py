@@ -151,28 +151,29 @@ def _says_finished(vocabulary, event, later):
 
 
 def _is_the_step(vocabulary, event):
-    """Whether a longer text with a listed word is that step: "routed to" a name, "assigned" and a role, "billed"; not
-    "routed cable", "assigned parking slot", "billed deposit". A list of one's own is taken at its word."""
+    """Whether a longer text with a listed word is that step: "routed to" somebody known, "assigned" and a role,
+    "billed"; not "routed cable", "assigned parking slot", "billed deposit". Known are the roles of the input and
+    whoever the records say was assigned; a capital letter proves nobody. A list of one's own is taken at its word."""
     entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
     if not vocabulary.built_in or entry is None or not (entry.get("hands_over") or entry.get("billed")):
         return True
-    said, roles = words(event["state"]), {word for role in vocabulary.roles for word in role}
-    named = {w for part in re.findall(r"(?<![.:!?] )(?<!^)\b[A-Z][\w-]*", str(event["state"])) for w in words(part)}
+    said = words(event["state"])
+    known = {word for role in vocabulary.roles for word in role} | vocabulary.people
     for phrase in sorted((words(p) for p in entry["phrases"]), key=len, reverse=True):
         for at in range(len(said) - len(phrase) + 1):
             if said[at:at + len(phrase)] == phrase:
-                rest = [w for w in said[at + len(phrase):] if w not in _SMALL]
-                if phrase[-1] == "to":
-                    rest = ["to", *rest]
-                if not rest:
-                    return True
-                who = set(rest[1:] if rest[0] == "to" else rest)
+                rest = {w for w in said[at + len(phrase):] if w not in _SMALL and w != "to"}
                 if entry.get("billed"):
-                    return who <= {"customer", "client"}
-                if rest[0] != "to" and entry["state"] != "assigned" and not who & (roles | named):
-                    return False
-                return bool(who & (roles | named)) or any(w[:4] == e["step"][:4] for w in who for e in vocabulary.flow)
+                    return rest <= {"customer", "client"}
+                return all(w in known or any(w[:4] == e["step"][:4] for e in vocabulary.flow) for w in rest)
     return True
+
+
+def people(prepared, vocabulary):
+    """The words that name somebody in an "assigned" event of any record: whoever is named there is a person or a place
+    that gets work."""
+    listed = {w for e in vocabulary.flow if e["state"] == "assigned" for p in e["phrases"] for w in words(p)}
+    return {w for events in prepared for e in events if e["kind"] == "assigned" for w in words(e["state"])} - listed - _SMALL - {"to"}
 
 
 _CHECKED = {"review", "check", "checki", "inspec", "approv", "sign", "signof"}  # what follows finished work

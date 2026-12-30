@@ -55,7 +55,7 @@ class SampleTest(unittest.TestCase):
     def test_renamed_and_shuffled_input_gives_the_same_structure(self):
         data = sample()
         text = json.dumps(data)
-        for old, new in (("CUT-0", "ORDER-X"), ("Northstar Studio", "Harbor Works"), ("Jo ", "Ada ")):
+        for old, new in (("CUT-0", "ORDER-X"), ("Northstar Studio", "Harbor Works"), ("Jo ", "Ada "), ("to Jo\"", "to Ada\"")):
             text = text.replace(old, new)
         renamed = json.loads(text)
         for entry in renamed["record_samples"]:

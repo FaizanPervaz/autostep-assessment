@@ -52,6 +52,7 @@ class Vocabulary:
                     entry["hands_over"] = ours[entry["state"]]
             self.built_in = [e["phrases"] for e in self.flow] == [
                 e["phrases"] for e in json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]]
+            self.people = set()  # who the records say was assigned; set once they are read
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]

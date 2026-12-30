@@ -37,9 +37,8 @@ class HeldWorkTest(unittest.TestCase):
 
     def test_given_to_who_takes_it_next_stays_a_routing_wait(self):
         for first, second in (("Inspector assigned", "Sent to inspector"), ("Assigned", "Sent to inspector"),
-                              ("Ada assigned", "Sent to Ada"), ("Lead assigned reviewer", "Sent to Jo"),
-                              ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed"),
-                              ("Lead assigned reviewer", "Coordinator batch routes to Jo")):
+                              ("Ada assigned", "Sent to Ada"),
+                              ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed")):
             self.assertEqual(deletes(first, second), [["a"]], (first, second))
 
     def test_a_role_of_the_input_is_never_a_word_that_names_nobody(self):
@@ -49,6 +48,9 @@ class HeldWorkTest(unittest.TestCase):
         result = analysed("Routed to Jo", "Sent to Ann")
         said = [f["what_happened"] for f in result["findings"] if f["step_id"] == "route"]
         self.assertTrue(said and " took " in said[0] and "waited" not in said[0], said)
+
+    def test_a_name_no_assignment_gives_is_asked_about(self):
+        self.assertEqual(deletes("Lead assigned reviewer", "Coordinator batch routes to Jo"), [])
 
 
 if __name__ == "__main__":

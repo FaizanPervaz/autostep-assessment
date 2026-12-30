@@ -20,7 +20,7 @@
  "record_samples": [
   {"record": "FILE-1", "source_events": [
    {"id": "a1", "time": "09:00", "system": "Inbox", "state": "Ready"},
-   {"id": "a2", "time": "15:00", "system": "Sheet", "state": "Clerk routes the bundle to the checker"},
+   {"id": "a2", "time": "15:00", "system": "Sheet", "state": "Clerk batch routes to the checker"},
    {"id": "a3", "time": "15:30", "system": "Desk", "state": "Approved"}
   ]},
   {"record": "FILE-2", "source_events": [

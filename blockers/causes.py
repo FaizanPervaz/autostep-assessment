@@ -981,6 +981,7 @@ def analyse(data, vocabulary_path=None):
         for index, entry in enumerate(data["record_samples"]):
             if tracing.spans_half_a_day(prepared[index]):
                 prepared[index] = tracing.untimed(entry["record"], prepared[index], warnings)
+    vocabulary.people = tracing.people(prepared, vocabulary)
     vocabulary.present = {e["kind"] for events in prepared for e in events}
     vocabulary.full_flow, vocabulary.views = list(vocabulary.flow), {}
     vocabulary.ends, vocabulary.ended = {}, {}
