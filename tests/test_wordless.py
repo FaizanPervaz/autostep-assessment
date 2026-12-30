@@ -71,6 +71,16 @@ class PointerTest(unittest.TestCase):
         found = wordless.compare(data, economics.read(data))
         self.assertEqual([q["source"] for q in found["beside"]], ["policy.drying", "n1"])
 
+    def test_a_rule_about_time_is_quoted_though_it_shares_no_word_and_asked_about(self):
+        data = {"record_samples": [job("a", ("09:00", "Qa"), ("15:00", "Qb")), job("b", ("09:00", "Qa"), ("09:10", "Qb"))],
+                "policy": {"curing": "Nobody touches the mould for at least five hours", "dress": "Wear gloves",
+                           "post": "Parcels leave at 16:00"}}
+        said = page(data)
+        for rule in ("at least five hours", "leave at 16:00"):
+            self.assertIn(rule, said)
+        self.assertNotIn("Wear gloves", said)
+        self.assertIn("Is that what this time was?", said)
+
     def test_the_ceiling_is_units_from_the_limits_given_and_no_amount(self):
         data, _ = unreadable(SAMPLE)
         said = page(data).split("## What can be seen without the words")[1]

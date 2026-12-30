@@ -7,11 +7,15 @@ there, so it is said as seen and asked about: never that something waited or was
 import re
 
 from blockers.actions import count
+from blockers.binding import clauses
 from blockers.trace import minutes_of, spans_half_a_day
 from blockers.vocabulary import words
 
 _LONG = 30  # minutes: shorter than this is not worth a question
 _COMMON = {"with", "from", "that", "this", "when", "then", "have", "been", "sent", "done", "item", "work", "they"}
+# A clock time, a length of time or a set rhythm: a sentence with one may be the rule behind a long stretch.
+_SETS_A_TIME = re.compile(r"(?i)\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s?[ap]\.?m\b|\b(hours?|minutes?|days?|week\w*|daily|noon|overnight|"
+                          r"morning|afternoon|evening|at least|not before|no earlier|until|within)\b")
 ANSWERS = ("somebody was working on it", "it waited for someone outside the team", "a rule wants that time",
            "it just lay there")
 
@@ -53,13 +57,15 @@ def _stems(text) -> set:
 
 
 def _beside(data, states) -> list:
-    """Policy sentences and notes that share a word with the states: quoted, not interpreted."""
+    """Policy sentences and notes that set a time or share a word with the states: quoted, not interpreted."""
     wanted = set().union(*(_stems(state) for state in states))
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
-    said = [(f"policy.{name}", str(text)) for name, text in policy.items() if name != "source"]
+    said = [(f"policy.{name}", part) for name, text in policy.items() if name != "source" for part in clauses(text)]
     said += [(str(n.get("id") or f"interview_notes[{i}]"), str(n.get("note")))
              for i, n in enumerate(data.get("interview_notes") or []) if isinstance(n, dict)]
-    return [{"source": source, "text": text} for source, text in said if wanted & _stems(text)][:3]
+    near = [(bool(wanted & _stems(text)), bool(_SETS_A_TIME.search(text)), source, text) for source, text in said]
+    near.sort(key=lambda item: -(item[0] + item[1]))  # both first; otherwise the order of the input
+    return [{"source": source, "text": text} for shares, timed, source, text in near if shares or timed][:5]
 
 
 def compare(data: dict, money) -> dict:
@@ -112,7 +118,7 @@ def lines(found: dict) -> list:
     where = f"between \"{gap['from']}\" and \"{gap['to']}\" ({_duration(gap['minutes'])})"
     out += [f"What was it for {name} {where}: {', '.join(ANSWERS[:-1])}, or {ANSWERS[-1]}?", ""]
     out += [f"Beside it, {q['source']}: \"{q['text']}\"" for q in found["beside"]]
-    out += [""] if found["beside"] else []
+    out += ["Is that what this time was?", ""] if found["beside"] else []
     if found["at_most_units"] is not None:
         limits = ", ".join(f"{key if key in ('paid demand', 'orders ready') else 'free ' + key} {count(value)}"
                            for key, value in found["limits"].items())
