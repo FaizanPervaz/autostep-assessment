@@ -128,6 +128,8 @@ business's words go under `phrases`. Stages of its own may be added under new na
 what the tool knows about it and the advice gets more cautious; this keeps it: `{"state": "routed", "step": "route",
 "phrases": ["sent to the kiln"]}`.
 
+Capacities are read from `economics.unused_<name>_slots`, the units each step still has free.
+
 To have the cost of the change priced, add `change_costs`; `fixtures/t1/change_costs_illustrative.json` shows it.
 
 ## Adding an adapter

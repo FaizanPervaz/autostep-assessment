@@ -19,52 +19,31 @@ python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
 python -m sop fixtures/t2/activity_trace.json --out out/mine
 ```
 
-The sample page decides: "With the lead's approval, end the 16:00 batch: send ready work to its reviewer as soon as
-it is ready."
-
-A page asks at most three things (words, facts, figures or questions): `--set` changes a figure, `--answer` settles a wait. Capacities are read
-from `unused_<name>_slots`. Schemas: `schemas/`; sample results: `examples/`.
+A page asks at most three things; `--set` changes a figure, `--answer` settles a wait. Schemas: `schemas/`; sample
+results: `examples/`.
 
 ## When your words for states are not known
 
-The page names the states it could not read and prints the line to run again with a blank for each. Where it has no
-finding of its own, it shows the largest difference in time between two records, without claiming what it was, and
-asks what it was. Fill the blanks by:
-
-- **One line:** `--word "Repair done=ready"`; a standing list goes in `--vocabulary words.json` (a `flow` you give
-  replaces the whole list).
-- **Being asked:** `--teach` asks state by state at a terminal.
-- **A model:** `--reader claude` **sends records, roles, policy and notes to Anthropic** through a signed-in `claude`;
-  not the company name or the figures of the economics block. `--reader replay` uses stored replies.
-
-The rules leave blank what they cannot read. A removal resting on a taught or model-read word first asks whether the
-work was really finished.
+The page names the states it could not read and prints the line to run again: `--word "Repair done=ready"`,
+`--vocabulary words.json`, or `--teach` to be asked. `--reader claude` **sends records, roles, policy and notes to
+Anthropic** through a signed-in `claude`; `--reader replay` uses stored replies. The rules leave blank what they cannot
+read. Details: `docs/how-it-works.md`.
 
 ## After the change, and the second tool
 
 ```
 python -m blockers verify fixtures/verify/before.json fixtures/verify/after.json --out out/verify
+python -m sop PATH/debug_demos.zip --out out/demos
 ```
 
-Did the change happen, was more billed, what else changed? **The after-data is made up**, the page says so first, and
-no real change was measured.
-
-`python -m sop PATH/debug_demos.zip --out out/demos` reads all 24 demonstrations (zip from Zenodo). A model read 16
-frames of each of three `.mp4` files, once; procedures are built from the traces and the video readings stand beside
-them.
+The first asks whether the change happened and more was billed. **The after-data is made up**; no real change was
+measured. The second reads all 24 demonstrations (zip from Zenodo).
 
 ## How it decides
 
-Events become waiting, work, rework or an outside wait. More units are the smallest of paid demand and every free
-capacity. A proposal is not a return.
-
-It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
-the wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is
-only quoted); or when the person answers that the wait is not required and another record went without it; or when a
-person who has read the sentences it could not place answers that nothing requires the wait, and another record went
-without it. **It reads cues, not meaning, and asks in doubt.**
-
-What was asked and where it is: `docs/requirements.md`.
+It says "remove the wait" only when the **policy** asks for the step at once, another record went through without the
+wait and nothing stands against it, or a person who has read what it could not place answers that nothing requires the
+wait. **It reads cues, not meaning, and asks in doubt.** What was asked and where it is: `docs/requirements.md`.
 
 ## What was tested
 
@@ -72,7 +51,7 @@ What was asked and where it is: `docs/requirements.md`.
 its input. Made-up businesses with a planted truth, 300 of them: 204 pass, 96 cautious, 0 fail.
 
 65 businesses in `scenarios/open` had their truth written before their wording (`python -m harness.scenarios`).
-Wording and model reader are both models, so real words will do worse.
+Wording and reader are both models: real words will do worse.
 
 - First run, rules: 17 right at once, 3 after one step, 0 cannot read, 45 wrong.
 - First run, with a model: 18, 4, 22 cannot read, 1 missed, 20 wrong.
@@ -82,8 +61,7 @@ Wording and model reader are both models, so real words will do worse.
   6, 20 and 0, far less useful (that run also found a fault: an answer lapsed between a live reply and a stored one).
   26 made fresh, rules: 7, 18, 1 and 0. Six typed by a separate agent: 0 at once, 4 right after a second run.
 
-`run.py` runs a fixed 12 (0 wrong today);
-a wrong one is counted, and does not make `run.py` fail.
+`run.py` runs a fixed 12 of them (0 wrong today).
 
 Tests by separate AI agents, most of whom had not seen the code, **mostly failed at first** (wrong "remove" advice,
 untrue statements); every first result is in `docs/unseen-tests.md`. On 15 demonstrations held back from the matching
