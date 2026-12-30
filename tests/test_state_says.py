@@ -59,8 +59,8 @@ class TheStepWasDone(gap.Base):
     def test_lay_says_until_what_and_the_removal_page_repeats_it(self):
         given = gap.data()
         page = self.run_tool(given)[1]
-        self.assertIn('- lay: it just lay there until "Lugged to Ed" was done, though somebody was there and could have '
-                      'done it', page)
+        self.assertIn('- lay: it just lay there until "Lugged to Ed" was done, though somebody was there and free, and '
+                      'could have done it', page)
         self.assertIn('This rests on your answer that it lay there until "Lugged to Ed" was done', self.removal(given)[1])
 
 

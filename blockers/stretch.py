@@ -140,11 +140,24 @@ def _people(state: str, data: dict) -> set:
     return {word for n, word in enumerate(found) if word in known or n and word[:1].isupper() and word[1:].islower()}
 
 
+def _other_waited(gap: dict, data: dict) -> int:
+    """How long the quicker record waited where this one lay, without the work beside it. Where it shows both states of
+    the gap, that is read; else it is what is left of its stretch after the time this record took outside the gap."""
+    events, anchors = next(((e, a) for name, e, a, _ in _timed_records(data) if name == gap["against"]), ([], {}))
+    first, last = anchors.get(wordless._key(gap["from"])), anchors.get(wordless._key(gap["to"]))
+    if first is not None and last is not None and last > first:
+        return events[last][0] - events[first][0]
+    left = gap["other_minutes"] - (gap["stretch_minutes"] - gap["minutes"])
+    if first is not None and first + 1 < len(events):
+        left = min(left, events[first + 1][0] - events[first][0])
+    return max(0, left)
+
+
 def _busy(gap: dict, data: dict, others: bool = False) -> dict | None:
-    """Whether the step at the end of the gap, or the person it names, was busy with other records for at least a third
-    of that time: then the work stood in a queue. A batch shows the opposite: hardly anything is done there while the
-    work lies. Records that lie in the same place do not count: they wait too. With ``others``: any other
-    step, where this record began as another one was done (within ten minutes): the turn passed on."""
+    """Whether other records went through the step at the end of the gap, or to the person it names, one after another
+    for at least a third of that time, and this one began within ten minutes after the last of them was done: a queue,
+    where the turn passes on. One record alone shows none: its time until the next entry need not be work. Records that
+    lie in the same place wait too and do not count. With ``others``: any other step, one record is enough to ask."""
     records = _timed_records(data)
     mine = next((events for name, events, _, _ in records if name == gap["record"]), None)
     ends = next((i for i in range(1, len(mine or [])) if mine[i][1] == gap["to"] and mine[i - 1][1] == gap["from"]
@@ -164,14 +177,15 @@ def _busy(gap: dict, data: dict, others: bool = False) -> dict | None:
                 steps += [state] if state not in steps else []
                 held.append((max(at, start), min(after, end)))
                 names.append(name)
-    if others and not any(end - 10 <= after <= end for _, after in held):
+    if not any(end - 10 <= after <= end for _, after in held):
         return None
-    covered, upto = 0, start
+    covered, upto, turns = 0, start, 0
     for at, after in sorted(held):
+        turns += at >= upto
         covered += max(0, after - max(at, upto))
         upto = max(upto, after)
     return {"minutes": covered, "records": list(dict.fromkeys(names)), "steps": steps} \
-        if names and 3 * covered >= end - start else None
+        if turns >= (1 if others else 2) and 3 * covered >= end - start else None
 
 
 def _longest_step(data: dict) -> int | None:
@@ -343,14 +357,14 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         state, gap = "queue", gap | {"busy": busy}
     if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
         state = "no gain"
-    # No record shows that it can go at once: none was quicker, or the quicker one waited too.
-    if state == "removal" and (gap.get("all") or gap["other_minutes"] >= LONG):
+    if state == "removal" and gap.get("all"):  # no record shows that it can go faster
         state = "try one"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
     return gap | {
         # What the advice rests on, for whoever reads the JSON: the states no rule reads as a step.
         "only_if_read_right": [gap[end] for end in ("from", "to") if vocabulary.classify(gap[end]) not in vocabulary.states]
         if state in ("removal", "try one") else [],
+        "against_waited": None if gap.get("all") else _other_waited(gap, data),
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
         "notes": [list(item) for item in notes], "alike": len(alike),
         "lapsed": bool(given) and tag not in given}
@@ -365,6 +379,12 @@ def _condition(found: dict) -> str:
         said.append(f'"{found["to"]}" that it was taken over' if said else
                     f'"{found["to"]}" means that the work was taken over')
     return f"If {' and '.join(said)}" if said else ""
+
+
+def _as_quick(found: dict) -> str:
+    """"as X" where X hardly waited; else what X took, so that nothing says it went at once."""
+    waited = found.get("against_waited") or 0
+    return f", as {found['against']}" if waited < LONG else f" ({found['against']}, the quickest, still lay {wordless._duration(waited)})"
 
 
 def _span(found: dict) -> str:
@@ -405,9 +425,6 @@ def _only_money(found: dict, vocabulary) -> str | None:
         return None
     if _IS_OUT.search(began):
         return "No more units are claimed: the work was with the customer when this wait began. Its money can come sooner, not more of it."
-    if _MAY_BE_OUT.search(began):
-        return (f'No amount is given: if the finished work was already out at "{began}", ending this wait adds no unit, only '
-                "its money comes sooner.")
     return None
 
 
@@ -501,6 +518,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     room = 3 if found["state"] == "removal" else 1
     figure, blanks = (([], []) if found.get("all") or state == "nothing long" else
                       ([_only_money(found, vocabulary)], []) if _only_money(found, vocabulary) else _worth(data, sign_off, room))
+    if figure and not blanks and not found.get("all") and _MAY_BE_OUT.search(found["from"]) and not _NOT_YET.search(found["from"]) \
+            and not _only_money(found, vocabulary):
+        figure = [*figure, f'None of it if the finished work was already with the customer at "{found["from"]}": then only its '
+                           "money comes sooner."]
     ask, said = [], []
     if state == "nothing long":
         head = (f"Nothing long was seen: in {found['count']} records no step took more than "
@@ -511,9 +532,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 "compare. Nothing is removed yet.")
         head = (f"{_condition(found)}: {head} If not, look first at what happened there." if _condition(found) else
                 head[:1].upper() + head[1:])
-        said = [("On your two answers. No record shows that it goes faster, so no amount is given." if found.get("all") else
-                 f"On your two answers. {found['against']} was quicker but waited too, so nothing shows that it can go at once "
-                 "and no amount is given."), "",
+        said = ["On your two answers. No record shows that it goes faster, so no amount is given.", "",
                 *(["You said that none of these requires it:", "", *listed] if listed else [])]
     elif state == "open" and found["choice"] != "part":
         head = (f'What is the time between "{found["from"]}" and "{found["to"]}" for?' if found.get("all") else
@@ -537,11 +556,12 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     elif state == "removal":
         # A state no rule reads as a step may say anything, in any language: the advice then says first on what it rests.
         condition, open_ends = _condition(found), found["only_if_read_right"]
-        head = (f"{condition}: end the wait between them, hand it on at once, as {found['against']}. If not, "
+        as_quick = _as_quick(found)
+        head = (f"{condition}: end the wait between them, hand it on at once{as_quick}. If not, "
                 "look first at what happened there." if len(open_ends) == 2 else
-                f'{condition}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once, as '
-                f"{found['against']}. If not, look first at what happened there." if condition else
-                f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as {found["against"]}.')
+                f'{condition}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once'
+                f"{as_quick}. If not, look first at what happened there." if condition else
+                f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once{as_quick}.')
         done = f'This rests on your answer that it lay there until "{found["to"]}" was done.'
         said = [done, "", *(["This rests on your answer that none of these requires the wait:", "", *listed]
                             if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data, bool(_only_money(found, vocabulary)))]
@@ -570,9 +590,9 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                          "not be done yet. Nothing is removed."),
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
-                "queue": (f'"{found["to"]}" was busy with other records ({", ".join((found.get("busy") or {}).get("records", [])[:4])}) for '
-                          f"{wordless._duration((found.get('busy') or {}).get('minutes', 0))} of that time: a queue, not a habit. "
-                          "Nothing is removed. Look at how much that step can take."),
+                "queue": (f'Others ({", ".join((found.get("busy") or {}).get("records", [])[:4])}) went through '
+                          f'"{found["to"]}" one after another, and {record} began as the last of them was done: that is a queue, '
+                          "not a habit. Nothing is removed. Look at how much that step can take."),
                 "says otherwise": f'The record itself says "{found.get("says")}": look at what happened there first. Nothing is removed.',
                 "held": "A written rule may want that time: no removal is proposed. Ask whoever set it.",
                 "too many": f"Read these {len(listed)} rules and notes first: no removal is proposed from this run.",
