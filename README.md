@@ -7,8 +7,7 @@
 
 ## Run it
 
-Python 3.11 or newer; no install, account or network. **Run so far on Windows 11 with Python 3.12
-only.** Exit code 0 means nothing failed.
+Python 3.11+, nothing to install. **Run so far on Windows 11, Python 3.12 only.** Exit code 0: nothing failed.
 
 ```
 python run.py
@@ -34,7 +33,7 @@ python -m blockers verify fixtures/verify/before.json fixtures/verify/after.json
 python -m sop PATH/debug_demos.zip --out out/demos
 ```
 
-The first uses **made-up after-data**; no real change was measured. The second reads all 24 demonstrations.
+The first uses **made-up after-data**; no real change was measured.
 
 ## How it decides
 
