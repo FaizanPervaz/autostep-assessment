@@ -15,6 +15,8 @@ advising to remove a wait that had to stay.
 | Three more businesses (reviewer) | failed: a false statement on every page; leading figures right; no wrong delete | mended: every false statement gone; one stays a question, for a true reason |
 | 300 made-up businesses | 65 failed, 235 cautious, 0 passed; its wording never used the business's words. With that varied: 71 failed | 204 passed, 96 cautious, 0 failed |
 | Five new action traces | 3 passed, 2 failed | mended |
+| Six recordings typed by the reviewing agent, for the second tool | 3 passed, 3 failed | mended |
+| Six new ones after that | 6 passed; a bad result worded like the usual one is still not seen | |
 | 15 demonstrations held back from the matching rule | precision 1.00, recall 0.80 | not tuned |
 | Last judges: one business (with and without the answer) | failed: the decision was withheld where the end-of-day hand-over was expected; one false statement; no wrong delete or wrong figure | mended, checked by the agent that wrote the test (decision given, false statement gone); no longer unseen |
 | Last judges: three more businesses, without answers | 1 passed, 1 cautious (figures right), 1 failed: two false statements and a wrong waiting figure; no wrong delete | mended, checked by the agent that wrote the test (figure right, both statements gone); no longer unseen |

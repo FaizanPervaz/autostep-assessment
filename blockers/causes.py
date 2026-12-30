@@ -1045,13 +1045,28 @@ _NOT_PLAIN = re.compile(r"(?i)\d|\b(?:without|unless|except|until|till|before (?
                         r"not|never|no|nothing|but|if|when|while|hours?|minutes?|days?|once|other than|then)\b")
 
 
+# "No need to hold them", "no rule requires a wait", "batching is not required": they ask for no wait. The wait itself
+# must be what is not needed: "no need to hurry" and "a hand-over before noon is not required" say something else.
+_A_WAIT = (r"(?:(?:a |an |the |any |this |that |such )?(?:\w+ )?(?:wait|waiting(?: time)?|delay|pause|hold|holding|batch|batching|queue|queuing|"
+           r"bundling|collecting|gathering|hold-up))")
+_NO_NEED = re.compile(
+    rf"(?i)(?:there is |there's |we see )?no (?:need|reason|rule|requirement) (?:to|for) (?:{_LIE}|{_A_WAIT})\b(?P<t1>.*)|"
+    rf"(?:nothing|nobody|no one|no rule|no policy|no law|no contract|no client|no customer) (?:here )?(?:requires?|needs?|asks? for|wants?|demands?) "
+    rf"(?:{_A_WAIT}|(?:\w+ ){{1,4}}?to (?:be )?{_LIE})\b(?P<t2>.*)|"
+    rf"{_A_WAIT}(?: \w+){{0,3}}? (?:is|are) (?:not|no longer) (?:required|needed|necessary|wanted|asked for)\b(?P<t3>.*)|"
+    rf"(?:\w+ ){{1,4}}?(?:need not|do not need to|does not need to|don't need to|do not have to|does not have to|don't have to) (?:be )?{_LIE}\b(?P<t4>.*)")
+
+
 def _forbids_waiting(clause) -> bool:
     """Whether the whole clause forbids a wait. It then holds nothing back; it is no proof for a removal either."""
-    found = _NO_WAIT.fullmatch(" ".join(str(clause).split()).strip(" .!"))
+    plain = " ".join(str(clause).split()).strip(" .!")
+    found = _NO_WAIT.fullmatch(plain) or _NO_NEED.fullmatch(plain)
     if not found:
         return False
     tail = next((t for t in found.groupdict().values() if t is not None), "")
     head = str(clause)[:len(str(clause)) - len(tail) - 1]
+    if _NO_NEED.fullmatch(plain) and re.search(r"(?i)\b(?:for|on|during|in|with|\w+days?|weekends?)\b", tail):
+        return False  # "not required for rush jobs", "not on Fridays": for the others it may be
     return not _NOT_PLAIN.search(tail) and not re.search(r"(?i)\bwithout\b|\bbefore\b|\bwhile\b|\bthat\b", head)
 
 

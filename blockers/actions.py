@@ -78,9 +78,14 @@ _A_TIME = re.compile(r"(?i)\d|\b(?:hours?|minutes?|days?|noon|midnight|morning|a
 _NEGATED = re.compile(r"(?i)\b(?:no|not|never|nothing|nobody|none|don'?t|without)\b")
 
 
+_NO_NEED_SAID = re.compile(r"(?i)\b(?:no need|need not|no (?:rule|reason|requirement|policy)|not (?:required|needed|necessary)|"
+                           r"(?:do|does) not (?:have|need) to|don't (?:have|need) to|(?:nobody|no one) (?:needs|requires))\b")
+
+
 def _unsure(text: str) -> bool:
-    """A "no" with no time beside it may keep the wait or forbid it: nothing is claimed about which."""
-    return bool(_NEGATED.search(text)) and not _A_TIME.search(text)
+    """A "no" that may as well keep the wait as forbid it: nothing is claimed about which. One that speaks of no
+    need never is said to ask for the wait, whatever time stands in it."""
+    return bool(_NO_NEED_SAID.search(text) or _NEGATED.search(text) and not _A_TIME.search(text))
 
 
 def _held_by(held: dict) -> str:
@@ -246,7 +251,7 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = (str(blocker.get("text")) if by == "excess" else
                 f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
-                _held_by(blocker) if by == "written" or by == "unnamed" and "who" not in blocker
+                _held_by(blocker) if by == "written" or blocker and "who" not in blocker and by not in ("work", "busy", "excess")
                 and _unsure(str(blocker.get("text"))) else
                 f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
                 + (("speaks of the wait; whether it requires it is not clear" if blocker.get("by") == "note" else "asks for the wait")

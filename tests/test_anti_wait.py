@@ -61,5 +61,30 @@ class AntiWaitTest(unittest.TestCase):
             self.assertNotIn("sets a time", page, answer)
 
 
+
+class NoNeedTest(unittest.TestCase):
+    def test_a_clause_that_says_no_wait_is_needed_keeps_nothing(self):
+        for text in ("There is no need to wait.", "Batching is not required.", "No rule requires a wait."):
+            deleted, page = run("policy", text)
+            self.assertTrue(deleted, text)
+            self.assertNotIn("asks for the wait", page, text)
+            self.assertNotIn("Two rules meet", page, text)
+
+    def test_a_clause_that_says_no_need_is_never_said_to_ask_for_the_wait(self):
+        for text in ("There is no need to wait for the 16:00 batch.", "An edit does not have to wait for the batch.",
+                     "Nobody needs to hold an edit for the batch."):
+            for answer in (None, "no"):
+                deleted, page = run("policy", text, answer)
+                for claim in ("asks for the wait", "Two rules meet", "sets a time", "holds work back"):
+                    self.assertNotIn(claim, page, (text, answer))
+                if not deleted:
+                    self.assertIn("we cannot place this sentence", page, (text, answer))
+
+    def test_a_clause_that_only_looks_like_it_still_keeps_the_wait(self):
+        for text in ("There is no need to wait, except for the 16:00 batch.", "No rule lets an edit leave before 16:00.",
+                     "Nobody may collect edits before 16:00.", "An edit need not wait unless it is for the batch."):
+            self.assertFalse(run("policy", text)[0], text)
+
+
 if __name__ == "__main__":
     unittest.main()
