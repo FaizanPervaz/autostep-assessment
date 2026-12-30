@@ -279,7 +279,7 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
     ceiling = old.units()
     if extra is not None and ceiling is not None and extra > ceiling * days[1] / days[0]:
         changed.append(f"{extra:g} more units is more than this change can explain (at most "
-                       f"{ceiling * days[1] / days[0]:g})")
+                       f"{round(ceiling * days[1] / days[0], 1):g})")
     if extra and extra > 0 and old.demand is not None and new.demand is not None \
             and old.demand - new.demand >= extra and not _actuals(after).get("new_orders"):
         notes.append("Late is not more: the waiting orders fell by as much, and no new orders are given, so part of "

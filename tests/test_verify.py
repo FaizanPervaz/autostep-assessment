@@ -60,6 +60,7 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual((value(out, "expected_without_change"), value(out, "extra"), value(out, "units_times_contribution")),
                          (89.6, 10.4, 12480))
         self.assertEqual(out["units"]["extra"]["basis"], "modelled")
+        self.assertIn("(at most 7.5)", run(after(period_days=14, billed_units=100))[1])
 
     def test_a_second_change_is_named_and_nothing_is_attributed(self):
         later = after()
