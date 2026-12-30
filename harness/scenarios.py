@@ -14,6 +14,7 @@ WRONG             a figure, a removal or a sentence that the input or the truth 
 This is a measurement: it ends with 0 whatever the counts are, and every count is printed.
 """
 
+import os
 import argparse
 import collections
 import json
@@ -37,7 +38,7 @@ def one_run(scenario, out, options):
     """(score, tool output) of one run of the tool, or a WRONG score when it breaks."""
     (out / "t1.json").unlink(missing_ok=True)
     done = subprocess.run([sys.executable, "-m", "blockers", str(scenario / "input.json"), "--out", str(out), *options],
-                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
     if done.returncode == 2:
         return {"verdict": "cannot", "wrong": [], "unchecked": []}, None
     if done.returncode != 0 or "Traceback" in done.stderr:
@@ -185,7 +186,7 @@ def main(argv=None):
         print("no scenarios found", file=sys.stderr)
         return 1
     out = args.out.resolve()
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
         options = [] if args.reader == "rules" else ["--reader", args.reader]
         records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
     out.mkdir(parents=True, exist_ok=True)

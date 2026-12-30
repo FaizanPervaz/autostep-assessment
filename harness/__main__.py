@@ -1,5 +1,6 @@
 """``python -m harness [--cases FOLDER ...] [--out FOLDER]``: exit 1 when any case fails or none is found."""
 
+import os
 import argparse
 import json
 import sys
@@ -28,7 +29,7 @@ def main(argv=None):
     if not files:
         print("no case files found", file=sys.stderr)
         return 1
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
         results = list(pool.map(run_case, files))
     lines = json.loads((Path(__file__).parent / "lines.json").read_text(encoding="utf-8"))
     summary = report.summarise(results, lines)

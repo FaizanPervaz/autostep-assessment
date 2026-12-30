@@ -27,7 +27,9 @@ STEPS = [
 ]
 
 
-TEST_PROCESSES = 3
+CORES = os.cpu_count() or 1
+TEST_PROCESSES = min(3, CORES)
+STEPS_AT_ONCE = 1 if CORES == 1 else max(2, CORES // 2)  # one core: one step after another
 # These take longest, so they are started first; the order changes only how long the run takes.
 SLOW_TESTS = ("test_portability", "test_harness", "test_advice", "test_proofs", "test_scoring")
 
@@ -75,7 +77,7 @@ def _step(command: list) -> tuple[int, list]:
 def main():
     failed = []
     started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=len(STEPS)) as pool:  # all at once; printed in the order of the list
+    with ThreadPoolExecutor(max_workers=STEPS_AT_ONCE) as pool:  # printed in the order of the list
         running = [pool.submit(_step, command) for _, command in STEPS]
         for (title, command), step in zip(STEPS, running):
             print(f"\n== {title}: python -m {' '.join(command)}", flush=True)
