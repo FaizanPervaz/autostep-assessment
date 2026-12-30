@@ -59,7 +59,9 @@ def the_step(result, truth, out, base_words):
                 ("--answer", f"work_done.{record}={'no' if record in outside else 'yes'}")]
     states = truth.get("states") or {}
     unread = [s for s in result.get("unread_states", []) if states.get(s, "none") != "none"]
-    if unread:
+    if unread and (ROOT / "blockers/teach.py").exists():
+        return [part for text in unread for part in ("--word", f"{text}={states[text]}")]
+    if unread:  # a tool without --word: add the same words to the word list
         words = json.loads(read(base_words))
         for text in unread:
             kind = states[text]

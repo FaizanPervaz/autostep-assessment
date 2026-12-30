@@ -99,7 +99,8 @@ def named(text, facts):
 def longer_than(card, m, line):
     facts = card.facts
     record, more, other, took, until = m.group("x"), m.group("n"), m.group("y"), m.group("m"), m.group("t")
-    card.claim(record not in facts.not_to_blame and bool(facts.blocked), "blame", line,
+    asked = record == (facts.truth.get("required_wait") or {}).get("record")
+    card.claim(record not in facts.not_to_blame and (bool(facts.blocked) or asked), "blame", line,
                f"{record} is not held up by anything of the team's own")
     ends = [(gap, end) for gap, end, _ in facts.gaps(record) if end.get("time", "").endswith(until)]
     if not ends:
@@ -127,11 +128,14 @@ def marked_late(card, m, line):
             card.claim("late_flag" in facts.kinds(record), "flag", line, f"{record} carries no late mark")
 
 
+PARTIES = re.compile(r"\b(client|customer|supplier|vendor|partner|agency|carrier|bank)\b", re.I)
+
+
 def outside_list(card, records, party, line):
     for record in named(records, card.facts):
         card.claim(record in card.facts.outside, "outside", line, f"{record} does not wait on anyone outside")
         real = str(card.facts.outside.get(record) or "").lower()
-        if record in card.facts.outside and real and party:
+        if record in card.facts.outside and real and party and PARTIES.search(party):
             card.claim(real in party.lower(), "party", line, f"{record} waits on {real}, not on {party}")
 
 
@@ -259,6 +263,8 @@ def ask(card, m, line):
 
 
 def as_given(card, m, line):
+    if line.rstrip().endswith("orders held outside |"):
+        return
     money = card.facts.money
     if money.get("units") is not None:
         card.claim(number(m.group("u")) == money["units"], "figure", line, f"units are {money['units']}")

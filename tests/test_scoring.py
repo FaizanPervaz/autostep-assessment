@@ -79,3 +79,8 @@ class Scoring(unittest.TestCase):
         truth = self.truth | {"kind": "outside_only", "blocked": None}
         found = score(self.given, truth, {"findings": []}, "8 orders worth $99 are held outside")
         self.assertIn("figure", {w["rule"] for w in found["wrong"]})
+
+    def test_an_unnamed_outside_party_is_not_the_wrong_party(self):
+        for said, rules in (("an answer from outside", set()), ("the bank", {"party"})):
+            found = score(self.given, self.truth, {"findings": []}, f"Work waits on {said} (CUT-06)")
+            self.assertEqual(rules, {w["rule"] for w in found["wrong"]})
