@@ -253,6 +253,8 @@ def _view(data, vocabulary, step):
 
 
 def _sent_to(data) -> set:
+    """Words the policy sends something "to the". Loose on purpose ("to the van" counts), which is safe only because
+    a wrong one costs a question. It may never be used to lift a rule that stands in the way of a removal."""
     return {word.lower() for text in (data.get("policy") or {}).values() if isinstance(text, str)
             for word in re.findall(r"(?i)\bto the (\w+)", text)}
 
