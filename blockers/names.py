@@ -38,11 +38,12 @@ def propose(given: dict, money, sign_off: str | None) -> tuple[list, list, list]
         settings.append(f"economics.{name}={given[fits[0]]}")
         asked.append(f"Is economics.{fits[0]} = {given[fits[0]]} {meaning}?")
     for key in keys:
-        if money.capacities or not _CAPACITY.fullmatch(key.lower()):
+        if not _CAPACITY.fullmatch(key.lower()):  # a name that says "free": its number is here, never asked for
             continue
         step = "_".join(w for w in key.lower().split("_") if w not in _WORDS) or "next_step"
         checking = bool(sign_off and _CHECKING.search(step))
-        step = sign_off if checking else step
+        if checking and f"unused_{sign_off}_slots" not in given:
+            step = sign_off
         settings += [f"economics.unused_{step}_slots={given[key]}", f"economics.{key}=null"]  # it counts once
         asked.append(f"Is economics.{key} = {given[key]} the free capacity of "
                      f"{'the check of the finished work' if checking else 'a step the work must pass'}?")

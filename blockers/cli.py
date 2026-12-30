@@ -105,6 +105,14 @@ def _run(args, started: float) -> int:
     from blockers.vocabulary import Vocabulary
     from common import runinfo
 
+    for flag, listed in (("--set", args.set), ("--answer", args.answer)):
+        said: dict = {}
+        for item in listed:
+            name, _, value = item.rpartition("=") if flag == "--answer" else item.partition("=")
+            if value.strip() not in ("", teach.BLANK):
+                said.setdefault(name.split("@")[0], set()).add(value.strip().lower())
+        if twice := next((name for name, values in said.items() if len(values) > 1), None):
+            raise ingest.InputError(f"{flag} gives {twice!r} two different values")
     args.set = [change for change in args.set if not change.endswith("=" + teach.BLANK)]  # a blank left unfilled
     data = ingest.load(args.input, args.set)
     if args.set:
