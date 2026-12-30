@@ -121,6 +121,8 @@ Full list: `docs/how-it-works.md`.
 - Under a removal the page lists what it did not weigh; it keeps to about 310 words, not counting the two warning blocks (set aside, not weighed).
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
+- A trace's bad result worded like the usual one, with no failure word ("Payment on hold" beside "Payment sent"), is
+  not seen.
 - **Video:** 16 frames of three `.mp4` files, read once. Procedures are built from the traces; the video
   readings stand beside them.
 

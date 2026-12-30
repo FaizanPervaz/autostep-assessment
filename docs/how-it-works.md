@@ -288,3 +288,5 @@ quoted as such: only a person can say whether the step is meant, and no removal 
 - A model read screenshots of three demonstrations, and 16 frames of each of three `.mp4` files; what happens
   between two frames is not seen.
 - Active time of demonstrations is an estimate, because they record moments.
+- In the second tool, a result worded like the usual one with no failure word ("Payment on hold" beside "Payment sent")
+  is not seen.
