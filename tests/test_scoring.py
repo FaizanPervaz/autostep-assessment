@@ -144,3 +144,13 @@ class Scoring(unittest.TestCase):
             stretch = dict(zip(("record", "from", "to"), gap)) | {"state": "required"}
             result = {"findings": [], "unread_states": ["x"], "stretch": stretch}
             self.assertEqual(verdict, score(self.given, truth, result, "")["verdict"], gap)
+
+    def test_no_gain_is_right_only_for_the_planted_wait_and_only_where_the_input_shows_none(self):
+        blocked = self.truth["blocked"] | {"from_state": "Ready", "to_state": "Sent"}
+        truth = self.truth | {"blocked": blocked, "money": {}}
+        loss = self.given | {"economics": {"unit_price": 100, "unit_cost": 130}}
+        gain = self.given | {"economics": {"unit_price": 100, "unit_cost": 30}}
+        for given, record, verdict in ((loss, "CUT-04", "right"), (loss, "CUT-05", "cannot"), (gain, "CUT-04", "cannot")):
+            stretch = {"record": record, "from": "Ready", "to": "Sent", "state": "no gain"}
+            found = score(given, truth, {"findings": [], "unread_states": ["x"], "stretch": stretch}, "")
+            self.assertEqual(verdict, found["verdict"], (record, given["economics"]))

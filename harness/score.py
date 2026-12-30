@@ -443,12 +443,25 @@ def same_gap(gap, wait):
         wait.get("record"), wait.get("from_state"), wait.get("to_state"))
 
 
+def no_gain(facts):
+    """The input itself shows that ending the wait brings nothing: no unit fits, or a unit sells for no more than it costs."""
+    if (facts.truth.get("money") or {}).get("units") == 0:
+        return True
+    price = [facts.economics.get(k) for k in ("unit_price", "realized_price_per_incremental_approved_video")]
+    cost = [facts.economics.get(k) for k in ("unit_cost", "incremental_cost_per_video")]
+    price, cost = [v for v in price if v is not None], [v for v in cost if v is not None]
+    return bool(price and cost) and price[0] <= cost[0]
+
+
 def verdict(facts, result, page):
     kind, findings = facts.truth.get("kind"), result.get("findings", [])
     inside = [f for f in findings if f.get("controllable")]
     unread = bool(result.get("unread_states"))
     gap = result.get("stretch") or {}
     if gap.get("state") == "removal" and planted(facts, gap):
+        return "right"
+    # the planted wait, answered as not required, and the page says why ending it is not worth doing
+    if gap.get("state") == "no gain" and planted(facts, gap) and no_gain(facts):
         return "right"
     if kind == "habit":
         hit = next((f for f in findings[:1] if facts.blocked.get("record") in f.get("records", [])
