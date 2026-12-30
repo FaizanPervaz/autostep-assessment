@@ -912,7 +912,7 @@
     {
       "place": "review_policy_v2, ready_routing",
       "text": "Morning review queue opens at 09:00;",
-      "label": "policy (ready routing)",
+      "label": "policy",
       "first": false,
       "clocked": true,
       "duty": false,
@@ -921,7 +921,7 @@
     {
       "place": "review_policy_v2, ready_routing",
       "text": "final sign-off is required",
-      "label": "policy (ready routing)",
+      "label": "policy",
       "first": false,
       "clocked": false,
       "duty": true,
@@ -930,7 +930,7 @@
     {
       "place": "review_policy_v2, missing_reviewer",
       "text": "Route to lead, not a random reviewer",
-      "label": "policy (missing reviewer)",
+      "label": "policy",
       "first": false,
       "clocked": false,
       "duty": true,

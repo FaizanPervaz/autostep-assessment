@@ -40,7 +40,7 @@ class WrittenRuleTest(unittest.TestCase):
         for note in ("I carry them over at 15:00, not a rule", "Finished jobs are not passed on before 15:00"):
             chosen, page = answered(note, as_note=True)
             self.assertIn("delete", chosen, note)
-            self.assertIn(f'Your answer outweighs n1 (Clerk): "{note}."', page, note)
+            self.assertIn(f'Your answer outweighs Clerk: "{note}."', page, note)
 
     def test_the_question_names_the_rule_that_holds_and_advises_no_change_of_another(self):
         chosen, page = answered("Never send before 3 p.m. unless the lead agrees")

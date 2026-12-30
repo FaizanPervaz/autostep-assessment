@@ -4,7 +4,7 @@ import re
 
 from common.text import cell, one_line
 from blockers import economics, questions, rank, teach, unweighed, wordless
-from blockers import actions
+from blockers import actions, shown_as
 from blockers import trace as tracing
 from blockers.actions import count, duration
 from blockers.economics import amount
@@ -649,6 +649,17 @@ def _only_late(finding: dict, result: dict) -> str | None:
     return f"{_few(late, result)}: only late, not lost, {end}."
 
 
+def _late_here(finding: dict, result: dict) -> str | None:
+    """Where the only record marked late is the only one this outside wait holds, one sentence says both."""
+    marked = [record for f in result.get("findings") or [finding] if f["cause"]["type"] == "external_wait"
+              for record in f.get("flagged") or {}]
+    if finding["cause"]["type"] != "external_wait" or finding["records"] != marked:
+        return None
+    record = marked[0]
+    thing = finding["waits_for"].get(record, finding["step_noun"])
+    return f"{record} is marked late, but waits on {thing}, not on us"
+
+
 def _marked_late(findings: list) -> str | None:
     """The records an overdue mark points at although they wait outside: each with its own mark and reason."""
     marked = [(record, ", ".join(ids), f["waits_for"].get(record, f["step_noun"]))
@@ -656,8 +667,8 @@ def _marked_late(findings: list) -> str | None:
     if not marked:
         return None
     record, ids, thing = marked[0]
-    said = [f"{record} is marked late ({ids}) but waits on {thing}"]
-    said += [f"{record} ({ids}) on {thing}" for record, ids, thing in marked[1:3]]
+    said = [f"{record} is marked late but waits on {thing}"]
+    said += [f"{record} on {thing}" for record, _, thing in marked[1:3]]
     if len(marked) > 3:
         said.append(f"{len(marked) - 3} more likewise")
     return "; ".join(said) + (", not on us." if len(marked) == 1 else ": not on us.")
@@ -670,6 +681,8 @@ def _also(finding: dict, result: dict) -> str:
     said = finding["title"]
     if len(set(finding["waits_for"].values())) <= 1:  # else the title already names each with its records
         said += f" ({_few(finding['records'], result)})"
+    if late := _late_here(finding, result):  # the overdue mark and the wait, said once
+        said = late
     if exposed:  # the money is the held orders', not the named record's
         held = (finding.get("limits") or {}).get("orders held outside")
         said += (f": {count(held)} orders worth {amount(exposed, cur)} are held outside, assumed same cause"
@@ -687,7 +700,7 @@ def _also(finding: dict, result: dict) -> str:
         elif "orders ready" in full:
             said += "; no order is ready"
         elif full:
-            said += f"; adds nothing while {' and '.join(full)} is full"
+            said += f"; adds nothing once {' and '.join(full)} is full after this change"
     return said + "."
 
 
@@ -721,10 +734,12 @@ def _words(out: list) -> int:
 
 def _make_room(out: list, needed: int) -> None:
     """Where a warning would not fit on the page, what the details also hold gives way: the line pointing there
-    (the warning names the file), the cost items nobody has stated, and the note an amount comes from."""
+    (the warning names the file) and the note an amount comes from."""
     shorter = (lambda line: None if line.startswith("Details: ") else line,
-               lambda line: line.replace("setup, training, time to value unknown.", "rest unknown."),
-               lambda line: re.sub(r" \(note [^()]+\)", "", line) if line.startswith("- Price ") else line)
+               lambda line: re.sub(r" \(note [^()]+\)", "", line) if line.startswith("- Price ") else line,
+               lambda line: line.replace(" Stop if nothing more is billed.", ""),  # the details hold the stop rule
+               lambda line: line.replace("Check (our proposal):", "Check:"),
+               lambda line: None if ": only late, not lost, " in line else line)  # said under "Only delayed" there
     for change in shorter:
         if _words(out) + needed <= 299:
             return
@@ -735,17 +750,31 @@ def _not_weighed(left: list, details: str) -> list:
     """The block under a removal's reason: every unweighed note whole, then, while there are places, the other
     sentences: those with a time or a duty that name no other step, those with a clock time, the rest. The heading
     says how many more stand in the details. These are the input's words and come on top of the page's own."""
-    notes = [s for s in left if "who" in s]
+    notes = [s for s in left if "who" in s and not unweighed.only_the_goal(s["text"])]  # the page heads with it
     others = sorted((s for s in left if "who" not in s),
                     key=lambda s: (s.get("last", False), not s.get("clocked"), not s.get("first"), not s.get("duty"),
                                    not s.get("warns")))
-    places = max(0, unweighed.MOST_NOTES - len(notes))
+    places = max(0, unweighed.MOST_NOTES - sum("who" in s for s in left))
     shown, hidden = others[:places], others[places:]
     strong = sum(bool(s.get("first")) for s in hidden)
+    hidden += [s for s in left if "who" in s and s not in notes]
     more = (f" ({strong} more with a time or a duty in {details})" if strong
             else f" ({len(hidden)} more in {details})" if hidden else "")
     return [f"{READ_FIRST}{more}:", ""] + [f'- {s["who"]}: "{s["text"]}"' for s in notes] \
         + [f'- {s["label"]}: "{s["text"]}"' for s in shown] + [""]
+
+
+_CAUSE = {"high": "clear from times and note", "medium": "likely, from the times and one more source",
+          "low": "from the order of events only"}
+_MONEY = {"high": "firm", "medium": "fair", "low": "rough"}
+
+
+def _how_sure(finding: dict) -> str:
+    """How far to trust the cause and the money, in words a reader does not have to decode."""
+    cause = _CAUSE.get(finding["cause"]["confidence"].get("level"), "not known")
+    money = _MONEY.get(finding["value_confidence"]["level"], "unknown")
+    return (f"Cause: {cause}, seen in {len(finding['records'])} of {finding['records_traced']} records. "
+            f"Money: {money}. Not yet a return.")
 
 
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md", ready: list | None = None,
@@ -842,7 +871,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                 out += [clause, ""]
         if top.get("contradiction") and not top.get("set_hour") and not decision.startswith(("Settle the times first", "Check the state words")):
             out += [_sentence(top["contradiction"]), ""]
-        mark = len(out)  # what was not weighed stands after the decision and its reason
+        mark = True  # there is a decision, so there is something the note was not weighed for
         unsettled = decision.startswith(("Settle the times first", "Check the state words"))
         lines = [] if unsettled else [
                  _only_late(top, result), f"Worth{_unless(top)}: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
@@ -850,10 +879,10 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
                  f"Check (our proposal): {top['verification']['metric']}; two weeks. Stop if nothing more is billed.",
-                 f"Sure: cause {top['cause']['confidence'].get('level')} ({len(top['records'])} of "
-                 f"{top['records_traced']} records), money {top['value_confidence']['level']}. Not yet a return."]
+                 _how_sure(top)]
         out += [f"- {line}" for line in lines if line] + [""]
-        if alike := _marked_late(findings):
+        rest_said = [] if decision.startswith(("Settle", "Check the state words")) else [f for f in findings if f is not top][:2]
+        if (alike := _marked_late(findings)) and not any(_late_here(f, result) for f in rest_said):
             out += [alike, ""]
         out += [line for required in _required(result)[:2] for line in (required, "")]
         rest = [f for f in findings if f is not top]
@@ -878,12 +907,15 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     out += [f"Details: {details}", ""]
     if mark is not None and (left := result.get("not_weighed")):
         if any(f["action"]["chosen"] == "delete" for f in findings) or any("who" in s for s in left):
-            _make_room(out, 9)
-            out[mark:mark] = _not_weighed(left, details)
+            block = _not_weighed(left, details)
+            _make_room(out, _words([line for line in block if not line.startswith("- ")]))  # quotes come on top
+            below = next((i for i, line in enumerate(out) if line == "## Ask before acting"),
+                         next((i for i, line in enumerate(out) if line.startswith(("Not read: ", "Details: "))), len(out)))
+            out[below:below] = block
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")
-    return text
+    return shown_as.plain(text, shown_as.of(result))
 
 
 def details(result: dict, changed: list | None = None) -> str:

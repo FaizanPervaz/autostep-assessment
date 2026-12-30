@@ -114,10 +114,19 @@ _DUTY = re.compile(r"(?i)\b(only|must|never|not|no|nothing|may|required?|require
                    r"at least|limit\w*|before|until|after)\b")
 
 
+def only_the_goal(text: str) -> bool:
+    """A note that only says what the goal is, naming no time and holding nothing back."""
+    return not _WARNS_TIME.search(text) and all(re.search(r"(?i)\b(objectives?|goals?)\b", s) for s in _sentences(text))
+
+
+_WARNS_TIME = re.compile(r"(?i)\d|\b(wait\w*|hold\w*|held|keep\w*|until|before|after|only|must|never|once|daily|weekly|"
+                         r"morning|afternoon|evening|night|noon)\b")
+
+
 def _label(place: str, kind: str, data: dict) -> str:
     """How a sentence's place is named on the page: in words, never by a path into the input."""
     if kind == "policy":
-        return f"policy ({place.rsplit(', ', 1)[-1].replace('_', ' ')})"
+        return "policy"
     if kind == "role":
         return f"role: {place.partition('.')[2]}"
     if kind == "objective":

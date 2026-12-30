@@ -340,7 +340,7 @@ class TeachTest(unittest.TestCase):
         with mock.patch("builtins.input", lambda *_: next(keys, "")):
             _, said, _ = self.command(mock.Mock(isatty=lambda: True), data)
         self.assertIn("You said", said)
-        note = "Note n1 (Builder): It must dry before it goes."
+        note = "Note from Builder: It must dry before it goes."
         self.assertEqual(said.count(note), 2)  # before each of the two questions
         self.assertEqual(said[said.rindex(note) + len(note):said.index("You said")].strip(), "")
 

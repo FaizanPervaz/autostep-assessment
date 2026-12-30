@@ -231,9 +231,10 @@ def evidence(card, m, line):
 
 
 def note_line(card, m, line):
-    notes = {n.get("id"): n.get("note") or n.get("text") or "" for n in card.facts.given.get("interview_notes", [])}
     text = m.group("text").rstrip(".")
-    card.claim(text in notes.get(m.group("id"), ""), "quote", line, "the note does not say this")
+    said = [n.get("note") or n.get("text") or "" for n in card.facts.given.get("interview_notes", [])
+            if m.group("id") in (n.get("id"), n.get("speaker"))]  # a page names the speaker, the details the id
+    card.claim(any(text in note for note in said), "quote", line, "the note does not say this")
 
 
 def waited_at_least(card, m, line):
@@ -365,7 +366,9 @@ RULES = [
     (rf"In (?P<x>\S+) work waited (?P<n>{DUR}) longer than (?P<y>[^\s,]+)(?:, which took (?P<m>{DUR}))?, "
      r"until (?P<t>\d\d:\d\d)", longer_than),
     (r"^- (?P<who>.+?): only late, not lost, (?P<end>billed|completed) all the same", only_late),
-    (r" is marked late \(", marked_late),
+    (r" is marked late(?: \(|, | but )", marked_late),
+    (r"(?P<records>\S+) is marked late, but waits on (?P<party>[^():|]+?), not on us",
+     lambda c, m, s: outside_list(c, m.group("records"), m.group("party"), s)),
     (r"Work waits on (?P<party>[^():|]+?) \((?P<records>[^)]+)\)",
      lambda c, m, s: outside_list(c, m.group("records"), m.group("party"), s)),
     (rf"(?P<n>\d[\d,]*) orders worth (?P<v>{AMOUNT}) are held outside", held_outside),
@@ -379,6 +382,7 @@ RULES = [
     (r'Note \((?P<id>[^)]+)\): "(?P<text>.+)"', note_line),
     (rf" of (?P<x>\S+) \([^)]*\): a sign, not the cause\. It has waited at least (?P<d>{DUR})", waited_at_least),
     (r"Sure: cause \w+ \((?P<k>\d+) of (?P<n>\d+) records?\)", sure),
+    (r"Cause: [^|]*?, seen in (?P<k>\d+) of (?P<n>\d+) records?\.", sure),
     (rf"Price (?P<p>{AMOUNT}), cost (?P<c>{AMOUNT}) a unit", price),
     (rf"\(up to (?P<v>{AMOUNT}) (?P<what>cash|contribution)\)", ask),
     (rf"^\| as given \| (?P<u>\d+) \| (?P<v>{AMOUNT}|a loss|unknown)", as_given),

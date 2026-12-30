@@ -20,11 +20,11 @@ PAGE = {
     "ending": ("| CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | billed |",
                "| CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | approved; no billing event |"),
     "outside": ("CUT-06 is marked late", "CUT-04 is marked late"),
-    "party": ("Work waits on client footage (CUT-06)", "Work waits on the bank (CUT-06)"),
+    "party": ("waits on client footage, not on us: 8", "waits on the bank, not on us: 8"),
     "figure": ("at most 16 more units", "at most 20 more units"),
     "quote": ("because it used to be required", "because the boss asked for it"),
     "evidence": ("- 09:00 Editor: Ready (s1)", "- 09:00 Editor: Approved (s1)"),
-    "count": ("(1 of 4 records)", "(9 of 4 records)"),
+    "count": ("seen in 1 of 4 records", "seen in 9 of 4 records"),
     "nothing": ("## The one decision", "**No blocker is visible:** 4 records traced."),
     "required": ("## The one decision", "Required, left as it is: 6 h 58 min before review (policy), waited 6 h 58 min."),
 }
