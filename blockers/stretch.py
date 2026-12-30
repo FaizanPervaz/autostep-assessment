@@ -181,14 +181,24 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     ours = [f for f in result["findings"] if f["controllable"] and f["cause"]["type"] != "unknown"]
     waiting = any((f.get("confirm") or {}).get("refused") is False for f in ours)  # rests on a word to be confirmed
     nothing_yet = result.get("unread_states") and not ours  # a finding of its own keeps its own page
-    if not (waiting or nothing_yet or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+    # With the words read by a model the reader's page may only ask whether the wait is required, and that answer may
+    # clear nothing (a sentence nobody could place). The gap question, which quotes the sentences, comes then too.
+    only_asked = [f for f in ours if f["action"]["chosen"] == "question"]
+    stuck = bool(data.get("model_reading")) and len(only_asked) == len(ours) > 0
+    extra = stuck and not (waiting or nothing_yet or given)  # this page would otherwise be the reader's own
+    if not (waiting or nothing_yet or stuck or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
         return None
     gaps = _gaps(data)
+    if extra:  # only the gap the finding is about
+        about = {record for f in only_asked for record in f["records"]}
+        gaps = [g for g in gaps if g["record"] in about]
     if not gaps:
         return None
     gap = next((g for g in gaps if _tag(g, data) in given), gaps[0])  # the one answered, else the largest difference
     tag = _tag(gap, data)
     holding, notes = _written(data, Vocabulary(data, vocabulary_path), gap)
+    if extra and not holding and _rules(notes) > MOST_READ:
+        return None  # it could only say "read these first": the reader's own question may still lead to the advice
     choice = given.get(tag, "?")
     required = (answers.get("required") or {}).get(tag)
     if choice == "lay":
