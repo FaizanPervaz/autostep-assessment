@@ -10,12 +10,16 @@ def job(name, *events):
                                               for i, (at, state) in enumerate(events)]}
 
 
-def deletes(first, second):
+def analysed(first, second, **roles):
     data = {"policy": {"routing": "Send ready work as soon as ready"},
-            "roles": {"clerk": {"expected": "Prepare"}, "inspector": {"expected": "Inspect"}},
+            "roles": {"clerk": {"expected": "Prepare"}, "inspector": {"expected": "Inspect"}} | roles,
             "record_samples": [job("a", ("09:00", "Ready"), ("09:05", first), ("12:00", second), ("12:30", "Approved")),
                                job("b", ("09:00", "Ready"), ("09:05", first), ("09:07", second), ("09:30", "Approved"))]}
-    result = report.analyse(data, causes.analyse(data), economics.read(data))
+    return report.analyse(data, causes.analyse(data), economics.read(data))
+
+
+def deletes(first, second, **roles):
+    result = analysed(first, second, **roles)
     return [f["records"] for f in result["findings"] if f["action"]["chosen"] == "delete"]
 
 
@@ -33,10 +37,20 @@ class HeldWorkTest(unittest.TestCase):
 
     def test_given_to_who_takes_it_next_stays_a_routing_wait(self):
         for first, second in (("Inspector assigned", "Sent to inspector"), ("Assigned", "Sent to inspector"),
-                              ("Ada assigned", "Sent to Ada"), ("Lead assigned reviewer", "Sent to Jo"),
-                              ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed"),
-                              ("Lead assigned reviewer", "Coordinator batch routes to Jo")):
+                              ("Ada assigned", "Sent to Ada"),
+                              ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed")):
             self.assertEqual(deletes(first, second), [["a"]], (first, second))
+
+    def test_a_role_of_the_input_is_never_a_word_that_names_nobody(self):
+        self.assertEqual(deletes("Assigned to owner", "Sent to inspector", owner={"expected": "Repair"}), [])
+
+    def test_time_that_may_have_been_work_is_not_called_waiting(self):
+        result = analysed("Routed to Jo", "Sent to Ann")
+        said = [f["what_happened"] for f in result["findings"] if f["step_id"] == "route"]
+        self.assertTrue(said and " took " in said[0] and "waited" not in said[0], said)
+
+    def test_a_name_no_assignment_gives_is_asked_about(self):
+        self.assertEqual(deletes("Lead assigned reviewer", "Coordinator batch routes to Jo"), [])
 
 
 if __name__ == "__main__":

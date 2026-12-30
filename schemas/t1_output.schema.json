@@ -587,6 +587,27 @@
             ],
             "description": "the note tied to this wait, quoted on the page"
           },
+          "speak_for": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "the note's id"
+                },
+                "who": {
+                  "type": "string",
+                  "description": "its author, empty where the input names none"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "the note, whole"
+                }
+              }
+            },
+            "description": "every note that could require this wait, shown with each question about it"
+          },
           "set_hour": {
             "type": [
               "string",
@@ -715,6 +736,18 @@
     "reader": {
       "type": "object",
       "description": "who read the policy and notes (rules or a model), calls, tokens, cost, readings kept and dropped"
+    },
+    "not_read": {
+      "type": "array",
+      "description": "fields of the input that nothing reads; absent when there are none"
+    },
+    "not_read_texts": {
+      "type": "array",
+      "description": "what those fields say, word for word"
+    },
+    "not_weighed": {
+      "type": "array",
+      "description": "with a removal: each sentence of the input that is not behind it, with its place"
     },
     "unread_states": {
       "type": "array",

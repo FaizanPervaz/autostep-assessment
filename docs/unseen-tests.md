@@ -22,6 +22,22 @@ advising to remove a wait that had to stay.
 | Three more businesses by an AI agent that had read the code earlier, without answers | 2 passed (figures exact where shown), 1 failed: one step's wording unread, then "nothing inside the team is blocked"; no wrong delete or wrong figure | the unread state is now named and nothing is claimed (still no advice for it) |
 | The same three, with answers | after "no", one page advises removing a wait no policy speaks of: differs from the sealed expectation (a question or a trial); kept, because the policy is silent, the answer was "not required" and the same day's records contradict the note, which the page quotes; after "yes", one page points to questions it does not show | the two faults after "yes" mended; "no" kept as said |
 
+## Businesses typed by others, with their own state words
+
+Twelve small businesses typed by one agent and six by another, each sealed before any change for them: **right at
+once 0 of 12 and 0 of 6**. Nearly every page only listed the states it could not read; the one of the six with only
+known words showed no money.
+
+## Wrong removals found by review afterwards
+
+After the version then called final, agents reading and trying the code found more ways it advised removing time that
+may have been work or required: two hand-overs in a row, a thing given to one and handed to another, a longer state
+text that contains a listed word, a state written as a question, notes it did not weigh and written time rules against
+the answer "not required". Each has a test: `tests/test_held_work.py`, `test_longer_texts.py`, `test_notes_heard.py`,
+`test_written_rule.py`. No kept test had two hand-overs before.
+
+## Before that
+
 Reading and trying the code found more that no sealed test had: a wrong delete when a note names neither step nor
 thing, one when a business uses its own state names, and a state such as "Waiting to be approved" read as approved
 (mended).

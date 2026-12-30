@@ -489,6 +489,13 @@
       "compared_with": "CUT-05",
       "compared_minutes": 2,
       "quoted_note": "i2",
+      "speak_for": [
+        {
+          "source": "i2",
+          "who": "Coordinator",
+          "text": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+        }
+      ],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [],
@@ -693,6 +700,7 @@
       "compared_with": null,
       "compared_minutes": null,
       "quoted_note": null,
+      "speak_for": [],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [
@@ -882,6 +890,59 @@
     }
   ],
   "warnings": [],
+  "not_weighed": [
+    {
+      "place": "i1",
+      "text": "Paid deliveries per month, not clicks or hours, are the objective.",
+      "who": "CEO"
+    },
+    {
+      "place": "i3",
+      "text": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed.",
+      "who": "Finance"
+    },
+    {
+      "place": "review_policy_v2, ready_routing",
+      "text": "Morning review queue opens at 09:00;",
+      "quote": true
+    },
+    {
+      "place": "review_policy_v2, ready_routing",
+      "text": "final sign-off is required",
+      "quote": true
+    },
+    {
+      "place": "review_policy_v2, missing_reviewer",
+      "text": "Route to lead, not a random reviewer",
+      "quote": true
+    },
+    {
+      "place": "objectives[2]",
+      "text": "Do not assume demand beyond paid orders",
+      "quote": true
+    },
+    {
+      "place": "economics.estimated_attribution",
+      "text": "unknown until a change is tested",
+      "quote": true
+    },
+    {
+      "place": "roles.coordinator",
+      "text": "lead resolves missing reviewer"
+    },
+    {
+      "place": "roles.reviewer",
+      "text": "Review assigned edit;"
+    },
+    {
+      "place": "roles.reviewer",
+      "text": "record approval or revision"
+    },
+    {
+      "place": "roles.lead",
+      "text": "Own exceptions, approve rule changes"
+    }
+  ],
   "run": {
     "duration_s": null,
     "python": null,

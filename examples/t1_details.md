@@ -75,6 +75,20 @@ Evidence:
 - 09:00 Editor: Waiting for client footage (s10)
 - 16:05 CRM: Client has not supplied footage (s12)
 
+## Not weighed for this advice
+
+- i1: "Paid deliveries per month, not clicks or hours, are the objective."
+- i3: "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed."
+- review_policy_v2, ready_routing: "Morning review queue opens at 09:00;"
+- review_policy_v2, ready_routing: "final sign-off is required"
+- review_policy_v2, missing_reviewer: "Route to lead, not a random reviewer"
+- objectives[2]: "Do not assume demand beyond paid orders"
+- economics.estimated_attribution: "unknown until a change is tested"
+- roles.coordinator: "lead resolves missing reviewer"
+- roles.reviewer: "Review assigned edit;"
+- roles.reviewer: "record approval or revision"
+- roles.lead: "Own exceptions, approve rule changes"
+
 ## How the findings are ordered
 
 Findings are ranked by the contribution they can add after the ones above. Changes inside the team share one ceiling and are ordered by strength of proof, since money cannot tell them apart.

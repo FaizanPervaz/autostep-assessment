@@ -67,6 +67,23 @@ steps, adds a `vocabulary` block to the same file (or passes `--vocabulary FILE`
 "packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for outside
 parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
 
+Time between giving a thing to one and handing it to another is asked about, not deleted: the first may have been
+working on it. Who got it is read from the state text. Where an event names nobody ("Owner set", then "Sent to Ada"),
+the gap is read as a wait; one person written two ways is read as two.
+
+With the built-in words, a listed word inside a longer text carries a delete only when the rest says who or what
+for ("Ready for review", "Sent to inspector", "Checker approved"). A person's name counts only where an
+"assigned" event of the data names that person; a capital letter proves nobody. "Ready for repair", "Quote approved" or "Sent to print"
+are asked about: the work may be still to come, or may be the step itself. Some right removals become questions this
+way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
+A state written as a question ("Ready?") is asked about, never deleted, with any list.
+
+Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
+it and its author.
+
+Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
+question about that wait, and stays on the page after the answer.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
@@ -182,13 +199,24 @@ One comparison, min or max, sign, connective or constant changed at a time. Run 
 counted again), and the three delete proofs in `blockers/causes.py` 450 and 144, of which 105 are still unnoticed.
 Those are not shown to be harmless. `sop/segment.py` and the other files were not run.
 
+## Nothing left out in silence
+
+A note the tool cannot read turns a removal into a question that quotes it; only talk of prices and of the objective
+passes, and every note that is not behind a removal stands under it, word for word with its author. More than three
+such notes also ask. A note plainly about another step does not ask.
+The other sentences
+that are not behind it (policy, roles, objectives, money texts) are counted, up to three printed where they fit, and
+`t1_details.md` lists all of them. The page's limit of 300 words is this tool's own, and counts the tool's words; quoted notes come on top. Every page names
+the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
+quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
+
 ## Limits in full
 
 - State words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five
   states it could not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.
-- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+- An answer 'not required' does not override a time set by a written rule; the page then says who has to change the
   rule.
 - After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.

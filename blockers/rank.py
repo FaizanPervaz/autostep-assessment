@@ -94,7 +94,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     return {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
-        "title": titles.get(kind, f"Something holds work before {noun}; the cause is not shown"),
+        "title": titles.get(kind, f"The time before {noun} is not explained"),
         "consequence": "",
         "records": records,
         "records_delayed_only": list(cause.get("records_completed_anyway") or []),
@@ -125,6 +125,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "compared_with": (cause.get("benchmark") or {}).get("record"),
         "compared_minutes": (cause.get("benchmark") or {}).get("minutes"),
         "quoted_note": (actions.tied_note(cause) or {}).get("source"),
+        "speak_for": list(cause.get("speak_for") or []),  # shown with every question about this wait
         "conditional": kind == "internal_wait" and plan["chosen"] == "question",
         "untied_rule": cause.get("untied_rule"),
         "symptoms": list(cause.get("symptoms") or cause.get("symptoms_not_causes") or []),

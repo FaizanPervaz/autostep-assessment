@@ -68,7 +68,7 @@ def _minimum(data, vocabulary, step, phrases, state):
              for i, note in enumerate(data.get("interview_notes") or [])
              if not data.get("_bound") or note.get("_here") and _holds(vocabulary, note["note"])]
     for source, text, about in told:
-        for clause in re.split(r";|(?<=[.!?])\s+", text):
+        for clause in binding.clauses(text):
             tail = re.search(r"(?i)\bbefore\s+(.+)", clause)
             bound = _roots(tail[1]) if tail else set()
             named = bound - _roots("day days hour hours minute minutes noon end morning evening")
@@ -256,7 +256,7 @@ class _Records(list):
 
 
 def _sentences(text):
-    return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
+    return binding.clauses(text, semicolons=False)
 
 
 def _clause(entries):
@@ -345,6 +345,18 @@ def _whose(vocabulary, roles, step, note):
     return "note" if note.get("_here") or _does(vocabulary, roles, step, str(note.get("speaker") or "")) else "unnamed"
 
 
+_POINTS = {"it", "its", "this", "that", "them", "they", "these", "those", "so", "otherwise", "then"}
+
+
+# Small words of other languages that English does not have: two of them and the note cannot be read here.
+_FOREIGN = set("la el los las que une est pas avec pour der das und nicht ist werden il che non sono por para uma "
+               "voor het een niet de en".split()) - {"non", "en"}
+
+
+def _cannot_be_read(text) -> bool:
+    return any(c.isalpha() and not c.isascii() for c in text) or len(_FOREIGN & set(words(text))) >= 2
+
+
 def _in_the_way(data, vocabulary, step, target, end, record, ready):
     """Every sentence that touches this step and does not clearly leave the delete open.
 
@@ -374,8 +386,11 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         others = _roots(" ".join(w for e in vocabulary.flow if e["step"] != step for w in [e["step"], *e["phrases"]]))
         return bool(named & others) and not named & ending
 
+    # What the end of the wait is called ("batch"), apart from the step and the people in it.
+    called = {w for w in words(end["state"]) if len(w) > 3} & {w for p in vocabulary.schedule for w in words(p)}
+
     def touches(sentence):
-        return bool(here & _stems(sentence)) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
+        return bool(here & _stems(sentence)) or bool(called & set(words(sentence))) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
             or end["at"] is not None and end["at"] % 1440 in _times(sentence)
 
     found = []
@@ -383,7 +398,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
     for key, text in policy.items():
         if key == "source" or not text:
             continue
-        for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
+        for clause in binding.clauses(text):
             if clause and (data.get("_bound") or touches(clause) and not of_another_step(clause)) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
     def said_by(role, speaker):
@@ -402,11 +417,17 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
             timed = bool(_times(whole)) or not set(words(whole)) & vocabulary.money_words \
                 and any(vocabulary.has(whole, p, False) for p in vocabulary.order_words)
-            if (holds or timed) and not of_another_step(whole) \
+            # Somebody who says that something is required, or must not change, is heard whoever it is.
+            owed = _cannot_be_read(whole) or not set(words(whole)) & vocabulary.money_words and (
+                any(vocabulary.has(whole, p, False) for p in vocabulary.duty)
+                or bool(_POINTS & set(words(whole))))  # "The evening crew relies on it": on what, nobody can tell
+            # A note nobody could read may be the reason for the wait: only talk of prices and goals passes.
+            unread = not set(words(whole)) & (vocabulary.money_words | {"objective", "objectives", "goal", "goals"})
+            if (holds or timed or owed or unread) and not of_another_step(whole) \
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
                                         True):
                 found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note)})
+                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
             continue
         own_name = set(words(speaker))
         waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
@@ -421,7 +442,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                 else "not_understood"
             # Quoted whole: the next sentence may be the one that takes the reason back.
             found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                          "kind": kind, "by": _whose(vocabulary, roles, step, note)})
+                          "kind": kind, "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":
@@ -886,6 +907,70 @@ def _notes_of(data, vocabulary, steps) -> set:
     return found
 
 
+# A clause that holds work back by a time: a clock time, a length of time, or "not before" and its like.
+_HOLDS_BY_TIME = re.compile(
+    r"(?i)\bnot\s+(?:\w+\s+){0,5}?(?:before|until|earlier)\b|\b(?:never|nothing|no)\b[^.;]*\b(?:before|until|earlier)\b|"
+    r"\b(?:no earlier|not earlier|earlier than|only (?:after|at|from)|at least|until|till|overnight)\b|"
+    r"\b(?:half|quarter) (?:past|to)\b|\bin the (?:morning|afternoon|evening|night)\b|"
+    r"\b(?:for|after) (?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:minutes?|hours?|days?)\b")
+
+
+def _written_rules(data, cause):
+    """The policy clauses that set a time. A person's "no" does not outweigh what is written in the policy.
+
+    Passed over: an hour at or before the start of the wait, and a clause whose words are those of other events and
+    not of this wait ("cultures rest four hours" where the wait is for the first test), unless it names the very
+    hour the wait ended."""
+    ended = tracing.minutes_of(cause.get("wait_ended_at"))
+    began, here, elsewhere = [], set(), set()
+    for record in data["record_samples"]:
+        events = record["source_events"]
+        ours = set()
+        if record["record"] in cause["records"] and events:
+            began.append(tracing.minutes_of(events[0].get("time")))
+            ours = {i for at, e in enumerate(events) if ended is not None and tracing.minutes_of(e.get("time")) == ended
+                    for i in (at - 1, at) if i >= 0}
+        for at, event in enumerate(events):
+            (here if at in ours else elsewhere).update(w[:5] for w in words(event["state"]) if len(w) >= 4)
+    after = min((at % 1440 for at in began if at is not None), default=-1)
+    policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
+    found = []
+    for key, text in policy.items():
+        if key == "source" or not isinstance(text, str):
+            continue
+        for clause in binding.clauses(text):
+            times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
+            named = ended is not None and ended % 1440 in times
+            holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)
+            if named or holds and not (said & (elsewhere - here) and not said & here):
+                found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(),
+                              "kind": "asks_wait", "by": "written", "named": named})
+    return sorted(found, key=lambda item: not item.pop("named"))[:1]
+
+
+def _speaks_for(data, vocabulary, cause) -> list:
+    """Every note that could require this wait: what stands in its way, and any that sets a time or states a duty."""
+    tied = {str(item.get("source")) for item in cause.get("in_the_way") or []}
+    found = []
+    for number, note in enumerate(data.get("interview_notes") or []):
+        source, text = str(note.get("id") or f"interview_notes[{number}]"), str(note.get("note") or "").strip()
+        holds = bool(_times(text)) or bool(_HOLDS_BY_TIME.search(text))
+        duty = not set(words(text)) & vocabulary.money_words and any(vocabulary.has(text, p, False)
+                                                                     for p in vocabulary.duty)
+        if source in tied or holds or duty:
+            found.append({"source": source, "who": str(note.get("speaker") or ""), "text": text})
+    return found
+
+
+def _say_outweighed(cause, warnings):
+    """A "no" outweighs a note, and the page keeps showing the notes it outweighed."""
+    for note in cause.get("speak_for") or []:
+        who = f"{note['source']} ({note['who']})" if note["who"] else note["source"]
+        said = f'Your answer outweighs {who}: "{note["text"]}"'
+        if said not in warnings:
+            warnings.append(said)
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -911,7 +996,10 @@ def _answered(data, vocabulary, causes, required, warnings):
     for cause in causes:  # a note that speaks of an answered step is used up: it is quoted for no other
         if cause["step"] not in answers:
             for key in ("in_the_way", "evidence", "unjudged"):
-                cause[key] = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                kept_here = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                # An answer about one wait never opens another: the last thing in its way stays there.
+                if key != "in_the_way" or kept_here:
+                    cause[key] = kept_here
             if (cause.get("proof_sentence") or {}).get("note") in used:
                 cause["proof_sentence"] = None
     kept = []
@@ -922,11 +1010,49 @@ def _answered(data, vocabulary, causes, required, warnings):
             required.setdefault(key, []).extend((name, 0) for name in cause["records"])
             continue
         if answer == "no":
-            cause["in_the_way"] = [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
+            _say_outweighed(cause, warnings)
+            cause["in_the_way"] = _written_rules(data, cause) \
+                + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
             cause["obsolete_rule_suspected"] = not cause["in_the_way"]
         kept.append(cause)
     return kept
+
+
+def _billable_forms_break_the_order(data, vocabulary, midnight):
+    """Whether reading "ready to bill" and its like as billable puts a record out of the order of work that was in
+    order without: a shop that writes it before the work. It is then read as before, for the whole run."""
+    def out_of_order(events):
+        def rank(event):
+            return vocabulary.states.index(event[0]) if event[0] in vocabulary.states else -1
+        ordered = events if midnight else sorted((e for e in events if e[1] is not None), key=lambda e: (e[1], rank(e)))
+        owner = next((e["state"] for e in vocabulary.flow if e.get("hands_over")), None)
+        sign_off = {e["state"] for e in vocabulary.flow if e.get("completes")}
+        ranks, done = [], False
+        for event in ordered:
+            done = done or event[0] in sign_off
+            if rank(event) >= 0 and not (event[0] == owner and not done):
+                ranks.append(rank(event))
+        return ranks != sorted(ranks) and not any(e[0] == "rework" for e in ordered)
+
+    def read(record, forms):
+        kept, vocabulary.billable = vocabulary.billable, forms
+        events = [(vocabulary.classify(e["state"]), tracing.minutes_of(e.get("time"))) for e in record["source_events"]]
+        vocabulary.billable = kept
+        return events
+
+    for record in data["record_samples"]:
+        with_them, without = read(record, vocabulary.billable), read(record, [])
+        if with_them != without and out_of_order(with_them) and not out_of_order(without):
+            return True
+        # Billed afterwards and never approved: the text stood before the work, not after it.
+        ordered = with_them if midnight else sorted(with_them, key=lambda e: (e[1] is None, e[1] or 0))
+        signed = {e["state"] for e in vocabulary.flow if e.get("completes") and not e.get("billed")}
+        for at, (kind, _) in enumerate(ordered):
+            if (kind, _) not in without and kind == "billable" and not any(k in signed for k, _ in ordered[:at]) \
+                    and any(k == "billable" for k, _ in ordered[at + 1:]):
+                return True
+    return False
 
 
 def analyse(data, vocabulary_path=None):
@@ -935,6 +1061,8 @@ def analyse(data, vocabulary_path=None):
     warnings, unmapped, records = [], [], _Records()
     midnight = data.get("times_may_cross_midnight")
     tracing.UNREADABLE.clear()
+    if vocabulary.billable and _billable_forms_break_the_order(data, vocabulary, midnight):
+        vocabulary.billable = []
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
     if not midnight and any("contradict" in w for w in warnings):
         # One record shows that the clock passes something it does not say. A record whose states cannot show it
@@ -943,6 +1071,7 @@ def analyse(data, vocabulary_path=None):
         for index, entry in enumerate(data["record_samples"]):
             if tracing.spans_half_a_day(prepared[index]):
                 prepared[index] = tracing.untimed(entry["record"], prepared[index], warnings)
+    vocabulary.people = tracing.people(prepared, vocabulary)
     vocabulary.present = {e["kind"] for events in prepared for e in events}
     vocabulary.full_flow, vocabulary.views = list(vocabulary.flow), {}
     vocabulary.ends, vocabulary.ended = {}, {}
@@ -1005,7 +1134,7 @@ def analyse(data, vocabulary_path=None):
         finding["answered"] = None
     blocked = {name for finding in found.values() for name in finding["records"]}
     controls = list({(c["record"], c["why"]): c for c in controls if c["record"] not in blocked}.values())
-    total_events = sum(len(r.events) for r in records)
+    total_events = sum(len(r.events) for r in traced)  # the unread ones are counted over all records too
     if total_events and len(unmapped) * 2 > total_events:
         found = {key: finding for key, finding in found.items() if key[0] == "unknown"}
         controls = []
@@ -1029,6 +1158,9 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
+    for cause in finished:
+        if cause["cause_type"] == "internal_wait":
+            cause["speak_for"] = _speaks_for(data, vocabulary, cause)
     finished = _answered(data, vocabulary, finished, required, warnings)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
         for cause in finished:

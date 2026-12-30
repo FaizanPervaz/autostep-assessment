@@ -98,6 +98,24 @@ def tied_note(cause: dict) -> dict | None:
     return {"source": found, "text": notes[found]} if found else None
 
 
+def _same_receiver(cause: dict, data: dict, blocker: dict) -> str | None:
+    """The clause, where it is the policy's and names a role that an event of this wait names too."""
+    text = str(blocker.get("text") or "").strip(" .")
+    policy = data.get("policy") or {}
+    if not text or not any(text in str(value) for key, value in policy.items() if key != "source"):
+        return None
+    events = " ".join(str(e.get("fact")) for e in cause.get("evidence") or []
+                      if e.get("system") not in ("policy", "interview"))
+    named = (rf"(?i)\b{re.escape(role)}\b" for role in data.get("roles") or {})
+    return text if any(re.search(word, text) and re.search(word, events) for word in named) else None
+
+
+def held_back(found: dict, why: str, next_step: str) -> dict:
+    """A plan turned back into a question, every rung saying why."""
+    return found | {"chosen": "question", "next_step": next_step,
+                    "ladder": _ladder("question", {rung: why for rung in RUNGS})}
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
     found = _plan(cause, data, do, noun)
@@ -130,6 +148,10 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
         if cause.get("answered") == "no":  # answered already: what is left is to change the rule
             next_step = f"Have {who} change the rule{f' ({policy})' if policy else ''}, then end the wait."
+            if held := next((i for i in cause.get("in_the_way") or [] if i.get("by") == "written"), None):
+                said_by = ", ".join(filter(None, [str(held.get("source")), held.get("who")]))
+                next_step = (f'Ask {who} whether this still holds, whatever was answered: '
+                             f'"{str(held.get("text")).strip(" .")}" ({said_by}).')
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -178,14 +200,19 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = (str(blocker.get("text")) if by == "excess" else
                 f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
-                f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) '
-                + (("gives a reason for the wait" if blocker.get("by") == "note" else "asks for the wait")
+                f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
+                "sets a time, whatever was answered" if by == "written" else
+                f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
+                + (("speaks of the wait; whether it requires it is not clear" if blocker.get("by") == "note" else "asks for the wait")
                    if blocker.get("kind") == "asks_wait"
                    else "does not name this step, so it is not clear that it is meant" if blocker.get("by") == "unnamed"
                    else "may ask for it: it is not clear")
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
+        if by == "unnamed" and (quote := _same_receiver(cause, data, blocker)):
+            said = (f'the policy says "{quote}". It names the same receiver; whether this step is meant, only you '
+                    "can say")
         chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
         if cause.get("answered") == "no":  # do not ask again what was just answered
             # Trying without the wait is for where nobody has; past a minimum, or with a record that already did,
