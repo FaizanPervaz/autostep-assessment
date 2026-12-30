@@ -71,10 +71,11 @@ Zenodo); `--vision live` also reads screenshots with a signed-in `claude`.
    team share that one ceiling, so the best proven comes first; the rest is ranked by what it adds on top.
 3. Exposure, potential, labor, billed and collected stay separate. A proposal is not a return.
 4. It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
-   the wait, and no sentence about the step stands against it or is unclear; or when the person answers that the
-   wait is not required and another record went without it. **It reads cues, not meaning, and asks in doubt.**
+   the wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is
+   only quoted); or when the person answers that the wait is not required and another record went without it.
+   **It reads cues, not meaning, and asks in doubt.**
 
-More in `docs/`; prior art: `docs/prior-art.md`.
+What was asked and where it is: `docs/requirements.md`. More in `docs/`; prior art: `docs/prior-art.md`.
 
 ## What was tested
 
@@ -104,10 +105,9 @@ Bad input ends in one sentence and exit 2 (among demonstrations a file that is n
 Full list: `docs/how-it-works.md`.
 
 - State words are read by a list, and a new wording can be misread: look at the two quoted states before acting.
-- It errs towards asking: 9 of 10 harmless extra notes turned the sample's removal into a question (10 of 10 in a
-  second test).
+- It errs towards asking: 9 of 10 harmless extra notes turned the sample's removal into a question; of 5 short cases
+  where removing was right it said so in none, in all 5 after one answer.
 - A record with a missing time, or with times only partly dated, is left out, named.
-- In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
 - "Not required" outweighs a note, never a policy clause that sets a time for that wait.
 - Under a removal the page lists what it did not weigh; its 300-word limit counts its own words, not quotes.
 - A rule's time can be printed as the wait's length.

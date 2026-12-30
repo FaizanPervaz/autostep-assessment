@@ -203,9 +203,8 @@ Those are not shown to be harmless. `sop/segment.py` and the other files were no
 
 A note the tool cannot read turns a removal into a question that quotes it; only talk of prices and of the objective
 passes, and every note that is not behind a removal stands under it, word for word with its author. More than three
-such notes also ask. A note plainly about another step does not ask.
-The other sentences
-that are not behind it (policy, roles, objectives, money texts) are counted, up to three printed where they fit, and
+such notes also ask. A note that another finding or rule already used does not ask.
+The other sentences that are not behind it (policy, roles, objectives, money texts) are counted, up to three printed where they fit, and
 `t1_details.md` lists all of them. The page's limit of 300 words is this tool's own, and counts the tool's words; quoted notes come on top. Every page names
 the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
 quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.

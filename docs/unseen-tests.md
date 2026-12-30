@@ -32,9 +32,10 @@ known words showed no money.
 
 After the version then called final, agents reading and trying the code found more ways it advised removing time that
 may have been work or required: two hand-overs in a row, a thing given to one and handed to another, a longer state
-text that contains a listed word, a state written as a question, notes it did not weigh and written time rules against
-the answer "not required". Each has a test: `tests/test_held_work.py`, `test_longer_texts.py`, `test_notes_heard.py`,
-`test_written_rule.py`. No kept test had two hand-overs before.
+text that contains a listed word, a state written as a question, notes it did not weigh, a note whose words point at another
+step, written time rules against the answer "not required", and one answer that freed a second wait. Each has a test:
+`tests/test_held_work.py`, `test_longer_texts.py`, `test_notes_heard.py`, `test_written_rule.py`,
+`test_nothing_silent.py`. No kept test had two hand-overs before.
 
 ## Before that
 
