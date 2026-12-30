@@ -971,6 +971,29 @@ def _say_outweighed(cause, warnings):
             warnings.append(said)
 
 
+def _nobody_used(data, vocabulary, causes, required):
+    """The last look before a delete: a note that no finding and no rule of this run used, that is not understood
+    and speaks of no price or goal, may be the reason for the wait, whatever step its words point at."""
+    used = {str(i.get("source") or i.get("id")) for cause in causes for key in ("in_the_way", "evidence", "unjudged")
+            for i in cause.get(key) or []} | {str(source) for _, source, _ in required}
+    apart = vocabulary.money_words | {"objective", "objectives", "goal", "goals"}
+    for cause in causes:
+        if cause["cause_type"] != "internal_wait" or cause.get("in_the_way"):
+            continue
+        for number, note in enumerate(data.get("interview_notes") or []):
+            name, whole = note.get("id") or f"interview_notes[{number}]", str(note.get("note") or "").strip()
+            # What waits before this step and what the speaker is expected to do: naming them is the bare act.
+            objects = _stems(" ".join([cause["step"], *(part for entry in vocabulary.full_flow
+                                                        for part in [entry["state"], *entry["phrases"]])]))
+            for role, told in (data.get("roles") or {}).items():
+                if " ".join(words(role)) in " ".join(words(str(note.get("speaker") or ""))):
+                    objects |= _stems(told.get("expected") or "")
+            if whole and name not in used and not set(words(whole)) & apart \
+                    and not _understood(vocabulary, whole, objects, True):
+                cause.setdefault("in_the_way", []).append({"source": name, "text": whole, "kind": "not_understood",
+                                                           "by": "unnamed", "who": str(note.get("speaker") or "")})
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -1158,6 +1181,7 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
+    _nobody_used(data, vocabulary, finished, required)
     for cause in finished:
         if cause["cause_type"] == "internal_wait":
             cause["speak_for"] = _speaks_for(data, vocabulary, cause)
