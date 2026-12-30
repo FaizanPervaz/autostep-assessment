@@ -8,6 +8,7 @@
 | `blockers/cli.py`, `__main__.py` | command line |
 | `blockers/ingest.py` | reads and checks the input |
 | `blockers/vocabulary.py` | what a state text means |
+| `blockers/verify.py` | two periods compared: did the change happen, did it bring more, how do we know |
 | `blockers/trace.py` | each record's events in order, and what each gap was |
 | `blockers/binding.py` | which step a clause or note speaks of |
 | `blockers/causes.py` | why records wait |
