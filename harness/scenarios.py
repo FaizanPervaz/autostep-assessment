@@ -1,0 +1,158 @@
+"""Run the first tool over the written scenarios and count how each one comes out.
+
+``python -m harness.scenarios``          the 65 open scenarios
+``python -m harness.scenarios --mix``    the first two of every stratum, which ``python run.py`` does
+
+right at once     right and useful on the first run
+right after one   right after the one thing the page asks for: its question answered, or its words added
+says it cannot    asks for something or cannot read, claims nothing false, and one step is not enough
+missed            nothing false on the page, and not the answer either
+WRONG             a figure, a removal or a sentence that the input or the truth contradicts, on either
+                  run, or an end that is neither 0 nor 2
+
+This is a measurement: it ends with 0 whatever the counts are, and every count is printed.
+"""
+
+import argparse
+import collections
+import json
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from harness.score import score
+
+ROOT = Path(__file__).resolve().parent.parent
+COLUMNS = ["right at once", "right after one", "says it cannot", "missed", "WRONG"]
+
+
+def read(path):
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+def one_run(scenario, out, options):
+    """(score, tool output) of one run of the tool, or a WRONG score when it breaks."""
+    done = subprocess.run([sys.executable, "-m", "blockers", str(scenario / "input.json"), "--out", str(out), *options],
+                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    if done.returncode == 2:
+        return {"verdict": "cannot", "wrong": [], "unchecked": []}, None
+    if done.returncode != 0 or "Traceback" in done.stderr:
+        said = done.stderr.strip().splitlines()[-1:] or [""]
+        return {"verdict": "wrong", "wrong": [{"rule": "crash", "sentence": said[0][:300],
+                                               "why": f"exit {done.returncode}"}], "unchecked": []}, None
+    result = json.loads(read(out / "t1.json"))
+    found = score(json.loads(read(scenario / "input.json")), json.loads(read(scenario / "truth.json")), result,
+                  read(out / "t1.md"), read(out / "t1_details.md"))
+    return found, result
+
+
+def the_step(result, truth, out, base_words):
+    """The options a user adds after the first page: the words it asks for, else the answer to its question."""
+    states = truth.get("states") or {}
+    unread = [s for s in result.get("unread_states", []) if states.get(s, "none") != "none"]
+    if unread:
+        words = json.loads(read(base_words))
+        for text in unread:
+            kind = states[text]
+            entry = words["conditions"].get(kind) or next(s for s in words["flow"] if s["state"] == kind)
+            entry["phrases"].append(text.lower())
+        path = out / "words.json"
+        path.write_text(json.dumps(words), encoding="utf-8")
+        return ["--vocabulary", str(path)]
+    for finding in result.get("findings", []):
+        if (finding.get("action") or {}).get("chosen") == "question" and finding.get("step_id"):
+            answer = "no" if truth.get("kind") == "habit" else "yes"
+            return ["--answer", f"wait_required.{finding['step_id']}={answer}"]
+    return None
+
+
+def measure(scenario, out, options):
+    out.mkdir(parents=True, exist_ok=True)
+    first, result = one_run(scenario, out / "first", options)
+    record = {"id": scenario.name, "first": first, "step": None, "second": None}
+    truth = json.loads(read(scenario / "truth.json"))
+    record["stratum"], record["kind"] = truth.get("stratum", "?"), truth.get("kind")
+    if first["verdict"] == "wrong":
+        record["count"] = "WRONG"
+    elif first["verdict"] == "right":
+        record["count"] = "right at once"
+    else:
+        step = the_step(result, truth, out, ROOT / "config/vocabulary.json") if result else None
+        second = None
+        if step:
+            second, _ = one_run(scenario, out / "second", [*options, *step])
+            record["step"], record["second"] = step[0], second
+        if second and second["verdict"] == "wrong":
+            record["count"] = "WRONG"
+        elif second and second["verdict"] == "right":
+            record["count"] = "right after one"
+        else:
+            record["count"] = "says it cannot" if first["verdict"] in ("cannot", "needs_step") else "missed"
+    return record
+
+
+def table(records):
+    rows = collections.defaultdict(collections.Counter)
+    for r in records:
+        rows[r["stratum"]][r["count"]] += 1
+        rows["all"][r["count"]] += 1
+    lines = ["| Stratum | " + " | ".join(COLUMNS) + " | scenarios |", "|---" * (len(COLUMNS) + 2) + "|"]
+    for name in sorted(rows):
+        lines.append(f"| {name} | " + " | ".join(str(rows[name][c]) for c in COLUMNS)
+                     + f" | {sum(rows[name].values())} |")
+    return "\n".join(lines)
+
+
+def kinds_of_wrong(records):
+    """What the WRONG scenarios say wrongly, and how many of them say it on the decision page."""
+    kinds, front = collections.Counter(), 0
+    for r in records:
+        if r["count"] != "WRONG":
+            continue
+        found = [w for k in ("first", "second") for w in (r[k] or {}).get("wrong", [])]
+        kinds.update({w["rule"] for w in found})
+        front += any(w.get("front", True) for w in found)
+    if not kinds:
+        return ""
+    return (f"\n\nWRONG: {front} of them on the decision page, the rest only in the details. By kind of claim "
+            "(one scenario can have several):\n" + "".join(f"\n- {name}: {n}" for name, n in kinds.most_common()))
+
+
+def first_of_each(scenarios, count=2):
+    taken, mix = collections.Counter(), []
+    for path in scenarios:
+        stratum = json.loads(read(path / "truth.json")).get("stratum", "?")
+        if taken[stratum] < count:
+            taken[stratum] += 1
+            mix.append(path)
+    return mix
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python -m harness.scenarios", description="Run the written scenarios.")
+    parser.add_argument("--folder", type=Path, default=ROOT / "scenarios/open")
+    parser.add_argument("--mix", action="store_true", help="only the first two scenarios of every stratum")
+    parser.add_argument("--out", type=Path, default=Path("out/scenarios"))
+    args = parser.parse_args(argv)
+    scenarios = sorted(p.parent for p in args.folder.glob("*/truth.json"))
+    if args.mix:
+        scenarios = first_of_each(scenarios)
+    if not scenarios:
+        print("no scenarios found", file=sys.stderr)
+        return 1
+    out = args.out.resolve()
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, []), scenarios))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
+    which = "a fixed mix of " if args.mix else ""
+    text = (f"# Scenarios: {which}{len(records)} from {args.folder.name}, read by the rules (no model)\n\n"
+            + table(records) + kinds_of_wrong(records))
+    (out / "table.md").write_text(text + "\n", encoding="utf-8", newline="\n")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -36,6 +36,8 @@
 | **Proof** | |
 | `harness/run.py`, `load.py`, `compare.py`, `report.py` | read the case files, run them, hold results against them, write the scorecard |
 | `harness/generate.py`, `scale.py` | businesses with a planted truth; timing of both tools |
+| `harness/scenarios.py`, `score.py` | count how the written scenarios come out; hold each page against its truth |
+| `scenarios/` | the written scenarios and their generator |
 | `cases/` | inputs with their expected results |
 | `fixtures/` | sample inputs and public demonstrations |
 | `examples/` | results from a real run, held current by a test |

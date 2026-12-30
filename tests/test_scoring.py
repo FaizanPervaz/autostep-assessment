@@ -1,11 +1,14 @@
 """The scorer passes a true page and catches each kind of false sentence planted in it."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scoring.check import run
-from scoring.score import score
+from harness.scenarios import main, one_run
+from harness.score import score
+
+ROOT = Path(__file__).resolve().parent.parent
 
 # rule that must fire: (words on the true page, the false words put in their place)
 PAGE = {
@@ -28,8 +31,16 @@ PAGE = {
 class Scoring(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        given = ROOT / "fixtures/t1/business_context.json"
+        cls.given = json.loads(given.read_text(encoding="utf-8"))
+        cls.truth = json.loads((ROOT / "tests/truths/business_context.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as folder:
-            cls.given, cls.truth, cls.result, cls.page, cls.details = run("business_context", Path(folder))
+            scenario, out = Path(folder), Path(folder) / "out"
+            (scenario / "input.json").write_text(given.read_text(encoding="utf-8"), encoding="utf-8")
+            (scenario / "truth.json").write_text(json.dumps(cls.truth), encoding="utf-8")
+            _, cls.result = one_run(scenario, out, [])
+            cls.page = (out / "t1.md").read_text(encoding="utf-8")
+            cls.details = (out / "t1_details.md").read_text(encoding="utf-8")
 
     def test_the_true_page_passes(self):
         found = score(self.given, self.truth, self.result, self.page, self.details)
@@ -56,3 +67,10 @@ class Scoring(unittest.TestCase):
     def test_an_empty_page_is_not_an_answer(self):
         found = score(self.given, self.truth, {"findings": [], "unread_states": []}, "")
         self.assertEqual("missed", found["verdict"])
+
+    def test_the_mix_runs_and_counts_every_scenario(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(0, main(["--mix", "--out", folder]))
+            records = json.loads((Path(folder) / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual({"A", "B", "C", "D", "E", "F"}, {r["stratum"] for r in records})
+        self.assertEqual(12, len(records))

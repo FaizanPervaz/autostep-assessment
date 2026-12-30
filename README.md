@@ -32,6 +32,10 @@ CUT-06 is marked late (s11) but waits on client footage, not on us.
 
 `out/` holds the rest and `scorecard.md`.
 
+## Measured on businesses nobody tuned it for
+
+`scenarios/open` holds 65 businesses whose truth was written before their wording. `python -m harness.scenarios` runs them all and counts, by group, which come out right at once, right after one step, say they cannot, or say something wrong; `run.py` runs a fixed 12 of them. Wrong results are counted and shown, and do not make `run.py` fail.
+
 ## Your input, questions and answers
 
 ```

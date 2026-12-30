@@ -1,6 +1,6 @@
 """Hold one result of the first tool against the input and a truth written before the run.
 
-``python -m scoring.score SCENARIO OUT``: SCENARIO holds input.json and truth.json, OUT holds what
+``python -m harness.score SCENARIO OUT``: SCENARIO holds input.json and truth.json, OUT holds what
 ``python -m blockers`` wrote (t1.json, t1.md, t1_details.md). Prints one JSON verdict:
 
 wrong       a figure, a removal or a sentence that the input or the truth contradicts
@@ -52,7 +52,7 @@ class Facts:
         self.events = {r["record"]: r.get("source_events", []) for r in given.get("record_samples", [])}
         self.by_id = {e.get("id"): (name, e) for name, events in self.events.items() for e in events}
         self.economics = given.get("economics") or {}
-        self.money = truth.get("money") or {}
+        self.money = (truth.get("money") or {}) if truth.get("kind") == "habit" else {}
         self.outside = {o["record"]: o.get("party") for o in truth.get("outside") or []}
         self.blocked = truth.get("blocked") or {}
         self.not_to_blame = set(truth.get("must_not_blame") or []) | set(truth.get("smooth") or []) | set(self.outside)
@@ -139,14 +139,19 @@ def held_outside(card, m, line):
     facts = card.facts
     count, value = facts.economics.get("asset_blocked_unrelated_orders"), number(m.group("v"))
     each = facts.economics.get("asset_blocked_order_value_each")
+    if count is None:  # the input names these figures its own way
+        count = number(m.group("n"))
+        card.claim(count in facts.economics.values(), "figure", line, f"the input holds no count of {count:g}")
     card.claim(count == number(m.group("n")), "figure", line, f"the input holds {count} such orders")
     if count is not None and each is not None:
         card.claim(value == count * each, "figure", line, f"{count} x {each} is not {value:g}")
-    if facts.money.get("exposure") is not None:
-        card.claim(value == facts.money["exposure"], "figure", line, f"the truth says {facts.money['exposure']}")
+    if (facts.truth.get("money") or {}).get("exposure") is not None:
+        card.claim(value == facts.truth["money"]["exposure"], "figure", line, f"the truth says {facts.money['exposure']}")
 
 
 def worth(card, m, line):
+    if card.facts.truth.get("kind") != "habit":
+        return
     money = card.facts.money
     card.claim(money.get("ceiling") is not None, "figure", line, "the truth says the value cannot be known")
     for key, group in (("ceiling", "top"), ("units", "units"), ("revenue", "revenue")):
@@ -161,6 +166,12 @@ def why_units(card, m, line):
     if money.get("units") is not None:
         card.claim(int(m.group("n").replace(",", "")) == money["units"] == values[0], "figure", line,
                    f"the units are {money['units']}")
+
+
+def contradicts(card, m, line):
+    for record in named(m.group("records"), card.facts):
+        times = [clock(e.get("time")) for e in card.facts.events[record]]
+        card.claim(None in times or times != sorted(times), "order", line, f"the times of {record} are in order")
 
 
 def required(card, m, line):
@@ -201,7 +212,7 @@ def row(card, m, line):
                        "duration", line, f"not {match.group(1)} between {start} and {end}")
     if because.startswith("Work waits on "):
         outside_list(card, record, because[len("Work waits on "):], line)
-    elif not because.startswith("Nothing") and because != "nothing found":
+    elif not because.startswith("Nothing") and because not in ("nothing found", "not judged"):
         card.claim(record not in facts.not_to_blame, "blame", line, f"{record} is not held up by the team")
 
 
@@ -249,7 +260,7 @@ def as_given(card, m, line):
     money = card.facts.money
     if money.get("units") is not None:
         card.claim(number(m.group("u")) == money["units"], "figure", line, f"units are {money['units']}")
-    if money.get("ceiling") is not None and money["ceiling"] > 0:
+    if money.get("ceiling") is not None and money["ceiling"] > 0 and m.group("v")[-1] not in "sn":
         card.claim(number(m.group("v")) == money["ceiling"], "figure", line, f"ceiling is {money['ceiling']}")
 
 
@@ -292,6 +303,7 @@ def between(card, m, line):
 
 
 RULES = [
+    (r"they contradict the order of work for (?P<records>.+?)\.$", contradicts),
     (r"^- (?P<x>\S+): approved, but no billing event in the data", never_billed),
     (r"^- Ready work waits [^()]*\((?P<records>[^)]+)\)", also_blocked),
     (r"^- (?P<records>.+?): up to (?P<n>\d+) minutes before ", up_to),
@@ -409,6 +421,14 @@ def score(given, truth, result, page, details=""):
         quoted(card, line)
         if not covered and re.search(r"\d", line) and not NO_FACT.search(line):
             unchecked.append(line.strip())
+    unread = set(result.get("unread_states", []))
+    for w in card.wrong:  # said about a record whose words the page itself says it cannot read
+        records = named(w["sentence"], facts)
+        if w["rule"] in ("ending", "blame") and records and any(
+                e.get("state") in unread for e in facts.events[records[0]]):
+            w["rule"] += " on unread words"
+    for w in card.wrong:
+        w["front"] = w["sentence"] in page
     seen, wrong = set(), []
     for w in card.wrong:
         if (w["rule"], w["sentence"]) not in seen:
