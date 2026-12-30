@@ -144,9 +144,10 @@ def _longest_step(data: dict) -> int | None:
 # somebody outside has it. At the start: it is held. At the end: the step has not happened, so nothing arrived; at the
 # start "not sent yet" is the very wait, and says nothing against ending it.
 _CAME_TO_NOTHING = re.compile(r"(?i)\?|\b(?:outside|external\w*|subcontract\w*|to confirm|unconfirmed|tbc|tba|maybe|perhaps|probably|possibly|unclear|unsure|cancel\w*|void\w*|abort\w*|"
-                              r"bounced|returned|undeliver\w*|no[- ]show|expired|deferred|postponed|lapsed|withdrawn|abandon\w*|fail\w*|error|reject\w*|declin\w*|denied|refus\w*|broke\w*|lost)\b")
+                              r"returned|undeliver\w*|no[- ]show|expired|deferred|postponed|lapsed|withdrawn|abandon\w*|fail\w*|error|reject\w*|declin\w*|denied|refus\w*|broke\w*|lost)\b")
 _IS_HELD = re.compile(r"(?i)\b(?:on hold|closed|curing|drying|cooling|resting|until \d)")
-_NOT_YET = re.compile(r"(?i)\b(?:not|never|un(?:sent|done|finished|checked|signed)|pending|awaiting|waiting|parked|paused|"
+# "Bounced" at the end came back; at the start it may be a mix just exported, which is the very wait.
+_NOT_YET = re.compile(r"(?i)\b(?:bounced|not|never|un(?:sent|done|finished|checked|signed)|pending|awaiting|waiting|parked|paused|"
                       r"planned|scheduled|requested|will|to be|still|open|on hold)\b")
 
 
