@@ -328,7 +328,9 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
     elif state == "no gain":
         head = _no_gain(data)
-        said = ["On your answers the wait is not required; ending it adds no more units while that stands."]
+        # Where a limit allows none, no unit is added; below cost units are added, each at a loss.
+        brings = "no more units" if economics.read(data).units() == 0 else "nothing worth having"
+        said = [f"On your answers the wait is not required; ending it adds {brings} while that stands."]
         if any(((f.get("potential") or {}).get("units") or 0) > 0 for f in result["findings"]):
             said = [*said, head]  # another finding that adds units heads the page; the limit stands under it
             head = report._decision(result)[1]
