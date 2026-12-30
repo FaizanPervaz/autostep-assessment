@@ -39,5 +39,19 @@ class NotCalledLate(unittest.TestCase):
             self.assertNotIn(said, text)
 
 
+class TheStopRuleOfAWaitThatEndsInBilling(unittest.TestCase):
+    def test_it_does_not_wait_for_a_unit_that_cannot_come(self):
+        data = dict(DATA, record_samples=[record("R-1", ("08:00", "Ready"), ("14:00", "Billed")),
+                                          record("R-2", ("08:00", "Ready"), ("08:10", "Billed"))])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                cli.main([str(path), "--out", folder])
+            said = "".join((Path(folder) / n).read_text(encoding="utf-8") for n in ("t1_details.md", "t1.json"))
+        self.assertIn("nothing is billed sooner", said)
+        self.assertNotIn("no additional unit is billed", said)
+
+
 if __name__ == "__main__":
     unittest.main()

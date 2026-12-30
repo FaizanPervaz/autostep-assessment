@@ -149,6 +149,8 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "confirmed": list(cause.get("confirmed") or []),
         "not_confirmed": list(cause.get("not_confirmed") or []),
     }
+    if finding["after_done"]:
+        check["stop_rule"] = check["stop_rule"].replace("no additional unit is billed", "nothing is billed sooner")
     if not said_late(finding) and finding["records_delayed_only"]:  # nothing says these were late: not called delayed
         finding["records_unmarked"], finding["records_delayed_only"] = finding["records_delayed_only"], []
         if kind == "internal_wait":
