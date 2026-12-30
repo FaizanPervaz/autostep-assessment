@@ -279,7 +279,7 @@ class _Records(list):
 
     def __init__(self):
         super().__init__()
-        self.quickest, self.left, self.work = {}, {}, {}
+        self.quickest, self.left, self.work, self.split = {}, {}, {}, None
 
 
 def _sentences(text):
@@ -536,32 +536,69 @@ def _leaves_with(record, records, end):
     return False
 
 
-def _peers(record, records, states, target):
-    """The quickest other record over the same stretch: from the latest state both have, to ``target``."""
-    end = record.first(states[target])
+def _split(records) -> set:
+    """Meanings that some record shows in two different states (a reviewer's check and a partner's): those are two
+    steps, and only the state of the same text is the same step."""
+    if records.split is None:
+        records.split = set()
+        for record in records:
+            texts: dict = {}
+            for event in record.events:
+                texts.setdefault(event["kind"], set()).add(teach.key(event["state"]))
+            records.split |= {kind for kind, found in texts.items() if len(found) > 1}
+    return records.split
+
+
+def _step_of(record, event, records) -> tuple:
+    """Which step of its record an event is: its meaning, which time of that meaning, and its text where the
+    meaning stands for two steps."""
+    same = [e for e in record.events if e["kind"] == event["kind"]]
+    return (event["kind"], same.index(event), teach.key(event["state"]) if event["kind"] in _split(records) else None)
+
+
+def _same_step(record, step: tuple, records):
+    kind, nth, text = step
+    same = [e for e in record.events if e["kind"] == kind]
+    if nth >= len(same) or text is not None and teach.key(same[nth]["state"]) != text:
+        return None
+    return same[nth]
+
+
+def _peers(record, records, states, target, end=None, start=None):
+    """The quickest other record over the same stretch: from the latest state both have, to the same step as
+    ``end`` (by default the record's first of ``target``). With ``start``, the stretch is exactly from that step."""
+    end = end or record.first(states[target])
     if not end:
         return None
+    wanted = _step_of(record, end, records)
     # Which stretch is compared depends only on which earlier states this record has, so the two quickest
     # records for each such set answer every record: the second one is for the quickest asking about itself.
     held = tuple(index for index in range(target - 1, -1, -1) if record.first(states[index]))
-    if (target, held) not in records.quickest:
+    begun = _step_of(record, start, records) if start else None
+    cached = (target, held, wanted, begun)
+    if cached not in records.quickest:
         found = []
         for order, other in enumerate(records):
             if other.trace.get("unsettled"):  # nobody knows how its work ended: it proves nothing
                 continue
-            there = other.first(states[target])
+            there = _same_step(other, wanted, records)
             if not there:
+                continue
+            if begun:
+                theirs = _same_step(other, begun, records)
+                if theirs and there["at"] >= theirs["at"]:
+                    found.append((there["at"] - theirs["at"], order, None, other, theirs, there))
                 continue
             for index in held:
                 theirs = other.first(states[index])
                 if theirs and there["at"] >= theirs["at"]:
                     found.append((there["at"] - theirs["at"], order, index, other, theirs, there))
                     break
-        records.quickest[target, held] = sorted(found, key=lambda item: item[:2])[:2]
-    for took, _, index, other, theirs, there in records.quickest[target, held]:
+        records.quickest[cached] = sorted(found, key=lambda item: item[:2])[:2]
+    for took, _, index, other, theirs, there in records.quickest[cached]:
         if other is not record:
-            return {"record": other.name, "took": took, "own": end["at"] - record.first(states[index])["at"],
-                    "from": theirs, "to": there}
+            mine = start["at"] if begun else record.first(states[index])["at"]
+            return {"record": other.name, "took": took, "own": end["at"] - mine, "from": theirs, "to": there}
     return None
 
 
@@ -646,7 +683,9 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
         if end["kind"] not in states or states.index(end["kind"]) == 0:
             continue
         target = states.index(end["kind"])
-        peer = _peers(record, records, states, target)
+        # Only the same step is compared, and for work only the same two steps: from where it began to where it ended.
+        peer = _peers(record, records, states, target, end,
+                      start if segment["kind"] == "elapsed_work" else None)
         if minutes < vocabulary.long_wait:  # short in itself, whatever happened before it
             continue
         working = segment["kind"] == "elapsed_work"
