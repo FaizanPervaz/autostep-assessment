@@ -97,6 +97,41 @@ def _gaps(data: dict) -> list:
     return [gap for _, gap in sorted(found.values(), key=lambda item: (item[0][1], item[0][0]), reverse=True)]
 
 
+def _timed_records(data: dict) -> list:
+    """``(name, events, anchors, given times)`` of each record whose times can be trusted."""
+    records = []
+    for entry in data.get("record_samples") or []:
+        if events := wordless._timed(entry, data.get("times_may_cross_midnight")):
+            given = {(minutes_of(e.get("time")) % 1440, str(e["state"])): str(e.get("time")) for e in entry["source_events"]}
+            records.append((entry["record"], events, wordless._anchors(events), given))
+    return records
+
+
+def _busy(gap: dict, data: dict) -> dict | None:
+    """Whether the step at the end of the gap was busy with other records for at least half of that time: then the
+    work stood in a queue. A batch shows the opposite: hardly anything is done there while the work lies."""
+    records = _timed_records(data)
+    mine = next((events for name, events, _, _ in records if name == gap["record"]), None)
+    ends = next((i for i in range(1, len(mine or [])) if mine[i][1] == gap["to"] and mine[i - 1][1] == gap["from"]
+                 and mine[i][0] - mine[i - 1][0] == gap["minutes"]), None)
+    if ends is None:
+        return None
+    start, end, step = mine[ends - 1][0], mine[ends][0], wordless._key(gap["to"])
+    held, names = [], []
+    for name, events, _, _ in records:
+        if name == gap["record"]:
+            continue
+        for (at, state), (after, _) in zip(events, events[1:]):
+            if wordless._key(state) == step and min(after, end) > max(at, start):
+                held.append((max(at, start), min(after, end)))
+                names.append(name)
+    covered, upto = 0, start
+    for at, after in sorted(held):
+        covered += max(0, after - max(at, upto))
+        upto = max(upto, after)
+    return {"minutes": covered, "records": names} if names and 2 * covered >= end - start else None
+
+
 # What a state at the gap can say itself, whatever a person answers. At either end: it came to nothing or is doubted, or
 # somebody outside has it. At the start: it is held. At the end: the step has not happened, so nothing arrived; at the
 # start "not sent yet" is the very wait, and says nothing against ending it.
@@ -240,8 +275,12 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     if state == "removal" and (against := _speaks_against(gap, vocabulary)):
         state = "says otherwise"
         gap = gap | {"says": against}
+    if state == "removal" and (busy := _busy(gap, data)):
+        state, gap = "queue", gap | {"busy": busy}
     if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
         state = "no gain"
+    if state == "removal" and gap["other_minutes"] >= LONG:  # the quicker record waited too: no record went without it
+        state = "try one"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
     return gap | {
         # What the advice rests on, for whoever reads the JSON: the states no rule reads as a step.
@@ -266,9 +305,27 @@ def _span(found: dict) -> str:
 _ENDS_WITH_MONEY = re.compile(r"(?i)\b(?:billed|billing|billable|invoic\w*|paid|payments?|payouts?|remittance|archived)\b")
 
 
-def _only_money(found: dict, vocabulary) -> bool:
-    read = vocabulary.classify(found["to"])
-    return bool(_ENDS_WITH_MONEY.search(found["to"])) or any(e["state"] == read and e.get("billed") for e in vocabulary.flow)
+# The gap begins when the work is with the customer: what is left is paper and money. "Delivered" alone may be the work
+# going out or the material coming in; then nothing is claimed either way.
+_CUSTOMER = r"(?:the )?(?:customer|client|recipient|buyer)s?"
+_IS_OUT = re.compile(rf"(?i)\b(?:(?:sent|shipped|posted|handed|given|returned|mailed|delivered|handed over|dropped off) (?:back )?(?:to|at|with) {_CUSTOMER}|"
+                     rf"collected by {_CUSTOMER}|{_CUSTOMER} (?:has |have )?(?:collected|received|signed for|picked up|took))\b")
+_MAY_BE_OUT = re.compile(r"(?i)\b(?:delivered|delivery done|dropped off|installed|shipped|dispatched|collected|picked up)\b")
+
+
+def _only_money(found: dict, vocabulary) -> str | None:
+    """Why no unit is put on this gap, said so that it is true; None where a unit may come of it."""
+    read, began = vocabulary.classify(found["to"]), found.get("from") or ""
+    if _ENDS_WITH_MONEY.search(found["to"]) or any(e["state"] == read and e.get("billed") for e in vocabulary.flow):
+        return rank.AFTER_DONE
+    if _NOT_YET.search(began):
+        return None
+    if _IS_OUT.search(began):
+        return "No more units are claimed: the work was with the customer when this wait began. Its money can come sooner, not more of it."
+    if _MAY_BE_OUT.search(began):
+        return (f'No amount is given: if the finished work was already out at "{began}", ending this wait adds no unit, only '
+                "its money comes sooner.")
+    return None
 
 
 def _worth(data: dict, sign_off: str | None, room: int) -> tuple[list, list]:
@@ -356,7 +413,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
     # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
     room = 3 if found["state"] == "removal" else 1
-    figure, blanks = ([rank.AFTER_DONE], []) if _only_money(found, vocabulary) else _worth(data, sign_off, room)
+    figure, blanks = ([_only_money(found, vocabulary)], []) if _only_money(found, vocabulary) else _worth(data, sign_off, room)
     ask, said = [], []
     if state == "open" and found["choice"] != "part":
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
@@ -389,7 +446,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as {found["against"]}.')
         done = f'This rests on your answer that it lay there until "{found["to"]}" was done.'
         said = [done, "", *(["This rests on your answer that none of these requires the wait:", "", *listed]
-                            if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data, _only_money(found, vocabulary))]
+                            if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data, bool(_only_money(found, vocabulary)))]
     elif state == "no gain":
         head = _no_gain(data)
         # Where a limit allows none, no unit is added; at or below cost units are added, and that is said as it is.
@@ -413,6 +470,12 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                          "not be done yet. Nothing is removed."),
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
+                "queue": (f'"{found["to"]}" was busy with other records ({", ".join((found.get("busy") or {}).get("records", [])[:4])}) for '
+                          f"{wordless._duration((found.get('busy') or {}).get('minutes', 0))} of that time: a queue, not a habit. "
+                          "Nothing is removed. Look at how much that step can take."),
+                "try one": (f'{found["against"]} was quicker but waited too, so nothing shows that the work can go at once: hand on '
+                            f'one record at once and compare, if "{found["from"]}" means that the work was ready and "{found["to"]}" '
+                            'that it was taken over. Nothing is removed yet.'),
                 "says otherwise": f'The record itself says "{found.get("says")}": look at what happened there first. Nothing is removed.',
                 "held": "A written rule may want that time: no removal is proposed. Ask whoever set it.",
                 "too many": f"Read these {len(listed)} rules and notes first: no removal is proposed from this run.",

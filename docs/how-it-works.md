@@ -94,7 +94,11 @@ nobody requires it) and a record that did the same stretch quickly. "Nobody was 
 says that on this answer the wait follows from working hours, and asks whether hours or a stand-in could change. Nor
 does anything remove a wait where a state at the gap itself says it came to nothing or is doubted, is held, is with
 somebody outside, or (at the end) has not happened; the page quotes that state. Where no rule reads a state as a step,
-the advice first says what it takes the state to mean, and the JSON lists those states in `only_if_read_right`. A sentence that clearly holds the work, or names the
+the advice first says what it takes the state to mean, and the JSON lists those states in `only_if_read_right`.
+Three more come from the times and the start of the gap. Where the step at its end was busy with other records for at
+least half of it, the page says that this is a queue and removes nothing. A quicker record counts as proof only if it
+took less than 30 minutes; else the page proposes one trial. Where the gap begins with the work at the customer, no unit
+is claimed, and after a bare "delivered" no amount is given. A sentence that clearly holds the work, or names the
 hour at which the gap ends, stands against the answer. With more than six policy sentences to read, no removal is
 proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to what was shown: the
 record, its times and the quoted sentences. Change one of them and it is asked again. Whether a model's reply was fresh

@@ -87,6 +87,8 @@ Price and cost as given, one month; a removed habit costs nothing (marked).
 - A record with a missing time, or with times only partly dated, is left out, named.
 - A wait the business books itself, like an old pickup slot, can pass unseen.
 - "It just lay there", said wrongly, still removes the wait.
+- The advice needs a record that took under 30 minutes on that stretch; else it proposes one trial.
+- A queue is not seen where the record holding the step has no later entry.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. A vaguer rule it can:
   with "it just lay there" it removed the wait against 20 of 75 test rules, each quoted first.
 - A rule's time can be printed as the wait's length.
