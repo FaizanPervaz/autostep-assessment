@@ -1,5 +1,4 @@
-"""What the times themselves say against ending a wait: the step was busy with other records, or the record held up as the
-quick one waited too. And no unit on a gap that begins when the work is with the customer."""
+"""What the times themselves say against ending a wait: others went through the step one after another. And no unit on a gap that begins when the work is with the customer."""
 
 import json
 import unittest
@@ -37,18 +36,12 @@ class QueueAndProofTest(unittest.TestCase):
         batch = [record(f"B-{i}", (485 + 20 * i, "Piece in"), (960, "On the press"), (975 + 10 * i, "Off the press")) for i in range(4)]
         self.assertEqual("removal", state([record("Q-1", (480, "Piece in"), (485, "On the press"), (500, "Off the press")), *batch]))
 
-    def test_a_record_that_waited_too_is_no_proof_that_it_can_go_at_once(self):
-        slow = [record(f"T-{i}", (480 + 30 * i, "Piece in"), (1020, "On the press"), (1040, "Off the press")) for i in (1, 2)]
-        self.assertEqual("try one", state([record("T-3", (840, "Piece in"), (1020, "On the press"), (1035, "Off the press")), *slow]))
-
     def test_no_unit_after_the_work_is_with_the_customer(self):
         words = Vocabulary(SAMPLE, None)
         said = lambda start: stretch._only_money({"from": start, "to": "Slip typed"}, words)
         for start in ("Handed to customer", "Client collected", "Returned to the customer"):
             self.assertIn("No more units", said(start), start)
-        for start in ("Delivered", "Parcel delivered", "Fabric delivered"):  # out, or in? nothing is claimed either way
-            self.assertIn("No amount is given", said(start), start)
-        for start in ("Packed", "Not delivered yet", "Client approved"):
+        for start in ("Packed", "Not delivered yet", "Client approved", "Delivered", "Fabric delivered"):
             self.assertIsNone(said(start), start)
 
 
