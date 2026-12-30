@@ -969,6 +969,33 @@ def _written_rules(data, cause):
     return sorted(found, key=lambda item: not item.pop("named"))[:1]
 
 
+def _only_notes(data, vocabulary, cause) -> list:
+    """The notes that are all that stands between this wait and a removal, each with no sign that it holds it.
+
+    Empty unless every proof stands but for them, no word was taught, and no note speaks of a time, a duty or a
+    limit, points at something or names the wait: those keep the question as it is."""
+    items = cause.get("in_the_way") or []
+    notes = {str(n.get("id") or f"interview_notes[{i}]"): n for i, n in enumerate(data.get("interview_notes") or [])}
+    if cause.get("cause_type") != "internal_wait" or cause.get("policy_relation") != "contradicts" \
+            or not (cause.get("benchmark") or {}).get("record") or cause.get("wait_required_by") \
+            or cause.get("untied_rule") or cause.get("answered") or vocabulary.taught or not 0 < len(items) <= 3:
+        return []
+    limits = (*vocabulary.holding, *vocabulary.order_words, *vocabulary.wait_cues, *vocabulary.requirement,
+              *vocabulary.duty, *vocabulary.schedule, "only", "no more than", "at most", "maximum", "limit")
+    found = []
+    for item in items:
+        source = str(item.get("source"))
+        note = notes.get(source)
+        if note is None or item.get("by") not in ("note", "unnamed"):
+            return []
+        text = str(note.get("note") or "").strip()
+        if _times(text) or _HOLDS_BY_TIME.search(text) or re.search(r"\d", text) or _cannot_be_read(text) \
+                or _POINTS & set(words(text)) or any(vocabulary.has(text, p, False) for p in limits):
+            return []
+        found.append({"source": source, "who": str(note.get("speaker") or ""), "text": text})
+    return found
+
+
 def _speaks_for(data, vocabulary, cause) -> list:
     """Every note that could require this wait: what stands in its way, and any that sets a time or states a duty."""
     tied = {str(item.get("source")) for item in cause.get("in_the_way") or []}
@@ -1372,6 +1399,8 @@ def analyse(data, vocabulary_path=None):
         if cause["cause_type"] == "internal_wait":
             cause["speak_for"] = _speaks_for(data, vocabulary, cause)
     finished = _answered(data, vocabulary, finished, required, warnings)
+    for cause in finished:
+        cause["only_notes"] = _only_notes(data, vocabulary, cause)
     _confirmed(data, vocabulary, finished, records)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
         for cause in finished:
