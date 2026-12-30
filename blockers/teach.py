@@ -76,8 +76,9 @@ def allowed(states: list) -> str:
 
 
 def read_words(given: list) -> dict:
-    """``["text=name", ...]`` from the command line as ``{text: name}``; ``=?`` left unfilled says nothing."""
-    found, seen = {}, {}
+    """``["text=name", ...]`` from the command line as ``{text: name}``; ``=?`` left unfilled says nothing.
+    Where one state is given twice, the last one counts: a corrected word is appended to the printed line."""
+    found = {}
     for item in given:
         text, equals, name = item.rpartition("=")
         name = name.strip()
@@ -85,8 +86,8 @@ def read_words(given: list) -> dict:
             raise InputError(f'--word takes "STATE TEXT=meaning", not {item!r}')
         if name == BLANK:
             continue
-        if seen.setdefault(key(text), name.casefold()) != name.casefold():
-            raise InputError(f"--word gives {text!r} two different meanings")
+        for other in [t for t in found if key(t) == key(text)]:
+            del found[other]
         found[text] = name
     return found
 
@@ -154,7 +155,9 @@ def command(arguments: dict, states: list) -> dict:
             if value:
                 parts += [f"--{flag}", f'"{value}"']
                 values.append(str(value))
-    words = [item.rpartition("=")[::2] for item in arguments.get("word") or []]
+    asked_again = {key(s["state"]) for s in shown}  # printed with a blank below: an earlier word is not repeated
+    words = [(text, name) for text, name in (item.rpartition("=")[::2] for item in arguments.get("word") or [])
+             if key(text) not in asked_again]
     for text, name in [*words, *((s["state"], BLANK) for s in shown)]:
         if _SAFE_STATE.fullmatch(text):
             parts += ["--word", f'"{text}={name}"']
