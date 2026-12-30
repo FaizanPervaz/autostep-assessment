@@ -3,7 +3,7 @@
 import re
 
 from common.text import cell, one_line
-from blockers import economics, questions, rank, teach
+from blockers import economics, questions, rank, teach, wordless
 from blockers import trace as tracing
 from blockers.actions import count, duration
 from blockers.economics import amount
@@ -203,6 +203,9 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         result["unread_records"] = unread
     _keep_required_time(result)
     _count_the_decision(result)
+    if result["unread_states"] and not any(f["controllable"] and f["cause"]["type"] != "unknown"
+                                           for f in result["findings"]):
+        result["pointer"] = wordless.compare(data, money)
     return result
 
 
@@ -712,7 +715,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                 else f"**Check the times first:** they contradict the order of work for {which}.", ""]
     to_copy = list(ready or [])
     if blind:
-        out += ["## The one decision", "", f"**{words}**", "", *to_copy]
+        out += ["## The one decision", "", f"**{words}**", ""]
+        out += wordless.lines(result["pointer"]) if result.get("pointer") else []
+        out += to_copy  # the words-free page first, below it the line to copy
     elif none_judged and not findings:  # nothing was looked at, so nothing is said to be free or unexplained
         out[2:2] = [f"**No record could be judged:** not one of {len(result['traces']):,} has times that can be read and "
                     f"agree. Settle the times, then run again.", ""]

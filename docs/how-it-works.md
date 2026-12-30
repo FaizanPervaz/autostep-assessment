@@ -84,6 +84,12 @@ are asked about: the work may be still to come, or may be the step itself. Some 
 way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
 A state written as a question ("Ready?") is asked about, never deleted, with any list.
 
+Where states cannot be read and no finding of ours stands, the page still compares the records: two states that two
+records both show, and the time between them. It names the largest difference (at least 30 minutes and twice as long),
+quotes the policy and the notes that share a word with those states, and asks what happened. It never says that
+anything waited, and never advises a removal. Records have to share state texts for this; where they do not, the page
+says that nothing can be compared.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
