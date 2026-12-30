@@ -98,3 +98,10 @@ their figures stand. Results measured before stand with the old truths, and no c
 The page of one gap advised ending a wait although one of its states said the step was open, cancelled, failed, held or
 with somebody outside. Those words are now read from the state itself, and advice on a state no rule reads states first
 what it takes for granted. No figure above was measured with this change.
+
+## Twenty-four blind businesses, first figures
+
+Twelve from each of two testers, truth and answers sealed before any run, a conditional removal counted as a removal.
+On the code as it stood then: 13 right, 8 could not, 3 wrong. On a second version, kept apart from this one: 17 right,
+4 could not, 3 wrong; better on 4, worse on none. The three wrong kinds (units after the work had left, a queue read as
+a habit, a slow record held up as proof) are mended since; no figure above was measured with those mends.
