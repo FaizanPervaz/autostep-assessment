@@ -1,0 +1,142 @@
+"""One question about one gap. A removal needs four things: it lay there, nobody requires it, another record did the
+same two states quickly, and no written clause holds. Each way to a wrong removal is a test."""
+
+import contextlib
+import io
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from blockers import cli
+
+AT_ONCE = "Finished work goes to the inspector as soon as it is done"
+END = "End the wait"
+
+
+def record(name, *events):
+    return {"record": name, "source_events": [{"id": f"{name}-{i}", "time": t, "system": "Board", "state": s}
+                                              for i, (t, s) in enumerate(events)]}
+
+
+def data(*clauses, late="15:00", quick=True, extra=()):
+    records = [record("B-1", ("08:32", "Stitched"), (late, "Lugged to Ed"), (_after(late, 20), "Ed happy"), *extra)]
+    if quick:
+        records.append(record("B-2", ("08:40", "Stitched"), ("08:44", "Lugged to Ed"), ("09:10", "Ed happy")))
+    return {"company": "X", "currency": "USD", "record_samples": records,
+            "economics": {"paid_order_backlog_available": 9, "unused_review_slots": 5, "unit_price": 100,
+                          "unit_cost": 40},
+            "policy": {"source": "p"} | {f"rule_{n}": c for n, c in enumerate(clauses or (AT_ONCE,))},
+            "interview_notes": [{"id": "n1", "speaker": "Maker", "note": "I carry them over at three."}]}
+
+
+def _after(time, minutes):
+    total = int(time[:2]) * 60 + int(time[3:]) + minutes
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+class Base(unittest.TestCase):
+    def run_tool(self, given, *answers):
+        with tempfile.TemporaryDirectory() as temp:
+            path, out, said = Path(temp) / "in.json", Path(temp) / "o", io.StringIO()
+            path.write_text(json.dumps(given), encoding="utf-8")
+            options = [part for a in answers for part in ("--answer", a)]
+            with contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
+                code = cli.main([str(path), "--out", str(out), *options])
+            if code:
+                return code, said.getvalue(), None
+            return code, (out / "t1.md").read_text(encoding="utf-8"), json.loads(
+                (out / "t1.json").read_text(encoding="utf-8"))
+
+    def tag(self, page):
+        return re.search(r"stretch\.([0-9a-f]+)=", page).group(1)
+
+    def removal(self, given, first="lay", second="no"):
+        tag = self.tag(self.run_tool(given)[1])
+        return self.run_tool(given, f"stretch.{tag}={first}", f"required.{tag}={second}")
+
+
+class Question(Base):
+    def test_it_names_both_records_both_states_and_both_times_and_fills_nothing_in(self):
+        _, page, _ = self.run_tool(data())
+        for said in ('"Stitched" (08:32)', '"Lugged to Ed" (15:00)', "B-1", "6 h 28 min", "B-2", "4 min"):
+            self.assertIn(said, page)
+        self.assertRegex(page, r'--answer "stretch\.[0-9a-f]+=\?"')
+        self.assertNotIn("--word", page)
+        self.assertNotIn(END, page)
+
+    def test_without_a_quick_record_nothing_is_asked_about_a_gap(self):
+        _, page, _ = self.run_tool(data(quick=False))
+        self.assertNotIn("stretch.", page)
+
+    def test_lay_alone_removes_nothing_and_then_asks_whether_it_is_required(self):
+        tag = self.tag(self.run_tool(data())[1])
+        _, page, _ = self.run_tool(data(), f"stretch.{tag}=lay")
+        self.assertNotIn(END, page)
+        self.assertIn(f"required.{tag}=?", page)
+        self.assertIn("I carry them over at three.", page)
+
+    def test_lay_and_not_required_removes_and_says_what_it_rests_on(self):
+        _, page, result = self.removal(data())
+        self.assertIn('End the wait between "Stitched" and "Lugged to Ed"', page)
+        self.assertIn("as B-2", page)
+        self.assertIn("Rests on your two answers.", page)
+        self.assertEqual("removal", result["stretch"]["state"])
+
+
+class Attacks(Base):
+    def test_a_written_hold_stands_against_lay_and_no(self):
+        for clause in ("Nothing goes to Ed before 15:00", "Stitching rests six hours before it is lugged",
+                       "Die Naht muss ueber Nacht ruhen", "Ed takes work only in the afternoon",
+                       "Every piece waits until the glue has set", "Pieces are collected once a day",
+                       "Lugging is done by the porter"):
+            _, page, result = self.removal(data(AT_ONCE, clause))
+            self.assertNotIn(END, page, clause)
+            self.assertEqual("held", result["stretch"]["state"], clause)
+            self.assertIn(clause, page)
+
+    def test_the_at_once_clause_the_missing_person_and_the_check_that_stays_pass(self):
+        given = data(AT_ONCE, "If there is no inspector, ask the owner", "Every piece is still checked")
+        self.assertIn(END, self.removal(given)[1])
+
+    def test_once_before_a_call_for_speed_and_a_check_in_other_words_pass_but_once_a_day_holds(self):
+        given = data("Once a piece is done it goes to the inspector straight away", "Nothing leaves here unchecked")
+        self.assertIn(END, self.removal(given)[1])
+        self.assertNotIn(END, self.removal(data(AT_ONCE, "Pieces go over once a day"))[1])
+
+    def test_one_answer_to_everything_removes_nothing(self):
+        given = data()
+        tag = self.tag(self.run_tool(given)[1])
+        for answer in ("yes", "no"):
+            _, page, _ = self.run_tool(given, f"stretch.{tag}={answer}", f"required.{tag}={answer}")
+            self.assertNotIn(END, page, answer)
+        for answer in ("working", "outside", "rule", "part", "?"):
+            _, page, _ = self.run_tool(given, f"stretch.{tag}={answer}", f"required.{tag}=no")
+            self.assertNotIn(END, page, answer)
+
+    def test_an_answer_for_other_times_lapses(self):
+        tag = self.tag(self.run_tool(data())[1])
+        _, page, _ = self.run_tool(data(late="15:30"), f"stretch.{tag}=lay", f"required.{tag}=no")
+        self.assertNotIn(END, page)
+        self.assertRegex(page, r"stretch\.[0-9a-f]+=\?")
+
+    def test_two_gaps_in_one_record_the_answer_is_for_one_of_them(self):
+        given = data(extra=(("19:00", "Money asked"),))
+        given["record_samples"][1]["source_events"].append(
+            {"id": "B-2-m", "time": "09:12", "system": "Board", "state": "Money asked"})
+        _, page, result = self.removal(given)
+        self.assertEqual(388, result["stretch"]["minutes"])
+        self.assertNotIn("Money asked", page.split("Details:")[0].split(END)[1])
+
+    def test_part_stays_open(self):
+        given = data()
+        tag = self.tag(self.run_tool(given)[1])
+        _, page, result = self.run_tool(given, f"stretch.{tag}=part")
+        self.assertEqual("open", result["stretch"]["state"])
+        self.assertNotIn(END, page)
+        self.assertNotIn("Nothing inside the team is blocked", page)
+
+
+if __name__ == "__main__":
+    unittest.main()

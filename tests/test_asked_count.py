@@ -28,9 +28,11 @@ def asked(page: str, result: dict) -> set:
         if text.startswith("python -m blockers "):
             for flag, quoted, bare in _OPTION.findall(text):
                 name, _, value = (quoted or bare).rpartition("=")
-                if value != "null":  # retiring a key of the input asks nothing
+                if value in ("?", "waiting outside"):  # an answer already given asks nothing
                     kind = {"word": "word", "answer": "fact", "set": "figure"}[flag]
                     found.add((kind, name.split("@")[0]))
+        elif proposed := re.match(r"Is economics\.(\w+) = ", text):
+            found.add(("figure", f"economics.{proposed[1]}"))
         elif text.startswith('"words": {'):
             found |= {("word", state) for state in json.loads("{" + text + "}")["words"]}
         elif text.startswith("What was it for "):
