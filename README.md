@@ -47,8 +47,7 @@ python -m blockers fixtures/t1/business_context.json --set economics.backlog_pre
 python -m blockers fixtures/t1/business_context.json --answer wait_required.route=no --out out/answered
 ```
 
-In the input the answer is `{"answers": {"wait_required": {"route": "no"}}}`. The cost of a change goes in as
-`change_costs`:
+The cost of a change goes in as `change_costs`:
 
 ```
 python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
@@ -99,16 +98,18 @@ Two model uses missed their bars: `docs/reader.md`.
 ## When something is wrong
 
 Bad input ends in one sentence and exit 2 (among demonstrations a file that is no trace is left out and named); a figure that is missing or unusable stays empty with the reason, exit 0.
-What falls under which is shown case by case in `tests/` and `cases/t1/`.
 
 ## Limits
 
 Full list: `docs/how-it-works.md`.
 
-- State words are matched as written.
-- A missing time leaves its record out, named.
+- State words are read by a list, and a new wording can be misread: look at the two quoted states before acting.
+- It errs towards asking: 9 of 10 harmless extra notes turned the sample's removal into a question (10 of 10 in a
+  second test).
+- A record with a missing time, or with times only partly dated, is left out, named.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, in all 5 after one answer.
-- After an answer it trusts the answer over a note, but not over an hour a written rule sets.
+- "Not required" outweighs a note, never a policy clause that sets a time for that wait.
+- Under a removal the page lists what it did not weigh; its 300-word limit counts its own words, not quotes.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - **Screenshots, not video:** a model read key frames of three demonstrations, not the `.mp4` files.
