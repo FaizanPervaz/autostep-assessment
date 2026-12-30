@@ -7,6 +7,12 @@ RECORD = "<record>"
 _WORD = re.compile(rf"{RECORD}|\w[\w'-]*")
 
 
+# What a screen or an action says when a step did not work. A list never ends: what differs from the other runs is
+# quoted too, whatever it says.
+FAILED = re.compile(r"(?i)\b(failed|failure|fails|error|rejected|declined|denied|refused|invalid|unavailable|"
+                    r"could not|couldn't|unable to|timed out)\b")
+
+
 def template(text: str, record: str) -> str:
     """The screen text with the record it is about replaced."""
     return text.replace(record, RECORD) if record else text

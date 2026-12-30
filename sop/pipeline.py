@@ -18,12 +18,13 @@ def analyse(events: list, config: dict, *, video_tested: bool = False, intervals
     for (source, who), own in sources.items():
         kept, doubled = clean.clean(own, config)
         # an action trace gives intervals, so a missing end is missing; the demonstrations give moments
-        mixed = intervals and any(event.end is not None for event in kept) and any(event.end is None for event in kept)
+        mixed = intervals and any(event.end is None for event in kept)
         timed, guessed = clean.timed(kept, config, mixed)
         part = segment.segment(timed, config)
         endless += sum(event.end is None for event in kept) if mixed else 0
-        found += [run | ({"person": who} if who else {}) for run in instances.build(part, mixed)]
-        gaps += [gap | {"source": source} for gap in instances.idle_gaps(part, config)]
+        found += [run | ({"person": who} if who else {}) | ({"traced": True} if intervals else {})
+                  for run in instances.build(part, mixed)]
+        gaps += [gap | {"source": source} for gap in instances.idle_gaps(part, config, mixed)]
         dropped += doubled
         rows += part
         estimated = estimated or guessed
@@ -39,7 +40,7 @@ def analyse(events: list, config: dict, *, video_tested: bool = False, intervals
         if flow["id"] in [other["id"] for other in workflows[:number]]:
             flow["id"] += f"-{number + 1}"
     for instance in found:
-        for working in ("weights", "look", "seen"):
+        for working in ("weights", "look", "seen", "traced"):
             instance.pop(working, None)
         instance["steps"] = [{k: v for k, v in step.items() if k != "text"} for step in instance["steps"]]
     warnings = [] if workflows else ["no two runs were alike enough to make a procedure"]
@@ -59,7 +60,7 @@ def analyse(events: list, config: dict, *, video_tested: bool = False, intervals
         warnings.append("the source gives moments, not intervals: active time is estimated from capped gaps")
     if endless:
         warnings.append(f"{endless} of {len(rows)} events give no end time: no duration is counted for them, so active "
-                        "and elapsed times are at least what is shown")
+                        "and elapsed times are at least what is shown, or not known")
     return {
         "schema_version": SCHEMA_VERSION,
         "instances": found,

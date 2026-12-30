@@ -33,7 +33,8 @@ def _event(row, number: int, source: str, person_fields) -> Event:
         raise InputError(f'{where} needs a number "start_s" and, if given, an "end_s" not before it')
     return Event(row["event_id"].strip(), start, end, row["app"].strip(), row["action"].strip(),
                  str(row.get("screen_text") or ""), str(row.get("url") or ""), str(row.get("record_hint") or ""), source,
-                 who=next((str(row[name]).strip() for name in person_fields if row.get(name)), ""))
+                 who=next((str(row[name]).strip() for name in person_fields if row.get(name)), ""),
+                 status=str(row.get("status") or row.get("result") or "").strip())
 
 
 def _number(value) -> bool:

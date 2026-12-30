@@ -45,14 +45,6 @@ class MissingEndTest(unittest.TestCase):
         self.assertNotIn("moments, not intervals", page)
         self.assertTrue(any("1 of 9 events give no end time" in w for w in result["warnings"]))
 
-    def test_a_source_of_moments_is_estimated_as_before(self):
-        events = trace(*((f"LN-{n}", LOAN) for n in (1, 2, 3)))
-        for event in events:
-            del event["end_s"]
-        result, page = run(events)
-        self.assertEqual(result["active_basis"], "estimated")
-        self.assertIn("moments", page)
-
 
 if __name__ == "__main__":
     unittest.main()

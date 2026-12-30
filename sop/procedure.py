@@ -2,6 +2,7 @@
 
 import hashlib
 import re
+from collections import Counter
 from statistics import median
 
 from sop import words
@@ -53,6 +54,8 @@ def judge(groups: list[list[dict]], config: dict) -> None:
         for member in members:
             own = signature(member)
             missing = [s for s in core if s not in own]
+            ends = [s for s in member["steps"] if core and (s["app"].lower(), s["action"]) == core[-1]]
+            failed_last = bool(member.get("traced") and ends and words.FAILED.search(ends[-1].get("text") or ""))
             member["group"] = f"g{number}"
             shared = len(set(own) & set(core))
             member["confidence"] = "low" if len(members) == 1 or shared < 2 else \
@@ -66,7 +69,7 @@ def judge(groups: list[list[dict]], config: dict) -> None:
                                                     [s for s in core if s in own]}
             if len(members) > 1:
                 # "Done" is what can be seen: the last common step. A skipped step on the way is a difference.
-                member["status"] = "complete" if core and core[-1] in own else "incomplete"
+                member["status"] = "complete" if core and core[-1] in own and not failed_last else "incomplete"
             elif number > 1 and any(relation(member, other, config)[0] == "similar" for other in groups[0]):
                 member["status"] = "similar"  # the same way, another goal
             elif number > 1 and {a for _, a in own} & {a for _, a in main} | ({a for a, _ in own} & {a for a, _ in main}):
@@ -213,11 +216,13 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "tools": apps, "record": "one run per record, for example " + ", ".join(m["id"] for m in members[:3]),
         "done_when": _done(complete, steps),
         "common": steps, "variants": variants,
-        "matches": [{"instance": m["id"], "status": m["status"], "why": m["why"], **({"failed": True} if failures(m) else {}),
-                     "confidence": "medium" if failures(m) and m["confidence"] == "high" else m["confidence"],
+        "matches": [{"instance": m["id"], "status": m["status"], "why": m["why"], **({"failed": True} if (found := {k for _, k, _ in findings(m, core, members)}) else {}),
+                     **({"odd": sorted(found)} if found else {}),
+                     "confidence": "medium" if found and m["confidence"] == "high" else m["confidence"],
                      "missing": m["differences"]["missing"]} for m in members],
         "other_order": [m["id"] for m in members if m["differences"]["other_order"]],
-        "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
+        "median_active_s_complete": median(known) if (known := [m["active_s"] for m in complete
+                                                                if m["active_s"] is not None]) else None,
         "similarity": scores, "similar_at_least": config["similar_at_least"], "left_out": left_out,
     }
 
@@ -296,26 +301,67 @@ def _decisions(step, core, members, titles) -> list[str]:
             f"{', '.join(who)} stopped there." for what, who in out.items()]
 
 
-# What a screen or an action says when a step did not work.
-_FAILED = re.compile(r"(?i)\b(failed|failure|fails|error|could not|couldn't|unable to|timed out)\b")
+def _said(member: dict, entry: dict) -> str:
+    """The screen's words with the record and the numbers taken out, so that two runs can be held side by side."""
+    return words.template(entry.get("text") or "", member["id"])
 
 
-def failures(member: dict) -> list[tuple]:
-    """``[(the step of the run, what it says)]`` of every event that says something did not work."""
-    return [(s, said) for s in member["steps"] for said in [s.get("text") or s["action"]] if _FAILED.search(said)]
+def _another_result(shown: str, usual: str) -> bool:
+    """Whether a screen says something else than usual, not the usual thing in other words: it shares at most half
+    of the usual words and does not begin as they do."""
+    mine, theirs = [[w for w in re.findall(r"\w+", t.lower()) if w != "record"] for t in (shown, usual)]
+    return bool(mine and theirs) and len(set(mine) & set(theirs)) * 2 <= len(set(theirs)) and mine[0] != theirs[0]
+
+
+def _usual(members: list[dict], step: tuple, read, combined: bool = False) -> str | None:
+    """What most runs show at this step, one recorded action against one; None where nothing is usual."""
+    seen = Counter()
+    for member in members:
+        first = next((s for s in member["steps"] if (s["app"].lower(), s["action"]) == step
+                      and bool(s.get("combined")) == combined), None)
+        if first is not None:
+            seen[read(member, first)] += 1
+    top = seen.most_common(1)
+    return top[0][0] if top and top[0][1] > 1 and top[0][1] * 2 > sum(seen.values()) else None
+
+
+def findings(member: dict, core: list, members: list[dict]) -> list[tuple]:
+    """``[(common step, kind, sentence)]``: what in this run says that a step did not simply work.
+
+    kind "failed": the words say so. "differs": the screen or the status is not what the other runs show, and it is
+    quoted as it stands. "again": the same step was done again right after. Only action traces are read this way.
+    """
+    out, last, before = [], None, None
+    for entry in member["steps"]:
+        here = (entry["app"].lower(), entry["action"])
+        last = here if here in core else last
+        step = last or core[0]
+        text = entry.get("text") or entry["action"]
+        said = f'{member["id"]}: the trace says "{text}" at {entry["start_s"]:g} s ({entry["event_id"]}).'
+        both = bool(entry.get("combined"))
+        usual = _usual(members, here, _said, both) if member.get("traced") else None
+        odd = bool(usual is not None and entry.get("text") and _another_result(_said(member, entry), usual))
+        if words.FAILED.search(text) and not (usual and words.FAILED.search(usual)):
+            out.append((step, "failed", said))
+        elif odd:
+            out.append((step, "differs", said))
+        if member.get("traced"):
+            status = _usual(members, here, lambda _, s: s.get("status") or "", both)
+            if status is not None and (entry.get("status") or "") != status:
+                out.append((step, "differs", f'{member["id"]}: status "{entry.get("status") or ""}" where the others '
+                                             f'have "{status}" ({entry["event_id"]}).'))
+            if before and (before["app"].lower(), before["action"]) == here:
+                out.append((step, "again", f'{member["id"]}: done again right after ({before["event_id"]}, then '
+                                           f'{entry["event_id"]}).'))
+        before = entry
+    return out
 
 
 def _exceptions(step, core, members) -> list[str]:
     out = []
     for member in members:
         own = signature(member)
-        last = None  # a failure belongs to the common step it happens at or after
-        for entry in member["steps"]:
-            here = (entry["app"].lower(), entry["action"])
-            last = here if here in core else last
-            said = entry.get("text") or entry["action"]
-            if (last or core[0]) == step and _FAILED.search(said):
-                out.append(f'{member["id"]}: "{said}" at {entry["start_s"]:g} s ({entry["event_id"]}).')
+        out += [sentence for at, _, sentence in findings(member, core, members) if at == step]
         if member["status"] == "incomplete" and step in own and step != core[-1] \
                 and not any(s in core[core.index(step) + 1:] for s in own) \
                 and not any(s not in core for s in own[own.index(step) + 1:]):

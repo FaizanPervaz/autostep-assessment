@@ -35,6 +35,8 @@ def _safe(value):
 
 
 def _s(value) -> str:
+    if value is None:
+        return "not known"
     return f"{value:.1f}".removesuffix(".0")
 
 
@@ -94,7 +96,8 @@ def _runs(flow: dict, instances: dict, cap, elsewhere: frozenset = frozenset()) 
         run = instances[match["instance"]]
         mark = " estimated" if run["active_basis"] == "estimated" else ""
         least = "at least " if run.get("at_least") else ""
-        missing = ", ".join([*match["missing"], *(["a step failed"] if match.get("failed") else [])])
+        said = {"failed": "a step failed", "differs": "a result differs", "again": "a step done again"}
+        missing = ", ".join([*match["missing"], *(said[kind] for kind in match.get("odd") or [])])
         lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {least}{_s(run['active_s'])}{mark} "
                      f"| {least}{_s(run['elapsed_s'])} | {missing or '-'} |")
     if len(flow["matches"]) > SHOWN:

@@ -8,6 +8,8 @@ up to ``end_weight`` times as much as the first. What is typed or chosen is a pa
 import math
 import re
 
+from sop import words
+
 _WORD = re.compile(r"[^\W\d_]{3,}")
 
 
@@ -67,7 +69,10 @@ _DATES = {"january", "february", "march", "april", "may", "june", "july", "augus
 
 def _thing(instance: dict, step: dict) -> set[str]:
     """What the step works on: the words of its title and screen, without its record, numbers, dates and verbs."""
-    said = f"{step.get('title', '')} {step.get('text', '')}".replace(instance["id"], " ").lower()
+    text = step.get("text", "")
+    if instance.get("traced") and words.FAILED.search(text):  # an error message is not what is worked on
+        text = ""
+    said = f"{step.get('title', '')} {text}".replace(instance["id"], " ").lower()
     verbs = {s["action"] for s in instance["steps"]}
     verbs |= {v + "d" for v in verbs} | {v + "ed" for v in verbs}
     return set(_WORD.findall(said)) - verbs - _DATES

@@ -28,10 +28,13 @@ person's events are cut into runs on their own, so nobody's work interrupts anot
 ## What the page says about a stranger's trace
 
 - A second procedure finished more than once is named on the page with its runs; `--workflow <id>` writes it first.
-- A step whose screen or action says it failed (`failed`, `error`, `could not`, `timed out`) is listed under that step
-  as an exception with its time, and the run is not rated `high`. Other words for failure are not seen.
+- In an action trace, what shows that a step did not simply work is listed under that step with its time, and the run is
+  not rated `high`: a failure word (`failed`, `rejected`, `declined`, `error` and the like); a screen that says
+  something else than the other runs, quoted as it stands; a status the other runs do not have; the same step done
+  again right after. A run that fails at its last step is unfinished. A result worded like the usual one, with no
+  failure word ("Payment on hold" beside "Payment sent"), is not seen.
 - Where an action trace gives end times and one is missing, it is said so: no duration is made from it, and the run's
-  times read "at least". A source that gives moments only, like the demonstrations, is estimated as described below.
+  times read "at least", or "not known" where no event has an end. A demonstration, which gives moments only, like the demonstrations, is estimated as described below.
 
 ## What was measured
 
