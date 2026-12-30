@@ -3,6 +3,7 @@
 ``python -m harness.scenarios``          the 65 open scenarios
 ``python -m harness.scenarios --mix``    the first two of every stratum, which ``python run.py`` does
 ``--new 20 --seed 7``                    makes 20 fresh ones from a seed, then runs those (plain wording, no model)
+``--reader claude --max-tokens 300000``  stops before a scenario there is no room for, and says which are missing
 
 right at once     right and useful on the first run
 right after one   right after the one thing the page asks for: its question answered, or its words added
@@ -126,6 +127,32 @@ def measure(scenario, out, options):
     return record
 
 
+# Room a scenario needs before it may start: two calls have cost about 11,000 tokens together.
+RESERVE = 16_000
+
+
+def paid(folder: Path) -> int:
+    """Tokens of the replies stored under one scenario: both steps, each call once."""
+    return sum(json.loads(read(path)).get("tokens") or 0 for path in folder.rglob("reader_replies/*.json"))
+
+
+def within(scenarios, out, options, limit):
+    """``(records, spent, missing)``: one scenario at a time, none started without room, each result saved at once.
+    A call that failed leaves no reply to count, so its scenario is charged the whole reserve."""
+    records, spent, reserve = [], 0, RESERVE
+    for number, path in enumerate(scenarios):
+        if spent + reserve > limit:
+            return records, spent, [p.name for p in scenarios[number:]]
+        record = measure(path.resolve(), out / path.name, options)
+        cost = paid(out / path.name)
+        if record["reader"].get("fallback"):
+            cost = max(cost, reserve)
+        spent, reserve = spent + cost, max(reserve, cost * 3 // 2 if cost else reserve)
+        records.append(record)
+        (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
+    return records, spent, []
+
+
 def table(records):
     rows = collections.defaultdict(collections.Counter)
     for r in records:
@@ -172,6 +199,8 @@ def main(argv=None):
                         help="claude: asks a model, through the signed-in command line; replay: stored replies")
     parser.add_argument("--new", type=int, metavar="N", help="make N fresh scenarios and run them")
     parser.add_argument("--seed", type=int, default=1, metavar="S", help="the seed of --new")
+    parser.add_argument("--max-tokens", type=int, metavar="N",
+                        help="with --reader claude: start no scenario that would pass N tokens; runs one at a time")
     args = parser.parse_args(argv)
     if args.new:
         from scenarios import make  # the generator is only needed for fresh ones
@@ -185,10 +214,14 @@ def main(argv=None):
         print("no scenarios found", file=sys.stderr)
         return 1
     out = args.out.resolve()
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        options = [] if args.reader == "rules" else ["--reader", args.reader]
-        records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
+    options = [] if args.reader == "rules" else ["--reader", args.reader]
     out.mkdir(parents=True, exist_ok=True)
+    spent, missing = 0, []
+    if args.max_tokens is not None:
+        records, spent, missing = within(scenarios, out, options, args.max_tokens)
+    else:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
     (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
     which = "a fixed mix of " if args.mix else ""
     by = {"rules": "read by the rules (no model)", "claude": "read by a model", "replay": "read from stored replies"}
@@ -199,6 +232,11 @@ def main(argv=None):
         text += (f"\n\nTokens paid in this run: {sum(r['reader'].get('tokens') or 0 for r in records)}. "
                  f"Read by the rules alone because the model was not used: {len(fell)}"
                  + (f" ({', '.join(fell)})" if fell else "") + ".")
+    if args.max_tokens is not None:
+        text += f"\n\nToken limit: {spent:,} of {args.max_tokens:,} counted (failed calls at the full reserve)."
+        if missing:
+            text += (f" STOPPED: {len(missing)} of {len(scenarios)} scenarios are MISSING from this table: "
+                     f"{', '.join(missing)}.")
     corrected = [s.name for s in scenarios if "corrected" in json.loads(read(s / "truth.json"))]
     if corrected:
         text += (f"\n\nTruth corrected after its first runs: {', '.join(corrected)} (scenarios/CORRECTIONS.md). "
