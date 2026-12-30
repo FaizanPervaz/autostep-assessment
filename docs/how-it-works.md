@@ -86,10 +86,12 @@ A state written as a question ("Ready?") is asked about, never deleted, with any
 
 Where a state cannot be read, or a finding rests on a word nobody confirmed, the page shows one stretch between two
 states where a record took far longer than another, and asks what that time was: work, a wait for somebody outside, a
-rule, partly work, or it just lay there. In the same run it asks whether anything requires it. Above that question
+rule, partly work, it just lay there though somebody was there, or nobody was there to do it yet. In the same run it
+asks whether anything requires it. Above that question
 stand, word for word, all policy sentences it could not place, all interview notes, each sentence from a role or a goal
 that may ask for a wait, and each text in a field it does not know. A removal needs both answers (it just lay there;
-nobody requires it) and a record that did the same stretch quickly. A sentence that clearly holds the work, or names the
+nobody requires it) and a record that did the same stretch quickly. "Nobody was there" removes nothing: the page
+says that on this answer the wait follows from working hours, and asks whether hours or a stand-in could change. A sentence that clearly holds the work, or names the
 hour at which the gap ends, stands against the answer. With more than six policy sentences to read, no removal is
 proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to what was shown: the
 record, its times and the quoted sentences. Change one of them and it is asked again. Whether a model's reply was fresh
