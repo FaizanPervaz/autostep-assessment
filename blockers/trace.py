@@ -7,6 +7,7 @@ from blockers.vocabulary import words
 _CLOCK = re.compile(r"^(?:(\d{4}-\d{2}-\d{2})[T ])?(\d{1,2}):(\d{2})")
 
 from blockers.vocabulary import words
+from blockers import teach
 
 
 def minutes_of(text):
@@ -152,6 +153,8 @@ def _says_finished(vocabulary, event, later):
 
     "Ready", "Ready for review", "Ready for the inspector" before it goes to the inspector: yes. "Ready for repair",
     "Materials ready", "Quote approved": the work may still be to come. A list of one's own is taken at its word."""
+    if teach.key(event["state"]) in vocabulary.taught:  # a person, or two readings that agree, said what it means
+        return True
     entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
     if not vocabulary.built_in or entry is None or entry.get("hands_over") or entry.get("billed"):
         return True
@@ -173,6 +176,8 @@ def _is_the_step(vocabulary, event):
     """Whether a longer text with a listed word is that step: "routed to" somebody known, "assigned" and a role,
     "billed"; not "routed cable", "assigned parking slot", "billed deposit". Known are the roles of the input and
     whoever the records say was assigned; a capital letter proves nobody. A list of one's own is taken at its word."""
+    if teach.key(event["state"]) in vocabulary.taught:  # a person, or two readings that agree, said what it means
+        return True
     entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
     if not vocabulary.built_in or entry is None or not (entry.get("hands_over") or entry.get("billed")):
         return True
