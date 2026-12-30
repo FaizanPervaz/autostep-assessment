@@ -16,16 +16,15 @@ WARNINGS = ["The 16:00 batch is required by our insurer.", "Our insurer requires
 
 
 def our_words(page):
-    """The words of the page that are ours: quoted notes stand on top of the 300, they are the input's."""
-    lines, quoting = [], False
+    """The words the limit counts: all but the two warning blocks, which stand on top of it whole."""
+    lines, warning = [], False
     for line in page.split("\n"):
-        if line.startswith('- "'):  # a clause set aside: its words are the input's, the reason is ours
-            line = re.sub(r'"[^"]*"', "", line)
-        if line.startswith("Not weighed, read before acting"):
-            quoting = True
-        elif quoting and line and not line.startswith("- "):
-            quoting = False
-        if not (quoting and line.startswith("- ")):
+        if line.startswith(("Set aside for this advice", "Not weighed, read before acting")):
+            warning = True
+            continue
+        if warning and line and not line.startswith("- "):
+            warning = False
+        if not warning:
             lines.append(line)
     return len("\n".join(lines).split())
 

@@ -118,7 +118,7 @@ Full list: `docs/how-it-works.md`.
   clause set aside stands under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - "Not required" outweighs a note, never a policy clause that sets a time for that wait.
-- Under a removal the page lists what it did not weigh; it keeps to about 300 words of its own, plus quotes.
+- Under a removal the page lists what it did not weigh; it keeps to about 310 words, not counting the two warning blocks (set aside, not weighed).
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - **Video:** 16 frames of three `.mp4` files, read once. Procedures are built from the traces; the video

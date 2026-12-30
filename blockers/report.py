@@ -747,19 +747,6 @@ def _words(out: list) -> int:
 PAGE_WORDS = 310  # our own limit for a page of one minute; quoted notes come on top
 
 
-def _make_room(out: list, needed: int) -> None:
-    """Where a warning would not fit on the page, what the details also hold gives way: the line pointing there
-    (the warning names the file) and the note an amount comes from."""
-    shorter = (lambda line: None if line.startswith("Details: ") else line,
-               lambda line: re.sub(r", note from [^;()]+(?=\))", "", line) if line.startswith("- Worth") else line,
-               lambda line: line.replace("Check (our proposal):", "Check:"),
-               lambda line: None if ": only late, not lost, " in line else line)  # said under "Only delayed" there
-    for change in shorter:
-        if _words(out) + needed <= PAGE_WORDS:
-            return
-        out[:] = [new for line in out if (new := change(line)) is not None]
-
-
 def _set_aside(findings: list) -> list:
     """The policy clauses a removal passed over, each with the reason: a person sees what was not held against it."""
     found = []
@@ -939,7 +926,6 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                                       if " ".join(s["text"].rstrip(".;").split()) not in said]):
         if any(f["action"]["chosen"] == "delete" for f in findings) or any("who" in s for s in left):
             block = _not_weighed(left, details)
-            _make_room(out, _words([line for line in block if not line.startswith("- ")]))  # quotes come on top
             out[below():below()] = block
     if aside:  # put in last and above what was not weighed: its quotes come on top and push none of our lines out
         at = next((i for i, line in enumerate(out) if line.startswith(READ_FIRST)), below())
