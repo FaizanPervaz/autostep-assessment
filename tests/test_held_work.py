@@ -53,5 +53,18 @@ class HeldWorkTest(unittest.TestCase):
         self.assertEqual(deletes("Lead assigned reviewer", "Coordinator batch routes to Jo"), [])
 
 
+
+class UnreadAfterHandOverTest(unittest.TestCase):
+    def test_an_unread_state_after_a_hand_over_is_no_traceback(self):
+        for after in ("Parcel released to inspector", "Ch. released to reader"):
+            data = {"roles": {"inspector": {"expected": "Inspect"}, "clerk": {"expected": "Prepare"}},
+                    "policy": {"routing": "Send ready work as soon as ready"},
+                    "record_samples": [job("a", ("09:00", "Ready"), ("09:05", "Clerk assigned"), ("12:00", after),
+                                           ("12:30", "Approved")),
+                                       job("b", ("09:00", "Ready"), ("09:05", "Routed to clerk"), ("09:30", "Approved"))]}
+            result = report.analyse(data, causes.analyse(data), economics.read(data))
+            self.assertFalse([f for f in result["findings"] if f["action"]["chosen"] == "delete"], after)
+
+
 if __name__ == "__main__":
     unittest.main()
