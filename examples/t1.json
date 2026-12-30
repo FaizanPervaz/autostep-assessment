@@ -489,6 +489,13 @@
       "compared_with": "CUT-05",
       "compared_minutes": 2,
       "quoted_note": "i2",
+      "speak_for": [
+        {
+          "source": "i2",
+          "who": "Coordinator",
+          "text": "I batch ready edits at 4 PM because it used to be required. No evidence that policy still requires this."
+        }
+      ],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [],
@@ -693,6 +700,7 @@
       "compared_with": null,
       "compared_minutes": null,
       "quoted_note": null,
+      "speak_for": [],
       "conditional": false,
       "untied_rule": null,
       "symptoms": [

@@ -587,6 +587,27 @@
             ],
             "description": "the note tied to this wait, quoted on the page"
           },
+          "speak_for": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "description": "the note's id"
+                },
+                "who": {
+                  "type": "string",
+                  "description": "its author, empty where the input names none"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "the note, whole"
+                }
+              }
+            },
+            "description": "every note that could require this wait, shown with each question about it"
+          },
           "set_hour": {
             "type": [
               "string",
