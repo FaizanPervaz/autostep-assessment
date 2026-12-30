@@ -146,7 +146,7 @@ def held_outside(card, m, line):
     if count is not None and each is not None:
         card.claim(value == count * each, "figure", line, f"{count} x {each} is not {value:g}")
     if (facts.truth.get("money") or {}).get("exposure") is not None:
-        card.claim(value == facts.truth["money"]["exposure"], "figure", line, f"the truth says {facts.money['exposure']}")
+        card.claim(value == facts.truth["money"]["exposure"], "figure", line, f"the truth says {facts.truth['money']['exposure']}")
 
 
 def worth(card, m, line):

@@ -74,3 +74,8 @@ class Scoring(unittest.TestCase):
             records = json.loads((Path(folder) / "results.json").read_text(encoding="utf-8"))
         self.assertEqual({"A", "B", "C", "D", "E", "F"}, {r["stratum"] for r in records})
         self.assertEqual(12, len(records))
+
+    def test_a_wrong_value_held_outside_is_caught_where_there_is_no_habit(self):
+        truth = self.truth | {"kind": "outside_only", "blocked": None}
+        found = score(self.given, truth, {"findings": []}, "8 orders worth $99 are held outside")
+        self.assertIn("figure", {w["rule"] for w in found["wrong"]})
