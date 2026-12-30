@@ -18,7 +18,8 @@ from blockers.trace import minutes_of
 from blockers.vocabulary import Vocabulary
 
 CHOICES = {"working": "somebody was working on it", "outside": "it waited for someone outside the team",
-           "rule": "a rule wants that time", "lay": "it just lay there", "part": "part of it was work"}
+           "rule": "a rule wants that time", "lay": "it just lay there, though somebody was there and could have done it",
+           "part": "part of it was work", "away": "nobody was there to do it yet (shift, closed, day off)"}
 LONG = 30  # minutes
 _BATCH = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
 _ONCE_DONE = re.compile(r"(?i)^(?:[^,:]{0,20}:\s*)?once\b(?!\s+(?:a|per|every|each)\s+(?:day|week|shift|night|morning|"
@@ -207,7 +208,7 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         state = ("held" if holding else "too many" if _rules(notes) > MOST_READ
                  else {"yes": "required", "no": "removal", None: "ask required"}[required])
     else:
-        state = {"working": "working", "outside": "outside", "rule": "required"}.get(choice, "open")
+        state = {"working": "working", "outside": "outside", "rule": "required", "away": "away"}.get(choice, "open")
     if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
         state = "no gain"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
@@ -273,7 +274,11 @@ def _repeats(data: dict) -> list:
     """A state that comes twice in one record, said as seen: the work may have come back. No word is needed."""
     said = []
     for entry in data.get("record_samples") or []:
-        states = [str(e.get("state")) for e in entry.get("source_events") or []]
+        # One time, one system and one state is one entry written twice, not work that came back; without a time
+        # nobody can know that.
+        entries = dict.fromkeys((str(e.get("time") or f"no time {n}"), str(e.get("system")), str(e.get("state")))
+                                for n, e in enumerate(entry.get("source_events") or []))
+        states = [state for _, _, state in entries]
         if again := next((s for s in states if states.count(s) > 1), None):
             said.append(f'In {entry["record"]} "{again}" comes {states.count(again)} times: the work may have come back.')
     return said[:2]
@@ -346,7 +351,11 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
             said = [*said, head]  # another finding that adds units heads the page; the limit stands under it
             head = report._decision(result)[1]
     else:
+        if state == "away":
+            said = ["Could the hours change, or could somebody stand in?"]
         head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
+                "away": (f"On your answer that nobody was there, the wait follows from working hours: {record} could "
+                         "not be done yet. Nothing is removed."),
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
                 "held": "A written rule may want that time: no removal is proposed. Ask whoever set it.",

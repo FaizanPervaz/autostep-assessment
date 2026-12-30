@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from blockers import cli
+from blockers import cli, stretch
 
 AT_ONCE = "Finished work goes to the inspector as soon as it is done"
 END = "End the wait"
@@ -236,6 +236,39 @@ class Attacks(Base):
         self.assertIn("ending it would add 5 units, none of them with any contribution.", page)
         self.assertNotIn("USD 0 more", page)
         self.assertNotIn("loss of", page)
+
+    def test_nobody_was_there_removes_nothing_and_asks_about_the_hours(self):
+        given = data()
+        page = self.run_tool(given)[1]
+        self.assertIn("- away: nobody was there to do it yet (shift, closed, day off)", page)
+        self.assertIn("- lay: it just lay there, though somebody was there and could have done it", page)
+        tag = self.tag(page)
+        for more in ((), (f"required.{tag}=no",)):
+            _, said, result = self.run_tool(given, f"stretch.{tag}=away", *more)
+            self.assertNotIn(END, said)
+            self.assertEqual("away", result["stretch"]["state"])
+            self.assertIn("On your answer that nobody was there, the wait follows from working hours", said)
+            self.assertIn("Could the hours change, or could somebody stand in?", said)
+            self.assertNotIn("=?", said)
+            self.assertNotIn("Nothing inside the team is blocked", said)
+
+    def test_a_doubled_entry_is_not_work_that_came_back(self):
+        given = data()
+        events = given["record_samples"][0]["source_events"]
+        events.insert(1, dict(events[0], id="copy"))
+        self.assertNotIn("may have come back", self.run_tool(given)[1])
+
+    def test_entries_without_a_time_or_from_two_systems_are_not_one_written_twice(self):
+        for change in ({"time": None}, {"system": "Mail"}):
+            given = data()
+            events = given["record_samples"][0]["source_events"]
+            events.insert(1, dict(events[0], id="copy"))
+            for event in events[:2] if change == {"time": None} else events[1:2]:
+                for key, value in change.items():
+                    event[key] = value
+                    if value is None:
+                        del event[key]
+            self.assertEqual(1, len(stretch._repeats(given)), change)
 
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
