@@ -270,7 +270,10 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     if gaps and quiet and not (nothing_yet or given):
         return None  # compared already, step by step
     # Whether work came back is asked first: the step the records share is read with that answer.
-    if not gaps and not ours and not extra and (given or not result.get("maybe_returned")):
+    # Only where everything else ends: no finding of any kind and no word left to ask. So it adds to what the page could
+    # say before and never stands in the place of it, such as a wait for somebody outside that a word would show.
+    at_the_end = not result["findings"] and not result.get("words_to_teach")
+    if not gaps and at_the_end and not extra and (given or not result.get("maybe_returned")):
         gaps = _shared(data)
         longest = _longest_step(data)
         if not gaps and nothing_yet and not result["findings"] and longest is not None and longest < LONG:

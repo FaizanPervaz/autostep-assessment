@@ -78,6 +78,9 @@ def _answers(page: str, kind: str) -> list:
     new = []
     for word in re.findall(r'--word "((?:[^"\\]|\\.)*)=\?"', line):
         new += ["--word", f"{word}=none"]
+    for entry in re.findall(r'^\s*("words": \{.*\})\s*$', page, re.M):  # a state no shell line may hold
+        for word, meaning in json.loads("{" + entry + "}")["words"].items():
+            new += ["--word", f"{word}=none"] if meaning == "?" else []
     for key in re.findall(r'--answer "?([^\s"]+)=\?', line):
         if key.startswith("stretch."):
             new += ["--answer", f"{key}={SAY[kind]}"]

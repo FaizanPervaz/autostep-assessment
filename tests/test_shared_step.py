@@ -36,8 +36,9 @@ class SharedStepTest(unittest.TestCase):
         given = shop()
         for record in given["record_samples"]:
             record["source_events"][2]["state"] = "Kunde hat storniert"
-        tag = run(given)[2]["stretch"]["tag"]
-        _, page, result = run(given, "--answer", f"stretch.{tag}=lay", "--answer", f"required.{tag}=no")
+        said = ("--word", "Kunde hat storniert=none")  # the word is asked first
+        tag = run(given, *said)[2]["stretch"]["tag"]
+        _, page, result = run(given, *said, "--answer", f"stretch.{tag}=lay", "--answer", f"required.{tag}=no")
         self.assertEqual(result["stretch"]["state"], "try one")
         self.assertIn('**If "Kunde hat storniert" means that the work was taken over: nobody requires the time', page)
         self.assertIn("If not, look first at what happened there.**", page)
