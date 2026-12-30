@@ -111,13 +111,14 @@ Full list: `docs/how-it-works.md`.
 - After an answer it trusts the answer over a note, but not over an hour a written rule sets.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
-- **Video, sampled:** a model read 16 frames of three `.mp4` files, once; frames are not stored.
+- **Video:** 16 frames of three `.mp4` files, read once. Procedures are built from the traces; the video
+  readings stand beside them.
 
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 25 s on an idle
 PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
-stored), video frames 70,476 (about $0.29), model trials 135,869 (about $0.46).
+stored), video 70,476 (about $0.29), model trials 135,869 (about $0.46).
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.

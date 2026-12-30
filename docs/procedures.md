@@ -91,6 +91,10 @@ Compared afterwards, the clicked labels of the trace by the tool, the dataset's 
 | Orders viewed one by one, 48 s | 5 of 5 | the same four orders opened in the same order; the aim (count the items and report the total) was not seen |
 | Forum post, 15 s | 5 of 5 | all 7 steps are in it |
 
+Held against the other recordings, a reading names 0 or 1 of their clicked labels, except the second forum post,
+with 4 of 5 (really similar work): the figure can fail. Procedures are built from the traces; the video readings
+stand beside them.
+
 Three videos, one run of the model: this shows that the recording can be read, not how often it is read rightly.
 
 ## What the screenshots showed that the click log does not
