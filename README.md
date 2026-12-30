@@ -18,7 +18,8 @@ python -m blockers fixtures/t1/change_costs_illustrative.json --out out/costs
 python -m sop fixtures/t2/activity_trace.json --out out/mine
 ```
 
-Schemas: `schemas/`; samples: `examples/`.
+A page asks at most three things. `--set economics.paid_order_backlog_available=10` changes a figure, `--answer`
+settles a wait. Schemas: `schemas/`; samples: `examples/`.
 
 ## When your words for states are not known
 
@@ -73,7 +74,7 @@ Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15
 
 ## Assumptions
 
-Price and variable cost as given, one modelled month; removing a habit costs nothing: assumed and marked.
+Price and variable cost as given, one month; a removed habit costs nothing: assumed, marked.
 
 ## Limits
 
@@ -85,7 +86,7 @@ Price and variable cost as given, one modelled month; removing a habit costs not
   clause set aside stands under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. Of 75 rules written to
-  be hard to recognise, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
+  test this, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - A trace's bad result worded like the usual one, with no failure word ("Payment on hold" beside "Payment sent"), is
@@ -96,8 +97,7 @@ Price and variable cost as given, one modelled month; removing a habit costs not
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 50 s on an idle
 PC, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932
-tokens (the agents' own sessions not counted). No price is known for the total; screenshots and video were about $0.65
-at list price.
+tokens (the agents' own sessions not counted). No price known for the total; screenshots and video about $0.65.
 
-Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
+Data: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
