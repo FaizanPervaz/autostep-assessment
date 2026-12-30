@@ -6,13 +6,14 @@ import unittest
 from tests import test_stretch as gap
 
 EITHER_END = ["Sent on?", "Sent on (tbc)", "Maybe sent on", "Sent on, to confirm", "Unconfirmed", "Cancelled",
-              "Check failed", "Rejected by Ed", "Waiting for client approval", "Sent to customer", "Customer replied",
-              "With the supplier", "Sent to outside lab",
+              "Check failed", "Rejected by Ed", "Waiting for client approval",
+              "Bounced", "Returned undelivered", "No show", "No-show", "Quote expired",
+              "Deferred", "Postponed to Friday", "Sent to outside lab",
               "At the external tester", "With the subcontractor"]
-AT_THE_END = ["Not sent yet", "Will be sent", "Sending requested", "Pending"]
-AT_THE_START = ["On hold until 16:00", "Curing overnight", "Office closed", "Drying in the rack"]
+AT_THE_END = ["Customer replied", "Not sent yet", "Will be sent", "Sending requested", "Pending"]
+AT_THE_START = ["Sent to customer", "With the supplier", "On hold until 16:00", "Curing overnight", "Office closed", "Drying in the rack"]
 THE_VERY_WAIT = ["Not sent yet", "Pending"]
-PLAIN = ["Lugged to Ed", "Handed to inspector", "Notes passed on", "Ticket done by Ed", "Knot tied"]
+PLAIN = ["Delivered to client", "Handed to the customer", "Shipped to client", "Sent to customer", "Lugged to Ed", "Handed to inspector", "Notes passed on", "Ticket done by Ed", "Knot tied"]
 
 
 def renamed(first, second):
@@ -61,6 +62,23 @@ class TheStepWasDone(gap.Base):
         self.assertIn('- lay: it just lay there until "Lugged to Ed" was done, though somebody was there and could have '
                       'done it', page)
         self.assertIn('This rests on your answer that it lay there until "Lugged to Ed" was done', self.removal(given)[1])
+
+
+class AnEndNobodyCanRead(gap.Base):
+    def test_the_headline_says_only_what_holds_if_the_state_means_done(self):
+        for end in ("Kunde hat storniert", "Lugged to Ed"):
+            head = next(x for x in self.removal(renamed("Stitched", end))[1].splitlines() if x.startswith("**"))
+            self.assertTrue(head.startswith(f'**If "Stitched" means that the work was ready and "{end}" that it was '
+                                            "taken over: end the wait between them"), head)
+
+    def test_only_the_end_nobody_can_read_stands_in_the_condition(self):
+        given = gap.data()
+        given["words"] = {"Lugged to Ed": "handed over"}
+        page = self.run_tool(given)[1]
+        if "stretch." in page:
+            head = next(x for x in self.removal(given)[1].splitlines() if x.startswith("**"))
+            self.assertTrue(head.startswith('**If "Stitched" means that the work was ready: end the wait'), head)
+            self.assertNotIn("taken over", head)
 
 
 if __name__ == "__main__":
