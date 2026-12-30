@@ -905,6 +905,46 @@ def _notes_of(data, vocabulary, steps) -> set:
     return found
 
 
+# A clause that holds work back by a time: a clock time, a length of time, or "not before" and its like.
+_HOLDS_BY_TIME = re.compile(
+    r"(?i)\bnot\s+(?:\w+\s+){0,5}?(?:before|until|earlier)\b|\b(?:never|nothing|no)\b[^.;]*\b(?:before|until|earlier)\b|"
+    r"\b(?:no earlier|not earlier|earlier than|only (?:after|at|from)|at least|until)\b|"
+    r"\b(?:for|after) (?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:minutes?|hours?|days?)\b")
+
+
+def _written_rules(data, cause):
+    """The policy clauses that set a time. A person's "no" does not outweigh what is written.
+
+    Passed over: an hour at or before the start of the wait, and a clause whose words are those of other events and
+    not of this wait ("cultures rest four hours" where the wait is for the first test), unless it names the very
+    hour the wait ended."""
+    ended = tracing.minutes_of(cause.get("wait_ended_at"))
+    began, here, elsewhere = [], set(), set()
+    for record in data["record_samples"]:
+        events = record["source_events"]
+        ours = set()
+        if record["record"] in cause["records"] and events:
+            began.append(tracing.minutes_of(events[0].get("time")))
+            ours = {i for at, e in enumerate(events) if ended is not None and tracing.minutes_of(e.get("time")) == ended
+                    for i in (at - 1, at) if i >= 0}
+        for at, event in enumerate(events):
+            (here if at in ours else elsewhere).update(w[:5] for w in words(event["state"]) if len(w) >= 4)
+    after = min((at % 1440 for at in began if at is not None), default=-1)
+    policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
+    found = []
+    for key, text in policy.items():
+        if key == "source" or not isinstance(text, str):
+            continue
+        for clause in re.split(r";|(?<=[.!?])\s+", text):
+            times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
+            named = ended is not None and ended % 1440 in times
+            holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)
+            if named or holds and not (said & (elsewhere - here) and not said & here):
+                found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(),
+                              "kind": "asks_wait", "by": "written", "named": named})
+    return sorted(found, key=lambda item: not item.pop("named"))[:1]
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -941,7 +981,8 @@ def _answered(data, vocabulary, causes, required, warnings):
             required.setdefault(key, []).extend((name, 0) for name in cause["records"])
             continue
         if answer == "no":
-            cause["in_the_way"] = [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
+            cause["in_the_way"] = _written_rules(data, cause) \
+                + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
             cause["obsolete_rule_suspected"] = not cause["in_the_way"]
         kept.append(cause)
