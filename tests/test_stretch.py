@@ -241,7 +241,7 @@ class Attacks(Base):
         given = data()
         page = self.run_tool(given)[1]
         self.assertIn("- away: nobody was there or free to do it yet (shift, closed, day off, busy with other work)", page)
-        self.assertIn("- lay: it just lay there, though somebody was there and could have done it", page)
+        self.assertIn('- lay: it just lay there until "Lugged to Ed" was done, though somebody was there and could have done it', page)
         tag = self.tag(page)
         for more in ((), (f"required.{tag}=no",)):
             _, said, result = self.run_tool(given, f"stretch.{tag}=away", *more)
