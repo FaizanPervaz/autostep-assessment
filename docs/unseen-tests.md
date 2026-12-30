@@ -62,6 +62,8 @@ Counts are: right at once, right after one step, says it cannot, wrong.
 | the 35 again, the same stored replies after the mend (not blind, not a new figure) | model | 9, 23, 3, 0 |
 | 6 new ones typed by a separate agent | rules, and model | 0, 2, 2, **2 wrong**: the checking step "revision done" read as work come back; and, after truthful answers, "hand it on at once" to an assessor with no free capacity |
 | 6 more typed by a second agent | rules | 0 right at once; 2 after one answered run, 4 after two; 2 cannot; 0 wrong |
+| 6 further ones typed by the first of them | rules | 0 right at once; 1 right after two runs; **1 wrong** (two different checks read as one step), 4 could not or missed |
+| 6 further ones typed by the second | rules | 0 right at once; 4 after one answered run, 5 after two; 1 cannot; 0 wrong |
 
 Of 75 policy clauses written to be hard to recognise, answering "it just lay there" and "not required" removed the wait
 against 20, each quoted before the answer.

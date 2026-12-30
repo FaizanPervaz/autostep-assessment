@@ -59,15 +59,14 @@ answers": right once its questions are answered truthfully. "Could not" includes
 | 35 sealed | model, once (first, blind) | 9 | 6 | 20 | 0 |
 | 35 sealed | same replies after a fix, not blind | 9 | 23 | 3 | 0 |
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
-| 6 strangers | rules, once | 0 | 4 | 2 (1 missed) | 0 |
-| 6 new strangers | rules, and model, once | 0 | 2 | 2 | **2** |
-| 6 by a second agent | rules, once | 0 | 4 | 2 | 0 |
+| 30 by two other agents | rules, first tries | 0 | 16 | 11 | **3** |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words will do worse.
 The first sealed model run found a fault, an answer lapsing between a live and a stored reply; its figure stands.
 
-**On the newest six, 2 of 6 were wrong:** a checking step, "revision done", was read as work come back; and after
-truthful answers it said "hand it on at once" to an assessor with no free capacity.
+**Of the 30, typed in five goes as the program changed, 3 were wrong** (7 were right after one answered run, 16
+after two): a checking step, "revision done", read as work come back; "hand it on at once" to an assessor with no free
+capacity; two checks read as one step, so equal records looked different.
 
 Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15 held-back demonstrations: precision
 1.00, recall 0.80. Models tried: `docs/reader.md`.
@@ -85,6 +84,7 @@ Price and variable cost as given, one month; a removed habit costs nothing: assu
 - A written rule can still be passed over: 1 of 24 disguised to look like another matter was. Each clause set aside stands
   under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
+- A wait the business books itself can pass unseen, such as a pickup booked long ago.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. Of 75 rules written to
   test this, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
 - A rule's time can be printed as the wait's length.
