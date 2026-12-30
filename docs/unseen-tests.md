@@ -121,5 +121,6 @@ wrong removal, none of the old cases worse.
 
 Wrong in the first set: units claimed for a step after the work had left, a queue read as a habit and removed, and a
 slow record held up as proof. Wrong in the second set, on both versions: a record whose times ran backwards, a slip in
-the input, named as the example. All are mended since; no figure here was measured with those mends.
+the input, named as the example. All are mended since, the last only so far that such a record is no longer named as the example; a removal can still
+be compared with it while its states are unread. No figure here was measured with those mends.
 
