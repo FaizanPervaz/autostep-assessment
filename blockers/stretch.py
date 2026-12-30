@@ -390,7 +390,7 @@ def _plan(found: dict, data: dict, only_money: bool = False) -> list:
             f"two weeks. Stop if nothing {'is billed sooner' if only_money else 'more is billed'}."]
 
 
-def _repeats(data: dict) -> list:
+def _repeats(data: dict, vocabulary=None) -> list:
     """A state that comes twice in one record, said as seen: the work may have come back. No word is needed."""
     said = []
     for entry in data.get("record_samples") or []:
@@ -399,7 +399,10 @@ def _repeats(data: dict) -> list:
         entries = dict.fromkeys((str(e.get("time") or f"no time {n}"), str(e.get("system")), str(e.get("state")))
                                 for n, e in enumerate(entry.get("source_events") or []))
         states = [state for _, _, state in entries]
-        if again := next((s for s in states if states.count(s) > 1), None):
+        # A late mark, or word that somebody still waits, set twice is a reminder, not work that came back.
+        marks = ("late_flag", "waiting_external", "waiting_internal", "waiting_unknown", "missing_owner")
+        if again := next((s for s in states if states.count(s) > 1
+                          and (vocabulary is None or vocabulary.classify(s) not in marks)), None):
             said.append(f'In {entry["record"]} "{again}" comes {states.count(again)} times: the work may have come back.')
     return said[:2]
 
@@ -495,7 +498,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     else:
         if state == "away":
             said = ["Could the hours change, could somebody stand in, or is this step the limit on what you can deliver?"]
-        again = _repeats(data) if state == "working" else []
+        again = _repeats(data, vocabulary) if state == "working" else []
         head = {"working": (f"{again[0]} Find out why, before anything else." if again else
                             f"{record} was being worked on: nothing of the team's to remove here."),
                 "away": (f"On your answer that nobody was there or free, the wait follows from hours or hands: {record} could "
@@ -511,7 +514,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         out += [*said, ""]
         said = []
     out += [_span(found), ""] if _span(found) else []
-    if again := _repeats(data):
+    if again := _repeats(data, vocabulary):
         out += [*again, ""]
     if found["lapsed"]:
         out += ["An earlier answer was about other records or times and does not count.", ""]
