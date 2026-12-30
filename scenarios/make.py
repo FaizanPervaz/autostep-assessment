@@ -430,13 +430,35 @@ def template_words(spec: dict, trade: str, rng: random.Random) -> dict:
     return words
 
 
-def new(n: int, seed: int, out, use_model: bool = False) -> dict:
+BUDGET = 150_000  # model tokens for one fresh batch
+BATCH = 3
+MOST_PER_BATCH = 12_000  # what one writing and checking of three may cost, generously: none starts without that room
+
+
+def worded(rest: list, used: list, budget: int, rounds: int = 3) -> dict:
+    """``{number: words}`` of those the writer and the checker agree on, within the budget; a failed batch is asked
+    again while there is room."""
+    words: dict = {}
+    for _ in range(rounds):
+        missing = [item for item in rest if item[0] not in words]
+        for at in range(0, len(missing), BATCH * 4):  # four batches at a time, the room checked between
+            wave = [missing[i:i + BATCH] for i in range(at, min(at + BATCH * 4, len(missing)), BATCH)]
+            wave = wave[:max(0, (budget - sum(used)) // MOST_PER_BATCH)]
+            if not wave:
+                return words
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                for found in pool.map(lambda b: write_words(b, used), wave):
+                    words |= {number: w for number, _, w in found}
+    return words
+
+
+def new(n: int, seed: int, out, use_model: bool = False, budget: int = BUDGET, used: list | None = None) -> dict:
     """``n`` fresh scenarios in ``out``, in the proportions of the open set; ``{stratum: count}`` written.
 
     Every second habit or required case starts with a state that says only a part is finished. With ``use_model`` a
     model writes the wording of strata C to F and a second call checks it; what fails the check is left out.
     """
-    rng, used = random.Random(seed), []
+    rng, used = random.Random(seed), [] if used is None else used
     strata = [s for s, (count, _) in COUNTS.items() for _ in range(count)]
     picked = [strata[(i * len(strata)) // n % len(strata)] for i in range(n)]
     specs, seen = {}, {}
@@ -448,9 +470,7 @@ def new(n: int, seed: int, out, use_model: bool = False) -> dict:
     words = {number: their_words(spec) for number, spec in specs.items() if spec["stratum"] in "AB"}
     rest = [(number, specs[number], trade[number]) for number in specs if number not in words]
     if use_model:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for found in pool.map(lambda b: write_words(b, used), [rest[i:i + 3] for i in range(0, len(rest), 3)]):
-                words |= {number: w for number, _, w in found}
+        words |= worded(rest, used, budget)
     else:
         words |= {number: template_words(spec, name, rng) for number, spec, name in rest}
     for number, spec, _ in rest:
@@ -465,12 +485,22 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--open", type=Path)
     parser.add_argument("--sealed", type=Path)
+    parser.add_argument("--new", type=int, metavar="N", help="N fresh scenarios, worded by the model")
+    parser.add_argument("--seed", type=int, help="the seed of --new; drawn and printed when not given")
+    parser.add_argument("--out", type=Path, help="where --new writes")
+    parser.add_argument("--budget", type=int, default=BUDGET, help="most model tokens --new may use")
     args = parser.parse_args()
     used: list = []
     if args.open:
         print("open", make(0, 20261230, args.open, "O", used))
     if args.sealed:
         print("sealed", make(1, secrets.randbits(64), args.sealed, "S", used))
+    if args.new:
+        if not args.out or (args.out.exists() and any(args.out.iterdir())):
+            parser.error("--new needs --out, an empty or new folder")
+        seed = secrets.randbits(32) if args.seed is None else args.seed
+        counts = new(args.new, seed, args.out, use_model=True, budget=args.budget, used=used)
+        print(f"fresh, seed {seed}: {counts}, {sum(counts.values())} of {args.new} written")
     print("model tokens:", sum(used))
 
 
