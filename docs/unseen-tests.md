@@ -64,6 +64,8 @@ Counts are: right at once, right after one step, says it cannot, wrong.
 | 6 more typed by a second agent | rules | 0 right at once; 2 after one answered run, 4 after two; 2 cannot; 0 wrong |
 | 6 further ones typed by the first of them | rules | 0 right at once; 1 right after two runs; **1 wrong** (two different checks read as one step), 4 could not or missed |
 | 6 further ones typed by the second | rules | 0 right at once; 4 after one answered run, 5 after two; 1 cannot; 0 wrong |
+| the last 6 typed by the first | rules | 1 right at once, 1 more after one run; 3 could not; **1 wrong** (work waiting for the only worker's shift: "hand it on at once" after true answers; an answer for it added since, not tested blind) |
+| the last 6 typed by the second | rules | 0 right at once; 4 after one run; 1 could not; **1 wrong** (money put on a wait of ours, "only late", where only an outsider holds work; it asked, removed nothing) |
 
 Of 75 policy clauses written to be hard to recognise, answering "it just lay there" and "not required" removed the wait
 against 20, each quoted before the answer.
