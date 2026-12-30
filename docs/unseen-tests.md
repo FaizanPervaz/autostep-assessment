@@ -37,6 +37,14 @@ step, written time rules against the answer "not required", and one answer that 
 `tests/test_held_work.py`, `test_longer_texts.py`, `test_notes_heard.py`, `test_written_rule.py`,
 `test_nothing_silent.py`. No kept test had two hand-overs before.
 
+## Written rules that keep a wait
+
+An agent wrote policy clauses that keep the wait beside "as soon as ready", sealed before each change. Forty of them:
+the version of the morning stopped **23 of 40**, the first fix **34 of 40**, the rule turned round all 40 (by then no
+longer unseen). Twenty new ones against the turned rule, first try: **17 of 20**. The three that passed: an hour written
+as words (two of them), and a queue that the lead opens each afternoon. Of ten harmless house rules, two kept the
+removal. Tests: `tests/test_policy_holds.py`.
+
 ## Before that
 
 Reading and trying the code found more that no sealed test had: a wrong delete when a note names neither step nor
