@@ -53,6 +53,14 @@ class UnreadTest(unittest.TestCase):
         self.assertIn('"Waiting for spare part"', text)
 
 
+class NothingBlockedTest(unittest.TestCase):
+    def test_a_one_off_rework_is_not_called_nothing_blocked(self):
+        once = record("B-3", ("08:30", "Ready"), ("08:34", "Routed"), ("08:40", "Returned for rework"),
+                      ("11:40", "Ready"), ("11:42", "Routed"), ("12:00", "Approved"), ("12:10", "Billed"))
+        _, text = run(once, QUICK)
+        self.assertNotIn("Nothing inside the team is blocked", text)
+
+
 class MisreadTest(unittest.TestCase):
     def test_a_word_read_out_of_a_longer_text_is_blamed_before_the_clock(self):
         _, text = run(record("B-7", ("08:00", "Approved"), ("09:00", "Ready to bill")), QUICK)
@@ -60,6 +68,10 @@ class MisreadTest(unittest.TestCase):
         self.assertNotIn("contradict the order", text)
         self.assertNotIn("Settle the times", text)
         self.assertIn("state words", text)
+
+    def test_the_row_of_a_billed_record_does_not_say_open(self):
+        _, text = run(record("B-7", ("08:00", "Routed"), ("09:00", "Ready to bill")), QUICK)
+        self.assertNotIn("| open |", next(line for line in text.splitlines() if line.startswith("| B-7 ")))
 
     def test_listed_words_that_do_not_fit_still_blame_the_times(self):
         _, text = run(record("B-7", ("09:00", "Ready"), ("08:00", "Approved")), QUICK)

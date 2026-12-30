@@ -323,7 +323,8 @@ def _records_table(result: dict) -> list:
         waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
         if trace.get("record") in _doubtful(result):
             fault = "states out of order" if _misread(result) else "times contradict"
-            rows.append(f"| {cell(trace.get('record'))} | {fault} | - | not judged | {trace.get('outcome')} |")
+            end = "billed" if trace.get("billable_observed") else "not judged"  # its order is what is in doubt
+            rows.append(f"| {cell(trace.get('record'))} | {fault} | - | not judged | {end} |")
             continue
         if unread := result.get("unread_records", {}).get(trace.get("record"), {}).get("unread"):  # shown below, not judged
             known = because.get(trace.get("record"), "not judged")
@@ -679,7 +680,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += ["## The one decision", "", f"**{decision}**", ""]
         if not decision.startswith(("Settle", "Check the state words")):
             out += _answer(top)
-        if not unread and not any(f["controllable"] for f in findings):
+        if not unread and all(f["cause"]["type"] == "external_wait" for f in findings):
             out[2:2] = [f"**Nothing inside the team is blocked{judged}:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith(("Settle the times first", "Check the state words")):
             said = top["what_happened"].replace(" longer than it needed to", " too long") \

@@ -1,4 +1,4 @@
-"""A stretch that begins at a state nobody can read may be work: the page says it is unexplained, not held."""
+"""A stretch that begins at a state nobody can read may be work: nothing is claimed of it, and the record is shown as read."""
 
 import unittest
 
@@ -15,8 +15,10 @@ class UnreadTitleTest(unittest.TestCase):
         data = {"record_samples": [job("a", ("08:30", "Parcel weighed in"), ("09:45", "Ready"), ("09:50", "Approved")),
                                    job("b", ("08:35", "Parcel weighed in"), ("09:50", "Ready"), ("09:55", "Approved"))]}
         result = report.analyse(data, causes.analyse(data), economics.read(data))
-        titles = [f["title"] for f in result["findings"] if f["cause"]["type"] == "unknown"]
-        self.assertEqual(titles, ["The time before being made ready is not explained"])
+        self.assertEqual(result["findings"], [])
+        page = report.page(result) + report.details(result, [])
+        self.assertNotIn("holds work", page)
+        self.assertIn("a, not judged (1 state unread)", page)
 
 
 if __name__ == "__main__":
