@@ -44,6 +44,11 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
     def rank(event):
         return vocabulary.states.index(event["kind"]) if event["kind"] in vocabulary.states else None
 
+    if len({e["at"] >= 1440 for e in events if e["at"] is not None}) == 2:  # which day a bare clock time means is unknown
+        UNREADABLE[name] = "its times are partly with a date and partly without, so they cannot be compared"
+        for event in events:
+            event["at"] = None
+        return events
     if may_cross_midnight:  # the given order is the truth; a smaller clock time is the next day
         day, before = 0, None
         for event in events:
