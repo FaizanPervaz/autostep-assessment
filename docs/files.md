@@ -29,7 +29,8 @@
 | `sop/words.py`, `similar.py` | which runs are the same work |
 | `sop/procedure.py` | the procedure with its evidence |
 | `sop/pipeline.py` | the steps above in order |
-| `sop/vision.py` | optional reading of screenshots |
+| `sop/vision.py` | optional reading of screenshots; showing what was read from video frames |
+| `fixtures/t2/video/` | stored readings of three video files, and the script that takes the frames |
 | `sop/evaluate.py` | compares with the dataset's labels, after the result exists |
 | `sop/report.py`, `page.py` | the written result |
 | **Shared** | |

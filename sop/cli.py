@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         if adapter is ingest_wonderbread and args.vision != "off":
             vision.add(result, lambda source, limit: adapter.frames(args.trace, source, limit), CACHE,
                        args.vision == "live", config)
+            vision.stored(result, CACHE.parent / "video")
     except InputError as error:
         print(f"input not usable: {error}", file=sys.stderr)
         return 2

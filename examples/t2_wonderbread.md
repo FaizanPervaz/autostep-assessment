@@ -1,6 +1,6 @@
 # Procedure from recorded work
 
-Read here: every run's action trace, and key frames (screenshots taken at the actions) of 3 recordings. The video files were not read.
+Read here: every run's action trace, and key frames (screenshots taken at the actions) of 3 recordings, and frames taken from 3 video files.
 
 ## Procedure sop-b0416ab6bb
 
@@ -89,5 +89,5 @@ Against the dataset's written procedures, workflow sop-51042b8b7b (2 runs):
 - 17 of 18 written steps name a button or field of ours; 6 of our 6 steps are written there; same order in 0 of 2 runs.
 - Missed in demo-17: Scroll through all the matches to identify which order (corresponding to a single row) has the correct value for the Nam
 
-3 recordings read from screenshots taken at the actions, not from the video file; the other runs rest on their action traces.
+3 video files read from frames taken evenly from the .mp4; the other runs rest on their action traces.
 Warning: the source gives moments, not intervals: active time is estimated from capped gaps.
