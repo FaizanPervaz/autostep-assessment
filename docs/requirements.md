@@ -18,7 +18,8 @@ Each requirement in our own words. **Shown**: a command or test here proves it. 
 | A late record is not a lost sale | page, "only late, not lost" | shown |
 | What is not known is said to be unknown | `cases/t1/price_unknown.json`, `no_demand.json` | shown |
 | Other demand, price, review capacity or bottleneck changes the result | `--set`; `out/t1/scenarios.json`; `cases/t1/export_becomes_the_limit.json` | shown |
-| The smallest change first: question the rule, remove, simplify, speed up, automate | `findings[].action`; `blockers/actions.py` | shown |
+| The smallest change first: question the rule, remove, simplify, speed up, automate | `findings[].action`; `blockers/actions.py`; the advice of every case worked out by hand in `cases/advice/` | shown; where the hand says remove and the tool asks, it counts as cautious, and one case that names another true wait first has its own line in `out/scorecard.md`. Until 30 December only 3 of 41 cases looked at the advice; unit tests did |
+| No advice against something the input says | under a removal: "Not weighed, read before acting"; `tests/test_nothing_silent.py`, `test_notes_heard.py`, `test_written_rule.py` | partly: policy and notes are read by cues, so a new wording can be misread; what was not weighed is shown, and a note it cannot read makes it ask |
 | Set-up, training, running cost, time to value, use | `action`; `--out` with `fixtures/t1/change_costs_illustrative.json` | partly: "unknown" until such figures are given |
 | How much really changed | `verification`: measure, today's value, when to stop | not shown: nothing was carried out, so there is no realised return |
 
@@ -44,8 +45,9 @@ Each requirement in our own words. **Shown**: a command or test here proves it. 
 | One command from a fresh copy, no account | `python run.py` | partly: run on Windows 11 with Python 3.12 only; `.github/workflows/check.yml` is ready for Linux, macOS, 3.11 and 3.13 and has not run |
 | Input and output described, with a version | `schemas/`, `examples/` | shown |
 | No name, id or answer built in | `tests/test_proofs.py`, `cases/t1/everything_renamed.json` | shown |
-| Parts separate, adapters replaceable, a second business without a change of code | `docs/files.md`; `cases/inputs/garage.json` | shown; unfamiliar state words must be given, see `--vocabulary` in the README |
+| Parts separate, adapters replaceable, a second business without a change of code | `docs/files.md`; `cases/inputs/garage.json` | shown, once the business's state words are given: `--vocabulary` in the README |
 | Facts, estimates and proven results apart | `basis` and `status` fields | shown |
-| Versions, sample data, a test command, a failure on purpose, an unseen input | `pyproject.toml`, `python -m unittest`, `cases/t1/broken_JSON.json`, `docs/unseen-tests.md` | shown |
+| Versions, sample data, a test command, a failure on purpose | `pyproject.toml`, `python -m unittest`, `cases/t1/broken_JSON.json` | shown |
+| Works on input nobody prepared | `docs/unseen-tests.md`, with every first result | partly: with the sample's words and new figures yes; businesses typed with their own words were right at once in 0 of 12 and 0 of 6, the page then lists the states it cannot read, and a word list has to be given |
 | Run time, model, tokens, cost | `run` in every JSON; README | shown |
 | README of two pages, with limits | `README.md` | shown |
