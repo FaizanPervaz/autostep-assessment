@@ -1,0 +1,425 @@
+{
+ "illustrative": true,
+ "about": "Made-up figures to show the verify command. No period after a change exists.",
+ "company": "Northstar Studio (fictional)",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Deliver and bill more approved videos without increasing headcount",
+  "Preserve all required final reviewer sign-offs",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "coordinator": {
+   "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer",
+   "loaded_hourly_cost": 50
+  },
+  "reviewer": {
+   "expected": "Review assigned edit; record approval or revision",
+   "loaded_hourly_cost": 70
+  },
+  "lead": {
+   "expected": "Own exceptions, approve rule changes",
+   "loaded_hourly_cost": 100
+  }
+ },
+ "policy": {
+  "source": "review_policy_v2",
+  "ready_routing": "Morning review queue opens at 09:00; assignment should happen as soon as ready; final sign-off is required",
+  "missing_reviewer": "Route to lead, not a random reviewer"
+ },
+ "economics": {
+  "paid_order_backlog_available": 24,
+  "unused_review_slots": 16,
+  "unused_export_slots": 20,
+  "realized_price_per_incremental_approved_video": 2000,
+  "incremental_cost_per_video": 800,
+  "current_monthly_billed_videos": 192,
+  "asset_blocked_unrelated_orders": 8,
+  "asset_blocked_order_value_each": 2000,
+  "estimated_attribution": "unknown until a change is tested"
+ },
+ "record_samples": [
+  {
+   "record": "NEW-01",
+   "source_events": [
+    {
+     "id": "NEW-01-1",
+     "time": "09:00",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-01-2",
+     "time": "09:01",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-01-3",
+     "time": "09:19",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-01-4",
+     "time": "09:29",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-02",
+   "source_events": [
+    {
+     "id": "NEW-02-1",
+     "time": "09:05",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-02-2",
+     "time": "09:07",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-02-3",
+     "time": "09:25",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-02-4",
+     "time": "09:35",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-03",
+   "source_events": [
+    {
+     "id": "NEW-03-1",
+     "time": "09:10",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-03-2",
+     "time": "09:11",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-03-3",
+     "time": "09:29",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-03-4",
+     "time": "09:39",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-04",
+   "source_events": [
+    {
+     "id": "NEW-04-1",
+     "time": "09:15",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-04-2",
+     "time": "09:17",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-04-3",
+     "time": "09:35",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-04-4",
+     "time": "09:45",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-05",
+   "source_events": [
+    {
+     "id": "NEW-05-1",
+     "time": "09:20",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-05-2",
+     "time": "09:21",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-05-3",
+     "time": "09:39",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-05-4",
+     "time": "09:49",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-06",
+   "source_events": [
+    {
+     "id": "NEW-06-1",
+     "time": "09:25",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-06-2",
+     "time": "09:27",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-06-3",
+     "time": "09:45",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-06-4",
+     "time": "09:55",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-07",
+   "source_events": [
+    {
+     "id": "NEW-07-1",
+     "time": "09:30",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-07-2",
+     "time": "09:31",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-07-3",
+     "time": "09:49",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-07-4",
+     "time": "09:59",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-08",
+   "source_events": [
+    {
+     "id": "NEW-08-1",
+     "time": "09:35",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-08-2",
+     "time": "09:37",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-08-3",
+     "time": "09:55",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-08-4",
+     "time": "10:05",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-09",
+   "source_events": [
+    {
+     "id": "NEW-09-1",
+     "time": "09:40",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-09-2",
+     "time": "09:41",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-09-3",
+     "time": "09:59",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-09-4",
+     "time": "10:09",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-10",
+   "source_events": [
+    {
+     "id": "NEW-10-1",
+     "time": "09:45",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-10-2",
+     "time": "09:47",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-10-3",
+     "time": "10:05",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-10-4",
+     "time": "10:15",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-11",
+   "source_events": [
+    {
+     "id": "NEW-11-1",
+     "time": "09:50",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-11-2",
+     "time": "09:51",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-11-3",
+     "time": "10:09",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-11-4",
+     "time": "10:19",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-12",
+   "source_events": [
+    {
+     "id": "NEW-12-1",
+     "time": "09:55",
+     "system": "editor",
+     "state": "Ready"
+    },
+    {
+     "id": "NEW-12-2",
+     "time": "10:09",
+     "system": "review_queue",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "NEW-12-3",
+     "time": "10:27",
+     "system": "review",
+     "state": "Approved"
+    },
+    {
+     "id": "NEW-12-4",
+     "time": "10:37",
+     "system": "billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "NEW-13",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:00",
+     "system": "Editor",
+     "state": "Waiting for client footage"
+    },
+    {
+     "id": "s11",
+     "time": "16:00",
+     "system": "Spreadsheet",
+     "state": "Marked overdue"
+    },
+    {
+     "id": "s12",
+     "time": "16:05",
+     "system": "CRM",
+     "state": "Client has not supplied footage"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [],
+ "actuals": {
+  "period_days": 30,
+  "billed_units": 204,
+  "change_cost": {
+   "one_off": 500,
+   "running": 0
+  },
+  "hours_spent": 6
+ }
+}

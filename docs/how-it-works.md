@@ -218,6 +218,23 @@ wait, the advice is a question about the work: was all of it finished? `--answer
 block and nothing else: the policy, the quick record and the absence of anything asking for the wait still have to
 stand. `=no` keeps the question and says to check the word. Records not confirmed are named and not counted.
 
+## Verify: what changed after the fix
+
+`python -m blockers verify BEFORE.json AFTER.json --out DIR` compares two periods of one business with the same
+program, words and settings; BEFORE is worked out again and names the step and the time limit. Both files give
+`"actuals": {"period_days": N}`; AFTER also `billed_units`, and as far as known `change_cost` (`one_off`,
+`running`), `billed_revenue`, `cash_collected`, `hours_spent`, `new_orders`.
+
+- **Did it happen:** ready records handed on within the limit, before and after. At least 8 of 10 is carried out;
+  less but more than before is partly; with more records left out than counted it is not known. A longer wait at another step, or more rework, is named.
+- **Did it bring more:** billed units against those expected for a period of that length; that difference times price
+  less cost of BEFORE (modelled, whatever brought the units), less the cost of the change. An unknown cost leaves the net unknown.
+- **How do we know:** demand, capacities, price, cost, roles, policy and other causes that differ are
+  named (a paid demand that falls by no more than the extra units is not one, nor is another period length); then, or with more units than the change allows, the result is not separable. Otherwise it is only
+  consistent with the change.
+
+The files in `fixtures/verify/` are made-up and say so first on the page: no period after a change exists.
+
 ## Limits in full
 
 - Listed state words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five

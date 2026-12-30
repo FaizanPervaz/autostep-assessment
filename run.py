@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parent
 STEPS = [
     ("First tool on the sample", ["blockers", "fixtures/t1/business_context.json", "--out", "out/t1"]),
     ("First tool on a second business", ["blockers", "cases/inputs/second_business.json", "--out", "out/t1_second"]),
+    ("Verify on made-up after-data",
+     ["blockers", "verify", "fixtures/verify/before.json", "fixtures/verify/after.json", "--out", "out/verify"]),
     ("Second tool on the sample trace", ["sop", "fixtures/t2/activity_trace.json", "--out", "out/t2"]),
     ("Second tool on five public demonstrations",
      ["sop", "fixtures/t2/wonderbread", "--out", "out/t2", "--name", "t2_wonderbread"]),
