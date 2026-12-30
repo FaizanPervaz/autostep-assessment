@@ -118,8 +118,8 @@ Full list: `docs/how-it-works.md`.
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 25 s on an idle
-PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` took about 70 s measured on
+this PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
 stored), model trials 135,869 (about $0.46).
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
