@@ -88,6 +88,10 @@ business ask too. After "not required", a clause that names the hour or the wait
 with its reason. A rule can still pass where it reads like a later step ("Invoices need all approvals of the day at
 once").
 
+A clause that only forbids waiting ("No cut sits waiting", "Never batch finished work") keeps nothing and is set aside
+with that reason. Where a "no" may as well keep the wait and no time stands beside it, the page says it cannot place
+the sentence.
+
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
 
