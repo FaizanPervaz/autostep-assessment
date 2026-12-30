@@ -19,7 +19,7 @@ from blockers.vocabulary import Vocabulary
 
 CHOICES = {"working": "somebody was working on it", "outside": "it waited for someone outside the team",
            "rule": "a rule wants that time", "lay": "it just lay there, though somebody was there and could have done it",
-           "part": "part of it was work", "away": "nobody was there to do it yet (shift, closed, day off)"}
+           "part": "part of it was work", "away": "nobody was there or free to do it yet (shift, closed, day off, busy with other work)"}
 LONG = 30  # minutes
 _BATCH = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
 _ONCE_DONE = re.compile(r"(?i)^(?:[^,:]{0,20}:\s*)?once\b(?!\s+(?:a|per|every|each)\s+(?:day|week|shift|night|morning|"
@@ -97,12 +97,55 @@ def _gaps(data: dict) -> list:
     return [gap for _, gap in sorted(found.values(), key=lambda item: (item[0][1], item[0][0]), reverse=True)]
 
 
+def _timed_records(data: dict) -> list:
+    """``(name, events, anchors, given times)`` of each record whose times can be trusted."""
+    records = []
+    for entry in data.get("record_samples") or []:
+        if events := wordless._timed(entry, data.get("times_may_cross_midnight")):
+            given = {(minutes_of(e.get("time")) % 1440, str(e["state"])): str(e.get("time")) for e in entry["source_events"]}
+            records.append((entry["record"], events, wordless._anchors(events), given))
+    return records
+
+
+def _shared(data: dict) -> list:
+    """Where no record was quicker: the step between two states that at least half of the records show, and that was
+    long in at least half of those. Longest first. Nothing is compared, so nothing says that it can go faster."""
+    records = _timed_records(data)
+    spans: dict = {}
+    for name, events, anchors, given in records:
+        at = {index: key for key, index in anchors.items()}
+        for i in range(len(events) - 1):
+            if i in at and i + 1 in at:
+                spans.setdefault((at[i], at[i + 1]), []).append((events[i + 1][0] - events[i][0], name, events[i], events[i + 1], given))
+    found = []
+    for seen in spans.values():
+        long = [item for item in seen if item[0] >= LONG]
+        if len(seen) < 2 or 2 * len(seen) < len(records) or 2 * len(long) < len(seen):
+            continue
+        took, name, first, last, given = max(seen, key=lambda item: item[0])
+        times = {"from_time": given.get((first[0] % 1440, first[1]), ""), "to_time": given.get((last[0] % 1440, last[1]), "")}
+        found.append({"record": name, "from": first[1], "to": last[1], "minutes": took, **times,
+                      "stretch_from": first[1], "stretch_to": last[1], "stretch_minutes": took,
+                      "stretch_from_time": times["from_time"], "stretch_to_time": times["to_time"], "against": None,
+                      "other_minutes": None, "other_from_time": "", "other_to_time": "",
+                      "all": [[item[1], item[0]] for item in seen]})
+    return sorted(found, key=lambda gap: sum(m for _, m in gap["all"]) / len(gap["all"]), reverse=True)
+
+
+def _longest_step(data: dict) -> int | None:
+    """The longest time between two entries of any record; None where a record or a time is missing."""
+    records = _timed_records(data)
+    if not records or len(records) != len(data.get("record_samples") or []):
+        return None
+    return max((b[0] - a[0] for _, events, _, _ in records for a, b in zip(events, events[1:])), default=None)
+
+
 def _tag(gap: dict, data: dict, vocabulary) -> str:
     """Tied to what the person was shown and to nothing of the run: the records, states and times, and every sentence
     that could speak for the wait. Change one and the answer lapses."""
     tied = list(_written(data, vocabulary, gap)) + [gap[k] for k in (
         "record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time", "against",
-        "other_from_time", "other_to_time")]
+        "other_from_time", "other_to_time")] + ([gap["all"]] if gap.get("all") else [])
     return hashlib.sha256(json.dumps(tied, default=str).encode("utf-8")).hexdigest()[:8]
 
 
@@ -188,12 +231,23 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     extra = stuck and not (waiting or nothing_yet or given)  # this page would otherwise be the reader's own
     # A state said to fit no meaning is not asked for again, so the question about the gap, which needs no word, comes.
     declined = result.get("unread_states") and any(map(teach.declined, (data.get("words") or {}).values()))
-    if not (waiting or nothing_yet or stuck or declined or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+    # "No blocker is visible", with every word read, no rule that explains the time and no quicker record to compare.
+    quiet = not result["findings"] and not result.get("unread_states") and not result.get("required_time")
+    if not (waiting or nothing_yet or stuck or declined or given or quiet) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
         return None
     gaps = _gaps(data)
     if extra:  # only the gap the finding is about
         about = {record for f in only_asked for record in f["records"]}
         gaps = [g for g in gaps if g["record"] in about]
+    if gaps and quiet and not (nothing_yet or given):
+        return None  # compared already, step by step
+    # Whether work came back is asked first: the step the records share is read with that answer.
+    if not gaps and not ours and not extra and (given or not result.get("maybe_returned")):
+        gaps = _shared(data)
+        longest = _longest_step(data)
+        if not gaps and nothing_yet and not result["findings"] and longest is not None and longest < LONG:
+            return {"state": "nothing long", "tag": "", "choice": "?", "minutes": longest, "record": "", "from": "", "to": "",
+                    "holding": [], "notes": [], "alike": 0, "lapsed": False, "against": None, "count": len(data["record_samples"])}
     if not gaps:
         return None
     vocabulary = Vocabulary(data, vocabulary_path)
@@ -211,6 +265,8 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         state = {"working": "working", "outside": "outside", "rule": "required", "away": "away"}.get(choice, "open")
     if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
         state = "no gain"
+    if state == "removal" and gap.get("all"):  # no record shows that it can go faster
+        state = "try one"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
     return gap | {
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
@@ -219,6 +275,13 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
 
 
 def _span(found: dict) -> str:
+    if found["state"] == "nothing long":
+        return ""
+    if found.get("all"):
+        each = ", ".join(f"{name} {wordless._duration(took)}" for name, took in found["all"][:5])
+        more = f" and {len(found['all']) - 5} more" if len(found["all"]) > 5 else ""
+        return (f'From "{found["from"]}" to "{found["to"]}": {each}{more}. It is the longest step they share. No record '
+                "did it quickly, so nothing here shows that it can go faster.")
     said = (f'From "{found["stretch_from"]}" ({found["stretch_from_time"]}) to "{found["stretch_to"]}" '
             f'({found["stretch_to_time"]}) {found["record"]} took {wordless._duration(found["stretch_minutes"])}; '
             f'{found["against"]} took {wordless._duration(found["other_minutes"])}.')
@@ -312,10 +375,20 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
     # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
     room = 3 if found["state"] == "removal" else 1
-    figure, blanks = _worth(data, sign_off, room)
+    figure, blanks = ([], []) if found.get("all") or state == "nothing long" else _worth(data, sign_off, room)
     ask, said = [], []
-    if state == "open" and found["choice"] != "part":
-        head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
+    if state == "nothing long":
+        head = (f"Nothing long was seen: in {found['count']} records no step took more than "
+                f"{wordless._duration(found['minutes'])}. Nothing is proposed.")
+        said = ["Some states could not be read; what they mean would not change that."] if result.get("unread_states") else []
+    elif state == "try one":
+        head = (f'Nobody requires the time between "{found["from"]}" and "{found["to"]}": hand on one record at once and '
+                "compare. Nothing is removed yet.")
+        said = ["On your two answers. No record shows that it goes faster, so no amount is given.", "",
+                *(["You said that none of these requires it:", "", *listed] if listed else [])]
+    elif state == "open" and found["choice"] != "part":
+        head = (f'What is the time between "{found["from"]}" and "{found["to"]}" for?' if found.get("all") else
+                f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?')
         said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
         if not found["holding"] and _rules(found["notes"]) <= MOST_READ:
@@ -352,9 +425,11 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
             head = report._decision(result)[1]
     else:
         if state == "away":
-            said = ["Could the hours change, or could somebody stand in?"]
-        head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
-                "away": (f"On your answer that nobody was there, the wait follows from working hours: {record} could "
+            said = ["Could the hours change, could somebody stand in, or is this step the limit on what you can deliver?"]
+        again = _repeats(data) if state == "working" else []
+        head = {"working": (f"{again[0]} Find out why, before anything else." if again else
+                            f"{record} was being worked on: nothing of the team's to remove here."),
+                "away": (f"On your answer that nobody was there or free, the wait follows from hours or hands: {record} could "
                          "not be done yet. Nothing is removed."),
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
@@ -365,7 +440,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     if state == "removal":  # what the advice rests on stands first under it
         out += [*said, ""]
         said = []
-    out += [_span(found), ""]
+    out += [_span(found), ""] if _span(found) else []
     if again := _repeats(data):
         out += [*again, ""]
     if found["lapsed"]:

@@ -240,15 +240,15 @@ class Attacks(Base):
     def test_nobody_was_there_removes_nothing_and_asks_about_the_hours(self):
         given = data()
         page = self.run_tool(given)[1]
-        self.assertIn("- away: nobody was there to do it yet (shift, closed, day off)", page)
+        self.assertIn("- away: nobody was there or free to do it yet (shift, closed, day off, busy with other work)", page)
         self.assertIn("- lay: it just lay there, though somebody was there and could have done it", page)
         tag = self.tag(page)
         for more in ((), (f"required.{tag}=no",)):
             _, said, result = self.run_tool(given, f"stretch.{tag}=away", *more)
             self.assertNotIn(END, said)
             self.assertEqual("away", result["stretch"]["state"])
-            self.assertIn("On your answer that nobody was there, the wait follows from working hours", said)
-            self.assertIn("Could the hours change, or could somebody stand in?", said)
+            self.assertIn("On your answer that nobody was there or free, the wait follows from hours or hands", said)
+            self.assertIn("Could the hours change, could somebody stand in, or is this step the limit on what you can deliver?", said)
             self.assertNotIn("=?", said)
             self.assertNotIn("Nothing inside the team is blocked", said)
 

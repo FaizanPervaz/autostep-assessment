@@ -273,6 +273,10 @@ def _run(args, started: float) -> int:
         if returned:  # the question about the gap stands for the words; this one is still said
             text = "\n".join([text.rstrip("\n"), "", "## Also open", "",
                               *(teach.came_back(entry, asked=False) for entry in returned), ""])
+    if asking and (blamed := report._blamed(result)):
+        again = teach.ready_lines(teach.command(arguments | {"set": args.set, "answer": args.answer, "word": words},
+                                                _to_check(data, result)))
+        text = "\n".join([text.rstrip("\n"), "", "## To check a word", "", blamed, "", *again])
     if "python -m blockers " not in text:  # what the page says it asks, it asks on that page
         if "check that word first" in text or "Check the state words first" in text:
             check = _to_check(data, result)

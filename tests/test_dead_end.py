@@ -21,12 +21,13 @@ class DeadEndTest(unittest.TestCase):
         _, page, _ = run(data(*states), *(p for s in states for p in ("--word", f"{s}=none")))
         self.assertNotIn("asked after this run", page)
         self.assertNotIn("with the line below", page)
-        self.assertIn("no meaning fits", page)
+        self.assertIn('=?"', page)  # where nothing else can be read, the question about the time leads on
 
     def test_a_word_to_be_checked_comes_with_the_line_that_changes_it(self):
         _, page, _ = run(data("Ready for review", "Approved", "Zed", "Invoiced"), "--word", "Zed=ready")
         self.assertIn("check that word first", page)
-        line = next((x for x in page.splitlines() if x.strip().startswith("python -m blockers ")), "")
+        line = next((x for x in page.splitlines()
+                     if x.strip().startswith("python -m blockers ") and '"Zed=?"' in x), "")
         self.assertIn('--word "Zed=?"', line)
         self.assertNotIn('"Zed=ready"', line)
 
