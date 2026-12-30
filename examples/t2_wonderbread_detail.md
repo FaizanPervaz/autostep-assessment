@@ -137,6 +137,55 @@ Add text praising the Radiant Tee, partly matching a customer review on the prod
 
 Against the action trace: 5 of 6 clicked labels are also named from the frames.
 
+## From the video file: demo-12 (16 frames of 24.2 s)
+
+Run a Magento Admin Bestsellers Report by year for 01/01/2022 to 12/31/2022 and view the top-selling products.
+
+1. Google Chrome, Magento Admin Dashboard: Click the Reports icon in the left sidebar to open the Reports menu. (3.4 s)
+2. Google Chrome, Reports menu: Under Products, click Bestsellers. (6.5 s)
+3. Google Chrome, Bestsellers Report: Open the Period dropdown and choose Year. (9.7 s)
+4. Google Chrome, Bestsellers Report: Click into the From date field. (11.3 s)
+5. Google Chrome, Bestsellers Report: Type 01/01/2022 in the From field. (12.8 s)
+6. Google Chrome, Bestsellers Report: Type 12/31/2022 in the To field. (16 s)
+7. Google Chrome, Bestsellers Report: Click Show Report. (20.7 s)
+8. Google Chrome, Bestsellers Report results: Scroll down to view the 2022 results table, which lists Quest Lumaflex™ Band first with an order quantity of 5. (23.9 s)
+
+Against the action trace: 3 of 3 clicked labels are also named from the video.
+
+## From the video file: demo-09 (16 frames of 48.3 s)
+
+Review recent orders in the Magento Admin by opening them one at a time from the Orders grid and looking at their details and ordered items.
+
+1. Google Chrome, Magento Admin Dashboard: Start on the Dashboard and go to the Sales section to reach Orders (the next frame shows the Orders page). (0.2 s)
+2. Google Chrome, Magento Admin Orders grid: Click the Purchase Date column header to sort by date. The newest orders are listed at the top. (6.6 s)
+3. Google Chrome, Magento Admin Orders grid: Open order 000000299 (Sarah Miller, Canceled). (9.8 s)
+4. Google Chrome, Order #000000299: Look at the order information, then return to the Orders grid. (13 s)
+5. Google Chrome, Order #000000065: Having opened order 000000065 (Grace Nguyen, Pending), look at its order, account and address information. (19.3 s)
+6. Google Chrome, Order #000000065, Items Ordered: Scroll down to see the ordered items, then return to the Orders grid. (22.5 s)
+7. Google Chrome, Magento Admin Orders grid: Move to the next order in the list, 000000125 (Matt Baker, Processing), and open it. (25.7 s)
+8. Google Chrome, Order #000000125, Items Ordered: Scroll down and look at the ordered items. (28.9 s)
+9. Google Chrome, Magento Admin Orders grid (loading): Return to the Orders grid and wait for the records to load. (32.1 s)
+10. Google Chrome, Magento Admin Orders grid: Scroll down slightly and open order 000000136 (Lily Potter, Canceled). (35.3 s)
+11. Google Chrome, Order #000000136, Items Ordered: Scroll down to the ordered items. (38.5 s)
+12. Google Chrome, Order #000000136, Items Ordered: Scroll a little further to see the full item list. The view stays here through the last frame. (41.6 s)
+
+Against the action trace: 5 of 5 clicked labels are also named from the video.
+
+## From the video file: demo-16 (16 frames of 14.9 s)
+
+Create a new text post titled "Love Story" with the body "i cried" in the books forum on a Postmill site.
+
+1. Google Chrome, Postmill home page: Click the Forums link in the top navigation bar (1.2 s)
+2. Google Chrome, List of forums: Click the Alphabetical tab to see all forums (3.1 s)
+3. Google Chrome, All forums: Click the books forum under B (5 s)
+4. Google Chrome, /f/books forum page: Click Submit in the top bar to start a new post (6.9 s)
+5. Google Chrome, Create submission: Click the Title field and type "Love Story" (8.9 s)
+6. Google Chrome, Create submission: Click the Body field and type "i cried" (11.7 s)
+7. Google Chrome, Create submission: Scroll down to bring the submit button into view, with Forum set to books (12.7 s)
+8. Google Chrome, Create submission: Click the Create submission button, which publishes the post shown in the next frame (13.7 s)
+
+Against the action trace: 5 of 5 clicked labels are also named from the video.
+
 ## Active time per run (estimated)
 
 The source gives moments, not intervals: each action counts until the next, at most 30 s.
@@ -174,28 +223,28 @@ For checking against the dataset. Nothing here was used to build or group anythi
 
 | Run | Trace file | Recording | Started |
 |---|---|---|---|
-| demo-01 | debug_demos/0 @ 2023-12-25-15-10-58/0 @ 2023-12-25-15-10-58.json | debug_demos/0 @ 2023-12-25-15-10-58/0 @ 2023-12-25-15-10-58.mp4 | 2023-12-25T15:11:04.612219 |
-| demo-02 | debug_demos/3 @ 2023-12-25-15-31-51/3 @ 2023-12-25-15-31-51.json | debug_demos/3 @ 2023-12-25-15-31-51/3 @ 2023-12-25-15-31-51.mp4 | 2023-12-25T15:31:58.982877 |
-| demo-03 | debug_demos/1 @ 2023-12-25-15-44-04/1 @ 2023-12-25-15-44-04.json | debug_demos/1 @ 2023-12-25-15-44-04/1 @ 2023-12-25-15-44-04.mp4 | 2023-12-25T15:44:12.727660 |
-| demo-04 | debug_demos/0 @ 2023-12-25-16-43-12/0 @ 2023-12-25-16-43-12.json | debug_demos/0 @ 2023-12-25-16-43-12/0 @ 2023-12-25-16-43-12.mp4 | 2023-12-25T16:43:17.762546 |
-| demo-05 | debug_demos/1 @ 2023-12-25-17-08-00/1 @ 2023-12-25-17-08-00.json | debug_demos/1 @ 2023-12-25-17-08-00/1 @ 2023-12-25-17-08-00.mp4 | 2023-12-25T17:08:05.133783 |
-| demo-06 | debug_demos/3 @ 2023-12-25-17-14-03/3 @ 2023-12-25-17-14-03.json | debug_demos/3 @ 2023-12-25-17-14-03/3 @ 2023-12-25-17-14-03.mp4 | 2023-12-25T17:14:08.683385 |
-| demo-07 | debug_demos/545 @ 2023-12-28-00-29-57/545 @ 2023-12-28-00-29-57.json | debug_demos/545 @ 2023-12-28-00-29-57/545 @ 2023-12-28-00-29-57.mp4 | 2023-12-28T00:30:04.154700 |
-| demo-08 | debug_demos/120 @ 2023-12-28-01-20-43/120 @ 2023-12-28-01-20-43.json | debug_demos/120 @ 2023-12-28-01-20-43/120 @ 2023-12-28-01-20-43.mp4 | 2023-12-28T01:20:46.665656 |
-| demo-09 | debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json | debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.mp4 | 2023-12-28T21:41:41.494391 |
-| demo-10 | debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.json | debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.mp4 | 2023-12-30T23:48:22.640334 |
-| demo-11 | debug_demos/637 @ 2023-12-31-16-32-50/637 @ 2023-12-31-16-32-50.json | debug_demos/637 @ 2023-12-31-16-32-50/637 @ 2023-12-31-16-32-50.mp4 | 2023-12-31T16:32:55.118288 |
-| demo-12 | debug_demos/0 @ 2024-01-05-01-55-35/0 @ 2024-01-05-01-55-35.json | debug_demos/0 @ 2024-01-05-01-55-35/0 @ 2024-01-05-01-55-35.mp4 | 2024-01-05T01:55:42.343495 |
-| demo-13 | debug_demos/1 @ 2024-01-05-01-57-42/1 @ 2024-01-05-01-57-42.json | debug_demos/1 @ 2024-01-05-01-57-42/1 @ 2024-01-05-01-57-42.mp4 | 2024-01-05T01:57:48.609040 |
-| demo-14 | debug_demos/3 @ 2024-01-05-02-00-16/3 @ 2024-01-05-02-00-16.json | debug_demos/3 @ 2024-01-05-02-00-16/3 @ 2024-01-05-02-00-16.mp4 | 2024-01-05T02:00:21.995435 |
-| demo-15 | debug_demos/47 @ 2024-01-05-04-05-09/47 @ 2024-01-05-04-05-09.json | debug_demos/47 @ 2024-01-05-04-05-09/47 @ 2024-01-05-04-05-09.mp4 | 2024-01-05T04:05:15.087472 |
-| demo-16 | debug_demos/613 @ 2024-01-06-20-29-42/613 @ 2024-01-06-20-29-42.json | debug_demos/613 @ 2024-01-06-20-29-42/613 @ 2024-01-06-20-29-42.mp4 | 2024-01-06T20:29:45.128997 |
-| demo-17 | debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json | debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.mp4 | 2024-01-07T17:31:43.940762 |
-| demo-18 | debug_demos/704 @ 2024-01-07-20-32-15/704 @ 2024-01-07-20-32-15.json | debug_demos/704 @ 2024-01-07-20-32-15/704 @ 2024-01-07-20-32-15.mp4 | 2024-01-07T20:32:49.966578 |
-| demo-19 | debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json | debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.mp4 | 2024-01-08T14:57:35.689251 |
-| demo-20 | debug_demos/1 @ 2024-01-08-15-20-51/1 @ 2024-01-08-15-20-51.json | debug_demos/1 @ 2024-01-08-15-20-51/1 @ 2024-01-08-15-20-51.mp4 | 2024-01-08T15:20:55.761475 |
-| demo-21 | debug_demos/3 @ 2024-01-08-17-05-36/3 @ 2024-01-08-17-05-36.json | debug_demos/3 @ 2024-01-08-17-05-36/3 @ 2024-01-08-17-05-36.mp4 | 2024-01-08T17:05:40.544411 |
-| demo-22 | debug_demos/0 @ 2024-01-13-04-37-18/0 @ 2024-01-13-04-37-18.json | debug_demos/0 @ 2024-01-13-04-37-18/0 @ 2024-01-13-04-37-18.mp4 | 2024-01-13T04:38:53.176195 |
-| demo-23 | debug_demos/1 @ 2024-01-13-04-50-53/1 @ 2024-01-13-04-50-53.json | debug_demos/1 @ 2024-01-13-04-50-53/1 @ 2024-01-13-04-50-53.mp4 | 2024-01-13T04:52:11.198578 |
-| demo-24 | debug_demos/3 @ 2024-02-11-23-39-10/3 @ 2024-02-11-23-39-10.json | debug_demos/3 @ 2024-02-11-23-39-10/3 @ 2024-02-11-23-39-10.mp4 | 2024-02-11T23:40:05.418885 |
+| demo-01 | debug_demos/0 @ 2023-12-25-15-10-58/0 @ 2023-12-25-15-10-58.json | - | 2023-12-25T15:11:04.612219 |
+| demo-02 | debug_demos/3 @ 2023-12-25-15-31-51/3 @ 2023-12-25-15-31-51.json | - | 2023-12-25T15:31:58.982877 |
+| demo-03 | debug_demos/1 @ 2023-12-25-15-44-04/1 @ 2023-12-25-15-44-04.json | - | 2023-12-25T15:44:12.727660 |
+| demo-04 | debug_demos/0 @ 2023-12-25-16-43-12/0 @ 2023-12-25-16-43-12.json | - | 2023-12-25T16:43:17.762546 |
+| demo-05 | debug_demos/1 @ 2023-12-25-17-08-00/1 @ 2023-12-25-17-08-00.json | - | 2023-12-25T17:08:05.133783 |
+| demo-06 | debug_demos/3 @ 2023-12-25-17-14-03/3 @ 2023-12-25-17-14-03.json | - | 2023-12-25T17:14:08.683385 |
+| demo-07 | debug_demos/545 @ 2023-12-28-00-29-57/545 @ 2023-12-28-00-29-57.json | - | 2023-12-28T00:30:04.154700 |
+| demo-08 | debug_demos/120 @ 2023-12-28-01-20-43/120 @ 2023-12-28-01-20-43.json | - | 2023-12-28T01:20:46.665656 |
+| demo-09 | debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json | - | 2023-12-28T21:41:41.494391 |
+| demo-10 | debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.json | - | 2023-12-30T23:48:22.640334 |
+| demo-11 | debug_demos/637 @ 2023-12-31-16-32-50/637 @ 2023-12-31-16-32-50.json | - | 2023-12-31T16:32:55.118288 |
+| demo-12 | debug_demos/0 @ 2024-01-05-01-55-35/0 @ 2024-01-05-01-55-35.json | - | 2024-01-05T01:55:42.343495 |
+| demo-13 | debug_demos/1 @ 2024-01-05-01-57-42/1 @ 2024-01-05-01-57-42.json | - | 2024-01-05T01:57:48.609040 |
+| demo-14 | debug_demos/3 @ 2024-01-05-02-00-16/3 @ 2024-01-05-02-00-16.json | - | 2024-01-05T02:00:21.995435 |
+| demo-15 | debug_demos/47 @ 2024-01-05-04-05-09/47 @ 2024-01-05-04-05-09.json | - | 2024-01-05T04:05:15.087472 |
+| demo-16 | debug_demos/613 @ 2024-01-06-20-29-42/613 @ 2024-01-06-20-29-42.json | - | 2024-01-06T20:29:45.128997 |
+| demo-17 | debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.json | - | 2024-01-07T17:31:43.940762 |
+| demo-18 | debug_demos/704 @ 2024-01-07-20-32-15/704 @ 2024-01-07-20-32-15.json | - | 2024-01-07T20:32:49.966578 |
+| demo-19 | debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.json | - | 2024-01-08T14:57:35.689251 |
+| demo-20 | debug_demos/1 @ 2024-01-08-15-20-51/1 @ 2024-01-08-15-20-51.json | - | 2024-01-08T15:20:55.761475 |
+| demo-21 | debug_demos/3 @ 2024-01-08-17-05-36/3 @ 2024-01-08-17-05-36.json | - | 2024-01-08T17:05:40.544411 |
+| demo-22 | debug_demos/0 @ 2024-01-13-04-37-18/0 @ 2024-01-13-04-37-18.json | - | 2024-01-13T04:38:53.176195 |
+| demo-23 | debug_demos/1 @ 2024-01-13-04-50-53/1 @ 2024-01-13-04-50-53.json | - | 2024-01-13T04:52:11.198578 |
+| demo-24 | debug_demos/3 @ 2024-02-11-23-39-10/3 @ 2024-02-11-23-39-10.json | - | 2024-02-11T23:40:05.418885 |
 

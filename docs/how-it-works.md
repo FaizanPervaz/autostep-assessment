@@ -198,5 +198,6 @@ Those are not shown to be harmless. `sop/segment.py` and the other files were no
 - In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
 - Three held-back runs reaching the same screen by another way are listed as similar.
 - The weight of a step depends on which runs lie beside it, so adding a recording can move a borderline case.
-- A model read key frames of three demonstrations; the `.mp4` files were not read.
+- A model read screenshots of three demonstrations, and 16 frames of each of three `.mp4` files; what happens
+  between two frames is not seen.
 - Active time of demonstrations is an estimate, because they record moments.

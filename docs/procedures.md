@@ -1,7 +1,7 @@
 # From recorded work to a procedure
 
-From each recording its action trace and, for three demonstrations, key frames (screenshots taken at the
-actions) are read; the `.mp4` video files are not.
+From each recording its action trace is read; for three demonstrations also screenshots taken at the actions,
+and for three also frames taken from the `.mp4` video itself.
 
     python -m sop fixtures/t2/activity_trace.json --out out        # action trace
     python -m sop fixtures/t2/wonderbread --out out                # five cut-down demonstrations
@@ -71,10 +71,27 @@ not the act of submitting.
 ## Reading the recording
 
 For three demonstrations, up to eight screenshots taken at the actions were read by a vision model that saw
-neither the trace nor any label. The video files themselves were not read. The replies are kept in
+neither the trace nor any label. The replies are kept in
 `fixtures/t2/vision/` with prompt, model and tokens, so the run repeats without an account. The one live run used
 86,258 tokens (about $0.36 at list price), more than the 60,000 planned: the limit was then checked only before each demonstration. It is now
 checked against an estimate before the call.
+
+## Reading the video files
+
+Sixteen frames, evenly spaced, were taken from the `.mp4` of one run of the chosen workflow and of two more, by
+`fixtures/t2/video/take_frames.py` (headless Microsoft Edge). A model (claude-sonnet-5-6) saw the frames only, no
+trace and no label, and wrote a procedure from them: one call each, 70,476 tokens in all (about $0.29 at list
+price). The replies are kept in `fixtures/t2/video/`; the frames are not, so the replies are shown, not replayed.
+
+Compared afterwards, the clicked labels of the trace by the tool, the dataset's written procedure by hand:
+
+| Video | Clicked labels of the trace named | Written procedure |
+|---|---|---|
+| Bestsellers report (chosen), 24 s | 3 of 3 | all 8 steps are in it |
+| Orders viewed one by one, 48 s | 5 of 5 | the same four orders opened in the same order; the aim (count the items and report the total) was not seen |
+| Forum post, 15 s | 5 of 5 | all 7 steps are in it |
+
+Three videos, one run of the model: this shows that the recording can be read, not how often it is read rightly.
 
 ## What the screenshots showed that the click log does not
 

@@ -135,3 +135,25 @@ def add(result: dict, frames, cache: Path, live: bool, config: dict, call=claude
         result["video"] = {"tested": True, "demos": demos,
                            "note": f"{len(demos)} recordings read from screenshots taken at the actions, "
                                    "not from the video file; the other runs rest on their action traces"}
+
+
+def stored(result: dict, folder: Path) -> None:
+    """Adds what a model saw in frames taken from the video files, kept in ``folder``, for the runs read here.
+
+    The frames are not kept (they are large), so these replies are shown as stored and cannot be replayed."""
+    def trace_file(source):  # the same demonstration whether it is read from a folder or a zip with a folder in it
+        return tuple(str(source).split("/")[-2:])
+
+    by_source = {trace_file(i["steps"][0]["source"]): i for i in result["instances"]}
+    found = []
+    for kept in sorted(folder.glob("*.json")):
+        seen = json.loads(kept.read_text(encoding="utf-8"))
+        if instance := by_source.get(trace_file(seen.get("source"))):
+            found.append({"instance": instance["id"], "source": seen["source"], "frames": len(seen["frame_seconds"]),
+                          "frame_seconds": seen["frame_seconds"], "video_seconds": seen["video_seconds"],
+                          "task": seen["task"], "steps": seen["steps"], "model": seen["model"],
+                          "tokens": seen["tokens"], "agreement": agreement(seen, instance)})
+    if found:
+        result["video"] = result["video"] | {"tested": True, "from_files": found, "note": (
+            f"{len(found)} video files read from frames taken evenly from the .mp4; the other runs rest on their "
+            "action traces")}

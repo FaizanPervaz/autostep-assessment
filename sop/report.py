@@ -136,6 +136,22 @@ def _screens(result: dict) -> list[str]:
     return lines
 
 
+def _videos(result: dict) -> list[str]:
+    lines = []
+    for demo in result["video"].get("from_files", []):
+        score, at = demo["agreement"], demo["frame_seconds"]
+        lines += [f"## From the video file: {demo['instance']} ({demo['frames']} frames of "
+                  f"{demo['video_seconds']:g} s)", "", demo["task"], ""]
+        for n, step in enumerate(demo["steps"], 1):
+            frame = step.get("frame")
+            when = f"{at[frame - 1]:g} s" if isinstance(frame, int) and 0 < frame <= len(at) else "time unknown"
+            lines.append(f"{n}. {step.get('application', '')}, {step.get('screen', '')}: {step.get('action', '')} ({when})")
+        lines += ["", f"Against the action trace: {score['also_named_from_frames']} of "
+                      f"{score['click_targets_in_trace']} clicked labels are also named from the video."
+                  + (f" Not named: {', '.join(score['not_named'])}." if score["not_named"] else ""), ""]
+    return lines
+
+
 def _score(result: dict) -> list[str]:
     score = result.get("evaluation")
     if not score:
@@ -168,9 +184,12 @@ def text(result: dict) -> str:
     """The chosen workflow (the one seen most): the procedure first, then its runs and what was left out."""
     result = _safe(result)
     lines = ["# Procedure from recorded work", ""]
-    if demos := result["video"].get("demos"):
-        lines += [f"Read here: every run's action trace, and key frames (screenshots taken at the actions) of "
-                  f"{len(demos)} recordings. The video files were not read.", ""]
+    demos, videos = result["video"].get("demos"), result["video"].get("from_files")
+    if demos or videos:
+        read = ["every run's action trace"]
+        read += [f"key frames (screenshots taken at the actions) of {len(demos)} recordings"] if demos else []
+        read += [f"frames taken from {len(videos)} video files"] if videos else []
+        lines += [f"Read here: {', and '.join(read)}." + ("" if videos else " The video files were not read."), ""]
     by_id = {i["id"]: i for i in result["instances"]}
     if result["workflows"]:
         chosen = result["workflows"][0]
@@ -187,5 +206,5 @@ def appendix(result: dict) -> str:
     lines = ["# Other workflows and detail", ""]
     for flow in result["workflows"][1:]:
         lines += _workflow(flow)
-    lines += _screens(result) + _time(result) + _sources(result)
+    lines += _screens(result) + _videos(result) + _time(result) + _sources(result)
     return "\n".join(lines) + "\n"

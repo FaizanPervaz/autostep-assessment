@@ -110,7 +110,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/0 @ 2023-12-25-15-10-58/0 @ 2023-12-25-15-10-58.mp4"
+      "recording": ""
     },
     {
       "id": "demo-02",
@@ -221,7 +221,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/3 @ 2023-12-25-15-31-51/3 @ 2023-12-25-15-31-51.mp4"
+      "recording": ""
     },
     {
       "id": "demo-03",
@@ -304,7 +304,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/1 @ 2023-12-25-15-44-04/1 @ 2023-12-25-15-44-04.mp4"
+      "recording": ""
     },
     {
       "id": "demo-04",
@@ -415,7 +415,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/0 @ 2023-12-25-16-43-12/0 @ 2023-12-25-16-43-12.mp4"
+      "recording": ""
     },
     {
       "id": "demo-05",
@@ -498,7 +498,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/1 @ 2023-12-25-17-08-00/1 @ 2023-12-25-17-08-00.mp4"
+      "recording": ""
     },
     {
       "id": "demo-06",
@@ -609,7 +609,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/3 @ 2023-12-25-17-14-03/3 @ 2023-12-25-17-14-03.mp4"
+      "recording": ""
     },
     {
       "id": "demo-07",
@@ -789,7 +789,7 @@
         "other_order": false
       },
       "status": "lookalike",
-      "recording": "debug_demos/545 @ 2023-12-28-00-29-57/545 @ 2023-12-28-00-29-57.mp4"
+      "recording": ""
     },
     {
       "id": "demo-08",
@@ -869,7 +869,7 @@
         "other_order": false
       },
       "status": "lookalike",
-      "recording": "debug_demos/120 @ 2023-12-28-01-20-43/120 @ 2023-12-28-01-20-43.mp4"
+      "recording": ""
     },
     {
       "id": "demo-09",
@@ -1007,7 +1007,7 @@
         "other_order": false
       },
       "status": "lookalike",
-      "recording": "debug_demos/129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.mp4"
+      "recording": ""
     },
     {
       "id": "demo-10",
@@ -1123,7 +1123,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/494 @ 2023-12-30-23-48-17/494 @ 2023-12-30-23-48-17.mp4"
+      "recording": ""
     },
     {
       "id": "demo-11",
@@ -1215,7 +1215,7 @@
         "other_order": false
       },
       "status": "seen once",
-      "recording": "debug_demos/637 @ 2023-12-31-16-32-50/637 @ 2023-12-31-16-32-50.mp4"
+      "recording": ""
     },
     {
       "id": "demo-12",
@@ -1326,7 +1326,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/0 @ 2024-01-05-01-55-35/0 @ 2024-01-05-01-55-35.mp4"
+      "recording": ""
     },
     {
       "id": "demo-13",
@@ -1409,7 +1409,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/1 @ 2024-01-05-01-57-42/1 @ 2024-01-05-01-57-42.mp4"
+      "recording": ""
     },
     {
       "id": "demo-14",
@@ -1520,7 +1520,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/3 @ 2024-01-05-02-00-16/3 @ 2024-01-05-02-00-16.mp4"
+      "recording": ""
     },
     {
       "id": "demo-15",
@@ -1565,7 +1565,7 @@
         "other_order": false
       },
       "status": "seen once",
-      "recording": "debug_demos/47 @ 2024-01-05-04-05-09/47 @ 2024-01-05-04-05-09.mp4"
+      "recording": ""
     },
     {
       "id": "demo-16",
@@ -1671,7 +1671,7 @@
         "other_order": false
       },
       "status": "seen once",
-      "recording": "debug_demos/613 @ 2024-01-06-20-29-42/613 @ 2024-01-06-20-29-42.mp4"
+      "recording": ""
     },
     {
       "id": "demo-17",
@@ -1800,7 +1800,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/494 @ 2024-01-07-17-31-39/494 @ 2024-01-07-17-31-39.mp4"
+      "recording": ""
     },
     {
       "id": "demo-18",
@@ -1883,7 +1883,7 @@
         "other_order": false
       },
       "status": "similar",
-      "recording": "debug_demos/704 @ 2024-01-07-20-32-15/704 @ 2024-01-07-20-32-15.mp4"
+      "recording": ""
     },
     {
       "id": "demo-19",
@@ -2090,7 +2090,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/0 @ 2024-01-08-14-57-29/0 @ 2024-01-08-14-57-29.mp4"
+      "recording": ""
     },
     {
       "id": "demo-20",
@@ -2173,7 +2173,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/1 @ 2024-01-08-15-20-51/1 @ 2024-01-08-15-20-51.mp4"
+      "recording": ""
     },
     {
       "id": "demo-21",
@@ -2284,7 +2284,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/3 @ 2024-01-08-17-05-36/3 @ 2024-01-08-17-05-36.mp4"
+      "recording": ""
     },
     {
       "id": "demo-22",
@@ -2379,7 +2379,7 @@
         "other_order": false
       },
       "status": "complete",
-      "recording": "debug_demos/0 @ 2024-01-13-04-37-18/0 @ 2024-01-13-04-37-18.mp4"
+      "recording": ""
     },
     {
       "id": "demo-23",
@@ -2475,7 +2475,7 @@
         "other_order": true
       },
       "status": "complete",
-      "recording": "debug_demos/1 @ 2024-01-13-04-50-53/1 @ 2024-01-13-04-50-53.mp4"
+      "recording": ""
     },
     {
       "id": "demo-24",
@@ -2615,7 +2615,7 @@
         "other_order": false
       },
       "status": "similar",
-      "recording": "debug_demos/3 @ 2024-02-11-23-39-10/3 @ 2024-02-11-23-39-10.mp4"
+      "recording": ""
     }
   ],
   "workflows": [
@@ -5778,7 +5778,307 @@
         }
       }
     ],
-    "note": "3 recordings read from screenshots taken at the actions, not from the video file; the other runs rest on their action traces"
+    "note": "3 video files read from frames taken evenly from the .mp4; the other runs rest on their action traces",
+    "from_files": [
+      {
+        "instance": "demo-12",
+        "source": "0 @ 2024-01-05-01-55-35/0 @ 2024-01-05-01-55-35.json",
+        "frames": 16,
+        "frame_seconds": [
+          0.2,
+          1.8,
+          3.4,
+          4.9,
+          6.5,
+          8.1,
+          9.7,
+          11.3,
+          12.8,
+          14.4,
+          16.0,
+          17.6,
+          19.1,
+          20.7,
+          22.3,
+          23.9
+        ],
+        "video_seconds": 24.2,
+        "task": "Run a Magento Admin Bestsellers Report by year for 01/01/2022 to 12/31/2022 and view the top-selling products.",
+        "steps": [
+          {
+            "frame": 3,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Dashboard",
+            "action": "Click the Reports icon in the left sidebar to open the Reports menu.",
+            "target": "REPORTS"
+          },
+          {
+            "frame": 5,
+            "application": "Google Chrome",
+            "screen": "Reports menu",
+            "action": "Under Products, click Bestsellers.",
+            "target": "Bestsellers"
+          },
+          {
+            "frame": 7,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report",
+            "action": "Open the Period dropdown and choose Year.",
+            "target": "Year"
+          },
+          {
+            "frame": 8,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report",
+            "action": "Click into the From date field.",
+            "target": "From"
+          },
+          {
+            "frame": 9,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report",
+            "action": "Type 01/01/2022 in the From field.",
+            "target": "From"
+          },
+          {
+            "frame": 11,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report",
+            "action": "Type 12/31/2022 in the To field.",
+            "target": "To"
+          },
+          {
+            "frame": 14,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report",
+            "action": "Click Show Report.",
+            "target": "Show Report"
+          },
+          {
+            "frame": 16,
+            "application": "Google Chrome",
+            "screen": "Bestsellers Report results",
+            "action": "Scroll down to view the 2022 results table, which lists Quest Lumaflex™ Band first with an order quantity of 5.",
+            "target": ""
+          }
+        ],
+        "model": "claude-sonnet-5-6",
+        "tokens": 23633,
+        "agreement": {
+          "click_targets_in_trace": 3,
+          "also_named_from_frames": 3,
+          "not_named": []
+        }
+      },
+      {
+        "instance": "demo-09",
+        "source": "129 @ 2023-12-28-21-41-38/129 @ 2023-12-28-21-41-38.json",
+        "frames": 16,
+        "frame_seconds": [
+          0.2,
+          3.4,
+          6.6,
+          9.8,
+          13.0,
+          16.1,
+          19.3,
+          22.5,
+          25.7,
+          28.9,
+          32.1,
+          35.3,
+          38.5,
+          41.6,
+          44.8,
+          48.0
+        ],
+        "video_seconds": 48.3,
+        "task": "Review recent orders in the Magento Admin by opening them one at a time from the Orders grid and looking at their details and ordered items.",
+        "steps": [
+          {
+            "frame": 1,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Dashboard",
+            "action": "Start on the Dashboard and go to the Sales section to reach Orders (the next frame shows the Orders page).",
+            "target": "SALES"
+          },
+          {
+            "frame": 3,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Orders grid",
+            "action": "Click the Purchase Date column header to sort by date. The newest orders are listed at the top.",
+            "target": "Purchase Date"
+          },
+          {
+            "frame": 4,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Orders grid",
+            "action": "Open order 000000299 (Sarah Miller, Canceled).",
+            "target": "View"
+          },
+          {
+            "frame": 5,
+            "application": "Google Chrome",
+            "screen": "Order #000000299",
+            "action": "Look at the order information, then return to the Orders grid.",
+            "target": "Back"
+          },
+          {
+            "frame": 7,
+            "application": "Google Chrome",
+            "screen": "Order #000000065",
+            "action": "Having opened order 000000065 (Grace Nguyen, Pending), look at its order, account and address information.",
+            "target": ""
+          },
+          {
+            "frame": 8,
+            "application": "Google Chrome",
+            "screen": "Order #000000065, Items Ordered",
+            "action": "Scroll down to see the ordered items, then return to the Orders grid.",
+            "target": "Back"
+          },
+          {
+            "frame": 9,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Orders grid",
+            "action": "Move to the next order in the list, 000000125 (Matt Baker, Processing), and open it.",
+            "target": "View"
+          },
+          {
+            "frame": 10,
+            "application": "Google Chrome",
+            "screen": "Order #000000125, Items Ordered",
+            "action": "Scroll down and look at the ordered items.",
+            "target": ""
+          },
+          {
+            "frame": 11,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Orders grid (loading)",
+            "action": "Return to the Orders grid and wait for the records to load.",
+            "target": ""
+          },
+          {
+            "frame": 12,
+            "application": "Google Chrome",
+            "screen": "Magento Admin Orders grid",
+            "action": "Scroll down slightly and open order 000000136 (Lily Potter, Canceled).",
+            "target": "View"
+          },
+          {
+            "frame": 13,
+            "application": "Google Chrome",
+            "screen": "Order #000000136, Items Ordered",
+            "action": "Scroll down to the ordered items.",
+            "target": ""
+          },
+          {
+            "frame": 14,
+            "application": "Google Chrome",
+            "screen": "Order #000000136, Items Ordered",
+            "action": "Scroll a little further to see the full item list. The view stays here through the last frame.",
+            "target": ""
+          }
+        ],
+        "model": "claude-sonnet-5-6",
+        "tokens": 23991,
+        "agreement": {
+          "click_targets_in_trace": 5,
+          "also_named_from_frames": 5,
+          "not_named": []
+        }
+      },
+      {
+        "instance": "demo-16",
+        "source": "613 @ 2024-01-06-20-29-42/613 @ 2024-01-06-20-29-42.json",
+        "frames": 16,
+        "frame_seconds": [
+          0.2,
+          1.2,
+          2.1,
+          3.1,
+          4.0,
+          5.0,
+          6.0,
+          6.9,
+          7.9,
+          8.9,
+          9.8,
+          10.8,
+          11.7,
+          12.7,
+          13.7,
+          14.6
+        ],
+        "video_seconds": 14.9,
+        "task": "Create a new text post titled \"Love Story\" with the body \"i cried\" in the books forum on a Postmill site.",
+        "steps": [
+          {
+            "frame": 2,
+            "application": "Google Chrome",
+            "screen": "Postmill home page",
+            "action": "Click the Forums link in the top navigation bar",
+            "target": "Forums"
+          },
+          {
+            "frame": 4,
+            "application": "Google Chrome",
+            "screen": "List of forums",
+            "action": "Click the Alphabetical tab to see all forums",
+            "target": "Alphabetical"
+          },
+          {
+            "frame": 6,
+            "application": "Google Chrome",
+            "screen": "All forums",
+            "action": "Click the books forum under B",
+            "target": "books"
+          },
+          {
+            "frame": 8,
+            "application": "Google Chrome",
+            "screen": "/f/books forum page",
+            "action": "Click Submit in the top bar to start a new post",
+            "target": "Submit"
+          },
+          {
+            "frame": 10,
+            "application": "Google Chrome",
+            "screen": "Create submission",
+            "action": "Click the Title field and type \"Love Story\"",
+            "target": "Title"
+          },
+          {
+            "frame": 13,
+            "application": "Google Chrome",
+            "screen": "Create submission",
+            "action": "Click the Body field and type \"i cried\"",
+            "target": "Body"
+          },
+          {
+            "frame": 14,
+            "application": "Google Chrome",
+            "screen": "Create submission",
+            "action": "Scroll down to bring the submit button into view, with Forum set to books",
+            "target": ""
+          },
+          {
+            "frame": 15,
+            "application": "Google Chrome",
+            "screen": "Create submission",
+            "action": "Click the Create submission button, which publishes the post shown in the next frame",
+            "target": "Create submission"
+          }
+        ],
+        "model": "claude-sonnet-5-6",
+        "tokens": 22852,
+        "agreement": {
+          "click_targets_in_trace": 5,
+          "also_named_from_frames": 5,
+          "not_named": []
+        }
+      }
+    ]
   },
   "warnings": [
     "the source gives moments, not intervals: active time is estimated from capped gaps"
@@ -6002,7 +6302,7 @@
     ]
   },
   "run": {
-    "duration_s": 3.555,
+    "duration_s": 2.893,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,

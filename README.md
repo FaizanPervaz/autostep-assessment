@@ -1,7 +1,7 @@
 # Workflow evidence tools
 
 **On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate); 46
-cases pass and 2 are cautious; not shown: a realised return, and reading the video frames themselves.**
+cases pass and 2 are cautious; not shown: a realised return.**
 
 Two command line tools. `blockers` follows records across systems and says why they wait, what that could be worth
 and what is unknown. `sop` turns action traces and recordings into a procedure with evidence.
@@ -111,13 +111,13 @@ Full list: `docs/how-it-works.md`.
 - After an answer it trusts the answer over a note, but not over an hour a written rule sets.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
-- **Screenshots, not video:** a model read key frames of three demonstrations, not the `.mp4` files.
+- **Video, sampled:** a model read 16 frames of three `.mp4` files, once; frames are not stored.
 
 ## How it was made, and what it cost
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 25 s on an idle
 PC, calls no model and costs nothing. Outside it, at list price: screenshots 86,258 tokens (about $0.36,
-stored), model trials 135,869 (about $0.46).
+stored), video frames 70,476 (about $0.29), model trials 135,869 (about $0.46).
 
 Demonstrations: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
