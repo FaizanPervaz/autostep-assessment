@@ -224,9 +224,18 @@ class Attacks(Base):
                 self.assertNotIn(absent, page, key)
             self.assertEqual("no gain", result["stretch"]["state"])
             # Below cost units would be added, each at a loss: "no more units" would be false there.
-            said = ("ending it adds nothing worth having while that stands" if key == "unit_cost"
+            said = ("ending it would add 5 units, each at a loss of USD 400." if key == "unit_cost"
                     else "ending it adds no more units while that stands")
             self.assertIn(said, page, key)
+
+    def test_at_cost_no_loss_is_claimed(self):
+        given = data()
+        given["economics"]["unit_cost"] = 100
+        page = self.removal(given)[1]
+        self.assertIn("an extra unit brings no more than it costs", page)
+        self.assertIn("ending it would add 5 units, none of them with any contribution.", page)
+        self.assertNotIn("USD 0 more", page)
+        self.assertNotIn("loss of", page)
 
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
