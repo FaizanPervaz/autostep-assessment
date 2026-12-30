@@ -1,0 +1,143 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4795,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2423,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 990
+ },
+ "cost_usd": 0.039467999999999996,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The calculation is complete and reconciled, so the run can go to the checker."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The run was sent to the checker, who verified it next."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Ira checked the finished run and found it good."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The verified run is put on the monthly fee invoice in Xero."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The calculation is complete and reconciled, so the run can go to the checker."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The run was sent to the checker, who verified it next."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Ira checked the finished run and found it good."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The verified run is put on the monthly fee invoice in Xero."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The calculation is complete and reconciled, so the run can go to the checker."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The run was sent to the checker, who verified it next."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Ira checked the finished run and found it good."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "The verified run is put on the monthly fee invoice in Xero."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The calculation is complete and reconciled, so the run can go to the checker."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The run was sent to the checker, who verified it next."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Ira checked the finished run and found it good."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "The verified run is put on the monthly fee invoice in Xero."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The calculation is complete and reconciled, so the run can go to the checker."
+   },
+   {
+    "id": "5.2",
+    "class": "assigned",
+    "why": "Ira is named as checker but only receives the run at the 17:00 release."
+   },
+   {
+    "id": "5.3",
+    "class": "handed_over",
+    "why": "The run was released to Ira in the bulk send, so she now has it."
+   },
+   {
+    "id": "5.4",
+    "class": "approved",
+    "why": "Ira checked the finished run and found it good."
+   },
+   {
+    "id": "5.5",
+    "class": "billed",
+    "why": "The verified run is put on the monthly fee invoice in Xero."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.release_to_checker_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.unassigned_checker_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

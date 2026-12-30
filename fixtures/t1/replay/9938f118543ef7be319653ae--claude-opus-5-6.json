@@ -1,0 +1,178 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5219,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2610,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1227
+ },
+ "cost_usd": 0.045703999999999995,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The checker now has the piece in the QC tab."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The checker now has the piece in the QC tab."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The checker now has the piece in the QC tab."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The checker now has the piece in the QC tab."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "5.2",
+    "class": "assigned",
+    "why": "Bo is named as checker but only gets the tray at 14:00."
+   },
+   {
+    "id": "5.3",
+    "class": "handed_over",
+    "why": "The tray was taken to Bo, who now has the piece."
+   },
+   {
+    "id": "5.4",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "5.5",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   },
+   {
+    "id": "6.1",
+    "class": "waiting_outside",
+    "why": "The customer must supply the artwork or proof before work can go on."
+   },
+   {
+    "id": "6.2",
+    "class": "late_mark",
+    "why": "The job is only marked overdue."
+   },
+   {
+    "id": "6.3",
+    "class": "waiting_outside",
+    "why": "The customer has still not sent the artwork."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The engraver has finished the piece and it goes to the checker next."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The checker now has the piece in the QC tab."
+   },
+   {
+    "id": "7.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and found it good."
+   },
+   {
+    "id": "7.4",
+    "class": "billed",
+    "why": "The finished and checked job is ready to be invoiced in Xero."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.bench_to_qc_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_checker_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "review"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

@@ -1,0 +1,213 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5837,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3073,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1382
+ },
+ "cost_usd": 0.052508,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "assigned",
+    "why": "Eli is named as checker but only gets the bundle later."
+   },
+   {
+    "id": "3.3",
+    "class": "handed_over",
+    "why": "The bundle was issued to Eli, the checker."
+   },
+   {
+    "id": "3.4",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "3.5",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "6.3",
+    "class": "sent_back",
+    "why": "The checker marked it up and it must be redone."
+   },
+   {
+    "id": "6.4",
+    "class": "ready",
+    "why": "The rework is inked and ready for a second check."
+   },
+   {
+    "id": "6.5",
+    "class": "handed_over",
+    "why": "The reworked set was sent directly to the checker."
+   },
+   {
+    "id": "6.6",
+    "class": "approved",
+    "why": "The reworked set was checked and found good."
+   },
+   {
+    "id": "6.7",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "7.1",
+    "class": "waiting_outside",
+    "why": "Work is on hold until the attorney supplies sketches."
+   },
+   {
+    "id": "7.2",
+    "class": "late_mark",
+    "why": "The item is only flagged as overdue."
+   },
+   {
+    "id": "7.3",
+    "class": "waiting_outside",
+    "why": "The disclosure drawings have still not arrived from outside the team."
+   },
+   {
+    "id": "8.1",
+    "class": "ready",
+    "why": "The illustrator finished the inking and the check comes next."
+   },
+   {
+    "id": "8.2",
+    "class": "handed_over",
+    "why": "The set was sent directly to the checker."
+   },
+   {
+    "id": "8.3",
+    "class": "approved",
+    "why": "The finished set was checked and found good."
+   },
+   {
+    "id": "8.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.proof_handoff_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.checker_blank_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "review"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

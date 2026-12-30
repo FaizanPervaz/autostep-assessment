@@ -1,0 +1,228 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5788,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2872,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1534
+ },
+ "cost_usd": 0.05394,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "4.3",
+    "class": "sent_back",
+    "why": "The checker returned the set with redlines to be revised."
+   },
+   {
+    "id": "4.4",
+    "class": "ready",
+    "why": "The revised drawings are finished and ready to be checked again."
+   },
+   {
+    "id": "4.5",
+    "class": "handed_over",
+    "why": "The revised set was sent to the checker."
+   },
+   {
+    "id": "4.6",
+    "class": "approved",
+    "why": "Fen checked the revised set and passed it."
+   },
+   {
+    "id": "4.7",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "6.2",
+    "class": "nobody_named",
+    "why": "The checker is still to be confirmed, so nobody is named."
+   },
+   {
+    "id": "6.3",
+    "class": "assigned",
+    "why": "The director named Fen as checker, but the set is only sent afterwards."
+   },
+   {
+    "id": "6.4",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "6.5",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "6.6",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The set was sent to the checker in the team."
+   },
+   {
+    "id": "7.3",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "7.4",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   },
+   {
+    "id": "8.1",
+    "class": "ready",
+    "why": "The technician finished the drawings and they next go to the checker."
+   },
+   {
+    "id": "8.2",
+    "class": "assigned",
+    "why": "Fen is named as checker but only receives the set at 15:00."
+   },
+   {
+    "id": "8.3",
+    "class": "handed_over",
+    "why": "The set was issued to Fen in the 15:00 bulk issue."
+   },
+   {
+    "id": "8.4",
+    "class": "approved",
+    "why": "Fen checked the finished set and passed it."
+   },
+   {
+    "id": "8.5",
+    "class": "billed",
+    "why": "The checked work is released for invoicing in Xero."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.issue_to_checker_promptly",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.unassigned_checker_route",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

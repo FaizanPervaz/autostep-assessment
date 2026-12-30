@@ -1,0 +1,158 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4626,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2208,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1036
+ },
+ "cost_usd": 0.038668,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The tailor has finished pressing and the garment is due to go to the checker."
+   },
+   {
+    "id": "1.2",
+    "class": "assigned",
+    "why": "Bo is named as checker but only receives the garment at 15:00."
+   },
+   {
+    "id": "1.3",
+    "class": "handed_over",
+    "why": "The rail load, including this garment, is taken over to Bo, the checker."
+   },
+   {
+    "id": "1.4",
+    "class": "approved",
+    "why": "Bo checked the finished garment and OK'd it."
+   },
+   {
+    "id": "1.5",
+    "class": "billed",
+    "why": "After the OK, the finished work is released for invoicing."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The garment is pressed and due to go to the checker."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The checker now has the garment."
+   },
+   {
+    "id": "2.3",
+    "class": "sent_back",
+    "why": "The checker returned the garment to the bench to be redone."
+   },
+   {
+    "id": "2.4",
+    "class": "ready",
+    "why": "The rework is finished and pressed, and the garment is due for a new check."
+   },
+   {
+    "id": "2.5",
+    "class": "handed_over",
+    "why": "The checker has the reworked garment."
+   },
+   {
+    "id": "2.6",
+    "class": "approved",
+    "why": "Bo checked the reworked garment and OK'd it."
+   },
+   {
+    "id": "2.7",
+    "class": "billed",
+    "why": "After the OK, the finished work is released for invoicing."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The garment is pressed and due to go to the checker."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The checker now has the garment."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Bo checked the finished garment and OK'd it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After the OK, the finished work is released for invoicing."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The garment is pressed and due to go to the checker."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The checker now has the garment."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Bo checked the finished garment and OK'd it."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After the OK, the finished work is released for invoicing."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The garment is pressed and due to go to the checker."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The checker now has the garment."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Bo checked the finished garment and OK'd it."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After the OK, the finished work is released for invoicing."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.finished_garment_handover",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_checker_named",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

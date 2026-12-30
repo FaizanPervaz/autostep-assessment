@@ -1,0 +1,228 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 6124,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3247,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1495
+ },
+ "cost_usd": 0.05616,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "3.2",
+    "class": "nobody_named",
+    "why": "The board shows no QC tech for the case."
+   },
+   {
+    "id": "3.3",
+    "class": "assigned",
+    "why": "The manager named a QC tech, who gets the case only a minute later."
+   },
+   {
+    "id": "3.4",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "3.5",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "3.6",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "4.3",
+    "class": "sent_back",
+    "why": "QC bounced the case back to the bench to be redone."
+   },
+   {
+    "id": "4.4",
+    "class": "ready",
+    "why": "The rework is finished on the bench and QC is next again."
+   },
+   {
+    "id": "4.5",
+    "class": "handed_over",
+    "why": "The reworked case was taken to the QC tech."
+   },
+   {
+    "id": "4.6",
+    "class": "approved",
+    "why": "The reworked case passed QC."
+   },
+   {
+    "id": "4.7",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The case was taken to the QC tech."
+   },
+   {
+    "id": "7.3",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "7.4",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   },
+   {
+    "id": "8.1",
+    "class": "ready",
+    "why": "The ceramist finished the bench work and QC is next."
+   },
+   {
+    "id": "8.2",
+    "class": "assigned",
+    "why": "Hal is named for QC but does not get the tray until 14:00."
+   },
+   {
+    "id": "8.3",
+    "class": "handed_over",
+    "why": "The tray was brought to Hal, the QC tech."
+   },
+   {
+    "id": "8.4",
+    "class": "approved",
+    "why": "The finished case passed QC."
+   },
+   {
+    "id": "8.5",
+    "class": "billed",
+    "why": "The finished case is cleared for invoicing after QC pass."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qc_handover_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.qc_unnamed_fallback",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

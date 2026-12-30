@@ -1,0 +1,208 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5805,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3030,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1393
+ },
+ "cost_usd": 0.052384,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "nobody_named",
+    "why": "The tray log shows no QC watchmaker for the job."
+   },
+   {
+    "id": "1.3",
+    "class": "assigned",
+    "why": "The workshop manager allocated Oz, who does not have the watch in QC yet."
+   },
+   {
+    "id": "1.4",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "1.5",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "1.6",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "assigned",
+    "why": "Oz is named for QC but only gets the tray later."
+   },
+   {
+    "id": "3.3",
+    "class": "handed_over",
+    "why": "The tray was transferred to Oz, who now has the watch."
+   },
+   {
+    "id": "3.4",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "3.5",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "4.3",
+    "class": "sent_back",
+    "why": "QC rejected the watch and it must be redone."
+   },
+   {
+    "id": "4.4",
+    "class": "ready",
+    "why": "The rework is finished at the bench and QC comes next again."
+   },
+   {
+    "id": "4.5",
+    "class": "handed_over",
+    "why": "The reworked watch is now back in QC."
+   },
+   {
+    "id": "4.6",
+    "class": "approved",
+    "why": "Oz checked the reworked watch and passed it."
+   },
+   {
+    "id": "4.7",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The bench work is finished and QC comes next."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The watch is now in QC with the QC watchmaker."
+   },
+   {
+    "id": "7.3",
+    "class": "approved",
+    "why": "Oz checked the finished watch and passed it."
+   },
+   {
+    "id": "7.4",
+    "class": "billed",
+    "why": "The finished work is released so the invoice can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qc_handover_timing",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.qc_assignee_fallback",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

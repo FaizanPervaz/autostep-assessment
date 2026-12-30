@@ -1,0 +1,168 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4965,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2439,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1144
+ },
+ "cost_usd": 0.042676000000000006,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "Post-processing is finished and the job awaits handoff to QA."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "QA in the team now has the parts."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Gus checked the finished parts and passed them."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the QA pass the invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "Post-processing is finished and the job awaits handoff to QA."
+   },
+   {
+    "id": "2.2",
+    "class": "nobody_named",
+    "why": "No QA inspector is named on the job."
+   },
+   {
+    "id": "2.3",
+    "class": "assigned",
+    "why": "The production manager named Gus as inspector, before the parts were handed over."
+   },
+   {
+    "id": "2.4",
+    "class": "handed_over",
+    "why": "QA in the team now has the parts."
+   },
+   {
+    "id": "2.5",
+    "class": "approved",
+    "why": "Gus checked the finished parts and passed them."
+   },
+   {
+    "id": "2.6",
+    "class": "billed",
+    "why": "After the QA pass the invoice for the finished work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "Post-processing is finished and the job awaits handoff to QA."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "QA in the team now has the parts."
+   },
+   {
+    "id": "3.3",
+    "class": "sent_back",
+    "why": "QA failed the parts and sent them for rework."
+   },
+   {
+    "id": "3.4",
+    "class": "ready",
+    "why": "The rework is finished and the job awaits handoff to QA again."
+   },
+   {
+    "id": "3.5",
+    "class": "handed_over",
+    "why": "QA has the reworked parts."
+   },
+   {
+    "id": "3.6",
+    "class": "approved",
+    "why": "Gus checked the reworked parts and passed them."
+   },
+   {
+    "id": "3.7",
+    "class": "billed",
+    "why": "After the QA pass the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "Post-processing is finished and the job awaits handoff to QA."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "QA in the team now has the parts."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Gus checked the finished parts and passed them."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After the QA pass the invoice for the finished work can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "Post-processing is finished and the job awaits handoff to QA."
+   },
+   {
+    "id": "5.2",
+    "class": "assigned",
+    "why": "Gus is named as inspector but only gets the parts with the 17:00 tray run."
+   },
+   {
+    "id": "5.3",
+    "class": "handed_over",
+    "why": "The tray run brought the parts to Gus in QA."
+   },
+   {
+    "id": "5.4",
+    "class": "approved",
+    "why": "Gus checked the finished parts and passed them."
+   },
+   {
+    "id": "5.5",
+    "class": "billed",
+    "why": "After the QA pass the invoice for the finished work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_release_time_rule",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.qa_unassigned_escalation",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

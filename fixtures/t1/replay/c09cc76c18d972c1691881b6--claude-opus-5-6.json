@@ -1,0 +1,143 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4688,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2327,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 979
+ },
+ "cost_usd": 0.03848,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The technician has finished the work order and inspection comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The job was passed to the inspector in the inspection system."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Oz inspected the finished work and signed it off."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After sign-off the finished job is in MYOB to be invoiced."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The technician has finished the work order and inspection comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "assigned",
+    "why": "Oz is named as inspector but only receives the job in the later bulk handover."
+   },
+   {
+    "id": "2.3",
+    "class": "handed_over",
+    "why": "The job reached Oz in the 14:00 bulk handover."
+   },
+   {
+    "id": "2.4",
+    "class": "approved",
+    "why": "Oz inspected the finished work and signed it off."
+   },
+   {
+    "id": "2.5",
+    "class": "billed",
+    "why": "After sign-off the finished job is in MYOB to be invoiced."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The technician has finished the work order and inspection comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The job was passed to the inspector in the inspection system."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Oz inspected the finished work and signed it off."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After sign-off the finished job is in MYOB to be invoiced."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The technician has finished the work order and inspection comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The job was passed to the inspector in the inspection system."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Oz inspected the finished work and signed it off."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After sign-off the finished job is in MYOB to be invoiced."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The technician has finished the work order and inspection comes next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The job was passed to the inspector in the inspection system."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Oz inspected the finished work and signed it off."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After sign-off the finished job is in MYOB to be invoiced."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.immediate_inspection_handover",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_inspector_escalation",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

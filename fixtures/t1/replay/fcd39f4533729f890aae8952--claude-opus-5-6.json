@@ -1,0 +1,133 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4664,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 383,
+  "cache_read_input_tokens": 3295,
+  "output_tokens": 984
+ },
+ "cost_usd": 0.023411000000000005,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "Printing and curing are finished and the next step is handing the job to QC."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The prints were physically taken to QC, who signed off next."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Ama, on QC, checked the finished prints and signed them off."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After sign-off the job is marked in QuickBooks as ready for its invoice to go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "Printing and curing are finished and the next step is handing the job to QC."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The prints were physically taken to QC, who signed off next."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Ama, on QC, checked the finished prints and signed them off."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After sign-off the job is marked in QuickBooks as ready for its invoice to go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "Printing and curing are finished and the job now waits to go to QC."
+   },
+   {
+    "id": "3.2",
+    "class": "assigned",
+    "why": "Ama is named for QC, but the prints only reach her at 14:00."
+   },
+   {
+    "id": "3.3",
+    "class": "handed_over",
+    "why": "The racked prints were passed to Ama at 14:00, just before her sign-off."
+   },
+   {
+    "id": "3.4",
+    "class": "approved",
+    "why": "Ama checked the finished prints and signed them off."
+   },
+   {
+    "id": "3.5",
+    "class": "billed",
+    "why": "After sign-off the job is marked in QuickBooks as ready for its invoice to go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "Printing and curing are finished and the next step is handing the job to QC."
+   },
+   {
+    "id": "4.2",
+    "class": "nobody_named",
+    "why": "The QC field shows question marks, so no checker is named yet."
+   },
+   {
+    "id": "4.3",
+    "class": "assigned",
+    "why": "The production manager named Ama for QC, and the prints reach her a minute later."
+   },
+   {
+    "id": "4.4",
+    "class": "handed_over",
+    "why": "The prints were physically taken to QC after Ama was named."
+   },
+   {
+    "id": "4.5",
+    "class": "approved",
+    "why": "Ama checked the finished prints and signed them off."
+   },
+   {
+    "id": "4.6",
+    "class": "billed",
+    "why": "After sign-off the job is marked in QuickBooks as ready for its invoice to go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qc_handoff_earliest_time",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.qc_person_blank",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

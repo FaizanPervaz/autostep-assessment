@@ -1,0 +1,118 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4428,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2075,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 971
+ },
+ "cost_usd": 0.036304,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The engraver has finished engraving and assembly, and proofing comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The piece was sent to the team's proof checker, who passes it next."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Kit checked the finished piece and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the proof passed, the invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The engraver has finished engraving and assembly, and proofing comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The piece was sent to the team's proof checker, who passes it next."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Kit checked the finished piece and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After the proof passed, the invoice for the finished work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The engraver has finished engraving and assembly, and proofing comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "assigned",
+    "why": "Kit is named as proofer, but the tray only reaches Kit at 16:00."
+   },
+   {
+    "id": "3.3",
+    "class": "handed_over",
+    "why": "The tray with the finished piece has gone to Kit for proofing."
+   },
+   {
+    "id": "3.4",
+    "class": "approved",
+    "why": "Kit checked the finished piece and passed it."
+   },
+   {
+    "id": "3.5",
+    "class": "billed",
+    "why": "After the proof passed, the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "waiting_outside",
+    "why": "The job is on hold until the customer supplies the names list."
+   },
+   {
+    "id": "4.2",
+    "class": "late_mark",
+    "why": "The sheet only marks the job as overdue."
+   },
+   {
+    "id": "4.3",
+    "class": "waiting_outside",
+    "why": "The customer still has not sent the artwork, so work cannot go on."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.prompt_qc_handoff_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.unassigned_checker_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

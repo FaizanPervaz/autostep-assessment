@@ -1,0 +1,168 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5221,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2527,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1312
+ },
+ "cost_usd": 0.046740000000000004,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "waiting_outside",
+    "why": "The job is on hold until the client supplies the M365 licences."
+   },
+   {
+    "id": "1.2",
+    "class": "late_mark",
+    "why": "The register only flags the item as overdue."
+   },
+   {
+    "id": "1.3",
+    "class": "waiting_outside",
+    "why": "The client was chased for the licences and has still not supplied them."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The technician has finished the build and QA is next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The build was released to QA inside the team."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Hal checked the finished build and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The technician has finished the build and QA is next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The build was released to QA inside the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Hal checked the finished build and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The technician has finished the build and QA is next."
+   },
+   {
+    "id": "4.2",
+    "class": "nobody_named",
+    "why": "No QA technician is named for the build."
+   },
+   {
+    "id": "4.3",
+    "class": "assigned",
+    "why": "The Service Desk Manager allocated Hal, and the release to QA comes only afterwards."
+   },
+   {
+    "id": "4.4",
+    "class": "handed_over",
+    "why": "The build was released to QA, where Hal now has it."
+   },
+   {
+    "id": "4.5",
+    "class": "approved",
+    "why": "Hal checked the finished build and passed it."
+   },
+   {
+    "id": "4.6",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The technician has finished the build and QA is next."
+   },
+   {
+    "id": "5.2",
+    "class": "assigned",
+    "why": "Hal is allocated for QA but the build has not been released to him yet."
+   },
+   {
+    "id": "5.3",
+    "class": "handed_over",
+    "why": "The build was released to Hal in the 14:00 bulk release."
+   },
+   {
+    "id": "5.4",
+    "class": "approved",
+    "why": "Hal checked the finished build and passed it."
+   },
+   {
+    "id": "5.5",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The technician has finished the build and QA is next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The build was released to QA inside the team."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Hal checked the finished build and passed it."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_release_time",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.qa_unassigned_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "review"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

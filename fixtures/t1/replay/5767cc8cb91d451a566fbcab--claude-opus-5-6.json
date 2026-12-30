@@ -1,0 +1,143 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4567,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2245,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 940
+ },
+ "cost_usd": 0.037044,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The technician finished fabrication and the case next goes to QC."
+   },
+   {
+    "id": "1.2",
+    "class": "nobody_named",
+    "why": "The case has no QC tech named."
+   },
+   {
+    "id": "1.3",
+    "class": "assigned",
+    "why": "The manager named Pia for QC, and the case is sent to her only afterwards."
+   },
+   {
+    "id": "1.4",
+    "class": "handed_over",
+    "why": "The case was passed to QC inside the team."
+   },
+   {
+    "id": "1.5",
+    "class": "approved",
+    "why": "Pia checked the finished case and passed it."
+   },
+   {
+    "id": "1.6",
+    "class": "billed",
+    "why": "After the QC pass the invoice for the finished case can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The technician finished fabrication and the case next goes to QC."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The case was passed to QC inside the team."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Pia checked the finished case and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After the QC pass the invoice for the finished case can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The technician finished fabrication and the case next goes to QC."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The case was passed to QC inside the team."
+   },
+   {
+    "id": "3.3",
+    "class": "sent_back",
+    "why": "QC returned the case for remake or adjustment."
+   },
+   {
+    "id": "3.4",
+    "class": "ready",
+    "why": "The rework is finished and the case next goes back to QC."
+   },
+   {
+    "id": "3.5",
+    "class": "handed_over",
+    "why": "The reworked case was passed to QC again."
+   },
+   {
+    "id": "3.6",
+    "class": "approved",
+    "why": "Pia checked the reworked case and passed it."
+   },
+   {
+    "id": "3.7",
+    "class": "billed",
+    "why": "After the QC pass the invoice for the finished case can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The technician finished fabrication and the case next goes to QC."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The case was passed to QC inside the team."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Pia checked the finished case and passed it."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After the QC pass the invoice for the finished case can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.finish_to_qc_handoff",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.qc_unassigned_escalation",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "other",
+    "step": "none"
+   }
+  ]
+ }
+}

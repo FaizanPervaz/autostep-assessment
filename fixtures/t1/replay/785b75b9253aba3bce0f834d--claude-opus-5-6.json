@@ -1,0 +1,228 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5993,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3043,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1568
+ },
+ "cost_usd": 0.055987999999999996,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "3.2",
+    "class": "nobody_named",
+    "why": "The board shows no inspector allocated to the tray."
+   },
+   {
+    "id": "3.3",
+    "class": "assigned",
+    "why": "The manager named Bo as inspector, before the tray was sent."
+   },
+   {
+    "id": "3.4",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "3.5",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "3.6",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "4.2",
+    "class": "assigned",
+    "why": "Bo is named as inspector but only gets the tray at 14:00."
+   },
+   {
+    "id": "4.3",
+    "class": "handed_over",
+    "why": "The tray run brought the tray to Bo."
+   },
+   {
+    "id": "4.4",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "4.5",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "7.3",
+    "class": "sent_back",
+    "why": "Final inspection rejected the job for remake or adjustment."
+   },
+   {
+    "id": "7.4",
+    "class": "ready",
+    "why": "The redone job is glazed and awaits inspection again."
+   },
+   {
+    "id": "7.5",
+    "class": "handed_over",
+    "why": "The redone tray went to the final inspector."
+   },
+   {
+    "id": "7.6",
+    "class": "approved",
+    "why": "Bo passed the redone job at final inspection."
+   },
+   {
+    "id": "7.7",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   },
+   {
+    "id": "8.1",
+    "class": "ready",
+    "why": "Glazing is finished and the tray awaits final inspection."
+   },
+   {
+    "id": "8.2",
+    "class": "handed_over",
+    "why": "The single tray went to the final inspector."
+   },
+   {
+    "id": "8.3",
+    "class": "approved",
+    "why": "Bo passed the finished job at final inspection."
+   },
+   {
+    "id": "8.4",
+    "class": "billed",
+    "why": "The passed job went to invoicing in Xero."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.release_to_final_insp",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_inspector_assigned",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

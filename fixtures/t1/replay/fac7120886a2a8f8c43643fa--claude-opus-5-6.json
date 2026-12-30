@@ -1,0 +1,113 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4427,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1942,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1103
+ },
+ "cost_usd": 0.03788,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The technician's processing is finished and QA is the next step."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The dataset is now with the QA reviewer in the team."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Cyd checked the finished dataset and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The technician's processing is finished and QA is the next step."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The dataset is now with the QA reviewer in the team."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Cyd checked the finished dataset and passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The technician's processing is finished and QA is the next step."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The dataset is now with the QA reviewer in the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Cyd checked the finished dataset and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After the QA pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "waiting_outside",
+    "why": "The job is on hold until someone outside the team grants site access or a permit."
+   },
+   {
+    "id": "4.2",
+    "class": "late_mark",
+    "why": "The tracker only marks the job as overdue."
+   },
+   {
+    "id": "4.3",
+    "class": "waiting_outside",
+    "why": "The client has still not sent the GCP coordinates the job needs."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_handoff_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.unassigned_checker_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "prepare"
+   }
+  ]
+ }
+}

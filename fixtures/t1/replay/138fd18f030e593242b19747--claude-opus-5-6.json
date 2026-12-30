@@ -1,0 +1,133 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4240,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1980,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 878
+ },
+ "cost_usd": 0.033684,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The retoucher finished the edits and the set can go to proofing."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The single set was moved to the proofer in Frame.io."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Eli checked the finished set and signed it off."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After sign-off the finished work can be invoiced."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The retoucher finished the edits and the set can go to proofing."
+   },
+   {
+    "id": "2.2",
+    "class": "assigned",
+    "why": "Eli is named as proofer but only receives the set at 17:00."
+   },
+   {
+    "id": "2.3",
+    "class": "handed_over",
+    "why": "The bulk push gave the set to Eli."
+   },
+   {
+    "id": "2.4",
+    "class": "approved",
+    "why": "Eli checked the finished set and signed it off."
+   },
+   {
+    "id": "2.5",
+    "class": "billed",
+    "why": "After sign-off the finished work can be invoiced."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The retoucher finished the edits and the set can go to proofing."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The single set was moved to the proofer in Frame.io."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Eli checked the finished set and signed it off."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After sign-off the finished work can be invoiced."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The retoucher finished the edits and the set can go to proofing."
+   },
+   {
+    "id": "4.2",
+    "class": "nobody_named",
+    "why": "The proofer field is blank."
+   },
+   {
+    "id": "4.3",
+    "class": "assigned",
+    "why": "The production lead chose the proofer, who gets the set a minute later."
+   },
+   {
+    "id": "4.4",
+    "class": "handed_over",
+    "why": "The single set was moved to the chosen proofer in Frame.io."
+   },
+   {
+    "id": "4.5",
+    "class": "approved",
+    "why": "Eli checked the finished set and signed it off."
+   },
+   {
+    "id": "4.6",
+    "class": "billed",
+    "why": "After sign-off the finished work can be invoiced."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.proof_pass_rule",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_proofer_step",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

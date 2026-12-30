@@ -1,0 +1,163 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5222,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2555,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1285
+ },
+ "cost_usd": 0.04642399999999999,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The report was referred into the reviewer's queue."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The report was referred into the reviewer's queue."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The report was referred into the reviewer's queue."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The report was referred into the reviewer's queue."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The report was referred into the reviewer's queue."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The report is complete and next goes to peer review."
+   },
+   {
+    "id": "6.2",
+    "class": "assigned",
+    "why": "Nia is named as reviewer in a diary task, but the report is only referred to her at 16:00."
+   },
+   {
+    "id": "6.3",
+    "class": "handed_over",
+    "why": "The report went to Nia in a grouped referral, and she cleared it 20 minutes later."
+   },
+   {
+    "id": "6.4",
+    "class": "approved",
+    "why": "Reviewer Nia cleared the finished report."
+   },
+   {
+    "id": "6.5",
+    "class": "billed",
+    "why": "After clearance the fee note is due in Xero, so the invoice can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.peer_review_referral",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_reviewer_escalation",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

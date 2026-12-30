@@ -1,0 +1,188 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5167,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2506,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1279
+ },
+ "cost_usd": 0.045911999999999994,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The order went straight to the expediter's pass in the checking system."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "nobody_named",
+    "why": "No expediter is named on the docket for the pass."
+   },
+   {
+    "id": "2.3",
+    "class": "assigned",
+    "why": "The Head Chef named Nia as expediter, and the order reaches her a minute later."
+   },
+   {
+    "id": "2.4",
+    "class": "handed_over",
+    "why": "The order went to Nia at the pass."
+   },
+   {
+    "id": "2.5",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "2.6",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The order went straight to the expediter's pass in the checking system."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "assigned",
+    "why": "Nia is named as expediter on the docket but only gets the trays at 16:00."
+   },
+   {
+    "id": "4.3",
+    "class": "handed_over",
+    "why": "The trays were handed to Nia, who now has them."
+   },
+   {
+    "id": "4.4",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "4.5",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The order went straight to the expediter's pass in the checking system."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "waiting_outside",
+    "why": "The order is held until the client confirms the headcount."
+   },
+   {
+    "id": "6.2",
+    "class": "late_mark",
+    "why": "The order is only marked overdue."
+   },
+   {
+    "id": "6.3",
+    "class": "waiting_outside",
+    "why": "The client still has not given the final numbers."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The prep cook has finished packing and the check comes next."
+   },
+   {
+    "id": "7.2",
+    "class": "handed_over",
+    "why": "The order went straight to the expediter's pass in the checking system."
+   },
+   {
+    "id": "7.3",
+    "class": "approved",
+    "why": "Nia checked the packed order and passed it."
+   },
+   {
+    "id": "7.4",
+    "class": "billed",
+    "why": "After the pass, the invoice for the finished order can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.immediate_pass_check",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_checker_fallback",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

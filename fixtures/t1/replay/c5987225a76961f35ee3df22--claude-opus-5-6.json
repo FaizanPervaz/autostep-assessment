@@ -1,0 +1,178 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5500,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2746,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1372
+ },
+ "cost_usd": 0.049692,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "waiting_outside",
+    "why": "The job is waiting for hardware from the distributor."
+   },
+   {
+    "id": "1.2",
+    "class": "late_mark",
+    "why": "It is only marked as past its SLA date."
+   },
+   {
+    "id": "1.3",
+    "class": "waiting_outside",
+    "why": "The supplier still has to ship the docks/units."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The unit was passed to QA inside the team."
+   },
+   {
+    "id": "2.3",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "2.4",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The unit was passed to QA inside the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The unit was passed to QA inside the team."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The unit was passed to QA inside the team."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The unit was passed to QA inside the team."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The build is finished and the handoff to QA is next."
+   },
+   {
+    "id": "7.2",
+    "class": "assigned",
+    "why": "Pia is named as QA owner but only receives the build at 16:00."
+   },
+   {
+    "id": "7.3",
+    "class": "handed_over",
+    "why": "The build went to Pia in the bulk handover."
+   },
+   {
+    "id": "7.4",
+    "class": "approved",
+    "why": "Pia checked the finished build and found it good."
+   },
+   {
+    "id": "7.5",
+    "class": "billed",
+    "why": "After QA approval the finished work can be invoiced."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_release_hold",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.qa_unassigned_action",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

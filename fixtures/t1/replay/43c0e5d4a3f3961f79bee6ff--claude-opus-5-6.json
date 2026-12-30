@@ -1,0 +1,168 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5024,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2502,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1140
+ },
+ "cost_usd": 0.0431,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The picker has finished packing and the order goes to the checker next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The order is now at the check bay with the checker."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Fen checked the packed order and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "waiting_outside",
+    "why": "The order is held until the customer confirms."
+   },
+   {
+    "id": "2.2",
+    "class": "late_mark",
+    "why": "The load sheet only marks the order as late."
+   },
+   {
+    "id": "2.3",
+    "class": "waiting_outside",
+    "why": "The customer still has to give site access details and final numbers."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The picker has finished packing and the order goes to the checker next."
+   },
+   {
+    "id": "3.2",
+    "class": "assigned",
+    "why": "Fen is named as checker but does not get the order until 17:00."
+   },
+   {
+    "id": "3.3",
+    "class": "handed_over",
+    "why": "The batch of packed orders was taken to Fen, who now has this one."
+   },
+   {
+    "id": "3.4",
+    "class": "approved",
+    "why": "Fen checked the packed order and passed it."
+   },
+   {
+    "id": "3.5",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The picker has finished packing and the order goes to the checker next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The order is now at the check bay with the checker."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Fen checked the packed order and passed it."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The picker has finished packing and the order goes to the checker next."
+   },
+   {
+    "id": "5.2",
+    "class": "nobody_named",
+    "why": "No checker is named for the order."
+   },
+   {
+    "id": "5.3",
+    "class": "assigned",
+    "why": "Ops named Fen as checker, and the order reaches the check bay a minute later."
+   },
+   {
+    "id": "5.4",
+    "class": "handed_over",
+    "why": "The order is now at the check bay with Fen."
+   },
+   {
+    "id": "5.5",
+    "class": "approved",
+    "why": "Fen checked the packed order and passed it."
+   },
+   {
+    "id": "5.6",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The picker has finished packing and the order goes to the checker next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The order is now at the check bay with the checker."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Fen checked the packed order and passed it."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.pack_to_check_no_delay",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.checker_not_named_action",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

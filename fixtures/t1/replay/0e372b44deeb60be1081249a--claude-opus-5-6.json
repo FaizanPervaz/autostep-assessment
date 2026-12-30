@@ -1,0 +1,123 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4144,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 1916,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 846
+ },
+ "cost_usd": 0.032532,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The maker has finished sewing and pressing; inspection comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The inspection slip shows the work went to the inspector, who passed it soon after."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Fen inspected the finished work and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "The final invoice for the finished, passed work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The maker has finished sewing and pressing; inspection comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "assigned",
+    "why": "Fen is named as inspector on the docket but does not get the work until 15:00."
+   },
+   {
+    "id": "2.3",
+    "class": "handed_over",
+    "why": "The rail load was taken to Fen, the inspector, who then passed it."
+   },
+   {
+    "id": "2.4",
+    "class": "approved",
+    "why": "Fen inspected the finished work and passed it."
+   },
+   {
+    "id": "2.5",
+    "class": "billed",
+    "why": "The final invoice for the finished, passed work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The maker has finished sewing and pressing; inspection comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The inspection slip shows the work went to the inspector, who passed it soon after."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Fen inspected the finished work and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "The final invoice for the finished, passed work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The maker has finished sewing and pressing; inspection comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The inspection slip shows the work went to the inspector, who passed it soon after."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Fen inspected the finished work and passed it."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "The final invoice for the finished, passed work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.finished_to_inspection",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.inspector_blank_action",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

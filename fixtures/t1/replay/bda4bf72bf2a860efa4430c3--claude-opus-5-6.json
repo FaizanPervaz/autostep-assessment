@@ -1,0 +1,178 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5344,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2394,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1568
+ },
+ "cost_usd": 0.050795999999999994,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The piece is now with QC, the next role in the team."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and passed it."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The piece is now with QC, the next role in the team."
+   },
+   {
+    "id": "2.3",
+    "class": "sent_back",
+    "why": "QC returned the piece to the bench to be redone."
+   },
+   {
+    "id": "2.4",
+    "class": "ready",
+    "why": "The rework is finished and the piece is ready for QC again."
+   },
+   {
+    "id": "2.5",
+    "class": "handed_over",
+    "why": "The reworked piece is now with QC again."
+   },
+   {
+    "id": "2.6",
+    "class": "approved",
+    "why": "Bo checked the reworked piece and passed it."
+   },
+   {
+    "id": "2.7",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The piece is now with QC, the next role in the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and passed it."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "4.2",
+    "class": "assigned",
+    "why": "Bo is named for QC but only receives the piece at 17:00."
+   },
+   {
+    "id": "4.3",
+    "class": "handed_over",
+    "why": "The run was handed to Bo, who now has it for QC."
+   },
+   {
+    "id": "4.4",
+    "class": "approved",
+    "why": "Bo checked the finished piece and passed it."
+   },
+   {
+    "id": "4.5",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The piece is now with QC, the next role in the team."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and passed it."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The maker has finished at the bench and QC comes next."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The piece is now with QC, the next role in the team."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "Bo checked the finished piece and passed it."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "After the QC pass, the invoice for the finished work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.finish_cure_handover_window",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.checker_not_named_step",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "needs_wait",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

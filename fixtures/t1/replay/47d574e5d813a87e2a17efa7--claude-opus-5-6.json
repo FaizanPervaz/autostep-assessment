@@ -1,0 +1,188 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5869,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2967,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1520
+ },
+ "cost_usd": 0.05442,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The report was sent to the peer reviewer in the team."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "waiting_outside",
+    "why": "The insured must supply documents before work can go on."
+   },
+   {
+    "id": "2.2",
+    "class": "late_mark",
+    "why": "The file is only marked as past its SLA."
+   },
+   {
+    "id": "2.3",
+    "class": "waiting_outside",
+    "why": "The builder's quote is still outstanding from outside the team."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The report was sent to the peer reviewer in the team."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The report was sent to the peer reviewer in the team."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The report was sent to the peer reviewer in the team."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "6.2",
+    "class": "nobody_named",
+    "why": "The file shows no reviewer."
+   },
+   {
+    "id": "6.3",
+    "class": "assigned",
+    "why": "The team leader allocated a reviewer, and the report is sent only afterwards."
+   },
+   {
+    "id": "6.4",
+    "class": "handed_over",
+    "why": "The report was sent to the allocated peer reviewer."
+   },
+   {
+    "id": "6.5",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "6.6",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   },
+   {
+    "id": "7.1",
+    "class": "ready",
+    "why": "The assessor's report is final and next goes to peer review."
+   },
+   {
+    "id": "7.2",
+    "class": "assigned",
+    "why": "Kit is named as reviewer but only gets the bundle at 14:00."
+   },
+   {
+    "id": "7.3",
+    "class": "handed_over",
+    "why": "The bundle went to Kit, the reviewer in the team."
+   },
+   {
+    "id": "7.4",
+    "class": "approved",
+    "why": "Kit checked the finished report and found it good."
+   },
+   {
+    "id": "7.5",
+    "class": "billed",
+    "why": "After approval, the fee invoice for the finished work can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.peer_review_release_time",
+    "asks": "needs_wait",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_reviewer_escalation",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "needs_wait",
+    "step": "route"
+   }
+  ]
+ }
+}

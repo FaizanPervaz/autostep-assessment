@@ -1,0 +1,158 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 4715,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2231,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1102
+ },
+ "cost_usd": 0.040172,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "Typing is complete and the next thing is to send the report to QA."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The report went directly into the QA review module, so QA now has it."
+   },
+   {
+    "id": "1.3",
+    "class": "sent_back",
+    "why": "QA returned the report for corrections."
+   },
+   {
+    "id": "1.4",
+    "class": "ready",
+    "why": "The corrected report is typed again and ready to go back to QA."
+   },
+   {
+    "id": "1.5",
+    "class": "handed_over",
+    "why": "The corrected report went directly to QA again."
+   },
+   {
+    "id": "1.6",
+    "class": "approved",
+    "why": "QA checked the finished report and signed it off."
+   },
+   {
+    "id": "1.7",
+    "class": "billed",
+    "why": "Bill lines for the signed-off report were entered in QuickBooks."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "Typing is complete and the next thing is to send the report to QA."
+   },
+   {
+    "id": "2.2",
+    "class": "assigned",
+    "why": "Bo is named as QA editor but only receives the report in the 16:00 batch."
+   },
+   {
+    "id": "2.3",
+    "class": "handed_over",
+    "why": "The batch send passed the report to Bo, the QA editor."
+   },
+   {
+    "id": "2.4",
+    "class": "approved",
+    "why": "QA checked the finished report and signed it off."
+   },
+   {
+    "id": "2.5",
+    "class": "billed",
+    "why": "Bill lines for the signed-off report were entered in QuickBooks."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "Typing is complete and the next thing is to send the report to QA."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The report went directly into the QA review module, so QA now has it."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "QA checked the finished report and signed it off."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "Bill lines for the signed-off report were entered in QuickBooks."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "Typing is complete and the next thing is to send the report to QA."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The report went directly into the QA review module, so QA now has it."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "QA checked the finished report and signed it off."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "Bill lines for the signed-off report were entered in QuickBooks."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "Typing is complete and the next thing is to send the report to QA."
+   },
+   {
+    "id": "5.2",
+    "class": "handed_over",
+    "why": "The report went directly into the QA review module, so QA now has it."
+   },
+   {
+    "id": "5.3",
+    "class": "approved",
+    "why": "QA checked the finished report and signed it off."
+   },
+   {
+    "id": "5.4",
+    "class": "billed",
+    "why": "Bill lines for the signed-off report were entered in QuickBooks."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_handoff_timing",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.no_qa_editor_rule",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}

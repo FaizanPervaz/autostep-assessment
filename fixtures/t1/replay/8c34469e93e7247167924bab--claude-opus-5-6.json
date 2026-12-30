@@ -1,0 +1,178 @@
+{
+ "model": "claude-opus-5-6",
+ "recorded": "2026-12-30",
+ "tokens": 5178,
+ "detail": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2687,
+  "cache_read_input_tokens": 1380,
+  "output_tokens": 1109
+ },
+ "cost_usd": 0.04396,
+ "reply": {
+  "events": [
+   {
+    "id": "1.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "1.2",
+    "class": "handed_over",
+    "why": "The job went directly to QA, which now has it."
+   },
+   {
+    "id": "1.3",
+    "class": "approved",
+    "why": "QA signed off the finished work."
+   },
+   {
+    "id": "1.4",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   },
+   {
+    "id": "2.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "2.2",
+    "class": "handed_over",
+    "why": "The job went directly to QA, which now has it."
+   },
+   {
+    "id": "2.3",
+    "class": "sent_back",
+    "why": "QA found that the work must be redone."
+   },
+   {
+    "id": "2.4",
+    "class": "ready",
+    "why": "The rework is finished and it can go to QA again."
+   },
+   {
+    "id": "2.5",
+    "class": "handed_over",
+    "why": "The reworked job went directly to QA."
+   },
+   {
+    "id": "2.6",
+    "class": "approved",
+    "why": "QA signed off the reworked job."
+   },
+   {
+    "id": "2.7",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   },
+   {
+    "id": "3.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "3.2",
+    "class": "handed_over",
+    "why": "The job went directly to QA, which now has it."
+   },
+   {
+    "id": "3.3",
+    "class": "approved",
+    "why": "QA signed off the finished work."
+   },
+   {
+    "id": "3.4",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   },
+   {
+    "id": "4.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "4.2",
+    "class": "handed_over",
+    "why": "The job went directly to QA, which now has it."
+   },
+   {
+    "id": "4.3",
+    "class": "approved",
+    "why": "QA signed off the finished work."
+   },
+   {
+    "id": "4.4",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   },
+   {
+    "id": "5.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "5.2",
+    "class": "assigned",
+    "why": "Mo is named as reviewer but only receives the job later, at 14:00."
+   },
+   {
+    "id": "5.3",
+    "class": "handed_over",
+    "why": "The bulk push at 14:00 gave the job to Mo."
+   },
+   {
+    "id": "5.4",
+    "class": "approved",
+    "why": "QA signed off the finished work."
+   },
+   {
+    "id": "5.5",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   },
+   {
+    "id": "6.1",
+    "class": "ready",
+    "why": "Processing is finished and the next thing is QA."
+   },
+   {
+    "id": "6.2",
+    "class": "handed_over",
+    "why": "The job went directly to QA, which now has it."
+   },
+   {
+    "id": "6.3",
+    "class": "approved",
+    "why": "QA signed off the finished work."
+   },
+   {
+    "id": "6.4",
+    "class": "billed",
+    "why": "After sign-off the invoice can go out."
+   }
+  ],
+  "texts": [
+   {
+    "id": "policy.qa_release_timing",
+    "asks": "at_once",
+    "step": "route"
+   },
+   {
+    "id": "policy.unassigned_qa_route",
+    "asks": "other",
+    "step": "assign"
+   },
+   {
+    "id": "note.1",
+    "asks": "other",
+    "step": "none"
+   },
+   {
+    "id": "note.2",
+    "asks": "habit",
+    "step": "route"
+   }
+  ]
+ }
+}
