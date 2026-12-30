@@ -635,15 +635,20 @@ def _make_room(out: list, needed: int) -> None:
 
 
 def _not_weighed(left: list, details: str) -> list:
-    """The block under a removal: every unweighed note and every sentence with a time, a duty or a limit, word for
-    word, and in its heading how many other sentences stand in the details. These are the input's words and come
-    on top of the page's own."""
-    quoted = [s for s in left if "who" in s or s.get("quote")]
-    others = len(left) - len(quoted)
-    more = f" ({others} more in {details})" if others else ""
-    if not quoted:
-        return [f"Not weighed for this advice: {others} sentence{'s' if others != 1 else ''}; see {details}.", ""]
-    return [f"{READ_FIRST}{more}:", ""] + [f'- {s.get("who") or s["place"]}: "{s["text"]}"' for s in quoted] + [""]
+    """The block under a removal's reason: every unweighed note whole, then, while there are places, the other
+    sentences: those with a time or a duty that name no other step, those with a clock time, the rest. The heading
+    says how many more stand in the details. These are the input's words and come on top of the page's own."""
+    notes = [s for s in left if "who" in s]
+    others = sorted((s for s in left if "who" not in s),
+                    key=lambda s: (s.get("last", False), not s.get("clocked"), not s.get("first"), not s.get("duty"),
+                                   not s.get("warns")))
+    places = max(0, unweighed.MOST_NOTES - len(notes))
+    shown, hidden = others[:places], others[places:]
+    strong = sum(bool(s.get("first")) for s in hidden)
+    more = (f" ({strong} more with a time or a duty in {details})" if strong
+            else f" ({len(hidden)} more in {details})" if hidden else "")
+    return [f"{READ_FIRST}{more}:", ""] + [f'- {s["who"]}: "{s["text"]}"' for s in notes] \
+        + [f'- {s["label"]}: "{s["text"]}"' for s in shown] + [""]
 
 
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md") -> str:
@@ -701,7 +706,6 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", *_before_answering(top, decision), f"**{decision}**", ""]
-        mark = len(out)  # what was not weighed stands right under the decision
         if not decision.startswith("Settle"):
             out += _answer(top)
         if not unread and not any(f["controllable"] for f in findings):
@@ -715,6 +719,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
                 out += [clause, ""]
         if top.get("contradiction") and not top.get("set_hour") and not decision.startswith("Settle the times first"):
             out += [_sentence(top["contradiction"]), ""]
+        mark = len(out)  # what was not weighed stands after the decision and its reason
         unsettled = decision.startswith("Settle the times first")
         lines = [] if unsettled else [
                  _only_late(top, result), f"Worth{_unless(top)}: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),

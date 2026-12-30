@@ -167,15 +167,16 @@ class UsedUpOrdersTest(unittest.TestCase):
 
 
 class WarningsOnThePageTest(unittest.TestCase):
-    def test_every_sentence_with_a_time_a_duty_or_a_limit_stands_on_the_page_itself(self):
+    def test_a_sentence_with_a_time_a_duty_or_a_limit_is_on_the_page_or_counted_there(self):
         for text in ("The reviewer must see it last.", "Nothing leaves before noon.", "At most one hand-over a day.",
                      "Only the lead may release it."):
             with self.subTest(rule=text):
                 data = copy.deepcopy(SAMPLE)
                 data["policy"]["desk"] = text
-                result, page, _ = run(data)
+                result, page, details = run(data)
                 if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
-                    self.assertIn(text.rstrip("."), page)
+                    self.assertIn(text.rstrip("."), page + details)
+                    self.assertRegex(page, r"\d+ more[^\n]* in t1_details\.md")
                 self.assertLessEqual(our_words(page), 300)
 
     def test_what_the_page_uses_as_goal_or_kept_is_not_called_unweighed(self):
@@ -184,8 +185,37 @@ class WarningsOnThePageTest(unittest.TestCase):
         self.assertFalse([t for t in SAMPLE["objectives"][:2] if t in texts])
 
 
+class ShortBlockTest(unittest.TestCase):
+    def block(self, page):
+        lines = page.split("\n")
+        at = next(i for i, x in enumerate(lines) if x.startswith("Not weighed, read before acting"))
+        shown = []
+        for line in lines[at + 2:]:
+            if not line.startswith("- "):
+                break
+            shown.append(line)
+        return lines, at, shown
+
+    def test_the_sample_shows_three_after_the_reason_and_counts_the_rest(self):
+        _, page, _ = run(SAMPLE)
+        lines, at, shown = self.block(page)
+        self.assertEqual([x.split(":")[0] for x in shown], ["- CEO", "- Finance", "- policy (ready routing)"])
+        self.assertIn("Morning review queue opens at 09:00", shown[2])
+        self.assertRegex(lines[at], r"\(\d+ more in t1_details\.md\):$")
+        self.assertGreater(at, next(i for i, x in enumerate(lines) if x.startswith("Policy (")))
+        self.assertNotRegex(page, r"objectives\[|interview_notes\[|record_samples\[")
+
+    def test_a_warning_that_names_no_other_step_takes_the_place_and_the_heading_tells_of_more(self):
+        data = copy.deepcopy(SAMPLE)
+        data["policy"]["desk"] = "Nothing goes out before noon. Nothing goes out after six."
+        _, page, _ = run(data)
+        lines, at, shown = self.block(page)
+        self.assertIn("Nothing goes out before noon", shown[2])
+        self.assertIn("more with a time or a duty in t1_details.md", lines[at])
+
+
 class TimedRuleTest(unittest.TestCase):
-    def test_a_policy_sentence_that_speaks_of_a_time_stands_beside_every_removal(self):
+    def test_a_policy_sentence_that_speaks_of_a_time_is_on_the_page_or_counted_after_every_removal(self):
         for text in ("Edits leave at half past three.", "Nothing goes out before noon.",
                      "The reviewer takes edits after the four o'clock call.", "One hand-over a day is the limit."):
             for answer in (None, "no"):
@@ -194,9 +224,10 @@ class TimedRuleTest(unittest.TestCase):
                     data["policy"]["desk"] = text
                     if answer:
                         data["answers"] = {"wait_required": {"route": answer}}
-                    result, page, _ = run(data)
+                    result, page, details = run(data)
                     if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
-                        self.assertIn(text.rstrip("."), page)
+                        self.assertIn(text.rstrip("."), page + details)
+                        self.assertRegex(page, r"\d+ more[^\n]* in t1_details\.md")
 
 
 if __name__ == "__main__":
