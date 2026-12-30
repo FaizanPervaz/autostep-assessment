@@ -3,7 +3,7 @@
 **On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate).
 37 cases pass, 10 are cautious, 1 differs; not shown: a realised return.**
 
-`blockers` says why records wait and what that could be worth; `sop` turns recordings into a procedure.
+`blockers` says why records wait and what that is worth; `sop` turns recordings into a procedure.
 
 ## Run it
 
@@ -43,10 +43,10 @@ another record went without it. **It reads cues, and asks in doubt.** What was a
 
 ## What was tested
 
-37 cases pass, 10 are cautious, 1 differs, 0 fail; each first-tool case is also held to advice written by hand from
-its input. Made-up businesses with a planted truth, 300 of them: 204 pass, 96 cautious, 0 fail.
+37 cases pass, 10 are cautious, 1 differs, 0 fail; first-tool cases are held to advice written by hand. 300 made-up
+businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 
-Businesses whose truth was written before their wording. **Wrong**: a false statement, figure or removal. "After
+Truth written before wording. **Wrong**: a false statement, figure or removal. "After
 answers": right once its questions are answered truthfully. "Could not" includes a missed finding.
 
 | Set | Runs | At once | After answers | Could not | Wrong |
@@ -61,6 +61,7 @@ answers": right once its questions are answered truthfully. "Could not" includes
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
 | 6 strangers | rules, once | 0 | 4 | 2 (1 missed) | 0 |
 | 6 new strangers | rules, and model, once | 0 | 2 | 2 | **2** |
+| 6 by a second agent | rules, once | 0 | 4 | 2 | 0 |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words will do worse.
 The first sealed model run found a fault, an answer lapsing between a live and a stored reply; its figure stands.
@@ -81,8 +82,8 @@ Price and variable cost as given, one month; a removed habit costs nothing: assu
   agreeing model readings can still be wrong.
 - It errs towards asking: 9 of 10 harmless extra notes, and 9 of 10 harmless house rules, turned the sample's removal
   into a question; of 5 short cases where removing was right it said so in none, in all 5 after one answer.
-- A written rule can still be passed over: 1 of 24 disguised to look like another matter was. It is not hidden: each
-  clause set aside stands under the removal with why.
+- A written rule can still be passed over: 1 of 24 disguised to look like another matter was. Each clause set aside stands
+  under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. Of 75 rules written to
   test this, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
