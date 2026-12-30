@@ -74,12 +74,13 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
 
 
 def _notes_decide(notes: list, hour: str | None, do: str) -> str:
-    """The notes first, then what to do if they are about something else: read in that order by somebody in a hurry."""
+    """The notes first, then what to do if they are no reason for the wait: read in that order by somebody in a hurry.
+    "Does not speak of the batch" would be wrong: "the van leaves with everything" does not, and is the reason."""
     head = ["One note decides", "Two notes decide", "Three notes decide"][len(notes) - 1]
-    said = "; ".join(f'"{n["text"].rstrip(".")}" ({", ".join(filter(None, [n["source"], n["who"]]))})' for n in notes)
-    none = "it does not speak" if len(notes) == 1 else "none of them speaks"
-    about, then = (f"the {hour} batch", "end the batch") if hour else ("that wait", "stop holding work back")
-    return f"{head}: {said}. If {none} of {about}, {then}: {do} as soon as it is ready."
+    said = "; ".join(f'"{n["text"].rstrip(".")}"' + (f" ({n['who']})" if n["who"] else "") for n in notes)
+    none = "that is no reason" if len(notes) == 1 else "none of them is a reason"
+    keep, then = (f"the {hour} batch", "end it") if hour else ("that wait", "stop holding work back")
+    return f"{head}: {said}. If {none} to keep {keep}, {then}: {do} as soon as it is ready."
 
 
 def outside_thing(cause: dict, taught: dict | None = None) -> str | None:

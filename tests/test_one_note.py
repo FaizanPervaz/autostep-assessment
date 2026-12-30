@@ -24,13 +24,14 @@ class OneNoteTest(unittest.TestCase):
         chosen, page = decide(("CEO", "The new camera is great."))
         self.assertEqual(chosen, "question")
         said = next(p for p in page if p.startswith("**"))
-        self.assertIn('One note decides: "The new camera is great" (x0, CEO). If it does not speak of the 16:00 batch, '
-                      "end the batch", said)
+        self.assertIn('One note decides: "The new camera is great" (CEO). If that is no reason to keep the 16:00 batch, '
+                      "end it: send ready work", said)
 
     def test_two_are_both_given(self):
         said = " ".join(decide(("CEO", "The new camera is great."), ("Runner", "Jo likes tea."))[1])
         self.assertIn("Two notes decide:", said)
         self.assertIn("Jo likes tea", said)
+        self.assertIn("If none of them is a reason to keep the 16:00 batch, end it", said)
 
     def test_a_note_that_may_hold_keeps_the_stronger_question(self):
         for text in ("The van only comes in the afternoon.", "Our insurer requires it.", "Keep it as it is.",
