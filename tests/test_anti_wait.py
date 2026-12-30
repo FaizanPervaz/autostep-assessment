@@ -97,5 +97,21 @@ class TwoThingsTest(unittest.TestCase):
         self.assertEqual(actions._two_rules(cause, data), ("Send as soon as ready", "Edits leave at 16:00"))
 
 
+
+class WordingTest(unittest.TestCase):
+    def test_the_clause_that_causes_the_question_stands_on_the_page(self):
+        for text in ("Do not wait until 16:00 to route a ready edit.", "Never wait for the 16:00 batch."):
+            deleted, page = run("policy", text)
+            if not deleted:
+                self.assertIn(text.rstrip("."), page, text)
+
+    def test_a_clause_that_names_the_batch_is_not_said_to_name_no_step(self):
+        for text in ("The 16:00 batch is no longer required.", "The afternoon batch is a courtesy."):
+            for answer in (None, "no"):
+                page = run("policy", text, answer)[1]
+                self.assertNotIn("does not name this step", page, (text, answer))
+                self.assertNotIn("sets a time", page if "no longer" in text else "", (text, answer))
+
+
 if __name__ == "__main__":
     unittest.main()

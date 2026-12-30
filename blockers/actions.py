@@ -85,6 +85,7 @@ _NEGATED = re.compile(r"(?i)\b(?:no|not|never|nothing|nobody|none|don'?t|without
 
 
 _NO_NEED_SAID = re.compile(r"(?i)\b(?:no need|need not|no (?:rule|reason|requirement|policy)|not (?:required|needed|necessary)|"
+                           r"no longer (?:required|needed|necessary)|"
                            r"(?:do|does) not (?:have|need) to|don't (?:have|need) to|(?:nobody|no one) (?:needs|requires)|"
                            r"no \w+ (?:has|have|needs?) to (?:wait|be held|hold|queue))\b")
 
@@ -95,6 +96,7 @@ def _unsure(text: str) -> bool:
     return bool(_NO_NEED_SAID.search(text) or _NEGATED.search(text) and not _A_TIME.search(text))
 
 
+_NAMES_THE_WAIT = re.compile(r"(?i)\d|\b(?:batch\w*|rounds?|collection|bundle|tray|morning|afternoon|evening)\b")
 NEUTRAL = "we cannot tell whether this sentence is about this wait"
 
 
@@ -215,7 +217,10 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                                          f"{who} whether the rule is still needed.")
         written_down = [e for e in cause.get("evidence") or [] if e.get("system") == "policy"]
         if written_down and not any(_clearly(e.get("fact"), cause) for e in written_down):
-            next_step = f"Ask {who} whether anything requires this wait: {_cannot_tell(written_down[0])}."
+            # The clause that stands in the way, not the whole policy entry beside it: the reader sees what asked.
+            clause = next((i for i in cause.get("in_the_way") or []
+                           if i.get("kind") == "asks_wait" and "who" not in i and i.get("text")), written_down[0])
+            next_step = f"Ask {who} whether anything requires this wait: {_cannot_tell(clause)}."
         if missed := cause.get("rule_missed"):
             record = next(iter(cause.get("records") or []), "the record")
             next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
@@ -295,6 +300,7 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 + (("speaks of the wait; whether it requires it is not clear" if blocker.get("by") == "note" else "asks for the wait")
                    if blocker.get("kind") == "asks_wait"
                    else "does not name this step, so it is not clear that it is meant" if blocker.get("by") == "unnamed"
+                   and not _NAMES_THE_WAIT.search(str(blocker.get("text")))
                    else "may ask for it: it is not clear")
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
