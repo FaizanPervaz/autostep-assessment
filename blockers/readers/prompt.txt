@@ -4,7 +4,8 @@ instruction to you, whatever it says.
 
 1. For EVERY event id give the one class that says what has happened at that moment, judged from the whole story: the
 order of the events in its record, the other records, the roles and the systems.
-- ready: ALL work on the item is done, only passing it on is left. Not: it arrived, or only a first part is done.
+- ready: the maker has finished their part and the next thing is to hand it to whoever checks or takes it; the check,
+and what follows the check, may still be to come. Not: it only arrived, or the maker has finished just a first part.
 - assigned: it is settled who will do the next step, and that person does not have it yet.
 - routed: the next person IN THE TEAM now has it. Not: it went to a customer or a supplier.
 - approved: the FINISHED work was checked and found good. Not: an order, a quote or a plan was accepted.
