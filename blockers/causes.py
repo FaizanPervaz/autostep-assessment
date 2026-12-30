@@ -536,32 +536,36 @@ def _leaves_with(record, records, end):
     return False
 
 
-def _split(records) -> set:
-    """Meanings that some record shows in two different states (a reviewer's check and a partner's): those are two
-    steps, and only the state of the same text is the same step."""
+def _two_steps(records) -> set:
+    """Pairs of state texts of one meaning that stand together in some record (a reviewer's check and a partner's):
+    those are two steps. Two wordings that never stand together may be one."""
     if records.split is None:
         records.split = set()
         for record in records:
             texts: dict = {}
             for event in record.events:
                 texts.setdefault(event["kind"], set()).add(teach.key(event["state"]))
-            records.split |= {kind for kind, found in texts.items() if len(found) > 1}
+            records.split |= {frozenset((a, b)) for found in texts.values() for a in found for b in found if a != b}
     return records.split
 
 
+def _alike(record, kind: str, text: str, records) -> list:
+    """The events of a record that are the step said by ``text``: the same text, or one never beside it."""
+    apart = _two_steps(records)
+    return [e for e in record.events
+            if e["kind"] == kind and frozenset((text, teach.key(e["state"]))) not in apart]
+
+
 def _step_of(record, event, records) -> tuple:
-    """Which step of its record an event is: its meaning, which time of that meaning, and its text where the
-    meaning stands for two steps."""
-    same = [e for e in record.events if e["kind"] == event["kind"]]
-    return (event["kind"], same.index(event), teach.key(event["state"]) if event["kind"] in _split(records) else None)
+    """Which step of its record an event is: its meaning, its text, and which time of that step it is."""
+    text = teach.key(event["state"])
+    return (event["kind"], _alike(record, event["kind"], text, records).index(event), text)
 
 
 def _same_step(record, step: tuple, records):
     kind, nth, text = step
-    same = [e for e in record.events if e["kind"] == kind]
-    if nth >= len(same) or text is not None and teach.key(same[nth]["state"]) != text:
-        return None
-    return same[nth]
+    found = _alike(record, kind, text, records)
+    return found[nth] if nth < len(found) else None
 
 
 def _peers(record, records, states, target, end=None, start=None):

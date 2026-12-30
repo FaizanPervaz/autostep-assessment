@@ -73,5 +73,23 @@ class Equal(unittest.TestCase):
         self.assertRegex(said, SAID)
 
 
+class Wordings(unittest.TestCase):
+    def test_two_wordings_that_never_stand_together_are_one_step(self):
+        def record(name, *events):
+            return {"record": name, "source_events": [{"id": f"{name}-{i}", "time": t, "system": "S", "state": s}
+                                                      for i, (t, s) in enumerate(events)]}
+
+        given = data(["Draft made"], [(2, "09:00")], 1)
+        given["record_samples"] = [
+            record("PO-1", ("09:00", "Draft made"), ("09:02", "Checked"), ("15:30", "Released after the clerk looked"),
+                   ("15:32", "Note sent")),
+            record("PO-2", ("09:00", "Draft made"), ("09:02", "Checked"), ("09:04", "Note sent"), ("09:05", "Released"))]
+        given["words"] = {"Draft made": "ready", "Checked": "approved", "Released after the clerk looked": "billed",
+                          "Note sent": "billed", "Released": "billed"}
+        found = [c for c in causes.analyse(given)["causes"] if c["records"] == ["PO-1"] and c["benchmark"]]
+        self.assertTrue(found)
+        self.assertEqual("PO-2", found[0]["benchmark"]["record"])
+
+
 if __name__ == "__main__":
     unittest.main()
