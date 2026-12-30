@@ -140,6 +140,34 @@ def _longest_step(data: dict) -> int | None:
     return max((b[0] - a[0] for _, events, _, _ in records for a, b in zip(events, events[1:])), default=None)
 
 
+# What a state at the gap can say itself, whatever a person answers. At either end: it came to nothing or is doubted, or
+# somebody outside has it. At the start: it is held. At the end: the step has not happened, so nothing arrived; at the
+# start "not sent yet" is the very wait, and says nothing against ending it.
+_CAME_TO_NOTHING = re.compile(r"(?i)\?|\b(?:outside|external\w*|subcontract\w*|to confirm|unconfirmed|tbc|tba|maybe|perhaps|probably|possibly|unclear|unsure|cancel\w*|void\w*|abort\w*|"
+                              r"returned|undeliver\w*|no[- ]show|expired|deferred|postponed|lapsed|withdrawn|abandon\w*|fail\w*|error|reject\w*|declin\w*|denied|refus\w*|broke\w*|lost)\b")
+_IS_HELD = re.compile(r"(?i)\b(?:on hold|closed|curing|drying|cooling|resting|until \d)")
+# "Bounced" at the end came back; at the start it may be a mix just exported, which is the very wait.
+_NOT_YET = re.compile(r"(?i)\b(?:bounced|not|never|un(?:sent|done|finished|checked|signed)|pending|awaiting|waiting|parked|paused|"
+                      r"planned|scheduled|requested|will|to be|still|open|on hold)\b")
+
+
+# Who had it while it lay there: sent to, asked or with a party at the start; that party's own act at the end. "Client
+# approved" at the start and "Sent to customer" at the end are not that: from there, or until then, it was with us.
+_PARTY = r"(?:customers?|clients?|suppliers?|vendors?|insurers?|landlords?|tenants?|patients?)"
+_THEY_HAVE_IT = re.compile(rf"(?i)\b(?:with|at|to|asked|ordered|waiting for|chasing)\s+(?:\w+\s+){{0,3}}?{_PARTY}\b")
+_THEY_DID_IT = re.compile(rf"(?i)^\W*(?:the )?{_PARTY}\s+(?:has |have )?(?:sent|\w+ed|paid|came|gave|chose|brought|answers?|replies)\b")
+
+
+def _speaks_against(gap: dict, vocabulary) -> str | None:
+    """The state at the gap that itself says that nothing can be handed on there; None where both are plain."""
+    for state, at_end in ((gap["from"], False), (gap["stretch_from"], False), (gap["to"], True), (gap["stretch_to"], True)):
+        if _CAME_TO_NOTHING.search(state) or vocabulary.classify(state) == "waiting_external" \
+                or (_NOT_YET if at_end else _IS_HELD).search(state) \
+                or (_THEY_DID_IT if at_end else _THEY_HAVE_IT).search(state):
+            return state
+    return None
+
+
 def _tag(gap: dict, data: dict, vocabulary) -> str:
     """Tied to what the person was shown and to nothing of the run: the records, states and times, and every sentence
     that could speak for the wait. Change one and the answer lapses."""
@@ -263,6 +291,9 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
                  else {"yes": "required", "no": "removal", None: "ask required"}[required])
     else:
         state = {"working": "working", "outside": "outside", "rule": "required", "away": "away"}.get(choice, "open")
+    if state == "removal" and (against := _speaks_against(gap, vocabulary)):
+        state = "says otherwise"
+        gap = gap | {"says": against}
     if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
         state = "no gain"
     if state == "removal" and gap.get("all"):  # no record shows that it can go faster
@@ -371,7 +402,8 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
               f'"{found["to"]}".' if listed else f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?')
     carried = [a for a in arguments.get("answer") or []
                if a.split(".")[0] not in ("stretch", "required") and not a.endswith("=" + teach.BLANK)]
-    flow = Vocabulary(data, arguments.get("vocabulary")).flow
+    vocabulary = Vocabulary(data, arguments.get("vocabulary"))
+    flow = vocabulary.flow
     sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
     # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
     room = 3 if found["state"] == "removal" else 1
@@ -389,7 +421,9 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     elif state == "open" and found["choice"] != "part":
         head = (f'What is the time between "{found["from"]}" and "{found["to"]}" for?' if found.get("all") else
                 f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?')
-        said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
+        choices = CHOICES | {"lay": f'it just lay there until "{found["to"]}" was done, though somebody was there and '
+                                    "could have done it"}
+        said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in choices.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
         if not found["holding"] and _rules(found["notes"]) <= MOST_READ:
             # Both in one run; a clause that clearly holds would stand whatever is answered.
@@ -404,10 +438,19 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         said = ["The rules and notes say:", "", *listed] if listed else []
         ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}={teach.BLANK}"]
     elif state == "removal":
-        head = (f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as '
-                f'{found["against"]}.')
-        said = (["This rests on your answer that none of these requires the wait:", "", *listed]
-                if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
+        # A state no rule reads as a step may say anything, in any language: the advice then says first on what it rests.
+        steps = vocabulary.states
+        unsure = [f'"{found["from"]}" means that the work was ready'] if vocabulary.classify(found["from"]) not in steps else []
+        unsure += [f'"{found["to"]}" that it was taken over' if unsure else f'"{found["to"]}" means that the work was taken over'] \
+            if vocabulary.classify(found["to"]) not in steps else []
+        head = ((f"If {' and '.join(unsure)}: end the wait between them, hand it on at once, as {found['against']}. If not, "
+                 "look first at what happened there.") if len(unsure) == 2 else
+                (f'If {unsure[0]}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once, as '
+                 f"{found['against']}. If not, look first at what happened there.") if unsure else
+                f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as {found["against"]}.')
+        done = f'This rests on your answer that it lay there until "{found["to"]}" was done.'
+        said = [done, "", *(["This rests on your answer that none of these requires the wait:", "", *listed]
+                            if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data)]
     elif state == "no gain":
         head = _no_gain(data)
         # Where a limit allows none, no unit is added; at or below cost units are added, and that is said as it is.
@@ -433,6 +476,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                          "not be done yet. Nothing is removed."),
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
+                "says otherwise": f'The record itself says "{found.get("says")}": look at what happened there first. Nothing is removed.',
                 "held": "A written rule may want that time: no removal is proposed. Ask whoever set it.",
                 "too many": f"Read these {len(listed)} rules and notes first: no removal is proposed from this run.",
                 "open": f"Part of {record}'s time was work: it stays open, nothing is proposed."}[state]

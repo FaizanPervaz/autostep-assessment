@@ -12,7 +12,7 @@ from pathlib import Path
 from blockers import cli, stretch
 
 AT_ONCE = "Finished work goes to the inspector as soon as it is done"
-END = "End the wait"
+END = "nd the wait"  # "End the wait ..." or, after a condition, "end the wait ..."
 
 
 def record(name, *events):
@@ -96,11 +96,11 @@ class Question(Base):
 
     def test_lay_and_not_required_removes_and_says_what_it_rests_on(self):
         _, page, result = self.removal(data())
-        self.assertIn('End the wait between "Stitched" and "Lugged to Ed"', page)
+        self.assertIn('nd the wait between them', page)
         self.assertIn("as B-2", page)
         self.assertIn("This rests on your answer that none of these requires the wait:", page)
         self.assertEqual("removal", result["stretch"]["state"])
-        under = [x for x in page.split("**End the wait", 1)[1].splitlines()[1:] if x]
+        under = [x for x in page.split("nd the wait", 1)[1].splitlines()[1:] if x]
         self.assertTrue(under[0].startswith("This rests on your answer"), under[0])
 
 
@@ -241,7 +241,7 @@ class Attacks(Base):
         given = data()
         page = self.run_tool(given)[1]
         self.assertIn("- away: nobody was there or free to do it yet (shift, closed, day off, busy with other work)", page)
-        self.assertIn("- lay: it just lay there, though somebody was there and could have done it", page)
+        self.assertIn('- lay: it just lay there until "Lugged to Ed" was done, though somebody was there and could have done it', page)
         tag = self.tag(page)
         for more in ((), (f"required.{tag}=no",)):
             _, said, result = self.run_tool(given, f"stretch.{tag}=away", *more)
