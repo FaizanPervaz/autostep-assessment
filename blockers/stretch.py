@@ -140,13 +140,14 @@ def _people(state: str, data: dict) -> set:
     return {word for n, word in enumerate(found) if word in known or n and word[:1].isupper() and word[1:].islower()}
 
 
-def _other_waited(gap: dict, data: dict) -> int:
+def _other_waited(gap: dict, data: dict) -> int | None:
     """How long the quicker record waited where this one lay, without the work beside it. Where it shows both states of
-    the gap, that is read; else it is what is left of its stretch after the time this record took outside the gap."""
+    the gap, that is read; else it is what is left of its stretch after the time this record took outside the gap.
+    None where it shows the two the other way round: it is no example of this step."""
     events, anchors = next(((e, a) for name, e, a, _ in _timed_records(data) if name == gap["against"]), ([], {}))
     first, last = anchors.get(wordless._key(gap["from"])), anchors.get(wordless._key(gap["to"]))
-    if first is not None and last is not None and last > first:
-        return events[last][0] - events[first][0]
+    if first is not None and last is not None:
+        return events[last][0] - events[first][0] if last > first else None
     left = gap["other_minutes"] - (gap["stretch_minutes"] - gap["minutes"])
     if first is not None and first + 1 < len(events):
         left = min(left, events[first + 1][0] - events[first][0])
@@ -384,7 +385,9 @@ def _condition(found: dict) -> str:
 
 def _as_quick(found: dict) -> str:
     """"as X" where X hardly waited; else what X took, so that nothing says it went at once."""
-    waited = found.get("against_waited") or 0
+    waited = found.get("against_waited")
+    if waited is None:
+        return ""
     return f", as {found['against']}" if waited < LONG else f" ({found['against']}, the quickest, still lay {wordless._duration(waited)})"
 
 
