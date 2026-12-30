@@ -73,6 +73,15 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
+def _notes_decide(notes: list, hour: str | None, do: str) -> str:
+    """The notes first, then what to do if they are about something else: read in that order by somebody in a hurry."""
+    head = ["One note decides", "Two notes decide", "Three notes decide"][len(notes) - 1]
+    said = "; ".join(f'"{n["text"].rstrip(".")}" ({", ".join(filter(None, [n["source"], n["who"]]))})' for n in notes)
+    none = "it does not speak" if len(notes) == 1 else "none of them speaks"
+    about, then = (f"the {hour} batch", "end the batch") if hour else ("that wait", "stop holding work back")
+    return f"{head}: {said}. If {none} of {about}, {then}: {do} as soon as it is ready."
+
+
 def outside_thing(cause: dict, taught: dict | None = None) -> str | None:
     """What is waited for from outside, in the input's words: the rest of "waiting for ...", or a whole state the
     person said waits outside (``taught``: the input's "words")."""
@@ -252,6 +261,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             else:
                 next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
                              f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
+        if notes := cause.get("only_notes"):  # every proof stands but for these: say what they are and what follows
+            next_step = _notes_decide(notes, _batch(cause), do)
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",

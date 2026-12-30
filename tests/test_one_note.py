@@ -35,7 +35,8 @@ class OneNoteTest(unittest.TestCase):
     def test_a_note_that_may_hold_keeps_the_stronger_question(self):
         for text in ("The van only comes in the afternoon.", "Our insurer requires it.", "Keep it as it is.",
                      "The batch suits the camera crew.", "The room opens at 15:00.", "No more than five go over.",
-                     "La tanda es obligatoria."):
+                     "La tanda es obligatoria.",
+                     "Yeh batch zaroori hai.", "Edits bas shaam ko bhejo."):
             chosen, page = decide(("CEO", text))
             self.assertEqual(chosen, "question", text)
             self.assertNotIn("decides:", " ".join(page), text)

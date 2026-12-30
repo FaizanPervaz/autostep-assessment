@@ -969,6 +969,11 @@ def _written_rules(data, cause):
     return sorted(found, key=lambda item: not item.pop("named"))[:1]
 
 
+# The softer wording stands only over a note that reads as English: one that does not may say anything.
+_PLAIN_ENGLISH = set("the a an is are was were has have to of and in on for with we i our my his her likes looks "
+                     "will by at from".split())
+
+
 def _only_notes(data, vocabulary, cause) -> list:
     """The notes that are all that stands between this wait and a removal, each with no sign that it holds it.
 
@@ -990,7 +995,7 @@ def _only_notes(data, vocabulary, cause) -> list:
             return []
         text = str(note.get("note") or "").strip()
         if _times(text) or _HOLDS_BY_TIME.search(text) or re.search(r"\d", text) or _cannot_be_read(text) \
-                or _POINTS & set(words(text)) or any(vocabulary.has(text, p, False) for p in limits):
+                or _FOREIGN & set(words(text)) or not _PLAIN_ENGLISH & set(words(text)) or _POINTS & set(words(text)) or any(vocabulary.has(text, p, False) for p in limits):
             return []
         found.append({"source": source, "who": str(note.get("speaker") or ""), "text": text})
     return found
