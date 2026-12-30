@@ -67,6 +67,10 @@ steps, adds a `vocabulary` block to the same file (or passes `--vocabulary FILE`
 "packed", "step": "pack", "phrases": ["packed"], "work": false, "completes": false}`; extra words for outside
 parties go under `conditions`. A state nobody can read is listed by name in the result and on the page.
 
+Time between giving a thing to one and handing it to another is asked about, not deleted: the first may have been
+working on it. Who got it is read from the state text. Where an event names nobody ("Owner set", then "Sent to Ada"),
+the gap is read as a wait; one person written two ways is read as two.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.

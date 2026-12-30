@@ -2,6 +2,8 @@
 
 import re
 
+from blockers.vocabulary import words
+
 _CLOCK = re.compile(r"^(?:(\d{4}-\d{2}-\d{2})[T ])?(\d{1,2}):(\d{2})")
 
 from blockers.vocabulary import words
@@ -118,6 +120,36 @@ def spans_half_a_day(events):
     return bool(clock) and max(clock) - min(clock) > 720
 
 
+def _given_to(vocabulary, entry, state):
+    """The words that name who gets it: after "to", else after the word of the state, else before it."""
+    said = words(state)
+    small = _SMALL - {word for role in vocabulary.roles for word in role}  # a role of the input names somebody
+    if "to" in said[:-1]:
+        return set(said[len(said) - said[::-1].index("to"):]) - small
+    for phrase in sorted((words(p) for p in entry["phrases"]), key=len, reverse=True):
+        for at in range(len(said) - len(phrase) + 1):
+            if said[at:at + len(phrase)] == phrase:
+                return (set(said[at + len(phrase):]) - small) or (set(said[:at]) - small)
+    return set()
+
+
+def _somebody_else(vocabulary, before, event, entry, after):
+    """Whether the thing was given to one and is then handed to another: the first may have worked on it."""
+    first, second = (_given_to(vocabulary, e, x["state"]) for e, x in ((before, event), (entry, after)))
+    if not first or not second or first & second:
+        return False
+    roles = {word for role in vocabulary.roles for word in role}
+    # A role, then a name: whoever does the next step is the one it is waiting for.
+    following = vocabulary.flow[vocabulary.states.index(after["kind"]) + 1:][:1]
+    if following and any(word[:4] == following[0]["step"][:4] for word in first):
+        return bool(second & roles)
+    # The name may stand before the word of the state, and a role after it.
+    return bool(first & roles) or not second & set(words(event["state"]))
+
+
+_SMALL = {"the", "a", "an", "our", "directly", "straight", "work", "job", "owner", "task"}  # name nobody
+
+
 def trace(record, events, vocabulary):
     """One entry of traces[] of the contract."""
     states, segments = vocabulary.states, []
@@ -178,6 +210,9 @@ def trace(record, events, vocabulary):
             # In a list of their own, after a state that is neither the start nor marked: wait or work, not known.
             unsure = not works and bool(before) and states.index(kind) > 0 and "hands_over" not in before \
                 and not entry.get("work")
+            # Handed to one and then handed on: the first had it, and may have been working on it.
+            unsure = unsure or bool(not works and before and before.get("hands_over") and (
+                after["kind"] == kind or entry.get("hands_over") and _somebody_else(vocabulary, before, event, entry, after)))
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))

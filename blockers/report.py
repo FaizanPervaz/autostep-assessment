@@ -37,6 +37,9 @@ def _what_happened(finding: dict, traces: list) -> str | None:
             if finding.get("compared_with")
             else " longer than it needed to" if finding["action"]["chosen"] == "delete" else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
+    if any(s.get("work_unknown") and str(s.get("step") or "").replace("_", " ") in finding["steps"]
+           for t in traces if t.get("record") == record for s in t.get("segments") or []):  # it may have been work
+        said = f"In {record} it took{long}{than if long else ''}, until {at}"
     if excess := finding.get("excess"):
         said = (f"In {record} work waited {duration(excess['excess_minutes'])} more than the "
                 f"{duration(excess['required_minutes'])} the rule asks for ({excess['source']}), until {at}")
@@ -229,9 +232,14 @@ def _why_units(finding: dict) -> str | None:
     if len(limits) < 2:
         return None
     ordered = sorted(((k, v) for k, v in limits.items() if v is not None), key=lambda item: item[1])
-    named = [f"{name if name in ('paid demand', 'orders held outside', 'orders ready') else 'free ' + name} "
-             f"{count(value)}" for name, value in ordered]
-    return f"Why {count(ordered[0][1])}: {' < '.join(named)}. Next limit: {ordered[1][0]}."
+    groups = {}  # equal limits stand together: none of them is less than another
+    for name, value in ordered:
+        plain = name if name in ('paid demand', 'orders held outside', 'orders ready') else 'free ' + name
+        groups.setdefault(value, []).append((name, f"{plain} {count(value)}"))
+    steps = list(groups.values())
+    said = ' < '.join(' = '.join(written for _, written in equal) for equal in steps)
+    following = f" Next limit: {steps[1][0][0]}." if len(steps) > 1 else ""
+    return f"Why {count(ordered[0][1])}: {said}.{following}"
 
 
 def _covers(expected: str, step: str) -> bool:
