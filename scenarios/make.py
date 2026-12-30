@@ -101,7 +101,7 @@ def build(spec: dict, words: dict) -> tuple[dict, dict]:
         for minutes, system, slot in steps:
             number[0] += 1
             state = words["states"][slot].replace("{person}", checker)
-            states[state] = CLASS[slot]
+            states[state] = CLASS.get(slot, "none")
             events.append({"id": f"s{number[0]}", "time": moment(minutes), "system": systems[system], "state": state})
         records.append({"record": label, "source_events": events})
         return label, events
@@ -111,14 +111,15 @@ def build(spec: dict, words: dict) -> tuple[dict, dict]:
                 (at + rng.randint(15, 25), "check", "approved"), (at + rng.randint(28, 35), "money", "billable")]
 
     kind, stage, extras = spec["kind"], spec["stage"], spec["extras"]
+    part = [(start - 40, "work", "partial")] if "partial" in words["states"] and spec.get("partial") else []
     truth = {"kind": kind, "blocked": None, "required_wait": None, "outside": [], "rework": [], "smooth": [],
              "must_not_blame": []}
     if kind in ("habit", "required"):
         if stage == "route":
-            label, events = record([(start, "work", "ready"), (start + 1, "list", "assigned"),
-                                    (late_at, "sheet", "batch"), (late_at + 20, "check", "approved"),
-                                    (late_at + 30, "money", "billable")])
-            first, second = events[1], events[2]
+            label, events = record(part + [(start, "work", "ready"), (start + 1, "list", "assigned"),
+                                           (late_at, "sheet", "batch"), (late_at + 20, "check", "approved"),
+                                           (late_at + 30, "money", "billable")])
+            first, second = events[len(part) + 1], events[len(part) + 2]
         else:  # approved, then billed hours later
             label, events = record([(start, "work", "ready"), (start + 2, "check", "direct"),
                                     (start + 20, "check", "approved"), (late_at, "money", "billable")])
@@ -354,6 +355,11 @@ def make(which: int, seed: int, target: Path, prefix: str, used: list) -> dict:
             for found in pool.map(lambda b: write_words(b, used), [missing[i:i + 3] for i in range(0, len(missing), 3)]):
                 words |= {n: w for n, _, w in found}
         print(f"{prefix} round {attempt + 1}: {len(words)} of {len(specs)} worded and checked, {sum(used)} tokens")
+    return write(target, specs, words, prefix)
+
+
+def write(target: Path, specs: dict, words: dict, prefix: str) -> dict:
+    """Input and truth of every scenario that has its wording, and the hash of each."""
     hashes, counts = [], {}
     for number, spec in specs.items():
         if number not in words:
@@ -370,6 +376,84 @@ def make(which: int, seed: int, target: Path, prefix: str, used: list) -> dict:
         counts[spec["stratum"]] = counts.get(spec["stratum"], 0) + 1
     (target / "sha256.txt").write_text("\n".join(hashes) + "\n", encoding="utf-8", newline="\n")
     return counts
+
+
+# ---------------------------------------------------------------- fresh batches
+
+OFFLINE = {  # plain wordings, so that a fresh batch needs no model
+    "ready": ["{Item} finished", "{Item} made up", "Done at the bench", "{Item} all set"],
+    "assigned": ["{person} picked to check", "Checker: {person}", "{person} down for it"],
+    "batch": ["Pile taken to {person}", "Run over to {person}", "{Item}s dropped with {person}"],
+    "direct": ["Walked over to {person}", "Given to {person}", "Now with {person}"],
+    "approved": ["{person} says OK", "Checked fine", "{person} passed it"],
+    "billable": ["Can be charged", "Gone to accounts", "Fee raised"],
+    "outside_wait": ["Held for the {party}'s details", "Stuck: {party} owes us the details"],
+    "late": ["Past the date", "Flagged late"],
+    "outside_missing": ["Still nothing from the {party}", "{party} yet to send it"],
+    "no_owner": ["No checker named", "Checker not set"],
+    "lead_assigned": ["Boss named a checker", "Lead put {person} on it"],
+    "changes": ["Back to be redone", "Returned for fixes"],
+}
+PARTIAL = ["First stage done", "{Item} half made", "Rough version done", "Intake done"]
+KEYS = {"demand": ["orders_waiting_paid", "paid_jobs_in_queue"], "price": ["sell_price_each", "fee_per_job"],
+        "cost": ["cost_each", "outlay_per_job"], "review": ["free_check_slots", "spare_inspection_places"],
+        "export": ["free_finishing_slots", "spare_packing_places"]}
+
+
+def template_words(spec: dict, trade: str, rng: random.Random) -> dict:
+    item, party = trade.split()[-1].rstrip("s"), rng.choice(["customer", "supplier"])
+    fill = lambda text: text.replace("{Item}", item.capitalize()).replace("{party}", party)
+    words = their_words(spec | {"stage": "route"})
+    words |= {"company": f"{trade.title()} shop (fictional)", "prefix": "JB", "party": party,
+              "policy_source": "house_rules", "policy_key": "handover_rule", "missing_key": "nobody_named",
+              "doer_role": "Maker", "checker_role": "checker", "lead_role": "boss",
+              "doer_expected": "Pass finished work to the checker", "checker_expected": "Check the finished work",
+              "lead_expected": "Name a checker where none is set",
+              "objectives": ["Bill more finished work with the same people", "Every piece is checked"],
+              "note_owner": "Paid work out of the door is what counts.",
+              "states": {slot: fill(rng.choice(texts)) for slot, texts in OFFLINE.items()},
+              "policy_missing": "Ask the boss to name a checker"}
+    if spec["kind"] == "required":
+        words["policy"] = "Nothing goes to the checker before {hour}; it has to cure first"
+        words["note_doer"] = "I hand over at {hour} because the rule says so."
+    else:
+        words["policy"] = "Finished work goes to the checker at once; every piece is checked"
+        words["note_doer"] = ("I take it all over in one go at {hour}, just habit." if spec["kind"] == "habit"
+                              else "Work moves along fine on my bench.")
+    words["keys"] = ({k: rng.choice(v) for k, v in KEYS.items()} if spec["stratum"] == "E" else
+                     PLAIN_KEYS if spec["stratum"] not in "AB" else words["keys"])
+    return words
+
+
+def new(n: int, seed: int, out, use_model: bool = False) -> dict:
+    """``n`` fresh scenarios in ``out``, in the proportions of the open set; ``{stratum: count}`` written.
+
+    Every second habit or required case starts with a state that says only a part is finished. With ``use_model`` a
+    model writes the wording of strata C to F and a second call checks it; what fails the check is left out.
+    """
+    rng, used = random.Random(seed), []
+    strata = [s for s, (count, _) in COUNTS.items() for _ in range(count)]
+    picked = [strata[(i * len(strata)) // n % len(strata)] for i in range(n)]
+    specs, seen = {}, {}
+    for number, stratum in enumerate(picked, 1):
+        specs[number] = plan(stratum, seen.setdefault(stratum, 0), rng)
+        specs[number]["partial"] = stratum not in "AB" and number % 2 == 0
+        seen[stratum] += 1
+    trade = {number: rng.choice(TRADES) for number in specs}
+    words = {number: their_words(spec) for number, spec in specs.items() if spec["stratum"] in "AB"}
+    rest = [(number, specs[number], trade[number]) for number in specs if number not in words]
+    if use_model:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for found in pool.map(lambda b: write_words(b, used), [rest[i:i + 3] for i in range(0, len(rest), 3)]):
+                words |= {number: w for number, _, w in found}
+    else:
+        words |= {number: template_words(spec, name, rng) for number, spec, name in rest}
+    for number, spec, _ in rest:
+        if spec["partial"] and number in words:
+            item = words[number]["states"]["ready"].split()[0]
+            words[number]["states"] = words[number]["states"] | {
+                "partial": rng.choice(PARTIAL).replace("{Item}", item)}
+    return write(Path(out), specs, words, f"N{seed}-")
 
 
 def main() -> None:
