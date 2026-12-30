@@ -14,7 +14,7 @@ from blockers import actions, costs, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
-AFTER_DONE = "No more units: the work was done before this wait began. Its money can come sooner, not more of it."
+AFTER_DONE = "No more units are claimed: this wait ends with the bill. Its money can come sooner, not more of it."
 CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
 _CONFIDENCE = {"high": 0, "medium": 1, "low": 2}
 
@@ -92,7 +92,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     if several:
         check["metric"] = "records with what is waited for there by the agreed date"
         check["usage_indicators"][0] = check["metric"]
-    return {
+    finding = {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
         "title": titles.get(kind, f"The time before {noun} is not explained"),
@@ -149,6 +149,21 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "confirmed": list(cause.get("confirmed") or []),
         "not_confirmed": list(cause.get("not_confirmed") or []),
     }
+    if finding["after_done"]:
+        check["stop_rule"] = check["stop_rule"].replace("no additional unit is billed", "nothing is billed sooner")
+    if not said_late(finding) and finding["records_delayed_only"]:  # nothing says these were late: not called delayed
+        finding["records_unmarked"], finding["records_delayed_only"] = finding["records_delayed_only"], []
+        if kind == "internal_wait":
+            finding["title"] = f"Time before {noun}, nothing says it was late"
+            finding["cause"]["text"] = (f"{finding['title']}: {len(records)} of {total} traced records"
+                                        f"{_minutes(cause)}.")
+    return finding
+
+
+def said_late(finding: dict) -> bool:
+    """A rule, a mark, another record or a set hour: without one of them nothing says that a record was late."""
+    return any(finding.get(key) for key in
+               ("compared_with", "rule_missed", "policy_clause", "flagged", "symptoms", "set_hour"))
 
 
 def _capacity(money: Money) -> float | None:

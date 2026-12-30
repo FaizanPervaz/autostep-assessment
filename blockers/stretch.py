@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 
-from blockers import causes, economics, names, report, teach, unweighed, wordless
+from blockers import causes, economics, names, rank, report, teach, unweighed, wordless
 from blockers.actions import count
 from blockers.binding import clauses
 from blockers.trace import minutes_of
@@ -336,6 +336,15 @@ def _span(found: dict) -> str:
     return said
 
 
+# The gap ends with the money of the work, not with the work. Not "Bill" (a name), "filed" or "settled" (may be the work).
+_ENDS_WITH_MONEY = re.compile(r"(?i)\b(?:billed|billing|billable|invoic\w*|paid|payments?|payouts?|remittance|archived)\b")
+
+
+def _only_money(found: dict, vocabulary) -> bool:
+    read = vocabulary.classify(found["to"])
+    return bool(_ENDS_WITH_MONEY.search(found["to"])) or any(e["state"] == read and e.get("billed") for e in vocabulary.flow)
+
+
 def _worth(data: dict, sign_off: str | None, room: int) -> tuple[list, list]:
     """``(lines, the --set the line carries)`` for what a removal is worth at most. A figure that stands in the input
     under another name is put to the person with its number, never asked for."""
@@ -367,7 +376,7 @@ def _worth(data: dict, sign_off: str | None, room: int) -> tuple[list, list]:
     return [f"At most {count(units)} more units{most}, if these limits apply here: {limits}."], []
 
 
-def _plan(found: dict, data: dict) -> list:
+def _plan(found: dict, data: dict, only_money: bool = False) -> list:
     """Who, cost, check and stop rule of a removal. No step is known, so no role is named: one that stands in a state
     ("Handed to the checker") may be who receives the work, not who does it."""
     who = f'whoever does "{found["to"]}" today (no role is guessed)'
@@ -375,7 +384,7 @@ def _plan(found: dict, data: dict) -> list:
             "- Cost: nothing recurring, no software (assumed); setup, training, time to value unknown.",
             f'- Check (our proposal): share of records that get from "{found["stretch_from"]}" to '
             f'"{found["stretch_to"]}" within {wordless._duration(found["other_minutes"])}, as {found["against"]} did; '
-            "two weeks. Stop if nothing more is billed."]
+            f"two weeks. Stop if nothing {'is billed sooner' if only_money else 'more is billed'}."]
 
 
 def _repeats(data: dict) -> list:
@@ -421,7 +430,8 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
     # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
     room = 3 if found["state"] == "removal" else 1
-    figure, blanks = ([], []) if found.get("all") or state == "nothing long" else _worth(data, sign_off, room)
+    figure, blanks = (([], []) if found.get("all") or state == "nothing long" else
+                      ([rank.AFTER_DONE], []) if _only_money(found, vocabulary) else _worth(data, sign_off, room))
     ask, said = [], []
     if state == "nothing long":
         head = (f"Nothing long was seen: in {found['count']} records no step took more than "
@@ -463,7 +473,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as {found["against"]}.')
         done = f'This rests on your answer that it lay there until "{found["to"]}" was done.'
         said = [done, "", *(["This rests on your answer that none of these requires the wait:", "", *listed]
-                            if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data)]
+                            if listed else ["Rests on your two answers."]), "", *figure, "", *_plan(found, data, _only_money(found, vocabulary))]
     elif state == "no gain":
         head = _no_gain(data)
         # Where a limit allows none, no unit is added; at or below cost units are added, and that is said as it is.

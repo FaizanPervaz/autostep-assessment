@@ -669,13 +669,12 @@ def _answer(finding: dict) -> list:
 
 def _only_late(finding: dict, result: dict) -> str | None:
     """A record that was held up and still completed lost nothing: said apart from what could be added."""
-    late = finding["records_delayed_only"]
+    late = finding["records_delayed_only"] or finding.get("records_unmarked")
     if not late:
         return None
     billed = {t.get("record") for t in result["traces"] if t.get("billable_observed")}
     end = "billed all the same" if set(late) <= billed else "completed all the same"
-    if not (finding.get("compared_with") or finding.get("rule_missed") or finding.get("policy_clause") or finding.get("flagged")
-            or finding.get("symptoms") or finding.get("set_hour")):
+    if not rank.said_late(finding):
         return f"{_few(late, result)}: {end}. Nothing here says it was late."  # no rule, no mark, no other record
     return f"{_few(late, result)}: only late, not lost, {end}."
 
