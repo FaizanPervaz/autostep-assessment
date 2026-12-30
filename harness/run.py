@@ -55,11 +55,11 @@ def run_case(path, root=ROOT):
                 got = compare.lookup(output, where)
                 checks.append(check(where, want, got, compare.matches(want, got)))
             if tool == "blockers" and path.resolve().parent == Path(root, "cases", "t1").resolve():
-                entries = advice.load(Path(root, "cases", "advice")).get(path.stem)
+                entries = advice.load(Path(root, "fixtures", "advice")).get(path.stem)
                 if not entries:
                     checks.append(check("expected advice", "written by hand for this case", "none written", False))
                 else:
-                    ruling = advice.rulings(Path(root, "cases", "advice")).get(path.stem)
+                    ruling = advice.rulings(Path(root, "fixtures", "advice")).get(path.stem)
                     verdict, want, got = advice.judge(entries, done.returncode, output, ruling)
                     hedged, ruled = verdict == "careful", verdict == "ruled differs"
                     checks.append(check("expected advice", want, got, verdict == "right"))
