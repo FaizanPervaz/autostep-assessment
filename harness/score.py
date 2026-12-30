@@ -266,7 +266,7 @@ def ask(card, m, line):
 
 
 def as_given(card, m, line):
-    if line.rstrip().endswith("orders held outside |"):
+    if "orders held outside" in line:  # the row is held by those orders, not by the team's own limit alone
         return
     money = card.facts.money
     if money.get("units") is not None:
