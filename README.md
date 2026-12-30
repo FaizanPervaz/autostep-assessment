@@ -59,7 +59,7 @@ businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 | 35 sealed | same replies after a fix, not blind | 9 | 23 | 3 | 0 |
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
 | 30 by others | rules, first tries | 0 | 16 (7 after one run) | 11 | **3** |
-| 12 more | rules, once | 1 | 5 (all after one run) | 4 | **2** |
+| 12 more | rules, once | 1 | 5 | 4 | **2** |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words do worse.
 The first sealed model run found a fault (a lapsing answer); its figure stands. 5 of the 65 truths were corrected
