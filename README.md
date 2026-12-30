@@ -48,7 +48,7 @@ businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 
 **Wrong**: a false statement, figure or removal. "After answers": once its questions are answered truthfully.
 
-| Set | Runs | At once | After answers | Could not | Wrong |
+| Set | Runs | At once | After answers | Could not or missed | Wrong |
 |---|---|---|---|---|---|
 | 65 open | rules, first version | 17 | 3 | 0 | 45 |
 | 65 open | model, first version | 18 | 4 | 23 | 20 |
@@ -58,7 +58,7 @@ businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 | 35 sealed | model, once (first, blind) | 9 | 6 | 20 | 0 |
 | 35 sealed | same replies after a fix, not blind | 9 | 23 | 3 | 0 |
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
-| 30 by others | rules, first tries | 0 | 16 (7 after one run) | 11 | **3** |
+| 30 by others | rules, first tries | 0 | 16 | 11 | **3** |
 | 12 more | rules, once | 1 | 5 | 4 | **2** |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words do worse.

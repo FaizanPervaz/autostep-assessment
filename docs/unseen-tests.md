@@ -51,21 +51,27 @@ harmless house rules one kept the removal. Tests: `tests/test_policy_holds.py`.
 
 ## The sealed runs, once each
 
-Counts are: right at once, right after one step, says it cannot, wrong.
+Counts are: right at once, right after answers, could not or missed, wrong. The two agents who typed businesses counted
+runs differently, so no figure per run is given.
 
-| Set | Read by | Result |
-|---|---|---|
-| 35 businesses sealed before the work | rules | 7, 22, 6, 0 |
-| the same 35 | model | 9, 6, 20, 0; found a fault: an answer lapsed between a live reply and a stored one |
-| 26 made fresh afterwards (4 of 30 refused by the wording check, mostly ones with nothing to remove) | rules | 7, 18, 1, 0 |
-| 6 typed by a separate agent | rules | 0 right at once; after a second run 4 right, 1 missed (a bounced quote redone), 1 cannot |
-| the 35 again, the same stored replies after the mend (not blind, not a new figure) | model | 9, 23, 3, 0 |
-| 6 new ones typed by a separate agent | rules, and model | 0, 2, 2, **2 wrong**: the checking step "revision done" read as work come back; and, after truthful answers, "hand it on at once" to an assessor with no free capacity |
-| 6 more typed by a second agent | rules | 0 right at once; 2 after one answered run, 4 after two; 2 cannot; 0 wrong |
-| 6 further ones typed by the first of them | rules | 0 right at once; 1 right after two runs; **1 wrong** (two different checks read as one step), 4 could not or missed |
-| 6 further ones typed by the second | rules | 0 right at once; 4 after one answered run, 5 after two; 1 cannot; 0 wrong |
-| the last 6 typed by the first | rules | 1 right at once, 1 more after one run; 3 could not; **1 wrong** (work waiting for the only worker's shift: "hand it on at once" after true answers; an answer for it added since, not tested blind) |
-| the last 6 typed by the second | rules | 0 right at once; 4 after one run; 1 could not; **1 wrong** (money put on a wait of ours, "only late", where only an outsider holds work; it asked, removed nothing) |
+| Set | Read by | At once | After answers | Could not or missed | Wrong |
+|---|---|---|---|---|---|
+| 35 businesses sealed before the work | rules | 7 | 22 | 6 | 0 |
+| the same 35 (found a fault: an answer lapsed between a live reply and a stored one) | model | 9 | 6 | 20 | 0 |
+| the 35 again, the same stored replies after the mend (not blind, not a new figure) | model | 9 | 23 | 3 | 0 |
+| 26 made fresh afterwards (4 of 30 refused by the wording check, mostly ones with nothing to remove) | rules | 7 | 18 | 1 | 0 |
+| 6 typed by a separate agent (missed: a bounced quote redone) | rules | 0 | 4 | 2 | 0 |
+| 6 new ones typed by a separate agent | rules, and model | 0 | 2 | 2 | **2** |
+| 6 more typed by a second agent | rules | 0 | 4 | 2 | 0 |
+| 6 further ones typed by the first of them | rules | 0 | 1 | 4 | **1** |
+| 6 further ones typed by the second | rules | 0 | 5 | 1 | 0 |
+| the last 6 typed by the first | rules | 1 | 1 | 3 | **1** |
+| the last 6 typed by the second | rules | 0 | 4 | 1 | **1** |
+
+The wrong ones: a checking step, "revision done", read as work come back, and "hand it on at once" to an assessor with
+no free capacity (the 6 new ones); two different checks read as one step (the further 6); work waiting for the only
+worker's shift, "hand it on at once" after true answers, for which an answer was added since, not tested blind, and money
+put on a wait of ours, "only late", where only an outsider holds work, with nothing removed (the last 12).
 
 Of 75 policy clauses written to be hard to recognise, answering "it just lay there" and "not required" removed the wait
 against 20, each quoted before the answer.
