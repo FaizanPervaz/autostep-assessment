@@ -59,21 +59,21 @@ answers": right once its questions are answered truthfully. "Could not" includes
 | 35 sealed | model, once (first, blind) | 9 | 6 | 20 | 0 |
 | 35 sealed | same replies after a fix, not blind | 9 | 23 | 3 | 0 |
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
-| 30 by two other agents | rules, first tries | 0 | 16 | 11 | **3** |
+| 30 by others | rules, first tries | 0 | 16 (7 after one run) | 11 | **3** |
+| 12 more, final | rules, once | __ | __ | __ | __ |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words will do worse.
-The first sealed model run found a fault, an answer lapsing between a live and a stored reply; its figure stands.
+The first sealed model run found a fault (an answer lapsed between a live and a stored reply); its figure stands.
 
-**Of the 30, typed in five goes as the program changed, 3 were wrong** (7 were right after one answered run, 16
-after two): a checking step, "revision done", read as work come back; "hand it on at once" to an assessor with no free
-capacity; two checks read as one step, so equal records looked different.
+**3 of the 30 were wrong:** a checking step, "revision done", read as work come back; "hand it on at once" to an
+assessor with no free capacity; two checks read as one step, so equal records looked different.
 
 Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15 held-back demonstrations: precision
 1.00, recall 0.80. Models tried: `docs/reader.md`.
 
 ## Assumptions
 
-Price and variable cost as given, one month; a removed habit costs nothing: assumed, marked.
+Price and variable cost as given, one month; a removed habit costs nothing (marked).
 
 ## Limits
 
@@ -97,7 +97,7 @@ Price and variable cost as given, one month; a removed habit costs nothing: assu
 
 Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 50 s on an idle
 PC, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932
-tokens (the agents' own sessions not counted). No price known for the total; screenshots and video about $0.65.
+tokens (the agents' own sessions not counted). Screenshots and video about $0.65; no total price known.
 
 Data: [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.
