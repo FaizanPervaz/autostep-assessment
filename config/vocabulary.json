@@ -12,6 +12,7 @@
     "approved": ["passed( the)? (inspection|review|final check|quality check)", "(inspection|review|final check|quality check) passed"],
     "billable": ["(final )?invoice (sent|issued)( to( the)? (customer|client))?"]
   },
+  "billable_forms": ["ready (to (be )?(bill|billed|invoice|invoiced)|for (billing|invoicing|invoice))"],
   "conditions": {
     "waiting_external": {
       "phrases": ["waiting for", "awaiting", "not supplied", "has not supplied", "not received", "not sent", "has not sent", "pending from"],

@@ -77,6 +77,12 @@ If reading them would put a record out of the order of work, as in a shop that i
 They do not tie a policy sentence or a note to a step. An own list of steps turns them off. A capacity given under a
 name no step is called by is said beside the question for the capacity that is missing.
 
+With the built-in words, a listed word inside a longer text carries a delete only when the rest says who or what
+for ("Ready for review", "Sent to inspector", "Checker approved"). A person's name counts only where an
+"assigned" event of the data names that person; a capital letter proves nobody. "Ready for repair", "Quote approved" or "Sent to print"
+are asked about: the work may be still to come, or may be the step itself. Some right removals become questions this
+way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
