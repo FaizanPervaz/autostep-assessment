@@ -363,6 +363,13 @@ class TeachTest(unittest.TestCase):
         self.assertNotIn("The wait ends at", decision)
 
 
+class TwoMeaningsTest(unittest.TestCase):
+    def test_the_page_says_which_of_two_meanings_counted(self):
+        self.assertEqual(teach.replaced(["Done=ready", "done=billed", "X=?"]),
+                         ["two meanings were given for 'done'; the last one, billed, counts"])
+        self.assertEqual(teach.replaced(["Done=ready", "done=Ready"]), [])
+
+
 class PrintedLineTest(unittest.TestCase):
     def test_a_state_still_unread_is_printed_once_with_its_blank(self):
         arguments = {"input": "x.json", "out": "out", "word": ["Bounced=rework", "In QC=routed"]}

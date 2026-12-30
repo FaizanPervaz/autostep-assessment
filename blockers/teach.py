@@ -92,6 +92,20 @@ def read_words(given: list) -> dict:
     return found
 
 
+def replaced(given: list) -> list:
+    """A line for each state the command line gave two meanings: the earlier one is dropped, and it is said."""
+    seen, said = {}, []
+    for item in given:
+        text, _, name = item.rpartition("=")
+        name = name.strip()
+        if name == BLANK or not text.strip():
+            continue
+        if seen.get(key(text), name).casefold() != name.casefold():
+            said.append(f"two meanings were given for {text!r}; the last one, {name}, counts")
+        seen[key(text)] = name
+    return said
+
+
 def taught(data: dict, states: list) -> dict:
     """``{state key: class}`` from the input's "words". A word no record has, or an unknown name, is refused."""
     present = {key(e.get("state")) for r in data.get("record_samples") or [] for e in r.get("source_events") or []}

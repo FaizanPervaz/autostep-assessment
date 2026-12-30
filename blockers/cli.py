@@ -138,6 +138,7 @@ def _run(args, started: float) -> int:
         answered.append(f"{kind}.{about}{'@' + tag if tag else ''}={said}")
     args.answer = answered
     teach.merge(data, teach.read_words(args.word))
+    unclear += teach.replaced(args.word)
     words = [item for item in args.word if not item.rstrip().endswith("=" + teach.BLANK)]
     data.pop("read_by_model", None)  # these two come from a reader only, never from the input
     data.pop("model_cautions", None)
