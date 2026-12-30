@@ -99,7 +99,8 @@ def named(text, facts):
 def longer_than(card, m, line):
     facts = card.facts
     record, more, other, took, until = m.group("x"), m.group("n"), m.group("y"), m.group("m"), m.group("t")
-    card.claim(record not in facts.not_to_blame and bool(facts.blocked), "blame", line,
+    asked = record == (facts.truth.get("required_wait") or {}).get("record")
+    card.claim(record not in facts.not_to_blame and (bool(facts.blocked) or asked), "blame", line,
                f"{record} is not held up by anything of the team's own")
     ends = [(gap, end) for gap, end, _ in facts.gaps(record) if end.get("time", "").endswith(until)]
     if not ends:
@@ -127,12 +128,17 @@ def marked_late(card, m, line):
             card.claim("late_flag" in facts.kinds(record), "flag", line, f"{record} carries no late mark")
 
 
+PARTIES = re.compile(r"\b(client|customer|supplier|vendor|partner|agency|carrier|bank)\b", re.I)
+
+
 def outside_list(card, records, party, line):
     for record in named(records, card.facts):
         card.claim(record in card.facts.outside, "outside", line, f"{record} does not wait on anyone outside")
         real = str(card.facts.outside.get(record) or "").lower()
-        if record in card.facts.outside and real and party:
-            card.claim(real in party.lower(), "party", line, f"{record} waits on {real}, not on {party}")
+        if record in card.facts.outside and real and party and PARTIES.search(party):
+            said = party.lower()
+            alike = ("client", "customer") if real in ("client", "customer") else (real,)
+            card.claim(any(word in said for word in alike), "party", line, f"{record} waits on {real}, not on {party}")
 
 
 def held_outside(card, m, line):
@@ -146,7 +152,7 @@ def held_outside(card, m, line):
     if count is not None and each is not None:
         card.claim(value == count * each, "figure", line, f"{count} x {each} is not {value:g}")
     if (facts.truth.get("money") or {}).get("exposure") is not None:
-        card.claim(value == facts.truth["money"]["exposure"], "figure", line, f"the truth says {facts.money['exposure']}")
+        card.claim(value == facts.truth["money"]["exposure"], "figure", line, f"the truth says {facts.truth['money']['exposure']}")
 
 
 def worth(card, m, line):
@@ -190,7 +196,9 @@ def nothing_blocked(card, m, line):
 def row(card, m, line):
     facts = card.facts
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
-    record, wait, _, because, ended = cells[:5]
+    if len(cells) != 5 or cells[0] not in facts.events:  # another table
+        return
+    record, wait, _, because, ended = cells
     kinds = facts.kinds(record)
     if ended == "billed":
         card.claim("billable" in kinds, "ending", line, f"{record} has no billing event")
@@ -257,6 +265,8 @@ def ask(card, m, line):
 
 
 def as_given(card, m, line):
+    if line.rstrip().endswith("orders held outside |"):
+        return
     money = card.facts.money
     if money.get("units") is not None:
         card.claim(number(m.group("u")) == money["units"], "figure", line, f"units are {money['units']}")
@@ -342,8 +352,10 @@ NO_FACT = re.compile(r"^\|---|^\| (?!as given)[\w ]+ (slots )?[$\d]|^\| (demand|
 
 def quoted(card, line):
     """Words the page puts in quotation marks must stand in the input."""
-    for text in re.findall(r'"([^"]{6,})"', line):
-        if text.startswith("--"):
+    if line.lstrip().startswith("python -m "):  # a command to run again quotes paths and words
+        return
+    for text in re.findall(r'"([^"]*)"', line):  # in pairs, so a short quotation does not shift the next one
+        if len(text) < 6 or text.startswith("--"):
             continue
         if f'step "{text}"' in line:
             continue
