@@ -73,7 +73,9 @@ def ask(findings: list, money: Money, billed_after: bool = False) -> list:
                 f"{above['name']} runs out.", 0, more, "contribution", "--set economics.capacity_fixed=true"))
     # Where paid demand is what binds, down to none at all, more orders are the thing to ask about.
     each, above = money.per_unit(), money.next_constraint()
-    if money.demand is not None and "paid demand" in money.binding() and above and (each or 0) > 0 \
+    # Orders that only share the limit with a capacity are not it: more of them alone would add nothing.
+    if money.demand is not None and "paid demand" in money.binding() and not set(money.binding()) & set(money.capacities) \
+            and above and (each or 0) > 0 \
             and any(f["controllable"] for f in findings):
         more = (above["units"] - money.units()) * each
         found.append(_question(

@@ -94,7 +94,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     return {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
-        "title": titles.get(kind, f"Something holds work before {noun}; the cause is not shown"),
+        "title": titles.get(kind, f"The time before {noun} is not explained"),
         "consequence": "",
         "records": records,
         "records_delayed_only": list(cause.get("records_completed_anyway") or []),
