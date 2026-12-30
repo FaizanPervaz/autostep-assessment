@@ -28,7 +28,9 @@ class Four(unittest.TestCase):
         self.assertTrue(found(claims("If a claim has no assessor, tell the manager the same day")))
 
     def test_whoever_the_policy_sends_the_work_to_counts_although_no_role_is_named_so(self):
-        data = claims("A claim is sent to the checker when it is ready. If a claim has no checker, tell him the same day")
+        # the sentence that names the checker is another step's: the limit's own clause does not name them
+        data = claims("If a claim has no checker, tell the manager the same day")
+        data["policy"]["billing"] = "An approved claim goes to the checker for filing and is billed"
         self.assertTrue(found(data))
 
     def test_a_no_about_something_else_leaves_the_limit_standing(self):

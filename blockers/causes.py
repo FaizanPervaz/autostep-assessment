@@ -152,8 +152,7 @@ def _only_when_nobody(data, clause) -> bool:
     if not condition:
         return False
     roles = {word for name in data.get("roles") or {} for word in re.split(r"[\W_]+", str(name).lower()) if word}
-    sent_to = {word.lower() for text in (data.get("policy") or {}).values() if isinstance(text, str)
-               for word in re.findall(r"(?i)\bto the (\w+)", text)}
+    sent_to = data.get("_sent_to") or _sent_to(data)
     who = "|".join(map(re.escape, sorted(roles | sent_to | {"owner", "one"})))
     return bool(re.search(rf"(?i)\b(?:no|without)\s+(?:\w+\s+){{0,2}}?(?:{who})\b|\b(?:{who})\s+(?:is\s+)?(?:missing|not\b)|"
                           r"\bunassigned\b|\bnobody\b[^,]*\b(?:assigned|named)\b|\bnot\s+(?:yet\s+)?(?:assigned|named)\b",
@@ -248,7 +247,14 @@ def _view(data, vocabulary, step):
             data, vocabulary.full_flow, step, lambda text: _holds(vocabulary, text),
             lambda text: any(vocabulary.has(text, p, False) for p in vocabulary.at_once),
             lambda text: _holds(vocabulary, text), _times, vocabulary.ends, vocabulary.ended)
+        # From the whole policy: the clause that names who gets the work may belong to another step's view.
+        vocabulary.views[step]["_sent_to"] = _sent_to(data)
     return vocabulary.views[step]
+
+
+def _sent_to(data) -> set:
+    return {word.lower() for text in (data.get("policy") or {}).values() if isinstance(text, str)
+            for word in re.findall(r"(?i)\bto the (\w+)", text)}
 
 
 class _Record:
