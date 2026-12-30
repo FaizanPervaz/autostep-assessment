@@ -547,6 +547,8 @@ def _peers(record, records, states, target):
     if (target, held) not in records.quickest:
         found = []
         for order, other in enumerate(records):
+            if other.trace.get("unsettled"):  # nobody knows how its work ended: it proves nothing
+                continue
             there = other.first(states[target])
             if not there:
                 continue

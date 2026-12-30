@@ -312,6 +312,16 @@ def trace(record, events, vocabulary):
     # A state at the end that may say the work came back: whether it is done is not known, until a person says so.
     maybe = [e for e in events if e["kind"] == "not_shown" and teach.key(e["state"]) not in vocabulary.declined]
     unsettled = condition == "not_shown" and bool(maybe)
+    # Done only where the last entry, late marks aside, is the completing step or one after it. Whatever else stands
+    # there (a return, something unread, "ready" again, waiting, no owner) leaves it open whether the work is done.
+    last_said = next((e for e in reversed(events) if e["kind"] != "late_flag"
+                      and not (e["kind"] == "not_shown" and e not in maybe)), None)
+    if completed and last_said is not None:
+        unsettled = unsettled or not (last_said["kind"] in states
+                                      and vocabulary.flow[states.index(last_said["kind"])].get("completes"))
+    after_done = next((i for i in reversed(range(len(events))) if events[i]["kind"] in states
+                       and vocabulary.flow[states.index(events[i]["kind"])].get("completes")), None)
+    unread_after = any(e["kind"] in ("unmapped", "not_shown") for e in events[(after_done or -1) + 1:])
     result = {
         "record": record["record"],
         "outcome": "unknown" if unsettled else "completed" if completed else "open" if known else "unknown",
@@ -323,6 +333,8 @@ def trace(record, events, vocabulary):
         "rework": "observed" if reworked else "not known" if unsettled else "none observed",
         "open_ended": bool(known) and not completed and not unsettled,
     }
+    if unsettled:
+        result["unsettled"] = "unread" if unread_after else "open"
     last = events[-1]["at"] if events else None
     if condition not in (None, "not_shown") and since is not None and last is not None:
         result["waited_at_least_minutes"] = last - since

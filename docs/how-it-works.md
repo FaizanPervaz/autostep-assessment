@@ -252,6 +252,10 @@ or a state comes again or the record goes back to an earlier step. Where only a 
 says it ("Revision done" may be the normal check), the page asks whether the work came back and claims nothing. A
 meaning a person typed is their word and counts.
 
+A record counts as completed only where its last entry, late marks aside, is the completing step or a later one. With
+anything after it (a return, a state nobody can read, `ready` again, waiting, no owner) the page says that it is not
+known or left open, never "completed all the same", and such a record is no quick comparison for a removal by itself.
+
 When states cannot be read, the page and the screen print the command to run again with `=?` for each of at most
 twelve, most frequent first; nothing is guessed, and `=?` left unfilled means still unread. The screen and
 `t1_details.md` add the meanings and each state in its record. A state holding anything but letters, digits, spaces

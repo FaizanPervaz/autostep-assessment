@@ -387,7 +387,7 @@ def _records_table(result: dict) -> list:
         waits = [s for s in segments if s.get("kind") != "elapsed_work" and s.get("minutes") is not None]
         longest = max(waits, key=lambda s: s["minutes"], default=None)
         work = [s["minutes"] for s in segments if s.get("kind") == "elapsed_work" and s.get("minutes") is not None]
-        ended = ("not known" if trace.get("rework") == "not known" else "open" if trace.get("outcome") != "completed"
+        ended = ("not known" if trace.get("unsettled") else "open" if trace.get("outcome") != "completed"
                  else "billed" if trace.get("billable_observed") else "approved; no billing event")
         waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
         if trace.get("record") in _doubtful(result):
@@ -398,6 +398,8 @@ def _records_table(result: dict) -> list:
         if unread := result.get("unread_records", {}).get(trace.get("record"), {}).get("unread"):  # shown below, not judged
             known = because.get(trace.get("record"), "not judged")
             end = "billed" if trace.get("billable_observed") else "not judged"
+            if trace.get("unsettled"):
+                end = "not known: what came after could not be read"
             rows.append(f"| {cell(trace.get('record'))} | not judged: {unread} state{'s' if unread != 1 else ''} "
                         f"unread | - | {known} | {end} |")
             continue
@@ -671,6 +673,17 @@ def _only_late(finding: dict, result: dict) -> str | None:
     return f"{_few(late, result)}: only late, not lost, {end}."
 
 
+def _unread_after(finding: dict, result: dict) -> str | None:
+    """A record of the finding that was done and then shows something nobody can read, or that may be a return."""
+    how = {t.get("record"): t["unsettled"] for t in result["traces"] if t.get("unsettled")}
+    said = []
+    for kind, sentence in (("unread", "what came after could not be read"),
+                           ("open", "what came after leaves open whether it is done")):
+        if named := [record for record in finding["records"] if how.get(record) == kind]:
+            said.append(f"{_few(named, result)}: {sentence}.")
+    return " ".join(said) or None
+
+
 def _late_here(finding: dict, result: dict) -> str | None:
     """Where the only record marked late is the only one this outside wait holds, one sentence says both."""
     marked = [record for f in result.get("findings") or [finding] if f["cause"]["type"] == "external_wait"
@@ -901,7 +914,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         mark = True  # there is a decision, so there is something the note was not weighed for
         unsettled = decision.startswith(("Settle the times first", "Check the state words"))
         lines = [] if unsettled else [
-                 _only_late(top, result), _worth_line(top, result), _why_units(top),
+                 _only_late(top, result), _unread_after(top, result), _worth_line(top, result), _why_units(top),
                  *_answered(result),
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),
