@@ -83,6 +83,25 @@ def _unsure(text: str) -> bool:
     return bool(_NEGATED.search(text)) and not _A_TIME.search(text)
 
 
+NEUTRAL = "we cannot tell whether this sentence is about this wait"
+
+
+def _clearly(text, cause: dict) -> bool:
+    """Whether a page may say what the sentence means: only where it clearly holds, by the rule that decides that
+    for the one question about a gap. Of any other sentence a page says that it cannot tell."""
+    from blockers import stretch  # it imports the page, which imports this module
+
+    events = [e for e in cause.get("evidence") or [] if e.get("system") not in ("policy", "interview")]
+    return stretch.clearly_holds(str(text or ""), {"to_time": cause.get("wait_ended_at"), "from_time": None,
+                                                  "to": " ".join(str(e.get("fact")) for e in events)})
+
+
+def _cannot_tell(entry: dict) -> str:
+    source = ", ".join(filter(None, [str(entry.get("source") or entry.get("id") or ""), entry.get("who")]))
+    text = str(entry.get("text") or entry.get("fact") or "").strip(" .")
+    return f'{NEUTRAL}: "{text}"' + (f" ({source})" if source else "")
+
+
 def _held_by(held: dict) -> str:
     """A written clause that no answer outweighs, said to do only what can be seen in it."""
     text = str(held.get("text")).strip(" .")
@@ -151,6 +170,13 @@ def held_back(found: dict, why: str, next_step: str) -> dict:
                     "ladder": _ladder("question", {rung: why for rung in RUNGS})}
 
 
+def _forbids(text) -> bool:
+    """A clause that forbids waiting is never one of two rules that meet."""
+    from blockers import causes  # it imports this module
+
+    return causes._forbids_waiting(text)
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
     found = _plan(cause, data, do, noun)
@@ -175,11 +201,15 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         policy = next((e.get("id") for e in cause.get("evidence") or [] if e.get("system") == "policy"), None)
         chosen, next_step = "question", (f"The policy asks for this wait{f' ({policy})' if policy else ''}. Ask "
                                          f"{who} whether the rule is still needed.")
+        written_down = [e for e in cause.get("evidence") or [] if e.get("system") == "policy"]
+        if written_down and not any(_clearly(e.get("fact"), cause) for e in written_down):
+            next_step = f"Ask {who} whether anything requires this wait: {_cannot_tell(written_down[0])}."
         if missed := cause.get("rule_missed"):
             record = next(iter(cause.get("records") or []), "the record")
             next_step = (f"The policy sets {missed['set_at']}; {record} went at {missed['went_at']}, "
                          f"{duration(missed['late_minutes'])} later. Ask {who} why.")
-        elif both := _two_rules(cause, data):
+        elif (both := _two_rules(cause, data)) and any(_clearly(side, cause) for side in both) \
+                and not any(_forbids(side) for side in both):
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
         if cause.get("answered") == "no":  # answered already: what is left is to change the rule
             next_step = f"Have {who} change the rule{f' ({policy})' if policy else ''}, then end the wait."
@@ -203,7 +233,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = next(iter(cause.get("in_the_way") or []), None) or tied_note(cause)
         if said:
             next_step = (f'Ask {who} whether this still holds: "{str(said.get("text")).strip(" .")}" '
-                         f'({said.get("source")}).{shows}')
+                         f'({said.get("source")}).{shows}' if _clearly(said.get("text"), cause)
+                         else f"Ask {who} whether anything requires this wait: {_cannot_tell(said)}.{shows}")
         reasons = {
             "question": "No policy in the input asks for the wait and none forbids it: whoever keeps it can say why.",
             "delete": "If there is no reason, the wait goes.",
@@ -256,6 +287,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
+        if blocker and by not in ("excess", "work", "busy", "written") and not _clearly(blocker.get("text"), cause):
+            said = _cannot_tell(blocker)
         if by == "unnamed" and (quote := _same_receiver(cause, data, blocker)):
             said = (f'the policy says "{quote}". It names the same receiver; whether this step is meant, only you '
                     "can say")
@@ -275,6 +308,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         if written and cause.get("answered") != "no" and relation == "contradicts" and cause.get("policy_clause"):
             text = str(written["text"]).rstrip(".")
             next_step = (f'Ask {who} about "{text}" ({written["source"]}): we cannot place this sentence.' if _unsure(text) else
+                         f"Ask {who} whether anything requires this wait: {_cannot_tell(written)}."
+                         if not _clearly(text, cause) or _forbids(text) else
                          f'Two rules meet here: "{str(cause["policy_clause"]).rstrip(".")}" and "{text}" '
                          f'({written["source"]}). Ask {who} which holds.')
         reasons = {

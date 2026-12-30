@@ -167,6 +167,20 @@ class Attacks(Base):
             self.assertNotIn(END, self.removal(data(AT_ONCE, clause))[1], clause)
         self.assertIn(END, self.removal(data(AT_ONCE, "The desk opens at 08:30"))[1])
 
+    def test_a_hold_in_a_role_a_goal_or_an_unknown_field_is_read_and_tied(self):
+        hold = "Every piece is held until 15:00"
+        places = (lambda d: d.setdefault("roles", {}).update({"porter": {"expected": hold}}),
+                  lambda d: d.update(objectives=[hold]), lambda d: d.update(house_memo=hold))
+        for place in places:
+            given = data()
+            tag = self.tag(self.run_tool(given)[1])
+            place(given)
+            _, page, result = self.removal(given) if "stretch." in self.run_tool(given)[1] else (0, "", None)
+            self.assertNotIn(END, page)
+            _, again, _ = self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")
+            self.assertNotIn(END, again)
+            self.assertIn(hold, self.run_tool(given)[1])
+
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
         tag = self.tag(self.run_tool(given)[1])
