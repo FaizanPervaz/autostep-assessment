@@ -111,7 +111,7 @@ def within(result: dict, states: list, found: list, figures: list, returned: lis
     rest = [("figure", figure_of(q)) if figure_of(q) else ("question", q["id"])
             for q in result["questions"] if q["id"] != "q-decision"]
     rest += [("figure", key) for key in figures]
-    stretch = 1 if (result.get("pointer") or {}).get("record") else 0  # the words-free page asks about it
+    stretch = 1 if blind and (result.get("pointer") or {}).get("record") else 0  # the words-free page asks about it
     ordered = [*words, *facts, *rest] if blind else [*facts, *words, *rest]
     ordered += [("returned", entry["state"]) for entry in returned]  # decides least: last
     return list(dict.fromkeys(ordered))[: MOST_ASKED - stretch]

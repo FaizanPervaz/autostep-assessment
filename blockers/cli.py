@@ -273,6 +273,13 @@ def _run(args, started: float) -> int:
         if returned:  # the question about the gap stands for the words; this one is still said
             text = "\n".join([text.rstrip("\n"), "", "## Also open", "",
                               *(teach.came_back(entry, asked=False) for entry in returned), ""])
+    if "python -m blockers " not in text:  # what the page says it asks, it asks on that page
+        if "check that word first" in text or "Check the state words first" in text:
+            check = _to_check(data, result)
+            again = teach.ready_lines(teach.command(arguments | {"set": args.set, "answer": args.answer, "word": words}, check))
+            text = "\n".join([text.rstrip("\n"), "", "## To check a word", "", *again])
+        elif not asking and (states or asked_back) and ready["line"]:
+            text = "\n".join([text.rstrip("\n"), "", "## What is asked", "", *again])
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))
@@ -285,6 +292,18 @@ def _run(args, started: float) -> int:
         print("\n".join(["Next time:", "", f"    {ready['line']}", ""] if ready["line"] else teach.ready_lines(ready)))
     print(f"written: {target}")
     return 0
+
+
+def _to_check(data: dict, result: dict) -> list:
+    """The states whose meaning is doubted: the person's own words in a record that does not fit, else the states of
+    the first such record."""
+    bad = report._doubtful(result) | {w.split(" left out: ")[0] for w in result["warnings"] if " left out: " in w}
+    given = [w for w in result.get("taught") or [] if w.get("by") != "model" and bad & set(w["records"])]
+    if given:
+        return [{"state": w["state"]} for w in given[:3]]
+    first = next((r for r in data.get("record_samples") or [] if r["record"] in bad), None) \
+        or (data.get("record_samples") or [{}])[0]
+    return [{"state": s} for s in list(dict.fromkeys(str(e["state"]) for e in first.get("source_events") or []))[:3]]
 
 
 def main(argv: list | None = None) -> int:
