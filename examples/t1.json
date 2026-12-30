@@ -884,6 +884,16 @@
   "warnings": [],
   "not_weighed": [
     {
+      "place": "i1",
+      "text": "Paid deliveries per month, not clicks or hours, are the objective.",
+      "who": "CEO"
+    },
+    {
+      "place": "i3",
+      "text": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed.",
+      "who": "Finance"
+    },
+    {
       "place": "review_policy_v2, ready_routing",
       "text": "Morning review queue opens at 09:00;"
     },
@@ -894,14 +904,6 @@
     {
       "place": "review_policy_v2, missing_reviewer",
       "text": "Route to lead, not a random reviewer"
-    },
-    {
-      "place": "i1",
-      "text": "Paid deliveries per month, not clicks or hours, are the objective."
-    },
-    {
-      "place": "i3",
-      "text": "Extra orders must be sold and delivered before extra revenue is claimed."
     },
     {
       "place": "objectives[1]",
@@ -930,10 +932,6 @@
     {
       "place": "roles.lead",
       "text": "Own exceptions, approve rule changes"
-    },
-    {
-      "place": "i3",
-      "text": "The price and variable cost above are approved assumptions."
     },
     {
       "place": "objectives[0]",

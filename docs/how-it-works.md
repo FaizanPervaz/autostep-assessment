@@ -199,8 +199,12 @@ Those are not shown to be harmless. `sop/segment.py` and the other files were no
 
 ## Nothing left out in silence
 
-With a removal, the page says how many sentences of the input are not behind it (policy, roles, notes, objectives,
-money texts) and prints up to three where they fit; `t1_details.md` lists all of them word for word. Every page names
+A note that is not behind a removal turns the advice into a question, and stands on the page word for word with its
+author. The exception is a note only about price or the objective, naming no time and holding nothing back: the removal
+stands, with the note under it.
+The other sentences
+that are not behind it (policy, roles, objectives, money texts) are counted, up to three printed where they fit, and
+`t1_details.md` lists all of them. The page's limit of 300 words is this tool's own, and counts the tool's words; quoted notes come on top. Every page names
 the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
 quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
 

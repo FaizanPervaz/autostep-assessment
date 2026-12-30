@@ -14,6 +14,19 @@ WARNINGS = ["The 16:00 batch is required by our insurer.", "Our insurer requires
             "This is mandatory: one hand-over a day.", "Ready edits may only go to the reviewer in the afternoon."]
 
 
+def our_words(page):
+    """The words of the page that are ours: quoted notes stand on top of the 300, they are the input's."""
+    lines, quoting = [], False
+    for line in page.split("\n"):
+        if line.startswith("Not weighed, read before acting"):
+            quoting = True
+        elif quoting and line and not line.startswith("- "):
+            quoting = False
+        if not (quoting and line.startswith("- ")):
+            lines.append(line)
+    return len("\n".join(lines).split())
+
+
 def places(data, warning):
     """The warning put everywhere an input can carry text."""
     def put(change):
@@ -57,16 +70,50 @@ class NothingSilentTest(unittest.TestCase):
                     if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
                         sentence = warning.rstrip(".")
                         self.assertIn(sentence, page + details)
-                        self.assertIn("Not weighed for this advice", page)
+                        self.assertIn("Not weighed", page)
 
     def test_the_sample_page_says_what_it_did_not_weigh_and_stays_short(self):
         _, page, details = run(SAMPLE)
-        self.assertIn("Not weighed for this advice:", page)
+        self.assertIn("Not weighed, read before acting", page)
         self.assertIn("## Not weighed for this advice", details)
         for text in ("final sign-off is required", "Route to lead, not a random reviewer"):
             self.assertIn(text, details)
         self.assertNotIn("Not read:", page)
-        self.assertLessEqual(len(page.split()), 300)
+        self.assertLessEqual(our_words(page), 300)
+
+    def test_every_unweighed_note_stands_on_the_page_with_its_author(self):
+        _, page, _ = run(SAMPLE)
+        self.assertIn("Not weighed, read before acting", page)
+        for note in (SAMPLE["interview_notes"][0], SAMPLE["interview_notes"][2]):
+            self.assertIn(f'- {note["speaker"]}: "{note["note"]}"', page)
+
+    def test_an_unweighed_note_makes_a_question_unless_it_is_about_price_or_objective(self):
+        other = ["The intern keeps a binder by the door.", "Because of cost we send them once a day.",
+                 "Price lists wait until Friday."]
+        for text in other:
+            with self.subTest(note=text):
+                data = copy.deepcopy(SAMPLE)
+                data["interview_notes"].append({"id": "x", "speaker": "Intern", "note": text})
+                result, page, _ = run(data)
+                self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
+                self.assertIn(text, page)
+
+    def test_a_note_about_price_or_objective_stands_under_the_removal(self):
+        data = copy.deepcopy(SAMPLE)
+        text = "Our price rose this spring."
+        data["interview_notes"].append({"id": "x", "speaker": "Sales", "note": text})
+        result, page, _ = run(data)
+        self.assertIn("delete", [f["action"]["chosen"] for f in result["findings"]])
+        self.assertIn(f'- Sales: "{text}"', page)
+
+    def test_a_removal_after_an_answer_carries_the_notes_too(self):
+        data = copy.deepcopy(SAMPLE)
+        data["policy"] = {}
+        data["interview_notes"] = [data["interview_notes"][0]]
+        data["answers"] = {"wait_required": {"route": "no"}}
+        result, page, _ = run(data)
+        self.assertIn("delete", [f["action"]["chosen"] for f in result["findings"]])
+        self.assertIn(f'- CEO: "{data["interview_notes"][0]["note"]}"', page)
 
     def test_a_field_that_is_not_read_is_named_on_every_page(self):
         for name in ("note on the record", "top level notes"):

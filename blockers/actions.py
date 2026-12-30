@@ -110,6 +110,12 @@ def _same_receiver(cause: dict, data: dict, blocker: dict) -> str | None:
     return text if any(re.search(word, text) and re.search(word, events) for word in named) else None
 
 
+def held_back(found: dict, why: str, next_step: str) -> dict:
+    """A plan turned back into a question, every rung saying why."""
+    return found | {"chosen": "question", "next_step": next_step,
+                    "ladder": _ladder("question", {rung: why for rung in RUNGS})}
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
     found = _plan(cause, data, do, noun)

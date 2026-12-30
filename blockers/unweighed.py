@@ -74,9 +74,9 @@ def _said(data: dict) -> list:
             found += [(f"{policy.get('source') or 'policy'}, {key}", s, "policy") for s in _sentences(text)]
     for name, told in (data.get("roles") or {}).items():
         found += [(f"roles.{name}", s, "role") for s in _sentences(told.get("expected") or "")]
-    for i, note in enumerate(data.get("interview_notes") or []):
-        place = note.get("id") or f"interview_notes[{i}]"
-        found += [(place, s, "note") for s in _sentences(note.get("note") or "")]
+    for i, note in enumerate(data.get("interview_notes") or []):  # a note is quoted whole, with who said it
+        if text := str(note.get("note") or "").strip():
+            found.append((note.get("id") or f"interview_notes[{i}]", text, "note"))
     for i, text in enumerate(data.get("objectives") or []):
         found += [(f"objectives[{i}]", s, "objective") for s in _sentences(text)]
     for key, value in (data.get("economics") or {}).items():
@@ -100,11 +100,32 @@ def not_weighed(data: dict, finding: dict) -> list:
              (proof if isinstance(proof, list) else [proof]) if item]
     quoted = finding.get("quoted_note")
     used = [" ".join(u.split()).strip(" .;") for u in used if u]
+    who = {note.get("id") or f"interview_notes[{i}]": str(note.get("speaker") or "")
+           for i, note in enumerate(data.get("interview_notes") or [])}
     found = []
     for place, text, kind in _said(data):
         plain = " ".join(text.split()).strip(" .;")
         weighed = kind == "note" and place == quoted or kind == "role" and _AT_ONCE.search(text) \
             or any(plain and (plain in u or u in plain) for u in used if len(u) > 12)
         if not weighed:
-            found.append({"place": place, "text": " ".join(text.split())})
-    return sorted(found, key=lambda s: not _FIRST.search(s["text"]))
+            entry = {"place": place, "text": " ".join(text.split())}
+            if kind in ("note", "unread", "state"):  # what a person said or wrote: it must be read, not counted
+                entry["who"] = (who.get(place) or "no name given") if kind == "note" else place
+            found.append(entry)
+    return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))
+
+
+_PRICE_OR_AIM = re.compile(r"(?i)\b(price[sd]?|pricing|costs?|revenue|margins?|objectives?|goals?)\b")
+_HOLDS = re.compile(r"(?i)\d|\b(wait\w*|hold\w*|held|keep\w*|kept|until|batch\w*|daily|weekly|monthly|once|twice|"
+                    r"morning|afternoon|evening|night|noon|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b")
+
+
+def harmless(text: str) -> bool:
+    """A note that is only about price or the objective: every sentence names one, and it speaks of no time and of
+    holding nothing back."""
+    return not _HOLDS.search(text) and all(_PRICE_OR_AIM.search(sentence) for sentence in _sentences(text))
+
+
+def unread_notes(left: list) -> list:
+    """The unweighed notes that stand in the way of a removal."""
+    return [s for s in left if "who" in s and not harmless(s["text"])]
