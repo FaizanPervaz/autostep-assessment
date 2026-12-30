@@ -158,3 +158,12 @@ class Scoring(unittest.TestCase):
         found = score(loss, truth, {"findings": [], "unread_states": ["x"], "stretch": stretch},
                       "ending it adds no more units while that stands.")
         self.assertEqual("cannot", found["verdict"])
+
+    def test_the_figures_of_a_loss_making_end_are_held_to_the_input(self):
+        given = self.given | {"economics": {"unit_price": 100, "unit_cost": 130}}
+        truth = self.truth | {"money": {"units": 8}}
+        for line, rules in (("Ending it would add 8 units, each at a loss of USD 30.", set()),
+                            ("Ending it would add 9 units, each at a loss of USD 30.", {"figure"}),
+                            ("Ending it would add 8 more units, each at a loss of 40 GBP.", {"figure"})):
+            found = score(given, truth, {"findings": []}, line)
+            self.assertEqual(rules, {w["rule"] for w in found["wrong"]}, line)
