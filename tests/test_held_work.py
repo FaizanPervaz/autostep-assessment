@@ -25,6 +25,19 @@ class HeldWorkTest(unittest.TestCase):
                               ("Handed to clerk", "Routed to Ann"), ("Assigned to Jo", "Assigned to Ann")):
             self.assertEqual(deletes(first, second), [], (first, second))
 
+    def test_given_to_one_and_handed_to_another_is_not_a_wait_to_delete(self):
+        for first, second in (("Clerk assigned", "Sent to inspector"), ("Assigned to clerk", "Sent to inspector"),
+                              ("Clerk assigned", "Sent to Ada"), ("Tom assigned", "Sent to Ada"),
+                              ("Inspector assigned clerk", "Sent to inspector"), ("Lead assigned clerk", "Routed to inspector")):
+            self.assertEqual(deletes(first, second), [], (first, second))
+
+    def test_given_to_who_takes_it_next_stays_a_routing_wait(self):
+        for first, second in (("Inspector assigned", "Sent to inspector"), ("Assigned", "Sent to inspector"),
+                              ("Ada assigned", "Sent to Ada"), ("Lead assigned reviewer", "Sent to Jo"),
+                              ("Owner assigned", "Sent to inspector"), ("Clerk assigned", "Routed"),
+                              ("Lead assigned reviewer", "Coordinator batch routes to Jo")):
+            self.assertEqual(deletes(first, second), [["a"]], (first, second))
+
 
 if __name__ == "__main__":
     unittest.main()
