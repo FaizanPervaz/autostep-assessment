@@ -44,5 +44,6 @@
   "Approved": "approved",
   "Billable": "billable",
   "Changes requested": "rework"
- }
+ },
+ "corrected": "units, revenue and ceiling of a wait before billing were 17, 10,370 and 7,990; they are 0, 0, 0, bound by nothing: billing sooner adds no video"
 }
