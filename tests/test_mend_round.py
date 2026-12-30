@@ -57,6 +57,25 @@ class FigureInTheInput(unittest.TestCase):
         self.assertNotIn("spare_checking_slots", page)
 
 
+class AtMostThree(unittest.TestCase):
+    MANY = {"paid_orders_waiting": 40, "charge_per_extra_job": 100, "spare_checking_slots": 11,
+            "spare_packing_slots": 9}
+
+    def given(self):
+        given = data()
+        given["economics"] = dict(self.MANY)
+        return given
+
+    def test_the_page_of_one_gap_puts_one_figure_beside_its_two_questions(self):
+        page = run(self.given())[1]
+        self.assertEqual(1, len(re.findall(r"(?m)^Is economics\.", page)), page)
+
+    def test_the_removal_page_puts_at_most_three(self):
+        page = removal(self.given())
+        self.assertEqual(3, len(re.findall(r"(?m)^Is economics\.", page)), page)
+        self.assertIn("more after these", page)
+
+
 class Repeats(unittest.TestCase):
     def test_a_state_that_comes_twice_in_a_record_is_said_beside_the_question(self):
         again = record("Q-1", ("08:00", "Totted up"), ("08:05", "Lugged to Ed"), ("08:30", "Sent back up"),

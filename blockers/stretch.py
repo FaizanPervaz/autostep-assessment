@@ -223,15 +223,23 @@ def _span(found: dict) -> str:
     return said
 
 
-def _worth(data: dict, sign_off: str | None) -> tuple[list, list]:
+def _worth(data: dict, sign_off: str | None, room: int) -> tuple[list, list]:
     """``(lines, the --set the line carries)`` for what a removal is worth at most. A figure that stands in the input
     under another name is put to the person with its number, never asked for."""
     money = economics.read(data)
     units = money.units()
     if units is None:
         settings, asked, _ = names.propose(data.get("economics"), money, sign_off)
-        if settings:
-            return [*asked, "If that is right, the line below says so."], settings
+        if settings:  # a page asks three things at most: the others come after these
+            proposals: list = []
+            for value in settings:
+                if value.endswith("=null"):
+                    proposals[-1].append(value)
+                else:
+                    proposals.append([value])
+            later = ["There are more after these: the next run asks them."] if len(proposals) > room else []
+            return ([*asked[:room], *later, "If that is right, the line below says so."],
+                    [value for group in proposals[:room] for value in group])
         given = data.get("economics") or {}
         missing = next(((what, key) for what, key in money.missing()  # an answer that changes nothing is not asked
                         if re.fullmatch(r"economics\.\w+", key) and key.partition(".")[2] not in given), None)
@@ -277,7 +285,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     carried = [a for a in arguments.get("answer") or []
                if a.split(".")[0] not in ("stretch", "required") and not a.endswith("=" + teach.BLANK)]
     flow = Vocabulary(data, arguments.get("vocabulary")).flow
-    figure, blanks = _worth(data, next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None))
+    sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
+    # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
+    room = 3 if found["state"] == "removal" else 1
+    figure, blanks = _worth(data, sign_off, room)
     ask, said = [], []
     if state == "open" and found["choice"] != "part":
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
@@ -328,6 +339,6 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     if ask:
         sets = [*(v for v in arguments.get("set") or [] if not v.endswith("=" + teach.BLANK)), *blanks]
         line = teach.command(arguments | {"answer": [*carried, *ask], "set": sets}, [])["line"]
-        out += (figure + [""] if blanks else []) + (["Run again with:", "", f"    {line}", ""] if line else [
+        out += (figure + [""] if blanks and state != "removal" else []) + (["Run again with:", "", f"    {line}", ""] if line else [
             f'Add under "answers" in the input: {", ".join(ask)}', ""])
     return "\n".join([*out, "Details: t1_details.md", ""])
