@@ -266,7 +266,7 @@ def ask(card, m, line):
 
 
 def as_given(card, m, line):
-    if line.rstrip().endswith("orders held outside |"):
+    if "orders held outside" in line:  # the row is held by those orders, not by the team's own limit alone
         return
     money = card.facts.money
     if money.get("units") is not None:
@@ -431,10 +431,25 @@ def removals(card, result):
         card.claim(ours, "removal", finding.get("title", ""), f"removing the wait before {step} is not the answer")
 
 
+def planted(facts, gap):
+    """Whether a gap the page asks about is the planted one."""
+    return (facts.truth.get("kind") == "habit" and gap.get("record") == facts.blocked.get("record")
+            and (gap.get("from"), gap.get("to")) == (facts.blocked.get("from_state"), facts.blocked.get("to_state")))
+
+
+def same_gap(gap, wait):
+    """The gap asked about is this wait: the record and both its states."""
+    return bool(wait) and (gap.get("record"), gap.get("from"), gap.get("to")) == (
+        wait.get("record"), wait.get("from_state"), wait.get("to_state"))
+
+
 def verdict(facts, result, page):
     kind, findings = facts.truth.get("kind"), result.get("findings", [])
     inside = [f for f in findings if f.get("controllable")]
     unread = bool(result.get("unread_states"))
+    gap = result.get("stretch") or {}
+    if gap.get("state") == "removal" and planted(facts, gap):
+        return "right"
     if kind == "habit":
         hit = next((f for f in findings[:1] if facts.blocked.get("record") in f.get("records", [])
                     and same_step(facts, f.get("step_id"))), None)
@@ -447,6 +462,10 @@ def verdict(facts, result, page):
             if chosen == "question" or unread:
                 return "needs_step"
     elif kind == "required":
+        # answered that a rule wants the time, and the page leaves the planted record's wait as it is
+        # (only an answer leads here, so it is never right at once)
+        if gap.get("state") == "required" and same_gap(gap, facts.truth.get("required_wait")):
+            return "right"
         if not inside and not unread:
             return "right"
         wait = facts.truth.get("required_wait") or {}
@@ -469,6 +488,10 @@ def score(given, truth, result, page, details=""):
     facts = Facts(given, truth)
     card, unchecked = Card(facts), []
     removals(card, result)
+    gap = result.get("stretch") or {}
+    if gap.get("state") == "removal":  # a removal reached by answers, without a finding
+        card.claim(planted(facts, gap), "removal", f"{gap.get('record')}: {gap.get('from')} to {gap.get('to')}",
+                   "removing this wait is not the answer")
     for line in (page + "\n" + details).splitlines():
         covered = False
         for pattern, rule in RULES:

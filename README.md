@@ -1,7 +1,7 @@
 # Workflow evidence tools
 
 **On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate).
-__ cases pass, __ are cautious, __ differ; not shown: a realised return.**
+37 cases pass, 10 are cautious, 1 differs; not shown: a realised return.**
 
 `blockers` follows records across systems: why they wait, what that could be worth, what is unknown. `sop` turns
 action traces and recordings into a procedure with evidence.
@@ -68,17 +68,21 @@ What was asked and where it is: `docs/requirements.md`.
 
 ## What was tested
 
-__ cases pass, __ are cautious, __ differ, __ fail; each first-tool case is also held to advice written by hand from
-its input. Made-up businesses with a planted truth, 300 of them: __.
+37 cases pass, 10 are cautious, 1 differs, 0 fail; each first-tool case is also held to advice written by hand from
+its input. Made-up businesses with a planted truth, 300 of them: 204 pass, 96 cautious, 0 fail.
 
 65 businesses in `scenarios/open` had their truth written before their wording (`python -m harness.scenarios`).
 Wording and model reader are both models, so real words will do worse.
 
 - First run, rules: 17 right at once, 3 after one step, 0 cannot read, 45 wrong.
 - First run, with a model: 18, 4, 22 cannot read, 1 missed, 20 wrong.
-- This version, rules: __. With a model: __.
+- This version, rules: 16 right at once, 43 after one step, 6 cannot read, 0 wrong. With stored model replies: 19,
+  46, 0 and 0. These 65 were learned from, so they flatter it.
+- Sealed until one run each. 35 businesses, rules: 7 at once, 22 after one step, 6 cannot, 0 wrong; with a model: 9,
+  6, 20 and 0, far less useful (that run also found a fault: an answer lapsed between a live reply and a stored one).
+  26 made fresh, rules: 7, 18, 1 and 0. Six typed by a separate agent: 0 at once, 4 right after a second run.
 
-`run.py` runs a fixed 12 (__ wrong today);
+`run.py` runs a fixed 12 (0 wrong today);
 a wrong one is counted, and does not make `run.py` fail.
 
 Tests by separate AI agents, most of whom had not seen the code, **mostly failed at first** (wrong "remove" advice,
@@ -112,7 +116,7 @@ Full list: `docs/how-it-works.md`. Bad input ends in one sentence and exit 2.
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about __ s on an idle
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 110 s on an idle
 PC, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,607,237
 tokens (the agents' own sessions not counted). No price is known for the total; screenshots and video were about $0.65
 at list price.

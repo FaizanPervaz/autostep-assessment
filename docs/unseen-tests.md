@@ -49,6 +49,17 @@ removal. The excuses were then narrowed: of 24 clauses written to look like anot
 were written by the reviewer, who also wrote the narrowing, so they prove less than a sealed set). Fifteen more, sealed against the narrowed version, first try: **15 of 15**, all quoted on the page; of ten
 harmless house rules one kept the removal. Tests: `tests/test_policy_holds.py`.
 
+## The sealed runs, once each
+
+Counts are: right at once, right after one step, says it cannot, wrong.
+
+| Set | Read by | Result |
+|---|---|---|
+| 35 businesses sealed before the work | rules | 7, 22, 6, 0 |
+| the same 35 | model | 9, 6, 20, 0; found a fault: an answer lapsed between a live reply and a stored one |
+| 26 made fresh afterwards (4 of 30 refused by the wording check, mostly ones with nothing to remove) | rules | 7, 18, 1, 0 |
+| 6 typed by a separate agent | rules | 0 right at once; after a second run 4 right, 1 missed (a bounced quote redone), 1 cannot |
+
 ## Before that
 
 Reading and trying the code found more that no sealed test had: a wrong delete when a note names neither step nor
