@@ -92,7 +92,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     if several:
         check["metric"] = "records with what is waited for there by the agreed date"
         check["usage_indicators"][0] = check["metric"]
-    return {
+    finding = {
         "id": finding_id(kind, str(cause.get("step"))),
         "rank": None,
         "title": titles.get(kind, f"The time before {noun} is not explained"),
@@ -149,6 +149,19 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "confirmed": list(cause.get("confirmed") or []),
         "not_confirmed": list(cause.get("not_confirmed") or []),
     }
+    if not said_late(finding) and finding["records_delayed_only"]:  # nothing says these were late: not called delayed
+        finding["records_unmarked"], finding["records_delayed_only"] = finding["records_delayed_only"], []
+        if kind == "internal_wait":
+            finding["title"] = f"Time before {noun}, nothing says it was late"
+            finding["cause"]["text"] = (f"{finding['title']}: {len(records)} of {total} traced records"
+                                        f"{_minutes(cause)}.")
+    return finding
+
+
+def said_late(finding: dict) -> bool:
+    """A rule, a mark, another record or a set hour: without one of them nothing says that a record was late."""
+    return any(finding.get(key) for key in
+               ("compared_with", "rule_missed", "policy_clause", "flagged", "symptoms", "set_hour"))
 
 
 def _capacity(money: Money) -> float | None:
