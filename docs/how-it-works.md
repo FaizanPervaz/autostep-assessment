@@ -232,6 +232,27 @@ wait, the advice is a question about the work: was all of it finished? `--answer
 block and nothing else: the policy, the quick record and the absence of anything asking for the wait still have to
 stand. `=no` keeps the question and says to check the word. Records not confirmed are named and not counted.
 
+## When the words are unknown
+
+Where a state cannot be read and no finding of ours remains, the page says what can be seen without the words: the
+one stretch between two states where a record took far longer than another, asked about with four possible answers
+(somebody was working on it, it waited outside, a rule wants that time, it just lay there). Policy sentences and notes
+that set a time or share a word with those states are quoted beside it. It never calls the time waiting and never
+advises a removal.
+
+Every open yes-or-no question of a page is also printed as one line with a blank for each, with nothing filled in; a
+"finished" holds only for the record, state and time it was asked about. A figure given under a key of your own name
+is proposed as a `--set` and used only when you run it.
+
+## The optional model reader
+
+`--reader claude` asks a model only when a state is unread. It sends the records, roles, policy and interview notes,
+without company name or money, through the signed-in `claude` command line. One call names a class for each event;
+a second, not seeing the first, states plain facts, from which code derives a class. A state is read only where both
+agree. Such a word counts like a taught one; "waiting outside" is only proposed; a text read as a reason to wait only
+holds a removal back. If the call fails, the rules alone read the input and the page says why. `--reader replay` uses
+stored replies, so a run repeats without an account; `python run.py` calls no model.
+
 ## Verify: what changed after the fix
 
 `python -m blockers verify BEFORE.json AFTER.json --out DIR` compares two periods of one business with the same
@@ -253,7 +274,7 @@ The files in `fixtures/verify/` are made-up and say so first on the page: no per
 
 A note the tool cannot read turns a removal into a question that quotes it; only talk of prices and of the objective
 passes, and every note that is not behind a removal stands under it, word for word with its author. More than three
-such notes also ask. A note plainly about another step does not ask.
+such notes also ask. A note that another finding or rule already used does not ask.
 Of the other sentences that are not behind it (policy, roles, objectives, money texts) the page shows one only where
 fewer than three notes leave a place, those with a time or a duty first; the heading says how many more
 `t1_details.md` lists. The page's limit of 310 words is this tool's own and counts its words; quotes come on top.
