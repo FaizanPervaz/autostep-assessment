@@ -3,7 +3,7 @@
 from sop.clean import union
 
 
-def build(rows: list[tuple]) -> list[dict]:
+def build(rows: list[tuple], mixed: bool = False) -> list[dict]:
     """Instances in order of their first event. Active time is the union of their own intervals."""
     found: dict[str, list] = {}
     for position, (record, event, end) in enumerate(rows):
@@ -18,12 +18,13 @@ def build(rows: list[tuple]) -> list[dict]:
         others = union([(e.start, end) for r, e, end in rows if r != record and start <= e.start and end <= stop])
         out.append({
             "id": record,
-            "steps": [_step(e, end) for _, e, end in items],
+            "steps": [_step(e, end) | ({"no_end": True} if mixed and e.end is None else {}) for _, e, end in items],
             "started": next((e.when for _, e, _ in items if e.when), ""),
             "start_s": start, "end_s": stop, "active_s": _round(active), "elapsed_s": _round(stop - start),
             "idle_s": _round(max(0.0, stop - start - active - others)),
             "interruptions": interruptions,
-            "active_basis": "estimated" if any(event.end is None for _, event, _ in items) else "observed",
+            "active_basis": "estimated" if not mixed and any(event.end is None for _, event, _ in items) else "observed",
+            **({"at_least": True} if mixed and any(event.end is None for _, event, _ in items) else {}),
         })
     return out
 

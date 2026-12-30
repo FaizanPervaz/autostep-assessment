@@ -39,7 +39,8 @@ def _s(value) -> str:
 
 
 def _evidence(items: list[dict]) -> str:
-    shown = "; ".join(f"{e['instance']} {e['event_id']} {_s(e['start_s'])}-{_s(e['end_s'])}s" for e in items[:3])
+    shown = "; ".join(f"{e['instance']} {e['event_id']} " + (f"{_s(e['start_s'])} s, end not given" if e["end_s"] is None
+                      else f"{_s(e['start_s'])}-{_s(e['end_s'])}s") for e in items[:3])
     return shown + (f"; and {len(items) - 3} more (in the JSON)" if len(items) > 3 else "")
 
 
@@ -76,8 +77,9 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
     for match in sorted(flow["matches"], key=lambda m: _order(m["instance"])):
         run = instances[match["instance"]]
         mark = " estimated" if run["active_basis"] == "estimated" else ""
-        lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {_s(run['active_s'])}{mark} "
-                     f"| {_s(run['elapsed_s'])} | {', '.join(match['missing']) or '-'} |")
+        least = "at least " if run.get("at_least") else ""
+        lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {least}{_s(run['active_s'])}{mark} "
+                     f"| {least}{_s(run['elapsed_s'])} | {', '.join(match['missing']) or '-'} |")
     if len(flow["matches"]) > SHOWN:
         lines[head + SHOWN:] = [f"| and {len(flow['matches']) - SHOWN} more (in the JSON) | | | | | |"]
     if any(instances[m["instance"]]["active_basis"] == "estimated" for m in flow["matches"]):
@@ -115,7 +117,9 @@ def _time(result: dict) -> list[str]:
         lines += [f"The source gives moments, not intervals: each action counts until the next, at most {cap} s.", ""]
     for run in sorted(result["instances"], key=lambda r: _order(r["id"])):
         stops = "".join(f"; interrupted by {', '.join(s['by'])}" for s in run["interruptions"])
-        lines.append(f"- {run['id']}: {run['status']}, active {_s(run['active_s'])} s of {_s(run['elapsed_s'])} s{stops}")
+        least = "at least " if run.get("at_least") else ""
+        lines.append(f"- {run['id']}: {run['status']}, active {least}{_s(run['active_s'])} s of {least}"
+                     f"{_s(run['elapsed_s'])} s{stops}")
     total = len(result["instances"])
     if total > SHOWN * 2:
         del lines[-(total - SHOWN * 2):]

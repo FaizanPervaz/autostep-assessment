@@ -47,12 +47,15 @@ def union(spans: list[tuple[float, float]]) -> float:
     return total
 
 
-def timed(events: list[Event], config: dict) -> tuple[list[tuple[Event, float]], bool]:
-    """Each event with its end. A source that gives moments only gets the gap to the next one, capped: an estimate."""
+def timed(events: list[Event], config: dict, mixed: bool = False) -> tuple[list[tuple[Event, float]], bool]:
+    """Each event with its end. A source that gives moments only gets the gap to the next one, capped: an estimate.
+    Where the source gives ends and one is missing, none is made up: that event counts no time."""
     cap, estimated, out = config["point_gap_cap_s"], False, []
     for number, event in enumerate(events):
         end = event.end
-        if end is None:
+        if end is None and mixed:
+            end = event.start
+        elif end is None:
             later = next((e.start for e in events[number + 1:] if e.start > event.start), None)
             end, estimated = event.start + min(cap, later - event.start if later is not None else 0), True
         out.append((event, end))
