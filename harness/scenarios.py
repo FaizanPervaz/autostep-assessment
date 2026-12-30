@@ -3,9 +3,10 @@
 ``python -m harness.scenarios``          the 65 open scenarios
 ``python -m harness.scenarios --mix``    the first two of every stratum, which ``python run.py`` does
 ``--new 20 --seed 7``                    makes 20 fresh ones from a seed, then runs those (plain wording, no model)
+``--reader claude --max-tokens 300000``  stops before a scenario there is no room for, and says which are missing
 
 right at once     right and useful on the first run
-right after one   right after the one thing the page asks for: its question answered, or its words added
+right after one   right after the one step the page asks for: the line it prints, with its blanks filled
 says it cannot    asks for something or cannot read, claims nothing false, and one step is not enough
 missed            nothing false on the page, and not the answer either
 WRONG             a figure, a removal or a sentence that the input or the truth contradicts, on either
@@ -50,28 +51,47 @@ def one_run(scenario, out, options):
     return found, result
 
 
-def printed_line(page, truth):
-    """The options of a printed command that changes figures (--set), typed as printed; blanks filled truthfully."""
-    for line in page.splitlines():
-        if not (line.lstrip().startswith("python -m blockers ") and " --set " in line):
-            continue
-        options = []
-        for name, quoted, bare in re.findall(r'(--(?:set|word|answer)) (?:"([^"]*)"|(\S+))', line):
-            value = quoted or bare
-            if value.endswith("=?"):
-                state = value[:-2]
-                value = f"{state}={(truth.get('states') or {}).get(state, 'none')}"
-                if value.endswith("=none"):
-                    continue
-            options += [name, value]
-        return options
-    return None
+def blank_filled(flag, key, truth, economics):
+    """What this business would write in one blank of the printed line; None where the scenario does not know."""
+    name, _, about = key.partition(".")
+    if flag == "--word":
+        kind = (truth.get("states") or {}).get(key, "none")
+        return None if kind == "none" else kind
+    if name == "wait_required":
+        required = truth.get("required_wait") or {}
+        return "yes" if required.get("step") == about else "no"
+    if name == "work_done":  # in these scenarios the work was done unless somebody outside is waited on
+        return "no" if about.split("@")[0] in {o["record"] for o in truth.get("outside") or []} else "yes"
+    return economics.get(about) if name == "economics" else None
 
 
-def the_step(result, truth, out, base_words):
+def printed_line(page, truth, economics=None):
+    """What the page asks to do in one go, its blanks filled truthfully; None when it prints nothing to do.
+
+    That is the line to run again, and beside it the "words" entry for state texts that cannot be pasted into a
+    shell: here they are passed as --word too, which says the same.
+    """
+    options, lines = [], [line.strip() for line in page.splitlines()]
+    command = next((line for line in lines if line.startswith("python -m blockers ")), "")
+    given = [(flag, quoted or bare)
+             for flag, quoted, bare in re.findall(r'(--(?:set|word|answer)) (?:"([^"]*)"|(\S+))', command)]
+    for line in lines:
+        if line.startswith('"words": {'):
+            given += [("--word", f"{state}={meaning}") for state, meaning in json.loads("{" + line + "}")["words"].items()]
+    for flag, value in given:
+        if value.endswith("=?"):
+            key = value[:-2]
+            filled = blank_filled(flag, key, truth, economics or {})
+            if filled is None:
+                continue
+            value = f"{key}={filled}"
+        options += [flag, value]
+    return options or None
+
+
+def the_step(result, truth, out, base_words, economics=None):
     """The options a user adds after the first page: the one thing it asks for, answered truthfully."""
-    page = out / "run" / "t1.md"
-    if line := printed_line(read(page), truth):
+    if line := printed_line(read(out / "run" / "t1.md"), truth, economics):
         return line
     # Was the work done? In these scenarios it is for every record but the ones that wait on somebody outside.
     outside = {o["record"] for o in truth.get("outside") or []}
@@ -112,7 +132,8 @@ def measure(scenario, out, options):
     elif first["verdict"] == "right":
         record["count"] = "right at once"
     else:
-        step = the_step(result, truth, out, ROOT / "config/vocabulary.json") if result else None
+        given = json.loads(read(scenario / "input.json")).get("economics") or {}
+        step = the_step(result, truth, out, ROOT / "config/vocabulary.json", given) if result else None
         second = None
         if step:
             second, _ = one_run(scenario, out / "run", [*options, *step])
@@ -124,6 +145,32 @@ def measure(scenario, out, options):
         else:
             record["count"] = "says it cannot" if first["verdict"] in ("cannot", "needs_step") else "missed"
     return record
+
+
+# Room a scenario needs before it may start: two calls have cost about 11,000 tokens together.
+RESERVE = 15_000
+
+
+def paid(folder: Path) -> int:
+    """Tokens of the replies stored under one scenario: both steps, each call once."""
+    return sum(json.loads(read(path)).get("tokens") or 0 for path in folder.rglob("reader_replies/*.json"))
+
+
+def within(scenarios, out, options, limit):
+    """``(records, spent, missing)``: one scenario at a time, none started without room, each result saved at once.
+    A call that failed leaves no reply to count, so its scenario is charged the whole reserve."""
+    records, spent, reserve = [], 0, RESERVE
+    for number, path in enumerate(scenarios):
+        if spent + reserve > limit:
+            return records, spent, [p.name for p in scenarios[number:]]
+        record = measure(path.resolve(), out / path.name, options)
+        cost = paid(out / path.name)
+        if record["reader"].get("fallback"):
+            cost = max(cost, reserve)
+        spent, reserve = spent + cost, max(reserve, cost * 3 // 2 if cost else reserve)
+        records.append(record)
+        (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
+    return records, spent, []
 
 
 def table(records):
@@ -172,6 +219,8 @@ def main(argv=None):
                         help="claude: asks a model, through the signed-in command line; replay: stored replies")
     parser.add_argument("--new", type=int, metavar="N", help="make N fresh scenarios and run them")
     parser.add_argument("--seed", type=int, default=1, metavar="S", help="the seed of --new")
+    parser.add_argument("--max-tokens", type=int, metavar="N",
+                        help="with --reader claude: start no scenario that would pass N tokens; runs one at a time")
     args = parser.parse_args(argv)
     if args.new:
         from scenarios import make  # the generator is only needed for fresh ones
@@ -185,10 +234,14 @@ def main(argv=None):
         print("no scenarios found", file=sys.stderr)
         return 1
     out = args.out.resolve()
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        options = [] if args.reader == "rules" else ["--reader", args.reader]
-        records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
+    options = [] if args.reader == "rules" else ["--reader", args.reader]
     out.mkdir(parents=True, exist_ok=True)
+    spent, missing = 0, []
+    if args.max_tokens is not None:
+        records, spent, missing = within(scenarios, out, options, args.max_tokens)
+    else:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
     (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
     which = "a fixed mix of " if args.mix else ""
     by = {"rules": "read by the rules (no model)", "claude": "read by a model", "replay": "read from stored replies"}
@@ -199,6 +252,11 @@ def main(argv=None):
         text += (f"\n\nTokens paid in this run: {sum(r['reader'].get('tokens') or 0 for r in records)}. "
                  f"Read by the rules alone because the model was not used: {len(fell)}"
                  + (f" ({', '.join(fell)})" if fell else "") + ".")
+    if args.max_tokens is not None:
+        text += f"\n\nToken limit: {spent:,} of {args.max_tokens:,} counted (failed calls at the full reserve)."
+        if missing:
+            text += (f" STOPPED: {len(missing)} of {len(scenarios)} scenarios are MISSING from this table: "
+                     f"{', '.join(missing)}.")
     corrected = [s.name for s in scenarios if "corrected" in json.loads(read(s / "truth.json"))]
     if corrected:
         text += (f"\n\nTruth corrected after its first runs: {', '.join(corrected)} (scenarios/CORRECTIONS.md). "
