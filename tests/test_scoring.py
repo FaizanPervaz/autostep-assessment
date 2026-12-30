@@ -84,3 +84,7 @@ class Scoring(unittest.TestCase):
         for said, rules in (("an answer from outside", set()), ("the bank", {"party"})):
             found = score(self.given, self.truth, {"findings": []}, f"Work waits on {said} (CUT-06)")
             self.assertEqual(rules, {w["rule"] for w in found["wrong"]})
+
+    def test_a_line_to_type_is_not_a_quotation_of_the_input(self):
+        line = '"words": {"Ready": "waiting outside"}'
+        self.assertEqual([], score(self.given, self.truth, {"findings": []}, line)["wrong"])
