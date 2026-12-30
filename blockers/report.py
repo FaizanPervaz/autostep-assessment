@@ -594,7 +594,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     # Only a finding about work of ours, from states that were read, can be decided on.
     blind = bool(unread) and not any(f["controllable"] and f["cause"]["type"] != "unknown" for f in findings)
     for warning in result["warnings"]:  # an answer that changed nothing is said where it was looked for
-        if warning.startswith(("answered with this run", "the answer for")):
+        if warning.startswith(("answered with this run", "the answer for", "Your answer outweighs")):
             out += [f"**{warning[0].upper()}{warning[1:]}**", ""]
     skipped = [w for w in result["warnings"] if " left out: " in w]
     out += [line for w in skipped[:3] for line in (f"**{w}**", "")]
