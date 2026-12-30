@@ -151,7 +151,8 @@ def _somebody_else(vocabulary, before, event, entry, after):
         return False
     roles = {word for role in vocabulary.roles for word in role}
     # A role, then a name: whoever does the next step is the one it is waiting for.
-    following = vocabulary.flow[vocabulary.states.index(after["kind"]) + 1:][:1]
+    known = after["kind"] in vocabulary.states  # an unread state has no step after it
+    following = vocabulary.flow[vocabulary.states.index(after["kind"]) + 1:][:1] if known else []
     if following and any(word[:4] == following[0]["step"][:4] for word in first):
         return bool(second & roles)
     # The name may stand before the word of the state, and a role after it.
