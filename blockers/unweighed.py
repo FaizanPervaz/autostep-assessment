@@ -19,6 +19,20 @@ _FIRST = re.compile(r"(?i)\d|\b(only|must|not|never|no|before|until|after|at mos
                     r"daily|weekly|mandatory|insist\w*|wait\w*)\b")
 
 
+# A sentence with a time, a duty or a limit: it is quoted beside a removal, never only counted.
+_WARNS = re.compile(r"(?i)\d|\b(noon|midday|midnight|o'clock|half past|quarter (past|to)|morning|afternoon|evening|"
+                    r"night|hours?|minutes?|daily|weekly|once|twice|a day|a week|per day|until|before|after|monday|"
+                    r"tuesday|wednesday|thursday|friday|saturday|sunday|only|must|never|not|no|may|limit\w*|at most|"
+                    r"at least|required?|requires|insist\w*|mandatory|wait\w*|hold\w*|keep\w*)\b")
+
+
+def _used_on_the_page(objectives) -> set:
+    """The goal the page heads with and what it says is kept."""
+    said = [str(text) for text in objectives or []]
+    kept = [t for t in said[1:] if t.split()[:1] and t.split()[0].lower() in ("preserve", "keep", "maintain", "retain")]
+    return set(said[:1] + kept)
+
+
 def _sentences(text) -> list:
     return [part.strip() for part in re.split(r"(?<=[.!?;])\s+", str(text)) if part.strip()]
 
@@ -74,9 +88,9 @@ def _said(data: dict) -> list:
             found += [(f"{policy.get('source') or 'policy'}, {key}", s, "policy") for s in _sentences(text)]
     for name, told in (data.get("roles") or {}).items():
         found += [(f"roles.{name}", s, "role") for s in _sentences(told.get("expected") or "")]
-    for i, note in enumerate(data.get("interview_notes") or []):
-        place = note.get("id") or f"interview_notes[{i}]"
-        found += [(place, s, "note") for s in _sentences(note.get("note") or "")]
+    for i, note in enumerate(data.get("interview_notes") or []):  # a note is quoted whole, with who said it
+        if text := str(note.get("note") or "").strip():
+            found.append((note.get("id") or f"interview_notes[{i}]", text, "note"))
     for i, text in enumerate(data.get("objectives") or []):
         found += [(f"objectives[{i}]", s, "objective") for s in _sentences(text)]
     for key, value in (data.get("economics") or {}).items():
@@ -100,11 +114,23 @@ def not_weighed(data: dict, finding: dict) -> list:
              (proof if isinstance(proof, list) else [proof]) if item]
     quoted = finding.get("quoted_note")
     used = [" ".join(u.split()).strip(" .;") for u in used if u]
+    who = {note.get("id") or f"interview_notes[{i}]": str(note.get("speaker") or "")
+           for i, note in enumerate(data.get("interview_notes") or [])}
     found = []
     for place, text, kind in _said(data):
         plain = " ".join(text.split()).strip(" .;")
         weighed = kind == "note" and place == quoted or kind == "role" and _AT_ONCE.search(text) \
             or any(plain and (plain in u or u in plain) for u in used if len(u) > 12)
         if not weighed:
-            found.append({"place": place, "text": " ".join(text.split())})
-    return sorted(found, key=lambda s: not _FIRST.search(s["text"]))
+            entry = {"place": place, "text": " ".join(text.split())}
+            if kind in ("note", "unread", "state"):  # what a person said or wrote: it must be read, not counted
+                entry["who"] = (who.get(place) or "no name given") if kind == "note" else place
+            elif kind == "objective" and text in _used_on_the_page(data.get("objectives")):
+                continue
+            elif _WARNS.search(text):
+                entry["quote"] = True
+            found.append(entry)
+    return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))
+
+
+MOST_NOTES = 3  # more notes than this beside a removal are not read at a glance

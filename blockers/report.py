@@ -4,6 +4,7 @@ import re
 
 from common.text import cell, one_line
 from blockers import economics, questions, rank, teach, unweighed, wordless
+from blockers import actions
 from blockers import trace as tracing
 from blockers.actions import count, duration
 from blockers.economics import amount
@@ -204,9 +205,20 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
     if names := unweighed.names(data):
         result["not_read"] = names
         result["not_read_texts"] = unweighed.unread_texts(data)
-    if removal := next((f for f in result["findings"] if f["action"]["chosen"] == "delete"), None):
-        if left := unweighed.not_weighed(data, removal):
-            result["not_weighed"] = left
+    for finding in result["findings"]:  # every removal, however it was reached
+        if finding["action"]["chosen"] != "delete":
+            continue
+        left = unweighed.not_weighed(data, finding)
+        if left:
+            seen = result.setdefault("not_weighed", [])
+            seen += [s for s in left if s not in seen]
+        # Price and objective notes pass, and stand under the removal; more than a person reads at a glance ask.
+        number = sum("who" in entry for entry in left)
+        if number > unweighed.MOST_NOTES and finding.get("answered") != "no":
+            why = f"{number} notes could not be weighed, too many to stand beside the advice"
+            finding["action"] = actions.held_back(finding["action"], why, "Read the notes that could not be weighed, "
+                                                  "then decide whether anything requires this wait.")
+            finding["conditional"] = True
     _keep_required_time(result)
     _count_the_decision(result)
     if result["unread_states"] and not any(f["controllable"] and f["cause"]["type"] != "unknown"
@@ -668,8 +680,10 @@ def _also(finding: dict, result: dict) -> str:
             said += f"; would lose {amount(-top['contribution'], cur)}"
         elif top["contribution"] > 0:
             said += f"; up to {amount(top['contribution'], cur)} on top"
-        elif "paid demand" in full:
-            said += "; no paid order is waiting"
+        elif "paid demand" in full:  # none waiting at all, or all of them used by the findings above
+            waiting = (result.get("limits") or {}).get("paid demand")
+            said += f"; the {count(waiting)} waiting orders are already counted above" if waiting \
+                else "; no paid order is waiting"
         elif "orders ready" in full:
             said += "; no order is ready"
         elif full:
@@ -698,6 +712,9 @@ def _words_to_add(unread: list) -> str:
             "then run again.")
 
 
+READ_FIRST = "Not weighed, read before acting"
+
+
 def _words(out: list) -> int:
     return len("\n".join(out).split())
 
@@ -714,18 +731,16 @@ def _make_room(out: list, needed: int) -> None:
         out[:] = [new for line in out if (new := change(line)) is not None]
 
 
-def _not_weighed(left: list, details: str, room: int) -> list:
-    """The note under a removal: how many sentences it rests on nothing of, and as many of them as still fit."""
-    count = f"{len(left)} sentence{'s' if len(left) != 1 else ''}"
-    note = [f"Not weighed for this advice: {count}; see {details}.", ""]
-    room -= len(note[0].split())
-    for entry in left[:3]:
-        line = f'- "{entry["text"]}" ({entry["place"]})'
-        if len(line.split()) > room:
-            break
-        note.insert(len(note) - 1, line)
-        room -= len(line.split())
-    return note
+def _not_weighed(left: list, details: str) -> list:
+    """The block under a removal: every unweighed note and every sentence with a time, a duty or a limit, word for
+    word, and in its heading how many other sentences stand in the details. These are the input's words and come
+    on top of the page's own."""
+    quoted = [s for s in left if "who" in s or s.get("quote")]
+    others = len(left) - len(quoted)
+    more = f" ({others} more in {details})" if others else ""
+    if not quoted:
+        return [f"Not weighed for this advice: {others} sentence{'s' if others != 1 else ''}; see {details}.", ""]
+    return [f"{READ_FIRST}{more}:", ""] + [f'- {s.get("who") or s["place"]}: "{s["text"]}"' for s in quoted] + [""]
 
 
 def page(result: dict, changed: list | None = None, details: str = "t1_details.md", ready: list | None = None,
@@ -855,8 +870,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += [f"Not read: {', '.join(names[:4])}{more}. See {details}.", ""]
     out += [f"Details: {details}", ""]
     if mark is not None and (left := result.get("not_weighed")):
-        _make_room(out, 9)
-        out[mark:mark] = _not_weighed(left, details, 299 - _words(out))
+        if any(f["action"]["chosen"] == "delete" for f in findings) or any("who" in s for s in left):
+            _make_room(out, 9)
+            out[mark:mark] = _not_weighed(left, details)
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")

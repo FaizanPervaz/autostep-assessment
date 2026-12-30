@@ -9,6 +9,8 @@ from common import schema
 
 ROOT = Path(__file__).resolve().parents[1]
 
+from tests.test_nothing_silent import our_words
+
 
 def load(name):
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
@@ -296,7 +298,7 @@ class Sample(unittest.TestCase):
         return report.page(result), result
 
     def test_the_page_is_one_minute_of_reading(self):
-        self.assertLessEqual(len(self.brief()[0].split()), 300)
+        self.assertLessEqual(our_words(self.brief()[0]), 300)
 
     def test_the_number_in_why_is_the_units_of_the_finding_shown(self):
         import re

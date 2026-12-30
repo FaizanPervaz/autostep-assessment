@@ -900,36 +900,39 @@
   "words_to_teach": [],
   "not_weighed": [
     {
-      "place": "review_policy_v2, ready_routing",
-      "text": "Morning review queue opens at 09:00;"
-    },
-    {
-      "place": "review_policy_v2, ready_routing",
-      "text": "final sign-off is required"
-    },
-    {
-      "place": "review_policy_v2, missing_reviewer",
-      "text": "Route to lead, not a random reviewer"
-    },
-    {
       "place": "i1",
-      "text": "Paid deliveries per month, not clicks or hours, are the objective."
+      "text": "Paid deliveries per month, not clicks or hours, are the objective.",
+      "who": "CEO"
     },
     {
       "place": "i3",
-      "text": "Extra orders must be sold and delivered before extra revenue is claimed."
+      "text": "The price and variable cost above are approved assumptions. Extra orders must be sold and delivered before extra revenue is claimed.",
+      "who": "Finance"
     },
     {
-      "place": "objectives[1]",
-      "text": "Preserve all required final reviewer sign-offs"
+      "place": "review_policy_v2, ready_routing",
+      "text": "Morning review queue opens at 09:00;",
+      "quote": true
+    },
+    {
+      "place": "review_policy_v2, ready_routing",
+      "text": "final sign-off is required",
+      "quote": true
+    },
+    {
+      "place": "review_policy_v2, missing_reviewer",
+      "text": "Route to lead, not a random reviewer",
+      "quote": true
     },
     {
       "place": "objectives[2]",
-      "text": "Do not assume demand beyond paid orders"
+      "text": "Do not assume demand beyond paid orders",
+      "quote": true
     },
     {
       "place": "economics.estimated_attribution",
-      "text": "unknown until a change is tested"
+      "text": "unknown until a change is tested",
+      "quote": true
     },
     {
       "place": "roles.coordinator",
@@ -946,14 +949,6 @@
     {
       "place": "roles.lead",
       "text": "Own exceptions, approve rule changes"
-    },
-    {
-      "place": "i3",
-      "text": "The price and variable cost above are approved assumptions."
-    },
-    {
-      "place": "objectives[0]",
-      "text": "Deliver and bill more approved videos without increasing headcount"
     }
   ],
   "run": {

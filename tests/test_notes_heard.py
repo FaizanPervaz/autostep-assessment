@@ -34,10 +34,17 @@ def deletes(*notes):
 
 
 class NotesHeardTest(unittest.TestCase):
-    def test_the_sample_still_deletes_beside_notes_about_something_else(self):
+    def test_the_sample_still_deletes_beside_talk_of_prices_and_of_the_objective(self):
+        for who in AUTHORS:
+            for text in ("Our price rose this spring.", "Billed reports are the objective."):
+                self.assertTrue(deletes((who, text))[0], (who, text))
+
+    def test_any_other_note_nobody_could_read_is_asked_about_though_it_may_be_harmless(self):
         for who in AUTHORS:
             for text in HARMLESS:
-                self.assertTrue(deletes((who, text))[0], (who, text))
+                found, result = deletes((who, text))
+                self.assertFalse(found, (who, text))
+                self.assertIn(text.rstrip("."), report.page(result), (who, text))
 
     def test_a_note_from_anybody_that_may_need_the_wait_makes_it_a_question_that_quotes_it(self):
         for who in AUTHORS:

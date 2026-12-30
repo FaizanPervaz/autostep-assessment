@@ -60,12 +60,13 @@ def _beside(data, states) -> list:
     """Policy sentences and notes that set a time or share a word with the states: quoted, not interpreted."""
     wanted = set().union(*(_stems(state) for state in states))
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
-    said = [(f"policy.{name}", part) for name, text in policy.items() if name != "source" for part in clauses(text)]
-    said += [(str(n.get("id") or f"interview_notes[{i}]"), str(n.get("note")))
+    said = [(f"policy.{name}", part, None) for name, text in policy.items() if name != "source" for part in clauses(text)]
+    said += [(str(n.get("id") or f"interview_notes[{i}]"), str(n.get("note")), str(n.get("speaker") or "") or None)
              for i, n in enumerate(data.get("interview_notes") or []) if isinstance(n, dict)]
-    near = [(bool(wanted & _stems(text)), bool(_SETS_A_TIME.search(text)), source, text) for source, text in said]
+    near = [(bool(wanted & _stems(text)), bool(_SETS_A_TIME.search(text)), source, text, who) for source, text, who in said]
     near.sort(key=lambda item: -(item[0] + item[1]))  # both first; otherwise the order of the input
-    return [{"source": source, "text": text} for shares, timed, source, text in near if shares or timed][:5]
+    return [{"source": source, "text": text} | ({"speaker": who} if who else {})
+            for shares, timed, source, text, who in near if shares or timed][:5]
 
 
 def _largest(records, anchors):
@@ -124,6 +125,13 @@ def compare(data: dict, money) -> dict:
             "at_most_units": money.units(), "limits": money.limits()}
 
 
+def _named(data_source: str, speaker: str | None) -> str:
+    """How a quoted sentence is introduced on the page: no key and no id of the input."""
+    if data_source.startswith("policy."):
+        return "policy: " + data_source[len("policy."):].replace("_", " ")
+    return f"{speaker} says" if speaker else "an interview note"
+
+
 def lines(found: dict) -> list:
     """The pointer as page lines."""
     out = ["## What can be seen without the words", ""]
@@ -143,7 +151,7 @@ def lines(found: dict) -> list:
         out += ["Only one record can be compared with it.", ""]
     where = f"between \"{gap['from']}\" and \"{gap['to']}\" ({_duration(gap['minutes'])})"
     out += [f"What was it for {name} {where}: {', '.join(ANSWERS[:-1])}, or {ANSWERS[-1]}?", ""]
-    out += [f"Beside it, {q['source']}: \"{q['text']}\"" for q in found["beside"]]
+    out += [f"Beside it, {_named(q['source'], q.get('speaker'))}: \"{q['text']}\"" for q in found["beside"]]
     out += ["Is that what this time was?", ""] if found["beside"] else []
     if found["at_most_units"] is not None:
         limits = ", ".join(f"{key if key in ('paid demand', 'orders ready') else 'free ' + key} {count(value)}"

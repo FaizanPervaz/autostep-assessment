@@ -97,5 +97,12 @@ class PointerTest(unittest.TestCase):
         self.assertNotIn("without the words", page(SAMPLE))
 
 
+class PlainNames(unittest.TestCase):
+    def test_no_key_or_id_of_the_input_introduces_a_quote(self):
+        self.assertEqual("policy: drying rule", wordless._named("policy.drying_rule", None))
+        self.assertEqual("Mechanic says", wordless._named("n1", "Mechanic"))
+        self.assertEqual("an interview note", wordless._named("interview_notes[0]", None))
+
+
 if __name__ == "__main__":
     unittest.main()

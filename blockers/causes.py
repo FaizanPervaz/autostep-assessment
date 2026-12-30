@@ -422,7 +422,9 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             owed = _cannot_be_read(whole) or not set(words(whole)) & vocabulary.money_words and (
                 any(vocabulary.has(whole, p, False) for p in vocabulary.duty)
                 or bool(_POINTS & set(words(whole))))  # "The evening crew relies on it": on what, nobody can tell
-            if (holds or timed or owed) and not of_another_step(whole) \
+            # A note nobody could read may be the reason for the wait: only talk of prices and goals passes.
+            unread = not set(words(whole)) & (vocabulary.money_words | {"objective", "objectives", "goal", "goals"})
+            if (holds or timed or owed or unread) and not of_another_step(whole) \
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
                                         True):
                 found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
@@ -1015,7 +1017,10 @@ def _answered(data, vocabulary, causes, required, warnings):
     for cause in causes:  # a note that speaks of an answered step is used up: it is quoted for no other
         if cause["step"] not in answers:
             for key in ("in_the_way", "evidence", "unjudged"):
-                cause[key] = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                kept_here = [i for i in cause.get(key) or [] if (i.get("source") or i.get("id")) not in used]
+                # An answer about one wait never opens another: the last thing in its way stays there.
+                if key != "in_the_way" or kept_here:
+                    cause[key] = kept_here
             if (cause.get("proof_sentence") or {}).get("note") in used:
                 cause["proof_sentence"] = None
     kept = []
