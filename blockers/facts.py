@@ -97,7 +97,7 @@ def figure_of(question: dict) -> str | None:
     return how.split()[1].split("=")[0] if how.startswith("--set ") else None
 
 
-def within(result: dict, states: list, found: list, figures: list) -> list:
+def within(result: dict, states: list, found: list, figures: list, returned: list = ()) -> list:
     """Which at most three things this run asks, ``[(kind, what)]``, the ones that decide first.
 
     Where nothing can be judged without the words, the words come first; else the facts that decide the advice,
@@ -113,4 +113,5 @@ def within(result: dict, states: list, found: list, figures: list) -> list:
     rest += [("figure", key) for key in figures]
     stretch = 1 if (result.get("pointer") or {}).get("record") else 0  # the words-free page asks about it
     ordered = [*words, *facts, *rest] if blind else [*facts, *words, *rest]
+    ordered += [("returned", entry["state"]) for entry in returned]  # decides least: last
     return list(dict.fromkeys(ordered))[: MOST_ASKED - stretch]

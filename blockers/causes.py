@@ -578,6 +578,18 @@ def _finding(found, cause_type, step, record, events, controllable):
     return entry
 
 
+def _maybe_returned(data: dict, prepared: list) -> list:
+    """Each state that may say the work came back, where the record does not show it: asked, never claimed. One the
+    person has answered (none) is not asked again."""
+    declined = {teach.key(t) for t, n in (data.get("words") or {}).items() if teach.declined(n)}
+    found: dict = {}
+    for entry, events in zip(data.get("record_samples") or [], prepared):
+        for event in events:
+            if event["kind"] == "not_shown" and teach.key(event["state"]) not in declined:
+                found.setdefault(teach.key(event["state"]), {"record": entry["record"], "state": str(event["state"])})
+    return list(found.values())
+
+
 def _condition_causes(found, controls, record, data, vocabulary):
     """External waits, owners that stayed missing, and rework."""
     events = record.events
@@ -1590,6 +1602,7 @@ def analyse(data, vocabulary_path=None):
         "working_controls": sorted(controls, key=lambda c: [r.name for r in records].index(c["record"])),
         "observations": observations,
         "unmapped_states": unmapped,
+        "maybe_returned": _maybe_returned(data, prepared),
         "warnings": warnings,
         "context": _context(data, vocabulary),
         "required_time": [{"records": list(dict.fromkeys(name for name, _ in waits)), "step": step,

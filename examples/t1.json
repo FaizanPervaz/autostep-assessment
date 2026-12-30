@@ -1,5 +1,6 @@
 {
   "schema_version": "t1/1",
+  "maybe_returned": [],
   "unread_states": [],
   "changed_for_this_run": [],
   "currency": "USD",

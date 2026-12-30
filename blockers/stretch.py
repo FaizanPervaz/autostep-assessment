@@ -178,13 +178,16 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     given = answers.get("stretch") or {}
     ours = [f for f in result["findings"] if f["controllable"] and f["cause"]["type"] != "unknown"]
     waiting = any((f.get("confirm") or {}).get("refused") is False for f in ours)  # rests on a word to be confirmed
-    nothing_yet = result.get("unread_states") and not ours  # a finding of its own keeps its own page
+    nothing_yet = (result.get("unread_states") or result.get("maybe_returned") or any(
+        map(teach.declined, (data.get("words") or {}).values()))) and not ours  # a finding of its own keeps its own page
     # With the words read by a model the reader's page may only ask whether the wait is required, and that answer may
     # clear nothing (a sentence nobody could place). The gap question, which quotes the sentences, comes then too.
     only_asked = [f for f in ours if f["action"]["chosen"] == "question"]
     stuck = bool(data.get("model_reading")) and len(only_asked) == len(ours) > 0
     extra = stuck and not (waiting or nothing_yet or given)  # this page would otherwise be the reader's own
-    if not (waiting or nothing_yet or stuck or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+    # A state said to fit no meaning is not asked for again, so the question about the gap, which needs no word, comes.
+    declined = result.get("unread_states") and any(map(teach.declined, (data.get("words") or {}).values()))
+    if not (waiting or nothing_yet or stuck or declined or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
         return None
     gaps = _gaps(data)
     if extra:  # only the gap the finding is about
