@@ -21,8 +21,6 @@ CHOICES = {"working": "somebody was working on it", "outside": "it waited for so
            "rule": "a rule wants that time", "lay": "it just lay there", "part": "part of it was work"}
 LONG = 30  # minutes
 _BATCH = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
-_HOLD_FORBIDDEN = re.compile(r"(?i)\b(?:no|not|never|don.?t|without)\s+(?:\w+\s+)?(?:hold\w*|queu\w*|wait\w*|sit\w*|"
-                             r"pil\w*|collect\w*|gather\w*|keep\w*)")
 _ONCE_DONE = re.compile(r"(?i)^(?:[^,:]{0,20}:\s*)?once\b(?!\s+(?:a|per|every|each)\s+(?:day|week|shift|night|morning|"
                         r"month))")
 _UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|inspected|approved|signed|looked over|"
@@ -115,7 +113,7 @@ def clearly_holds(clause: str, gap: dict) -> bool:
     end = minutes_of(gap["to_time"])
     if end is not None and end % 1440 in causes._times(clause):
         return True
-    if _HOLD_FORBIDDEN.search(clause):
+    if causes._forbids_waiting(clause):
         return False
     bare = _UNTIL_CHECKED.sub(" ", _ONCE_DONE.sub(" ", clause))
     named = lambda text: {word.lower()[:5] for word in _BATCH.findall(text)}
