@@ -190,7 +190,9 @@ def nothing_blocked(card, m, line):
 def row(card, m, line):
     facts = card.facts
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
-    record, wait, _, because, ended = cells[:5]
+    if len(cells) != 5 or cells[0] not in facts.events:  # another table
+        return
+    record, wait, _, because, ended = cells
     kinds = facts.kinds(record)
     if ended == "billed":
         card.claim("billable" in kinds, "ending", line, f"{record} has no billing event")
@@ -342,6 +344,8 @@ NO_FACT = re.compile(r"^\|---|^\| (?!as given)[\w ]+ (slots )?[$\d]|^\| (demand|
 
 def quoted(card, line):
     """Words the page puts in quotation marks must stand in the input."""
+    if line.lstrip().startswith("python -m "):  # a command to run again quotes paths and words
+        return
     for text in re.findall(r'"([^"]{6,})"', line):
         if text.startswith("--"):
             continue

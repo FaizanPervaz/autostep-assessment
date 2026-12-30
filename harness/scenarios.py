@@ -33,6 +33,7 @@ def read(path):
 
 def one_run(scenario, out, options):
     """(score, tool output) of one run of the tool, or a WRONG score when it breaks."""
+    (out / "t1.json").unlink(missing_ok=True)
     done = subprocess.run([sys.executable, "-m", "blockers", str(scenario / "input.json"), "--out", str(out), *options],
                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     if done.returncode == 2:
@@ -48,7 +49,13 @@ def one_run(scenario, out, options):
 
 
 def the_step(result, truth, out, base_words):
-    """The options a user adds after the first page: the words it asks for, else the answer to its question."""
+    """The options a user adds after the first page: the one thing it asks for, answered truthfully."""
+    # Was the work done? In these scenarios it is for every record but the ones that wait on somebody outside.
+    outside = {o["record"] for o in truth.get("outside") or []}
+    asked = [f["confirm"]["record"] for f in result.get("findings", []) if f.get("confirm")]
+    if asked:
+        return [part for record in asked for part in
+                ("--answer", f"work_done.{record}={'no' if record in outside else 'yes'}")]
     states = truth.get("states") or {}
     unread = [s for s in result.get("unread_states", []) if states.get(s, "none") != "none"]
     if unread:
@@ -69,8 +76,10 @@ def the_step(result, truth, out, base_words):
 
 def measure(scenario, out, options):
     out.mkdir(parents=True, exist_ok=True)
-    first, result = one_run(scenario, out / "first", options)
-    record = {"id": scenario.name, "first": first, "step": None, "second": None}
+    # Both runs write to one folder, so a model's stored reply is found again and not asked for twice.
+    first, result = one_run(scenario, out / "run", options)
+    record = {"id": scenario.name, "first": first, "step": None, "second": None,
+              "reader": (result or {}).get("reader") or {}}
     truth = json.loads(read(scenario / "truth.json"))
     record["stratum"], record["kind"] = truth.get("stratum", "?"), truth.get("kind")
     if first["verdict"] == "wrong":
@@ -81,7 +90,7 @@ def measure(scenario, out, options):
         step = the_step(result, truth, out, ROOT / "config/vocabulary.json") if result else None
         second = None
         if step:
-            second, _ = one_run(scenario, out / "second", [*options, *step])
+            second, _ = one_run(scenario, out / "run", [*options, *step])
             record["step"], record["second"] = step[0], second
         if second and second["verdict"] == "wrong":
             record["count"] = "WRONG"
@@ -134,6 +143,8 @@ def main(argv=None):
     parser.add_argument("--folder", type=Path, default=ROOT / "scenarios/open")
     parser.add_argument("--mix", action="store_true", help="only the first two scenarios of every stratum")
     parser.add_argument("--out", type=Path, default=Path("out/scenarios"))
+    parser.add_argument("--reader", default="rules", choices=("rules", "claude", "replay"),
+                        help="claude: asks a model, through the signed-in command line; replay: stored replies")
     args = parser.parse_args(argv)
     scenarios = sorted(p.parent for p in args.folder.glob("*/truth.json"))
     if args.mix:
@@ -143,12 +154,19 @@ def main(argv=None):
         return 1
     out = args.out.resolve()
     with ThreadPoolExecutor(max_workers=6) as pool:
-        records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, []), scenarios))
+        options = [] if args.reader == "rules" else ["--reader", args.reader]
+        records = list(pool.map(lambda s: measure(s.resolve(), out / s.name, options), scenarios))
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(records, indent=1), encoding="utf-8")
     which = "a fixed mix of " if args.mix else ""
-    text = (f"# Scenarios: {which}{len(records)} from {args.folder.name}, read by the rules (no model)\n\n"
+    by = {"rules": "read by the rules (no model)", "claude": "read by a model", "replay": "read from stored replies"}
+    fell = [r["id"] for r in records if args.reader != "rules" and r["reader"].get("fallback")]
+    text = (f"# Scenarios: {which}{len(records)} from {args.folder.name}, {by[args.reader]}\n\n"
             + table(records) + kinds_of_wrong(records))
+    if args.reader != "rules":
+        text += (f"\n\nTokens paid in this run: {sum(r['reader'].get('tokens') or 0 for r in records)}. "
+                 f"Read by the rules alone because the model was not used: {len(fell)}"
+                 + (f" ({', '.join(fell)})" if fell else "") + ".")
     (out / "table.md").write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
     return 0
