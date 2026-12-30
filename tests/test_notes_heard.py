@@ -71,5 +71,19 @@ class BareActTest(unittest.TestCase):
         self.assertTrue(deletes(("Coordinator", "I hold ready edits."))[0])
 
 
+
+class BareActTest(unittest.TestCase):
+    """A sentence made only of step words is a bare habit from who does the step, and a limit from anybody else."""
+
+    def test_a_limit_somebody_else_sets_is_asked_about(self):
+        for who, text in (("Reviewer", "We only approve in the evening."), ("Reviewer", "I approve once a day, at noon."),
+                          ("Driver", "Edits only go in the evening."), ("Finance", "We only bill in the afternoon.")):
+            with self.subTest(who=who, note=text):
+                self.assertFalse(deletes((who, text))[0])
+
+    def test_the_bare_habit_of_whoever_does_the_step_is_no_question(self):
+        self.assertTrue(deletes(("Coordinator", "I hold ready edits."))[0])
+
+
 if __name__ == "__main__":
     unittest.main()

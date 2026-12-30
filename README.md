@@ -1,7 +1,7 @@
 # Workflow evidence tools
 
-**On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate); 46
-cases pass and 2 are cautious; not shown: a realised return.**
+**On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate); 37
+cases pass, 10 are cautious and 1 differs; not shown: a realised return.**
 
 Two command line tools. `blockers` follows records across systems and says why they wait, what that could be worth
 and what is unknown. `sop` turns action traces and recordings into a procedure with evidence.
@@ -83,7 +83,9 @@ More in `docs/`; prior art: `docs/prior-art.md`.
 
 ## What was tested
 
-46 cases pass, 2 are cautious (it asked where removing was right), 0 fail, 2 claims not shown. Of 300 made-up
+37 cases pass, 10 are cautious (it asked where removing was right), 1 differs, 0 fail; each first-tool case
+is also held to advice written by hand from its input (`fixtures/advice/`). The one that differs: another true wait
+is named first. Of 300 made-up
 businesses: 204 pass, 96 cautious, 0 fail; told the answer, all 96 reach the right advice.
 
 Tests written by separate AI agents: most had not looked at the code, the reviewer and one engineer had (marked),
