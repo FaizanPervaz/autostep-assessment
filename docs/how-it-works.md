@@ -94,6 +94,10 @@ Who wrote a note never decides whether it is heard. A note from anybody that spe
 the event does, points at something ("it", "this") or is in another language turns a removal into a question that
 quotes it and its author. A note that may matter in words none of these cover can still be passed over.
 
+A written rule that keeps a wait beside "as soon as ready" (it names the hour or the wait, or holds back this step or
+the next) turns the removal into a question that quotes it, also after "not required". A rule worded in a way these do
+not cover can still be passed over; it is then listed with what was not weighed.
+
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
 

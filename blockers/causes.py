@@ -1015,6 +1015,52 @@ def _say_outweighed(cause, warnings):
             warnings.append(said)
 
 
+_KEEPS = re.compile(r"(?i)\b(until|till|only (?:after|once|when|at|in|from)|not before|no earlier|not earlier|earliest|held|hold|"
+                    r"holds|wait|waits|waiting|rests?|cool off|collect(?:ed)?|gather(?:ed)?|bundled?|pile|saved? up|together|"
+                    r"piecemeal|once (?:a|per|every|each)|twice (?:a|per)|daily|nightly|weekly|overnight|"
+                    r"every (?:\w+ )?(?:day|evening|night|week)|(?:a|per|each) day|end of (?:the |each )?(?:day|business|shift)|"
+                    r"day closes|close of (?:the )?(?:day|business)|in the (?:late |early )?(?:morning|afternoon|evening|night)|"
+                    r"(?:one|single|complete|full) (?:lot|set|batch|parcel|round|run)s?)\b|"
+                    r"\b(?:no|not|never|nothing|none|nobody)\b.*\bbefore\b|\bbefore\b.*\b(?:no|not|never)\b")
+_TURNS = re.compile(r"(?i)\b(?:but|however|except|unless|though|although|yet|provided|as long as|only)\b")
+_RHYTHM = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
+
+
+_SAME_WAIT = {"batch", "round", "colle"}
+
+
+def _written_for_the_wait(data, vocabulary, cause, required, strong=False):
+    """Written rules (policy, roles, objectives) that keep this wait, beside whatever asks for the step at once.
+
+    Such a clause names the hour at which the wait ends, or the wait by the name the event gives it, or holds
+    something back about this step or the next one. ``strong``: only the first two, which no answer outweighs."""
+    flow = [entry["step"] for entry in vocabulary.full_flow]
+    at = flow.index(cause["step"]) if cause["step"] in flow else -1
+    near = {None, cause["step"], *flow[at + 1:at + 2]}
+    ended = tracing.minutes_of(cause.get("wait_ended_at"))
+    last = " ".join(str(item.get("fact")) for item in cause.get("evidence") or [] if item.get("system") not in ("policy", "interview"))
+    called = {w.lower()[:5] for w in _RHYTHM.findall(last)}
+    if called & _SAME_WAIT:  # one wait, three names: a batch, a round, a collection
+        called |= _SAME_WAIT
+    kept = {" ".join(str(fact).split()) for _, _, fact in required}
+    policy = data.get("policy") or {}
+    said = [(policy.get("source") or f"policy.{key}", clause) for key, text in policy.items()
+            if key != "source" and isinstance(text, str) for clause in binding.clauses(text)]
+    said += [(f"roles.{role}", part) for role, told in (data.get("roles") or {}).items()
+             for part in binding.clauses(told.get("expected") or "")]
+    said += [(f"objectives[{i}]", part) for i, text in enumerate(data.get("objectives") or []) for part in binding.clauses(text)]
+    found = []
+    for source, clause in said:
+        if any(" ".join(clause.split()) in fact for fact in kept):
+            continue
+        asks = any(vocabulary.has(clause, p, False) for p in vocabulary.at_once)
+        part = _TURNS.split(clause, maxsplit=1)[-1] if asks and _TURNS.search(clause) else "" if asks else clause
+        names = ended is not None and ended % 1440 in _times(part) or bool(called & {w.lower()[:5] for w in _RHYTHM.findall(part)})
+        if names or not strong and _KEEPS.search(part) and binding.bind(vocabulary.full_flow, part)[0] in near:
+            found.append({"source": source, "text": clause.strip(), "kind": "asks_wait", "by": "written", "who": "", "named": names})
+    return found
+
+
 def _nobody_used(data, vocabulary, causes, required):
     """The last look before a delete: a note that no finding and no rule of this run used, that is not understood
     and speaks of no price or goal, may be the reason for the wait, whatever step its words point at."""
@@ -1024,6 +1070,7 @@ def _nobody_used(data, vocabulary, causes, required):
     for cause in causes:
         if cause["cause_type"] != "internal_wait" or cause.get("in_the_way"):
             continue
+        cause.setdefault("in_the_way", []).extend(_written_for_the_wait(data, vocabulary, cause, required))
         for number, note in enumerate(data.get("interview_notes") or []):
             name, whole = note.get("id") or f"interview_notes[{number}]", str(note.get("note") or "").strip()
             # Only from whoever does this step is "I hold them" a bare act; from anybody else it is a limit they set.
@@ -1081,6 +1128,7 @@ def _answered(data, vocabulary, causes, required, warnings):
         if answer == "no":
             _say_outweighed(cause, warnings)
             cause["in_the_way"] = _written_rules(data, cause) \
+                + _written_for_the_wait(data, vocabulary, cause, required) \
                 + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
             cause["obsolete_rule_suspected"] = not cause["in_the_way"]

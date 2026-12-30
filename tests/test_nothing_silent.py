@@ -3,6 +3,7 @@ not read."""
 
 import copy
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -178,7 +179,7 @@ class WarningsOnThePageTest(unittest.TestCase):
                 if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
                     self.assertIn(text.rstrip("."), page + details)
                     self.assertRegex(page, r"\d+ more[^\n]* in t1_details\.md")
-                self.assertLessEqual(our_words(page), 310)
+                self.assertLessEqual(our_words(re.sub(r'"[^"]*"', "", page)), 310)  # quotes are not our words
 
     def test_what_the_page_uses_as_goal_or_kept_is_not_called_unweighed(self):
         result, _, _ = run(SAMPLE)
@@ -209,10 +210,10 @@ class ShortBlockTest(unittest.TestCase):
 
     def test_a_warning_that_names_no_other_step_takes_the_place_and_the_heading_tells_of_more(self):
         data = copy.deepcopy(SAMPLE)
-        data["policy"]["desk"] = "Nothing goes out before noon. Nothing goes out after six."
+        data["policy"]["desk"] = "Footage is archived within 30 days. Cards are wiped within six hours."
         _, page, _ = run(data)
         lines, at, shown = self.block(page)
-        self.assertIn("Nothing goes out before noon", shown[1])
+        self.assertIn("Footage is archived within 30 days", shown[1])
         self.assertIn("more with a time or a duty in t1_details.md", lines[at])
 
 

@@ -252,6 +252,10 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             else:
                 next_step = (f"Before anything is changed, settle what is still open: {said}." if tried else
                              f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
+        written = next((i for i in cause.get("in_the_way") or [] if i.get("by") == "written"), None)
+        if written and cause.get("answered") != "no" and relation == "contradicts" and cause.get("policy_clause"):
+            next_step = (f'Two rules meet here: "{str(cause["policy_clause"]).rstrip(".")}" and '
+                         f'"{str(written["text"]).rstrip(".")}" ({written["source"]}). Ask {who} which holds.')
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",
