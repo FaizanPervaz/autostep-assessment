@@ -142,9 +142,7 @@ class Vocabulary:
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
-        if "?" in state and self.built_in:  # "Ready?" asks; it does not say
-            return "unmapped"
-        if any(form.fullmatch(" ".join(words(state))) for form in self.billable):
+        if "?" not in state and any(form.fullmatch(" ".join(words(state))) for form in self.billable):
             return "billable"  # "ready to bill": the work is finished, not about to begin
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
                    for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]

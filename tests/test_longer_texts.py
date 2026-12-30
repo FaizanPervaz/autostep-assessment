@@ -3,7 +3,6 @@
 import unittest
 
 from blockers import causes, economics, report
-from blockers.vocabulary import Vocabulary
 
 ROLES = {"checker": {"expected": "Inspect and approve"}, "sander": {"expected": "Sand"}}
 ECONOMICS = {"paid_order_backlog_available": 20, "unused_review_slots": 9, "unit_price": 100, "unit_cost": 60}
@@ -48,8 +47,13 @@ class LongerTextTest(unittest.TestCase):
             self.assertNotIn("delete", from_start(start), start)
         for end in ("Routed?", "Sent to checker?"):
             self.assertNotIn("delete", to_end(end), end)
-        for state in ("Ready?", "Routed?", "Sent to inspector?", "Approved?", "Billed?"):
-            self.assertEqual(Vocabulary({}).classify(state), "unmapped", state)
+        flow = [{"state": "ready", "step": "prepare", "phrases": ["ready"], "hands_over": False},
+                {"state": "routed", "step": "route", "phrases": ["sent to"], "hands_over": True},
+                {"state": "approved", "step": "review", "phrases": ["approved"], "hands_over": False, "work": True,
+                 "completes": True}]
+        records = [job("a", ("08:30", "Ready?"), ("15:00", "Sent to checker"), ("15:20", "Approved")),
+                   job("b", ("08:30", "Ready?"), ("08:50", "Sent to checker"), ("09:05", "Approved"))]
+        self.assertNotIn("delete", chosen(records, vocabulary={"flow": flow}))
 
     def test_a_capital_letter_proves_nobody(self):
         for end in ("Routed Cable", "ROUTED CABLE", "Sent To Print", "Sent to Stock", "Sent To Customer",

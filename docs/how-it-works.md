@@ -76,6 +76,7 @@ for ("Ready for review", "Sent to inspector", "Checker approved"). A person's na
 "assigned" event of the data names that person; a capital letter proves nobody. "Ready for repair", "Quote approved" or "Sent to print"
 are asked about: the work may be still to come, or may be the step itself. Some right removals become questions this
 way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
+A state written as a question ("Ready?") is asked about, never deleted, with any list.
 
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap

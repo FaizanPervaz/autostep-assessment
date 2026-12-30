@@ -248,6 +248,8 @@ def trace(record, events, vocabulary):
                                and not vocabulary.flow[states.index(e["kind"])].get("hands_over")), None)
             unsure = unsure or not works and not (_is_the_step(vocabulary, after) and _is_the_step(vocabulary, event))
             unsure = unsure or bool(not works and begun_with and not _says_finished(vocabulary, begun_with, events[index + 1:]))
+            # A state that asks ("Ready?") says nothing for certain, in anybody's word list.
+            unsure = unsure or not works and any("?" in str(e["state"]) for e in (event, after, begun_with) if e)
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))
