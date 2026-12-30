@@ -42,3 +42,14 @@ class Advice(unittest.TestCase):
         self.assertEqual("careful", advice.judge([entry], 0, output)[0])
         self.assertEqual("differs", advice.judge([entry | {"careful": []}], 0, output)[0])
         self.assertEqual("differs", advice.judge([entry | {"record": "R-2"}], 0, output)[0])
+
+    def test_a_ruled_difference_holds_only_for_the_advice_that_was_ruled_on(self):
+        rulings = advice.rulings()
+        for name, ruling in rulings.items():
+            path = next(p for p in CASES if p.stem == name)
+            result = run_case(path)
+            self.assertEqual((False, ruling["counts"] == "cautious", ruling["counts"] == "differs"),
+                             (result["pass"], result["cautious"], result["differs"]), name)
+            with mock.patch.object(advice, "rulings", lambda folder=None: {name: ruling | {"given": "something else"}}):
+                result = run_case(path)
+            self.assertEqual((False, False), (result["differs"], result["why"] == ruling["why"]), name)

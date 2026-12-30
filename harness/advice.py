@@ -16,13 +16,19 @@ _SAME = {"delete": "remove", "none": "nothing_blocked"}
 def load(folder=FOLDER) -> dict:
     """``{case file name: [entries]}``; a case judged twice must satisfy both."""
     found: dict = {}
-    for path in sorted(Path(folder).glob("*.json")):
+    for path in sorted(Path(folder).glob("*_half.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         for name, entry in data.get("cases", data).items():
             want = entry.get("advice") or entry.get("right")
             found.setdefault(name, []).append(entry | {"advice": _SAME.get(want, want),
                                                        "careful": [_SAME.get(c, c) for c in entry.get("careful") or []]})
     return found
+
+
+def rulings(folder=FOLDER) -> dict:
+    """``{case file name: {"given", "counts", "why"}}`` for differences that were looked at and decided."""
+    path = Path(folder) / "rulings.json"
+    return json.loads(path.read_text(encoding="utf-8"))["cases"] if path.exists() else {}
 
 
 def given(code: int, output: dict) -> tuple:
@@ -46,8 +52,8 @@ def _there(entry: dict, finding) -> bool:
             and all(not entry.get(end) or entry[end] in facts for end in ("from", "to")))
 
 
-def judge(entries: list, code: int, output: dict) -> tuple:
-    """("right" | "careful" | "differs", expected in words, given in words)"""
+def judge(entries: list, code: int, output: dict, ruling: dict | None = None) -> tuple:
+    """("right" | "careful" | "differs" | "ruled differs", expected in words, given in words)"""
     got, finding = given(code, output)
     said = got if finding is None else f"{got}: {', '.join(finding.get('records', []))} at {finding.get('step_id')}"
     worst, wanted = "right", []
@@ -63,4 +69,6 @@ def judge(entries: list, code: int, output: dict) -> tuple:
             worst = "careful" if worst == "right" else worst
         else:
             worst = "differs"
+    if worst == "differs" and ruling and said == ruling["given"]:
+        worst = "careful" if ruling["counts"] == "cautious" else "ruled differs"
     return worst, " and ".join(sorted(set(wanted))), said

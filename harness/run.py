@@ -22,6 +22,7 @@ def run_case(path, root=ROOT):
     result = {"file": path.name, "name": path.stem, "proves": [], "worked_out": None, "checks": []}
     careful, output, case = None, {}, {}
     hedged = False  # the hand judgement allows this more careful advice: not a pass
+    ruling, ruled = None, False  # a difference from the hand value that was looked at: shown, neither pass nor fail
     try:
         case = load.read(path)
         careful = case.get("cautious")
@@ -58,8 +59,9 @@ def run_case(path, root=ROOT):
                 if not entries:
                     checks.append(check("expected advice", "written by hand for this case", "none written", False))
                 else:
-                    verdict, want, got = advice.judge(entries, done.returncode, output)
-                    hedged = verdict == "careful"
+                    ruling = advice.rulings(Path(root, "harness", "advice")).get(path.stem)
+                    verdict, want, got = advice.judge(entries, done.returncode, output, ruling)
+                    hedged, ruled = verdict == "careful", verdict == "ruled differs"
                     checks.append(check("expected advice", want, got, verdict == "right"))
             if tool == "blockers" and done.returncode == 0:
                 page = out / "t1.md"
@@ -84,10 +86,13 @@ def run_case(path, root=ROOT):
     except (load.CaseError, subprocess.TimeoutExpired, OSError, ValueError) as error:
         result["checks"].append(check("the case itself", "runs", f"{type(error).__name__}: {error}", False))
     result["pass"] = all(c["pass"] for c in result["checks"])
-    result["cautious"], result["why"] = False, None
-    failed = [c for c in result["checks"] if not c["pass"] and not (hedged and c["check"] == "expected advice")]
+    result["cautious"], result["differs"], result["why"] = False, False, None
+    failed = [c for c in result["checks"] if not c["pass"] and not ((hedged or ruled) and c["check"] == "expected advice")]
     if hedged and not failed:
-        result["cautious"], result["why"] = True, "asks where the hand judgement would remove, or asks about it"
+        result["cautious"] = True
+        result["why"] = ruling["why"] if ruling else "asks where the hand judgement would remove, or asks about it"
+    elif ruled and not failed:
+        result["differs"], result["why"] = True, ruling["why"]
     elif failed and careful and output:
         named = all(c["check"] in case["expect"] for c in failed)
         if named and all(compare.matches(want, compare.lookup(output, where)) for where, want in careful["expect"].items()):
