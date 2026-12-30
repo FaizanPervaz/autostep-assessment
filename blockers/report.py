@@ -676,7 +676,8 @@ def _words_to_add(unread: list) -> str:
             "then run again.")
 
 
-def page(result: dict, changed: list | None = None, details: str = "t1_details.md", ready: list | None = None) -> str:
+def page(result: dict, changed: list | None = None, details: str = "t1_details.md", ready: list | None = None,
+         one_line_only: bool = False) -> str:
     """One page an executive reads in a minute: the decision, what it is worth, who, cost, check, and what to ask."""
     result = one_line(result)
     cur, findings = result["currency"], result["findings"]
@@ -748,7 +749,11 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         against = decision.startswith(("Do not add volume now", "Settle the times first", "Check the state words"))
         out += ["## The one decision", "", f"**{decision}**", ""]
         if not decision.startswith(("Settle", "Check the state words")):
-            out += _answer(top)
+            # One line answers everything where there is one: no second instruction beside it.
+            out += [x for x in _answer(top) if not one_line_only or "run again with" not in x]
+            out += [] if unread else list(ready or [])
+            if top["action"]["chosen"] == "delete" and (top.get("confirmed") or top.get("answered") == "no"):
+                out += ["This rests on your answers.", ""]
         if not unread and all(f["cause"]["type"] == "external_wait" for f in findings):
             out[2:2] = [f"**Nothing inside the team is blocked{judged}:** what waits, waits on others or on a rule.", ""]
         if top["what_happened"] and not decision.startswith(("Settle the times first", "Check the state words")):

@@ -1,0 +1,76 @@
+"""Every yes-or-no fact still open on a page, so that one line answers them all.
+
+A fact that comes up only after another answer is found by working the input through once with the answers that
+would lead furthest. That is only to find the questions: nothing is filled in for the person, and every blank
+left stays open. The questions keep their direction, so "yes" to all and "no" to all remove nothing that rests on
+a taught word: "finished?" needs yes and "does anyone require it?" needs no.
+"""
+
+import copy
+
+from blockers import causes, report, teach
+
+ROUNDS = 6  # each round answers what the one before it opened
+
+
+def open_waits(result: dict) -> list:
+    """The findings where whether anyone requires the wait is still to be said."""
+    return [f for f in result["findings"] if f["cause"]["type"] == "internal_wait" and f["controllable"]
+            and f["action"]["chosen"] == "question" and not f.get("confirm") and not f.get("answered")
+            and not f.get("set_hour") and f.get("policy_relation") != "requires"]
+
+
+def wait_question(finding: dict) -> str:
+    noun = finding["step_noun"]
+    what = f"work to wait before it is {noun[6:]}" if noun.startswith("being ") else f"a wait before {noun}"
+    return f"Does anyone require {what}?"
+
+
+def said_about(finding: dict) -> str | None:
+    """The sentence of the input that speaks for the wait, to stand above the question about it."""
+    for entry in finding.get("evidence") or []:
+        if entry.get("system") in ("policy", "interview"):
+            return f'{entry.get("id")}: "{str(entry.get("fact")).strip()}"'
+    return None
+
+
+def find(data: dict, vocabulary_path, result: dict) -> list:
+    """``[{"name", "question", "said"}]``: each open yes-or-no fact, by the name ``--answer`` takes."""
+    supposed = copy.deepcopy(data)
+    found: dict = {}
+    for _ in range(ROUNDS):
+        fresh = False
+        for finding in result["findings"]:
+            confirm = finding.get("confirm")
+            if confirm and not confirm["refused"]:
+                for one in confirm["all"]:
+                    if (name := f"work_done.{one['record']}") not in found:
+                        found[name] = {"name": f"{name}@{one['tag']}", "question": one["question"], "said": None}
+                        supposed.setdefault("answers", {}).setdefault("work_done", {})[one["record"]] = "yes"
+                        supposed.get("answer_tags", {}).pop(one["record"], None)
+                        fresh = True
+        for finding in open_waits(result):
+            if (name := f"wait_required.{finding['step_id']}") not in found:
+                found[name] = {"name": name, "question": wait_question(finding), "said": said_about(finding)}
+                supposed.setdefault("answers", {}).setdefault("wait_required", {})[finding["step_id"]] = "no"
+                fresh = True
+        if not fresh:
+            break
+        result = report.analyse(supposed, causes.analyse(supposed, vocabulary_path))
+    return list(found.values())
+
+
+def lines(found: list) -> tuple[list, list]:
+    """``(what to show above the line, the --answer values the line carries)``. A name a shell would act on stays
+    out of the line and is given as an input entry."""
+    shown, values, outside = [], [], []
+    for fact in found:
+        if fact["said"]:
+            shown.append(f"- The input says {teach.printable(fact['said'])}")
+        shown.append(f"- {teach.printable(fact['name'].split('@')[0])}: {teach.printable(fact['question'])} (yes or no)")
+        bare = fact["name"].split("@")[0].partition(".")[2]
+        (values if teach.pasteable(bare) else outside).append(f"{fact['name']}=?")
+    if outside:
+        shown.append("A record name here is not safe to paste: add the answer under \"answers\": {\"work_done\": ...} "
+                     "in the input.")
+    return shown, values

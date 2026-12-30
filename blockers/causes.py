@@ -986,6 +986,7 @@ def _confirmed(data, vocabulary, causes, records):
     asks for the wait: it lifts this block and no other, and every proof still has to stand by itself.
     """
     done = (data.get("answers") or {}).get("work_done") or {}
+    tags = data.get("answer_tags") or {}
     by_name = {record.name: record for record in records}
     for name, answer in done.items():
         if name not in by_name:
@@ -1011,6 +1012,15 @@ def _confirmed(data, vocabulary, causes, records):
             at = max((i for i in before if taught[i] == "ready"), default=max(before or taught, default=None))
             return None if at is None else events[at]
 
+        def shown(wait):
+            """What the person is shown of this wait, as a tag."""
+            _, first, _, word = wait
+            return teach.tag(word["state"], first.get("time"), vocabulary.taught[teach.key(word["state"])])
+
+        def finished(name, wait):
+            """A "yes" holds only for what was shown when it was given; else it lapses and is asked again."""
+            return done.get(name) == "yes" and tags.get(name) in (None, shown(wait))
+
         def waited(name):
             """(minutes, first event, last event, taught event or None) of a measured wait at this step; None where
             the record has none, and such a record carries no delete."""
@@ -1025,7 +1035,7 @@ def _confirmed(data, vocabulary, causes, records):
 
         waits = {name: waited(name) for name in cause["records"] if name in by_name}
         sure = [n for n, wait in waits.items()
-                if wait and n not in refused and (wait[3] is None or done.get(n) == "yes")]
+                if wait and n not in refused and (wait[3] is None or finished(n, wait))]
         pending = [n for n, wait in waits.items() if n not in sure and (
             wait or any(teach.key(e["state"]) in vocabulary.taught for e in by_name[n].events))]
         quick_wait = None
@@ -1034,7 +1044,7 @@ def _confirmed(data, vocabulary, causes, records):
             first, last = (ids.index(i) for i in cause["benchmark"]["events"])
             events = by_name[quick].events
             quick_wait = (cause["benchmark"]["minutes"], events[first], events[last], rests_on(quick, first, last))
-        quick_sure = bool(quick_wait) and quick not in refused and (quick_wait[3] is None or done.get(quick) == "yes")
+        quick_sure = bool(quick_wait) and quick not in refused and (quick_wait[3] is None or finished(quick, quick_wait))
         cause["confirmed"] = [{"record": n, "at": _clock((waits.get(n) or quick_wait)[1])}
                               for n in dict.fromkeys([*sure, quick]) if done.get(n) == "yes"
                               and (waits.get(n) or n == quick and quick_wait)]
@@ -1058,7 +1068,13 @@ def _confirmed(data, vocabulary, causes, records):
             continue
         _, first, last, word = wait
         meaning = teach.plain(vocabulary.taught[teach.key(word["state"])])
+        every = {n: waits[n] for n in pending if waits[n] and waits[n][3] and n not in refused}
+        if not quick_sure and quick_wait and quick_wait[3] and quick not in refused:
+            every[quick] = quick_wait
         cause["confirm"] = {
+            "all": [{"record": n, "tag": shown(w), "question": f'Was all work on {n} finished at {_clock(w[1])} '
+                     f'("{w[3]["state"]}"), with nothing left to do or to wait for until {_clock(w[2])}?'}
+                    for n, w in every.items()],
             "record": asked, "more": more, "state": word["state"], "meaning": meaning,
             "refused": done.get(asked) == "no",
             "by_model": teach.key(word["state"]) in data.get("read_by_model", []),

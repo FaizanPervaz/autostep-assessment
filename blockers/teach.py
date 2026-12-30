@@ -5,6 +5,7 @@ classifies the state: it does not tie policy or notes to a step. When states are
 again is printed with a blank, ``=?``, for each: nothing is guessed. ``--teach`` asks for them one by one.
 """
 
+import hashlib
 import json
 import re
 
@@ -33,6 +34,11 @@ _OTHER_NAMES = {"waiting outside": "waiting_external", "outside": "waiting_exter
 # Only these go into a line a person pastes into a shell; the state text is somebody else's.
 _SAFE_STATE = re.compile(r"(?!-)[\w .,:/()-]+")
 _UNSAFE_ARGUMENT = re.compile("[\"$`%!\r\n\u201c\u201d\u201e]")
+
+
+def tag(state: str, at, meaning: str) -> str:
+    """Ties a "finished" to what was shown: the state, its time and what it was read to mean."""
+    return hashlib.sha1(f"{key(state)}|{at}|{meaning}".encode()).hexdigest()[:6]
 
 
 def pasteable(text: str) -> bool:
@@ -148,16 +154,16 @@ def command(arguments: dict, states: list) -> dict:
                 parts += [f"--{flag}", f'"{value}"']
                 values.append(str(value))
     words = [item.rpartition("=")[::2] for item in arguments.get("word") or []]
-    for text, name in [*words, *((s["state"], s.get("guess") or BLANK) for s in shown)]:
+    for text, name in [*words, *((s["state"], BLANK) for s in shown)]:
         if _SAFE_STATE.fullmatch(text):
             parts += ["--word", f'"{text}={name}"']
         else:
             block[text] = name
     pasted = not any(_UNSAFE_ARGUMENT.search(value) for value in values)
     if not pasted:
-        block = dict(words) | {s["state"]: s.get("guess") or BLANK for s in shown}
+        block = dict(words) | {s["state"]: BLANK for s in shown}
     asked = [f'Is "{printable(s["state"])}" waiting on somebody outside ({printable(s["record"])}, since '
-             f'{printable(s["time"])})? A model reads it so; the line below says yes, so change it if not.'
+             f'{printable(s["time"])})? A model reads it so; if it is, write: waiting outside.'
              for s in shown if s.get("guess") == "waiting outside"]
     return {"line": " ".join(parts) if pasted else None, "block": block, "more": max(0, len(states) - MOST),
             "asked": asked}
@@ -172,11 +178,16 @@ def _name(state):
     return f'"{printable(state)}"'
 
 
-def ready_lines(ready: dict) -> list:
-    """The line to copy and, where a state must not be pasted, the entry for the input file."""
+def ready_lines(ready: dict, facts: list | None = None) -> list:
+    """The line to copy with its questions above it and, where a state must not be pasted, the entry for the input
+    file. ``facts``: the open yes-or-no questions, one line each."""
     out = [line for question in ready.get("asked") or [] for line in (question, "")]
+    out += ["What is open:", "", *facts, ""] if facts else []
     if ready["line"]:
-        out += [f"Run again with each {BLANK} replaced by a meaning:", "", f"    {ready['line']}", ""]
+        what = "yes, no, a number or a meaning" if facts else "a meaning"
+        out += [f"Run again with each {BLANK} replaced by {what}:", "", f"    {ready['line']}", ""]
+        out += ["Nothing is filled in for you. A blank stays open. If an answer changes what is asked, the page asks "
+                "once more.", ""] if facts else []
     if ready["block"]:
         said = json.dumps(ready["block"], ensure_ascii=False)
         said = "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in said)
