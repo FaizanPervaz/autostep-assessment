@@ -20,6 +20,13 @@ from blockers.vocabulary import Vocabulary
 CHOICES = {"working": "somebody was working on it", "outside": "it waited for someone outside the team",
            "rule": "a rule wants that time", "lay": "it just lay there", "part": "part of it was work"}
 LONG = 30  # minutes
+_BATCH = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
+_HOLD_FORBIDDEN = re.compile(r"(?i)\b(?:no|not|never|don.?t|without)\s+(?:\w+\s+)?(?:hold\w*|queu\w*|wait\w*|sit\w*|"
+                             r"pil\w*|collect\w*|gather\w*|keep\w*)")
+_ONCE_DONE = re.compile(r"(?i)^(?:[^,:]{0,20}:\s*)?once\b(?!\s+(?:a|per|every|each)\s+(?:day|week|shift|night|morning|"
+                        r"month))")
+_UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|inspected|approved|signed|looked over|"
+                            r"measured)\b")
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
 _CHECK_STAYS = re.compile(r"(?i)\b(every|each|all)\b[^.;]*\b(check(ed)?|review(ed)?|inspect(ed|ion)?|signed off)\b|"
@@ -102,15 +109,30 @@ def passes(data: dict, vocabulary, clause: str) -> bool:
     return not _HOLDING.search(bare) and (asks_speed or bool(_CHECK_STAYS.search(bare)))
 
 
-def _written(data: dict, vocabulary) -> tuple[list, list]:
-    """``(clauses that hold, notes)`` as ``(who, text)``."""
+def clearly_holds(clause: str, gap: dict) -> bool:
+    """It names the hour at which the gap ends, or the gap as its second state does (batch, tray, round), or holds
+    something back. A hold that is forbidden, "once it is done" and "until it has been checked" hold nothing."""
+    end = minutes_of(gap["to_time"])
+    if end is not None and end % 1440 in causes._times(clause):
+        return True
+    if _HOLD_FORBIDDEN.search(clause):
+        return False
+    bare = _UNTIL_CHECKED.sub(" ", _ONCE_DONE.sub(" ", clause))
+    named = lambda text: {word.lower()[:5] for word in _BATCH.findall(text)}
+    return bool(named(gap["to"]) & named(bare) or causes._KEEPS.search(bare))
+
+
+def _written(data: dict, vocabulary, gap: dict) -> tuple[list, list]:
+    """``(clauses that stand against a "no", everything else the person is shown)`` as ``(who, text)``."""
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
-    holding = [("policy: " + key.replace("_", " "), part) for key, text in policy.items()
-               if key != "source" and isinstance(text, str) for part in clauses(text)
-               if not passes(data, vocabulary, part)]
-    notes = [(wordless._named(str(n.get("id") or ""), str(n.get("speaker") or "") or None), str(n.get("note")))
-             for n in data.get("interview_notes") or [] if isinstance(n, dict)]
-    return holding, notes
+    holding, shown = [], []
+    for key, text in policy.items():
+        for part in clauses(text) if key != "source" and isinstance(text, str) else []:
+            stands = not passes(data, vocabulary, part) and clearly_holds(part, gap)
+            (holding if stands else shown).append(("policy: " + key.replace("_", " "), part))
+    shown += [(wordless._named(str(n.get("id") or ""), str(n.get("speaker") or "") or None), str(n.get("note")))
+              for n in data.get("interview_notes") or [] if isinstance(n, dict)]
+    return holding, shown
 
 
 def find(data: dict, vocabulary_path, result: dict) -> dict | None:
@@ -127,7 +149,7 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         return None
     gap = next((g for g in gaps if _tag(g) in given), gaps[0])  # the one answered, else the largest difference
     tag = _tag(gap)
-    holding, notes = _written(data, Vocabulary(data, vocabulary_path))
+    holding, notes = _written(data, Vocabulary(data, vocabulary_path), gap)
     choice = given.get(tag, "?")
     required = (answers.get("required") or {}).get(tag)
     if choice == "lay":
@@ -199,7 +221,9 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     if found["alike"] and state in ("removal", "ask required"):
         out += [f"{found['alike']} more look the same; their time is not added here.", ""]
     out += (said + [""]) if said else []
-    if state in ("open", "ask required", "held", "required") and quoted:
+    if state == "removal":  # what the answer outweighed stays on the page
+        quoted = [f'Your answer outweighs {who}: "{text}"' for who, text in [*found["holding"], *found["notes"]]]
+    if state in ("open", "ask required", "held", "required", "removal") and quoted:
         out += quoted + [""]
     if ask:
         sets = [*(v for v in arguments.get("set") or [] if not v.endswith("=" + teach.BLANK)), *blanks]

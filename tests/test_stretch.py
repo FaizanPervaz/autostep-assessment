@@ -86,15 +86,30 @@ class Question(Base):
 
 
 class Attacks(Base):
-    def test_a_written_hold_stands_against_lay_and_no(self):
+    def test_a_clause_that_clearly_holds_stands_against_lay_and_no(self):
         for clause in ("Nothing goes to Ed before 15:00", "Stitching rests six hours before it is lugged",
-                       "Die Naht muss ueber Nacht ruhen", "Ed takes work only in the afternoon",
-                       "Every piece waits until the glue has set", "Pieces are collected once a day",
-                       "Lugging is done by the porter"):
+                       "Ed takes work only in the afternoon", "Every piece waits until the glue has set",
+                       "Pieces are collected once a day", "Stitched pieces are lugged in one batch"):
             _, page, result = self.removal(data(AT_ONCE, clause))
             self.assertNotIn(END, page, clause)
             self.assertEqual("held", result["stretch"]["state"], clause)
             self.assertIn(clause, page)
+            self.assertIn("Ask whoever set it", page)
+            self.assertNotIn("=?", page, clause)  # nothing is asked twice
+
+    def test_what_holds_nothing_clearly_is_quoted_above_the_question_and_the_no_settles_it(self):
+        for clause in ("Every piece is looked over before the client is called", "Don't hold it back to fill a run",
+                       "It stays put until a reviewer has cleared it", "Grab the chef and they'll put someone on it",
+                       "Die Naht muss gut sein"):
+            given = data(AT_ONCE, clause)
+            tag = self.tag(self.run_tool(given)[1])
+            asked = self.run_tool(given, f"stretch.{tag}=lay")[1]
+            self.assertIn(clause, asked.split("Run again with")[0], clause)
+            _, page, _ = self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")
+            self.assertIn(END, page, clause)
+            self.assertIn("Your answer outweighs", page)
+            self.assertIn(clause, page)
+            self.assertIn("I carry them over at three.", page)
 
     def test_the_at_once_clause_the_missing_person_and_the_check_that_stays_pass(self):
         given = data(AT_ONCE, "If there is no inspector, ask the owner", "Every piece is still checked")
