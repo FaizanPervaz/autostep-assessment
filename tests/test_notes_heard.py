@@ -71,5 +71,15 @@ class BareActTest(unittest.TestCase):
         self.assertTrue(deletes(("Coordinator", "I hold ready edits."))[0])
 
 
+
+class OtherStepTest(unittest.TestCase):
+    def test_a_note_whose_words_point_at_another_step_still_stops_the_delete(self):
+        for text in ("The reviewer signs nothing before approval of the client.", "Nobody takes new work before assignment.",
+                     "The review desk is closed to new items before half past three."):
+            found, result = deletes(("Somebody new", text))
+            self.assertFalse(found, text)
+            self.assertIn(text.rstrip("."), report.page(result), text)
+
+
 if __name__ == "__main__":
     unittest.main()
