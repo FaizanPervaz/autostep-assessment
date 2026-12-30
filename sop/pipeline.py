@@ -5,7 +5,7 @@ from sop import clean, instances, procedure, segment, similar
 SCHEMA_VERSION = "1.0"
 
 
-def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
+def analyse(events: list, config: dict, *, video_tested: bool = False, intervals: bool = False) -> dict:
     """Each source (file) is its own recording with its own clock; runs are compared across all of them.
 
     Where the source names who acts, each person's events are cut into runs on their own: what one person does
@@ -14,12 +14,15 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
     sources: dict = {}
     for event in events:
         sources.setdefault((event.source, event.who), []).append(event)
-    found, dropped, gaps, rows, estimated = [], [], [], [], False
+    found, dropped, gaps, rows, estimated, endless = [], [], [], [], False, 0
     for (source, who), own in sources.items():
         kept, doubled = clean.clean(own, config)
-        timed, guessed = clean.timed(kept, config)
+        # an action trace gives intervals, so a missing end is missing; the demonstrations give moments
+        mixed = intervals and any(event.end is not None for event in kept) and any(event.end is None for event in kept)
+        timed, guessed = clean.timed(kept, config, mixed)
         part = segment.segment(timed, config)
-        found += [run | ({"person": who} if who else {}) for run in instances.build(part)]
+        endless += sum(event.end is None for event in kept) if mixed else 0
+        found += [run | ({"person": who} if who else {}) for run in instances.build(part, mixed)]
         gaps += [gap | {"source": source} for gap in instances.idle_gaps(part, config)]
         dropped += doubled
         rows += part
@@ -54,6 +57,9 @@ def analyse(events: list, config: dict, *, video_tested: bool = False) -> dict:
         warnings.append(f"different events share an id ({', '.join(renamed[:5])}); the later ones are marked #2")
     if estimated:
         warnings.append("the source gives moments, not intervals: active time is estimated from capped gaps")
+    if endless:
+        warnings.append(f"{endless} of {len(rows)} events give no end time: no duration is counted for them, so active "
+                        "and elapsed times are at least what is shown")
     return {
         "schema_version": SCHEMA_VERSION,
         "instances": found,

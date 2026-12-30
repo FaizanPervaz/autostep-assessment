@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
         notes: list = []
         events = (adapter.load(args.trace, config.get("person_fields", [])) if adapter is ingest_trace
                   else adapter.load(args.trace, notes))
-        result = pipeline.analyse(events, config)
+        result = pipeline.analyse(events, config, intervals=adapter is ingest_trace)
         result["warnings"] += notes
         if adapter is ingest_wonderbread:
             for instance in result["instances"]:

@@ -153,7 +153,7 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
             "decisions": _decisions(step, core, members, titles),
             "exceptions": _exceptions(step, core, members),
             "evidence": [{"instance": m["id"], "event_id": s["event_id"], "start_s": s["start_s"],
-                          "end_s": s["end_s"], "source": s["source"]} for m, s in uses],
+                          "end_s": None if s.get("no_end") else s["end_s"], "source": s["source"]} for m, s in uses],
         })
     variants = []
     for step in dict.fromkeys(s for m in members for s in signature(m) if s not in core):
