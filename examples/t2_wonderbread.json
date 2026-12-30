@@ -3256,85 +3256,85 @@
         {
           "instance": "demo-21",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-20",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-06",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-05",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-04",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-22",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-14",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-13",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-03",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-02",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-01",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-12",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 5 of 5 common steps",
+          "confidence": "high",
           "missing": []
         }
       ],
@@ -4558,15 +4558,15 @@
         {
           "instance": "demo-17",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 7 of 7 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-10",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 7 of 7 common steps",
+          "confidence": "high",
           "missing": []
         }
       ],
@@ -5171,15 +5171,15 @@
         {
           "instance": "demo-19",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 4 of 4 common steps",
+          "confidence": "high",
           "missing": []
         },
         {
           "instance": "demo-23",
           "status": "complete",
-          "confidence": "high",
           "why": "shares 4 of 4 common steps",
+          "confidence": "high",
           "missing": []
         }
       ],
@@ -6302,7 +6302,7 @@
     ]
   },
   "run": {
-    "duration_s": 2.893,
+    "duration_s": 4.554,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,
