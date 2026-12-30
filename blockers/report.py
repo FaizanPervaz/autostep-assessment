@@ -677,7 +677,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
             decision = (f"Settle the times first: for {_few(doubtful, result)} they contradict the order of work. "
                         f"Change nothing until the records are right.")
         ending = re.search(r'until (\S+) \([^():]*: "([^"]*)"\)', top.get("what_happened") or "")
-        if ending and "batch" not in decision and not decision.startswith(("Settle", "Do not add")):
+        # A question about one record's work carries its own times: another record's hour would read as its end.
+        if ending and not top.get("confirm") and "batch" not in decision \
+                and not decision.startswith(("Settle", "Do not add")):
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
         out += ["## The one decision", "", f"**{decision}**", ""]

@@ -303,8 +303,53 @@ class TeachTest(unittest.TestCase):
         with mock.patch("builtins.input", answer):
             code, said, result = self.command(mock.Mock(isatty=lambda: True), data)
         self.assertEqual((code, advice(result)), (0, ["delete"]), said)
-        self.assertIn("require the wait", prompts[2])
+        self.assertIn("require work to wait before", prompts[2])
         self.assertIn("finished at 08:30", prompts[3])
+
+    def test_a_no_about_a_record_holds_whatever_word_is_taught_afterwards(self):
+        # "no" to the work question, the state skipped or taught again, and every later question answered "yes".
+        for again in (["", ""], ["2", ""]):
+            with self.subTest(again=again):
+                second = record("B-3", ("08:30", "Intake done"), ("09:32", "Routed"), ("09:40", "Approved"),
+                                ("09:50", "Billed"))
+                keys, prompts = iter(["1", "", "n", *again, *["y"] * 6]), []
+
+                def answer(prompt=""):
+                    prompts.append(prompt)
+                    return next(keys)
+
+                with mock.patch("builtins.input", answer):
+                    code, said, result = self.command(mock.Mock(isatty=lambda: True),
+                                                      shop([SLOW, second, QUICK], words=None))
+                self.assertEqual(code, 0, said)
+                self.assertEqual(sum("all work on B-1" in p for p in prompts), 1)
+                self.assertNotIn("Confirmed by you: all work on B-1", said)
+                self.assertFalse(any("B-1" in f["records"] for f in result["findings"]
+                                     if f["action"]["chosen"] == "delete"), said)
+                self.assertIn('--answer "work_done.B-1=no"', said)
+
+    def test_a_no_holds_when_the_state_is_then_a_listed_word(self):
+        known = record("B-1", ("08:30", "Ready"), ("15:00", "Routed"), ("15:20", "Approved"), ("15:40", "Billed"))
+        result = run(shop([known, QUICK], words=None, answers={"work_done": {"B-1": "no"}}))
+        self.assertNotIn("delete", advice(result))
+
+    def test_the_dialogue_names_the_step_in_plain_words(self):
+        keys, prompts = iter(["1", "", "n", "y"]), []
+
+        def answer(prompt=""):
+            prompts.append(prompt)
+            return next(keys)
+
+        data = shop(words=None, policy={"source": "rules", "hand": "Give it on as soon as it is finished"})
+        with mock.patch("builtins.input", answer):
+            self.command(mock.Mock(isatty=lambda: True), data)
+        self.assertNotIn("step 'route'", " ".join(prompts))
+
+    def test_the_question_about_one_record_does_not_end_on_anothers_time(self):
+        later = record("B-3", ("09:00", "Intake done"), ("16:40", "Routed"), ("17:00", "Approved"), ("17:20", "Billed"))
+        page = report.page(run(shop([SLOW, later, QUICK])))
+        decision = page.split("## The one decision")[1].split("**")[1]
+        self.assertNotIn("The wait ends at", decision)
 
 
 if __name__ == "__main__":

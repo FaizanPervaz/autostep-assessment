@@ -48,7 +48,8 @@ def _control(args, data, traced, result, words, causes):
     """
     records, steps = set(), set()
     while True:
-        work = next((f for f in result["findings"] if f.get("confirm") and f["confirm"]["record"] not in records), None)
+        work = next((f for f in result["findings"] if f.get("confirm") and not f["confirm"]["refused"]
+                     and f["confirm"]["record"] not in records), None)
         wait = next((f for f in result["findings"] if f["cause"]["type"] == "internal_wait" and f["controllable"]
                      and f["action"]["chosen"] == "question" and f["step_id"] not in steps and not f.get("confirm")
                      and not f.get("answered") and not f.get("set_hour") and f.get("policy_relation") != "requires"), None)
@@ -60,20 +61,20 @@ def _control(args, data, traced, result, words, causes):
             answer = _yes_no(confirm["question"])
             if answer is None:
                 continue
-            if answer == "yes":
-                data.setdefault("answers", {}).setdefault("work_done", {})[record] = answer
-                args.answer.append(f"work_done.{record}=yes")
-            else:
+            data.setdefault("answers", {}).setdefault("work_done", {})[record] = answer
+            args.answer.append(f"work_done.{record}={answer}")  # "no" too: the line for next time keeps it
+            if answer == "no":
                 same = teach.key(confirm["state"])
                 chosen = teach.ask([s for s in teach.all_states(data) if teach.key(s["state"]) == same])
                 data["words"] = {t: n for t, n in data["words"].items() if teach.key(t) != same}
                 words[:] = [w for w in words if teach.key(w.rpartition("=")[0]) != same]
                 teach.merge(data, chosen)
                 words += [f"{text}={name}" for text, name in chosen.items()]
-                records.discard(record)
         elif wait:
             steps.add(wait["step_id"])
-            answer = _yes_no(f'\nDoes anyone require the wait before the step \'{wait["step_id"]}\'?')
+            noun = wait["step_noun"]
+            asked = f"work to wait before it is {noun[6:]}" if noun.startswith("being ") else f"a wait before {noun}"
+            answer = _yes_no(f"\nDoes anyone require {asked}?")
             if answer is None:
                 continue
             data.setdefault("answers", {}).setdefault("wait_required", {})[wait["step_id"]] = answer

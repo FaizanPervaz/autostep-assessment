@@ -979,7 +979,9 @@ def _confirmed(data, vocabulary, causes, records):
             raise InputError(f"there is no record '{name}' to answer for")
         if answer not in ("yes", "no"):
             raise InputError(f"the answer for the work on '{name}' is yes or no")
-    if not vocabulary.taught:
+    # "no" holds for the record for the whole run, whatever its states are taught to mean afterwards.
+    refused = {name for name, answer in done.items() if answer == "no"}
+    if not vocabulary.taught and not refused:
         return
     for cause in causes:
         if not actions.would_delete(cause):
@@ -1009,7 +1011,8 @@ def _confirmed(data, vocabulary, causes, records):
             return segment["minutes"], record.events[first], record.events[last], rests_on(name, first, last)
 
         waits = {name: waited(name) for name in cause["records"] if name in by_name}
-        sure = [n for n, wait in waits.items() if wait and (wait[3] is None or done.get(n) == "yes")]
+        sure = [n for n, wait in waits.items()
+                if wait and n not in refused and (wait[3] is None or done.get(n) == "yes")]
         pending = [n for n, wait in waits.items() if n not in sure and (
             wait or any(teach.key(e["state"]) in vocabulary.taught for e in by_name[n].events))]
         quick_wait = None
@@ -1018,7 +1021,7 @@ def _confirmed(data, vocabulary, causes, records):
             first, last = (ids.index(i) for i in cause["benchmark"]["events"])
             events = by_name[quick].events
             quick_wait = (cause["benchmark"]["minutes"], events[first], events[last], rests_on(quick, first, last))
-        quick_sure = bool(quick_wait) and (quick_wait[3] is None or done.get(quick) == "yes")
+        quick_sure = bool(quick_wait) and quick not in refused and (quick_wait[3] is None or done.get(quick) == "yes")
         cause["confirmed"] = [{"record": n, "at": _clock((waits.get(n) or quick_wait)[1])}
                               for n in dict.fromkeys([*sure, quick]) if done.get(n) == "yes"
                               and (waits.get(n) or n == quick and quick_wait)]
@@ -1035,8 +1038,10 @@ def _confirmed(data, vocabulary, causes, records):
             wait, more = waits[asked], len(open_to_ask) - 1
         cause["obsolete_rule_suspected"] = False
         if not asked or not wait or not wait[3]:  # nothing to ask about, and still not proven: no delete
-            cause["in_the_way"] = [{"source": "events", "kind": "not_understood", "by": "work",
-                                    "text": "no record with a finished wait shows it in known words"}]
+            said = sorted(refused & {*waits, quick})
+            cause["in_the_way"] = [{"source": "events", "kind": "not_understood", "by": "work", "text": (
+                f"you said the work on {', '.join(said)} was not finished" if said
+                else "no record with a finished wait shows it in known words")}]
             continue
         _, first, last, word = wait
         meaning = teach.plain(vocabulary.taught[teach.key(word["state"])])
