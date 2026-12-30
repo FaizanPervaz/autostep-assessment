@@ -120,3 +120,10 @@ class Scoring(unittest.TestCase):
                                                    if slot.startswith("outside") and said}}]
             with mock.patch.object(make, "ask", reply):
                 self.assertEqual({1: good}, make.check([(1, spec, words)], []), said)
+
+    def test_a_tool_that_refuses_a_scenario_is_counted_wrong(self):
+        with tempfile.TemporaryDirectory() as folder:
+            scenario = Path(folder)
+            (scenario / "input.json").write_text("{}", encoding="utf-8")
+            found, result = one_run(scenario, scenario / "out", [])
+        self.assertEqual(("wrong", None, ["crash"]), (found["verdict"], result, [w["rule"] for w in found["wrong"]]))

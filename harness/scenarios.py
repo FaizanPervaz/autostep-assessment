@@ -10,7 +10,7 @@ right after one   right after the one step the page asks for: the line it prints
 says it cannot    asks for something or cannot read, claims nothing false, and one step is not enough
 missed            nothing false on the page, and not the answer either
 WRONG             a figure, a removal or a sentence that the input or the truth contradicts, on either
-                  run, or an end that is neither 0 nor 2
+                  run, or an end other than 0: every scenario is a valid input
 
 This is a measurement: it ends with 0 whatever the counts are, and every count is printed.
 """
@@ -39,9 +39,7 @@ def one_run(scenario, out, options):
     (out / "t1.json").unlink(missing_ok=True)
     done = subprocess.run([sys.executable, "-m", "blockers", str(scenario / "input.json"), "--out", str(out), *options],
                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
-    if done.returncode == 2:
-        return {"verdict": "cannot", "wrong": [], "unchecked": []}, None
-    if done.returncode != 0 or "Traceback" in done.stderr:
+    if done.returncode != 0 or "Traceback" in done.stderr:  # every scenario is a valid input: 2 is a failure too
         said = done.stderr.strip().splitlines()[-1:] or [""]
         return {"verdict": "wrong", "wrong": [{"rule": "crash", "sentence": said[0][:300],
                                                "why": f"exit {done.returncode}"}], "unchecked": []}, None
