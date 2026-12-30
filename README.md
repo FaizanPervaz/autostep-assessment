@@ -94,7 +94,7 @@ Full list: `docs/how-it-works.md`. Bad input ends in one sentence and exit 2.
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 110 s on an idle
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about 50 s on an idle
 PC, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,607,237
 tokens (the agents' own sessions not counted). No price is known for the total; screenshots and video were about $0.65
 at list price.
