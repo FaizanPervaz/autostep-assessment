@@ -1022,13 +1022,31 @@ def _written_for_the_wait(data, vocabulary, cause, required, strong=False):
 
 # What a written rule may plainly be about instead of this wait: who steps in when somebody is missing, and that the
 # check itself stays. Any other rule nobody could place asks, in whatever words or language it is written.
-_SOMEBODY_MISSING = re.compile(r"(?i)\b(?:missing|unassigned|not (?:yet )?(?:named|assigned)|at random|random|nobody|no \w+ (?:is )?"
-                               r"(?:named|assigned|listed)|without an? \w+|has no|shows no|escalate|never guess)\b")
+_PERSON = r"(?:owner|assignee|reviewer|checker|person|name|somebody|someone|{roles})"
+_MISSING_KEY = re.compile(r"(?i)missing|unassigned|(?:^|_)(?:no|without)_")
+_TURN_TO = re.compile(r"(?i)\b(?:ask|tell|route|escalate|refer|raise|grab|get|call|go to|take it|take them|turn to|see|contact)\b")
+_AT_RANDOM = re.compile(r"(?i)\brandom(?:ly)?\b|\bnever guess\b")
+# "Final sign-off is required", "every job is approved before printing": the whole clause, nothing behind it.
+_CHECK_WORD = r"(?:sign-?off|signature|approval|approved|review|reviewed|price check|check|checked|inspection|inspected|test|tested|proof|signed(?: off)?)"
+_CHECK_STAYS = re.compile(rf"(?i)(?:(?:the|a|an|every|each|all|its|keep the|final|safety|required) )*(?:\w+ ){{0,3}}{_CHECK_WORD}(?: sign-?offs?)? "
+                          rf"(?:is|are|stays?|remains?) (?:still )?(?:required|mandatory|needed|kept|obligatory)|"
+                          rf"(?:every|each|all|an?|the|ready) (?:\w+ ){{1,3}}(?:is|are|gets?|keeps?|needs?|must be|still gets|has) (?:still )?(?:its |an? |the )?(?:\w+ )?"
+                          rf"{_CHECK_WORD}(?: before (?:printing|delivery|shipping|billing|it (?:leaves|ships|goes out)))?|"
+                          rf"keep the {_CHECK_WORD}(?: on every one)?")
+
+
+def _missing_person(data, key, text) -> bool:
+    """Whether a policy entry is the rule for work that nobody is named for."""
+    roles = "|".join(re.escape(str(role).replace("_", " ")) for role in data.get("roles") or {}) or "nobody named"
+    person = _PERSON.replace("{roles}", roles)
+    return bool(_MISSING_KEY.search(key) or re.search(rf"(?i)\b(?:no|without an?|missing|has no|shows no)\s(?:\w+\s){{0,2}}{person}\b|"
+                                                      rf"\b{person}\s(?:is |are )?(?:missing|not (?:named|assigned|set|listed))\b|\bunassigned\b|"
+                                                      r"\b(?:nobody|no one) (?:is |was )?(?:named|assigned|set|listed)\b", text)) \
+        and bool(_TURN_TO.search(text))
+
+
+_AMOUNT = re.compile(r"(?i)\b(?:one|single|all|day|days|shift|evening|afternoon|morning|night|week|go|pile|set|file|full|complete|whole|first|last)\b")
 _BEFORE_CHECK = re.compile(r"(?i)\bbefore (?:the |their |its |any )?(?:review|check|inspect|approv|sign|proof|test)")
-_ASK_SOMEBODY = re.compile(r"(?i)(?:ask|tell|call|see|contact|inform|go to|turn to) (?:the |your |an? )?\w+(?: \w+)?")
-_CHECK_STAYS = re.compile(r"(?i)\b(?:sign-?off|signature|approv\w+|review\w*|check\w*|inspect\w*|proof\w*|test\w*)\b[^.;]*\b(?:required|kept|stays?|"
-                          r"needed|mandatory|before|every|each|always)\b|\b(?:every|each|all|keeps?|must|needs?)\b[^.;]*\b(?:sign-?off|signed|approv\w+|review\w*|"
-                          r"check\w*|inspect\w*|test\w*)\b")
 
 
 def _unplaced_rules(data, vocabulary, cause, required):
@@ -1046,13 +1064,27 @@ def _unplaced_rules(data, vocabulary, cause, required):
     for key, text in policy.items():
         if key == "source" or not isinstance(text, str) or (data.get("policy_applies_to") or {}).get(key) in far:
             continue
+        missing = _missing_person(data, key, text)
         for clause in binding.clauses(text):
             times = _times(clause)
-            if any(" ".join(clause.split()) in fact for fact in kept) or any(vocabulary.has(clause, p, False) for p in (*vocabulary.at_once, *vocabulary.timing)) \
-                    or _SOMEBODY_MISSING.search(clause) or _CHECK_STAYS.search(clause) and not times and not _BEFORE_CHECK.search(clause) \
-                    or binding.bind(vocabulary.full_flow, clause)[0] in far \
-                    or times and first is not None and max(times) <= first + 60 and not _KEEPS.search(clause) \
-                    or _ASK_SOMEBODY.fullmatch(clause.strip(" .")):
+            if any(" ".join(clause.split()) in fact for fact in kept) \
+                    or any(vocabulary.has(clause, p, False) for p in (*vocabulary.at_once, *vocabulary.timing)):
+                continue  # the rule that asks for it at once, or one that already explains a required wait
+            why = None
+            if missing and (_TURN_TO.search(clause) or _AT_RANDOM.search(clause)):
+                why = "a missing reviewer"
+            elif _CHECK_STAYS.fullmatch(" ".join(clause.split()).strip(" .")) and not times and not _BEFORE_CHECK.search(clause):
+                why = "the check stays"
+            elif binding.bind(vocabulary.full_flow, clause)[0] in far and (
+                    not _AMOUNT.search(clause) or re.search(r"(?i)\bbefore\s+(?:the )?\w+$", clause.strip(" ."))
+                    and binding.bind(vocabulary.full_flow, clause.strip(" .").rsplit(None, 1)[-1])[0] in far):
+                why = "a later step"
+            elif times and first is not None and max(times) <= first + 60 and not _KEEPS.search(clause):
+                why = "before the work was ready"
+            if why:
+                aside = {"source": policy.get("source") or f"policy.{key}", "text": clause.strip(), "why": why}
+                if aside not in cause.setdefault("set_aside", []):
+                    cause["set_aside"].append(aside)
                 continue
             found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(), "kind": "not_understood",
                           "by": "unnamed", "who": ""})

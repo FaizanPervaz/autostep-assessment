@@ -587,6 +587,18 @@
             ],
             "description": "the note tied to this wait, quoted on the page"
           },
+          "set_aside": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {"type": "string", "description": "where the clause stands"},
+                "text": {"type": "string", "description": "the clause"},
+                "why": {"type": "string", "description": "why it did not count against the removal"}
+              }
+            },
+            "description": "the policy clauses a removal of this wait passed over"
+          },
           "speak_for": {
             "type": "array",
             "items": {

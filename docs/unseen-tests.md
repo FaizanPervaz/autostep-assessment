@@ -43,7 +43,8 @@ An agent wrote policy clauses that keep the wait beside "as soon as ready", seal
 the version of the morning stopped **23 of 40**, the first fix **34 of 40**, the rule turned round all 40 (by then no
 longer unseen). Twenty new ones against the turned rule, first try: **17 of 20**. The three that passed: an hour written
 as words (two of them), and a queue that the lead opens each afternoon. Of ten harmless house rules, two kept the
-removal. Tests: `tests/test_policy_holds.py`.
+removal. The excuses were then narrowed: of 24 clauses written to look like another matter, one still passes (those
+were written by the reviewer, who also wrote the narrowing, so they prove less than a sealed set). Tests: `tests/test_policy_holds.py`.
 
 ## Before that
 

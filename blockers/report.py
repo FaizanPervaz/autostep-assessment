@@ -634,6 +634,16 @@ def _make_room(out: list, needed: int) -> None:
         out[:] = [new for line in out if (new := change(line)) is not None]
 
 
+def _set_aside(findings: list) -> list:
+    """The policy clauses a removal passed over, each with the reason: a person sees what was not held against it."""
+    found = []
+    for finding in findings:
+        if finding["action"]["chosen"] == "delete":
+            found += [a for a in finding.get("set_aside") or [] if a not in found]
+    return ["Set aside for this advice:", ""] + [f'- "{a["text"].rstrip(".")}" ({a["why"]})' for a in found] + [""] \
+        if found else []
+
+
 def _not_weighed(left: list, details: str) -> list:
     """The block under a removal's reason: every unweighed note whole, then, while there are places, the other
     sentences: those with a time or a duty that name no other step, those with a clock time, the rest. The heading
@@ -754,7 +764,14 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         more = f" and {len(names) - 4} more" if len(names) > 4 else ""
         out += [f"Not read: {', '.join(names[:4])}{more}. See {details}.", ""]
     out += [f"Details: {details}", ""]
-    if mark is not None and (left := result.get("not_weighed")):
+    aside = _set_aside(findings)
+    if mark is not None and aside:
+        _make_room(out, 12)
+        out[mark:mark] = aside
+        mark += len(aside)
+    said = {" ".join(line.split('"')[1].split()) for line in aside if line.startswith("- ")}
+    if mark is not None and (left := [s for s in result.get("not_weighed") or []
+                                      if " ".join(s["text"].rstrip(".;").split()) not in said]):
         if any(f["action"]["chosen"] == "delete" for f in findings) or any("who" in s for s in left):
             _make_room(out, 9)
             out[mark:mark] = _not_weighed(left, details)
