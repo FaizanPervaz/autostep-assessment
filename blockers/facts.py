@@ -7,6 +7,7 @@ a taught word: "finished?" needs yes and "does anyone require it?" needs no.
 """
 
 import copy
+import re
 
 from blockers import causes, report, teach
 
@@ -26,8 +27,17 @@ def wait_question(finding: dict) -> str:
     return f"Does anyone require {what}?"
 
 
-def said_about(finding: dict) -> str | None:
-    """The sentence of the input that speaks for the wait, to stand above the question about it."""
+def said_about(finding: dict, data: dict) -> str | None:
+    """The sentence of the input that speaks for the wait, to stand above the question about it. A policy clause
+    that names the hour at which the wait ended comes first, whether or not its words tie it to the step."""
+    ended = causes._times(str(finding.get("wait_ended_at") or ""))
+    policy = data.get("policy") or {}
+    for key, text in policy.items():
+        if key == "source" or not ended:
+            continue
+        for clause in re.split(r";|(?<=[.!?])\s+", str(text or "")):
+            if ended & causes._times(clause):
+                return f'{policy.get("source") or "policy." + key}: "{clause.strip()}"'
     for entry in finding.get("evidence") or []:
         if entry.get("system") in ("policy", "interview"):
             return f'{entry.get("id")}: "{str(entry.get("fact")).strip()}"'
@@ -51,7 +61,7 @@ def find(data: dict, vocabulary_path, result: dict) -> list:
                         fresh = True
         for finding in open_waits(result):
             if (name := f"wait_required.{finding['step_id']}") not in found:
-                found[name] = {"name": name, "question": wait_question(finding), "said": said_about(finding)}
+                found[name] = {"name": name, "question": wait_question(finding), "said": said_about(finding, data)}
                 supposed.setdefault("answers", {}).setdefault("wait_required", {})[finding["step_id"]] = "no"
                 fresh = True
         if not fresh:

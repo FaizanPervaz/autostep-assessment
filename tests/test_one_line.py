@@ -96,6 +96,22 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class RuleAboveTheQuestionTest(unittest.TestCase):
+    def test_a_rule_that_names_the_hour_the_wait_ended_stands_above_the_question(self):
+        data = {"policy": {"source": "rules", "yard": "No finished builds go across to QA before 15:00"},
+                "interview_notes": [{"id": "n1", "speaker": "Builder", "note": "I take them over in one round."}],
+                "record_samples": [SLOW, QUICK]}
+        data["record_samples"] = [record("B-1", ("08:30", "Ready"), ("15:00", "Routed"), ("15:20", "Approved"),
+                                         ("15:40", "Billed")), QUICK]
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as said:
+            source = Path(folder, "in.json")
+            source.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(cli.main([str(source), "--out", str(Path(folder, "o"))]), 0)
+        lines = said.getvalue().splitlines()
+        at = next(i for i, x in enumerate(lines) if x.startswith("- wait_required.route:"))
+        self.assertIn("No finished builds go across to QA before 15:00", lines[at - 1])
+
+
 class AskOnlyWhatIsMissingTest(unittest.TestCase):
     MONEY = {"paid_order_backlog_available": 12, "unused_inspection_slots": 7, "unused_shipping_slots": 15,
              "unit_price": 900, "unit_cost": 650}
