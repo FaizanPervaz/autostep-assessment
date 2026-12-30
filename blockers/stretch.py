@@ -285,8 +285,9 @@ def _no_gain(data: dict) -> str | None:
         return report.nothing_adds([name for name, value in money.limits().items() if value == 0])
     each = money.per_unit()
     if units is not None and each is not None and each <= 0:
-        return (f"Do not add volume now: each extra unit costs {money.currency} {count(-each)} more than it brings. "
-                "Settle price or cost first.")
+        why = (f"each extra unit costs {money.currency} {count(-each)} more than it brings" if each < 0
+               else "an extra unit brings no more than it costs")
+        return f"Do not add volume now: {why}. Settle price or cost first."
     return None
 
 
@@ -328,9 +329,16 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
     elif state == "no gain":
         head = _no_gain(data)
-        # Where a limit allows none, no unit is added; below cost units are added, each at a loss.
-        brings = "no more units" if economics.read(data).units() == 0 else "nothing worth having"
-        said = [f"On your answers the wait is not required; ending it adds {brings} while that stands."]
+        # Where a limit allows none, no unit is added; at or below cost units are added, and that is said as it is.
+        money = economics.read(data)
+        units, each = money.units(), money.per_unit()
+        if units == 0:
+            brings = "adds no more units while that stands"
+        else:
+            worth = (f"each at a loss of {money.currency} {count(-each)}" if each < 0
+                     else "none of them with any contribution")
+            brings = f"would add {count(units)} unit{'s' if units != 1 else ''}, {worth}"
+        said = [f"On your answers the wait is not required; ending it {brings}."]
         if any(((f.get("potential") or {}).get("units") or 0) > 0 for f in result["findings"]):
             said = [*said, head]  # another finding that adds units heads the page; the limit stands under it
             head = report._decision(result)[1]
