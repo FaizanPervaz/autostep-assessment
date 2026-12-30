@@ -751,6 +751,10 @@
         "type": "object"
       }
     },
+    "unread_records": {
+      "type": "object",
+      "description": "records with a state nobody could read: how many, and the events as given; absent otherwise"
+    },
     "unread_states": {
       "type": "array",
       "description": "state words that are not in the word list",

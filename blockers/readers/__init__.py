@@ -151,7 +151,7 @@ def agreed(data: dict, vocabulary: Vocabulary, asked: dict, replies: list) -> tu
         if cls is None:
             left.append({"state": state, "why": "the two readings do not give one class for it"})
         elif cls in PROPOSED_ONLY:
-            left.append({"state": state, "why": "read as waiting outside, which only you can say"})
+            left.append({"state": state, "why": "read as waiting outside, which only you can say", "guess": cls})
         else:
             words[state] = cls
     return _in_order(data, vocabulary, words, left)

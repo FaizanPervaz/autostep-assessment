@@ -96,6 +96,15 @@ class Reader(unittest.TestCase):
         said, _ = read(data(), first, second)
         self.assertNotIn(STATES[2], said["words"])
 
+    def test_the_page_asks_about_an_outside_wait_and_fills_the_line(self):
+        ready = readers.teach.command({"input": "i.json", "out": "o"}, [
+            {"state": "Held for parts", "record": "B-3", "time": "08:40", "guess": "waiting outside"},
+            {"state": "Odd", "record": "B-3", "time": "09:00"}])
+        said = "\n".join(readers.teach.ready_lines(ready))
+        self.assertIn('Is "Held for parts" waiting on somebody outside (B-3, since 08:40)? A model reads it so', said)
+        self.assertIn('--word "Held for parts=waiting outside"', said)
+        self.assertIn('--word "Odd=?"', said)
+
     def test_more_than_half_left_out_means_the_rules(self):
         said, _ = read(data(), {f"{r}.{n}": {"id": "none"} for r in (1, 2) for n in (1, 2, 3)})
         self.assertEqual(("rules", {}), (said["name"], said["words"]))

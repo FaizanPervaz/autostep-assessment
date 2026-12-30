@@ -122,7 +122,9 @@ def _run(args, started: float) -> int:
     arguments = {"input": args.input, "out": args.out, "vocabulary": args.vocabulary, "set": args.set,
                  "scenarios": None if args.scenarios == DEFAULT_SCENARIOS else args.scenarios,
                  "answer": args.answer, "word": words, "reader": None if args.reader == "rules" else args.reader}
-    ready = teach.command(arguments, states)
+    outside = {teach.key(left["state"]) for left in reader["left_unread"] if left.get("guess") == "waiting_external"}
+    ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside else s
+                                      for s in states])
     text = report.page(result, changed, behind.name, teach.ready_lines(ready) if states else None)
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)

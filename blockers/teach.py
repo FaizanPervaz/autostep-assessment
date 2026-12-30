@@ -148,15 +148,19 @@ def command(arguments: dict, states: list) -> dict:
                 parts += [f"--{flag}", f'"{value}"']
                 values.append(str(value))
     words = [item.rpartition("=")[::2] for item in arguments.get("word") or []]
-    for text, name in [*words, *((s["state"], BLANK) for s in shown)]:
+    for text, name in [*words, *((s["state"], s.get("guess") or BLANK) for s in shown)]:
         if _SAFE_STATE.fullmatch(text):
             parts += ["--word", f'"{text}={name}"']
         else:
             block[text] = name
     pasted = not any(_UNSAFE_ARGUMENT.search(value) for value in values)
     if not pasted:
-        block = dict(words) | {s["state"]: BLANK for s in shown}
-    return {"line": " ".join(parts) if pasted else None, "block": block, "more": max(0, len(states) - MOST)}
+        block = dict(words) | {s["state"]: s.get("guess") or BLANK for s in shown}
+    asked = [f'Is "{printable(s["state"])}" waiting on somebody outside ({printable(s["record"])}, since '
+             f'{printable(s["time"])})? A model reads it so; the line below says yes, so change it if not.'
+             for s in shown if s.get("guess") == "waiting outside"]
+    return {"line": " ".join(parts) if pasted else None, "block": block, "more": max(0, len(states) - MOST),
+            "asked": asked}
 
 
 def printable(text) -> str:
@@ -170,7 +174,7 @@ def _name(state):
 
 def ready_lines(ready: dict) -> list:
     """The line to copy and, where a state must not be pasted, the entry for the input file."""
-    out = []
+    out = [line for question in ready.get("asked") or [] for line in (question, "")]
     if ready["line"]:
         out += [f"Run again with each {BLANK} replaced by a meaning:", "", f"    {ready['line']}", ""]
     if ready["block"]:
