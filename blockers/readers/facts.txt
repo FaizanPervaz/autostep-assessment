@@ -8,7 +8,8 @@ For EVERY event id say what is true at the moment of that event, judged from the
 other party must act), nobody (no one is named for it), unknown.
 - next_named: does this event only settle who will take it next, without it having moved yet? yes, no, unknown.
 - checked_good: has the finished work been checked and found good? yes, no, unknown.
-- invoice_out: is the invoice for the finished work out or cleared to go out? A deposit is not. yes, no, unknown.
+- invoice_out: has the finished work reached invoicing: the invoice is out, or is now due to be raised? A deposit or
+a prepayment is not. yes, no, unknown.
 - sent_back: is it sent back to be done again? yes, no, unknown.
 - only_late_mark: does the event only mark the item as late? yes, no, unknown.
 "unknown" is a good answer: a wrong yes is much worse than "unknown".
