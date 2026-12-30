@@ -258,7 +258,7 @@ def trace(record, events, vocabulary):
             progress, condition = states.index(kind), None
             completed = completed or bool(vocabulary.flow[progress].get("completes"))
             billed = billed or bool(vocabulary.flow[progress].get("billed"))
-        elif kind in ("waiting_external", "waiting_unknown", "missing_owner", "rework"):
+        elif kind in ("waiting_external", "waiting_unknown", "missing_owner", "rework", "not_shown"):
             if condition != kind:
                 since = event["at"]
             condition = kind
@@ -279,6 +279,8 @@ def trace(record, events, vocabulary):
             what, step = "missing_owner", owner_step
         elif condition == "rework":
             what, step = "rework", step_of(sign_off)
+        elif condition == "not_shown":  # the work may be with somebody again until the next step: not said to wait
+            what, step = "unknown", step_of(target)
         elif kind == "unmapped":
             what, step = "unknown", step_of(target)
         else:
@@ -319,6 +321,6 @@ def trace(record, events, vocabulary):
         "open_ended": bool(known) and not completed,
     }
     last = events[-1]["at"] if events else None
-    if condition and since is not None and last is not None:
+    if condition not in (None, "not_shown") and since is not None and last is not None:
         result["waited_at_least_minutes"] = last - since
     return result
