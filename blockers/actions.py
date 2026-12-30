@@ -62,14 +62,20 @@ def _ask_why_slow(cause: dict, step: str) -> str:
     return f"Find out why {step} of {record} took{longer}{against}: ask who does it before changing anything."
 
 
+# The "no" falls on the holding itself: the clause may well agree with "at once", so it is not set against it.
+_NOT_HOLDING = re.compile(r"(?i)\b(?:no|not|never|don'?t)\s+(?:\w+\s+){0,2}?(?:hold|wait|queue|batch|keep)\w*")
+
+
 def _two_rules(cause: dict, data: dict) -> tuple | None:
     """(at once, at a set time) where the policy says both about the hand-over that was waited for."""
+    from blockers.causes import _forbids_waiting  # here: causes reads this module
     ended = cause.get("wait_ended_at")
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
     said = [c.strip(" .") for v in policy.values() for c in re.split(r";|\.\s", str(v))]
     seen = " ".join(str(e.get("fact")) for e in cause.get("evidence") or [] if e.get("system") == "policy")
     at_once = next((c for c in said if c and c in seen and re.search(r"(?i)as soon as|immediately|at once", c)), None)
-    timed = next((c for c in said if ended and ended in c and c != at_once), None)
+    timed = next((c for c in said if ended and ended in c and c != at_once
+                  and not _NO_NEED_SAID.search(c) and not _NOT_HOLDING.search(c) and not _forbids_waiting(c)), None)
     return (at_once, timed) if at_once and timed else None
 
 
@@ -79,7 +85,8 @@ _NEGATED = re.compile(r"(?i)\b(?:no|not|never|nothing|nobody|none|don'?t|without
 
 
 _NO_NEED_SAID = re.compile(r"(?i)\b(?:no need|need not|no (?:rule|reason|requirement|policy)|not (?:required|needed|necessary)|"
-                           r"(?:do|does) not (?:have|need) to|don't (?:have|need) to|(?:nobody|no one) (?:needs|requires))\b")
+                           r"(?:do|does) not (?:have|need) to|don't (?:have|need) to|(?:nobody|no one) (?:needs|requires)|"
+                           r"no \w+ (?:has|have|needs?) to (?:wait|be held|hold|queue))\b")
 
 
 def _unsure(text: str) -> bool:

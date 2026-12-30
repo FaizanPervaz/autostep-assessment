@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-from blockers import causes, economics, report
+from blockers import actions, causes, economics, report
 
 SAMPLE = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "t1" / "business_context.json")
                     .read_text(encoding="utf-8"))
@@ -84,6 +84,17 @@ class NoNeedTest(unittest.TestCase):
         for text in ("There is no need to wait, except for the 16:00 batch.", "No rule lets an edit leave before 16:00.",
                      "Nobody may collect edits before 16:00.", "An edit need not wait unless it is for the batch."):
             self.assertFalse(run("policy", text)[0], text)
+
+
+
+class TwoThingsTest(unittest.TestCase):
+    def test_a_clause_that_agrees_is_never_called_a_second_thing(self):
+        cause = {"wait_ended_at": "16:00", "evidence": [{"system": "policy", "fact": "Send as soon as ready"}]}
+        for other in ("No edit has to wait until 16:00", "No rule requires a wait until 16:00", "Never hold edits until 16:00"):
+            data = {"policy": {"a": "Send as soon as ready", "b": other}}
+            self.assertIsNone(actions._two_rules(cause, data), other)
+        data = {"policy": {"a": "Send as soon as ready", "b": "Edits leave at 16:00"}}
+        self.assertEqual(actions._two_rules(cause, data), ("Send as soon as ready", "Edits leave at 16:00"))
 
 
 if __name__ == "__main__":
