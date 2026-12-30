@@ -302,10 +302,21 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     return gap | {
         # What the advice rests on, for whoever reads the JSON: the states no rule reads as a step.
         "only_if_read_right": [gap[end] for end in ("from", "to") if vocabulary.classify(gap[end]) not in vocabulary.states]
-        if state == "removal" else [],
+        if state in ("removal", "try one") else [],
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
         "notes": [list(item) for item in notes], "alike": len(alike),
         "lapsed": bool(given) and tag not in given}
+
+
+def _condition(found: dict) -> str:
+    """What must be so for advice to move on the work: a state no rule reads as a step may say anything, in any
+    language. Empty where both ends were read."""
+    open_ends = found["only_if_read_right"]
+    said = [f'"{found["from"]}" means that the work was ready'] if found["from"] in open_ends else []
+    if found["to"] in open_ends:
+        said.append(f'"{found["to"]}" that it was taken over' if said else
+                    f'"{found["to"]}" means that the work was taken over')
+    return f"If {' and '.join(said)}" if said else ""
 
 
 def _span(found: dict) -> str:
@@ -417,8 +428,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 f"{wordless._duration(found['minutes'])}. Nothing is proposed.")
         said = ["Some states could not be read; what they mean would not change that."] if result.get("unread_states") else []
     elif state == "try one":
-        head = (f'Nobody requires the time between "{found["from"]}" and "{found["to"]}": hand on one record at once and '
+        head = (f'nobody requires the time between "{found["from"]}" and "{found["to"]}": hand on one record at once and '
                 "compare. Nothing is removed yet.")
+        head = (f"{_condition(found)}: {head} If not, look first at what happened there." if _condition(found) else
+                head[:1].upper() + head[1:])
         said = ["On your two answers. No record shows that it goes faster, so no amount is given.", "",
                 *(["You said that none of these requires it:", "", *listed] if listed else [])]
     elif state == "open" and found["choice"] != "part":
@@ -442,14 +455,11 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}={teach.BLANK}"]
     elif state == "removal":
         # A state no rule reads as a step may say anything, in any language: the advice then says first on what it rests.
-        open_ends = found["only_if_read_right"]
-        unsure = [f'"{found["from"]}" means that the work was ready'] if found["from"] in open_ends else []
-        unsure += [f'"{found["to"]}" that it was taken over' if unsure else f'"{found["to"]}" means that the work was taken over'] \
-            if found["to"] in open_ends else []
-        head = ((f"If {' and '.join(unsure)}: end the wait between them, hand it on at once, as {found['against']}. If not, "
-                 "look first at what happened there.") if len(unsure) == 2 else
-                (f'If {unsure[0]}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once, as '
-                 f"{found['against']}. If not, look first at what happened there.") if unsure else
+        condition, open_ends = _condition(found), found["only_if_read_right"]
+        head = (f"{condition}: end the wait between them, hand it on at once, as {found['against']}. If not, "
+                "look first at what happened there." if len(open_ends) == 2 else
+                f'{condition}: end the wait between "{found["from"]}" and "{found["to"]}", hand it on at once, as '
+                f"{found['against']}. If not, look first at what happened there." if condition else
                 f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as {found["against"]}.')
         done = f'This rests on your answer that it lay there until "{found["to"]}" was done.'
         said = [done, "", *(["This rests on your answer that none of these requires the wait:", "", *listed]

@@ -32,6 +32,23 @@ class SharedStepTest(unittest.TestCase):
         self.assertNotIn("End the wait", page)
         self.assertNotRegex(page, r"EUR \d|\d EUR of contribution")
 
+    def test_where_an_end_cannot_be_read_the_advice_to_try_states_its_condition_first(self):
+        given = shop()
+        for record in given["record_samples"]:
+            record["source_events"][2]["state"] = "Kunde hat storniert"
+        tag = run(given)[2]["stretch"]["tag"]
+        _, page, result = run(given, "--answer", f"stretch.{tag}=lay", "--answer", f"required.{tag}=no")
+        self.assertEqual(result["stretch"]["state"], "try one")
+        self.assertIn('**If "Kunde hat storniert" means that the work was taken over: nobody requires the time', page)
+        self.assertIn("If not, look first at what happened there.**", page)
+        self.assertEqual(result["stretch"]["only_if_read_right"], ["Kunde hat storniert"])
+
+    def test_two_read_ends_leave_the_advice_to_try_without_a_condition(self):
+        tag = run(shop())[2]["stretch"]["tag"]
+        _, page, result = run(shop(), "--answer", f"stretch.{tag}=lay", "--answer", f"required.{tag}=no")
+        self.assertIn("**Nobody requires the time", page)
+        self.assertEqual(result["stretch"]["only_if_read_right"], [])
+
     def test_a_rule_that_explains_the_time_brings_no_question(self):
         _, page, result = run(shop("Finished work is sent to the checker at 14:00"))
         self.assertNotIn("stretch", result)
