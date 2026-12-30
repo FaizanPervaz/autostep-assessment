@@ -622,11 +622,11 @@ def _make_room(out: list, needed: int) -> None:
 def _not_weighed(left: list, details: str, room: int) -> list:
     """The block under a removal: every unweighed note, word for word with its author, and in its heading how many
     other sentences the advice rests on nothing of. With no note, that count and as many of them as still fit."""
-    notes = [s for s in left if "who" in s]
-    others = [s for s in left if "who" not in s]
+    notes = [s for s in left if "who" in s or s.get("quote")]
+    others = [s for s in left if s not in notes]
     if notes:
         more = f" ({len(others)} more in {details})" if others else ""
-        return [f"{READ_FIRST}{more}:", ""] + [f'- {s["who"]}: "{s["text"]}"' for s in notes] + [""]
+        return [f"{READ_FIRST}{more}:", ""] + [f'- {s.get("who") or s["place"]}: "{s["text"]}"' for s in notes] + [""]
     count = f"{len(others)} sentence{'s' if len(others) != 1 else ''}"
     shown, room = [], room - 9
     for entry in others[:3]:

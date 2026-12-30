@@ -148,5 +148,20 @@ class NothingSilentTest(unittest.TestCase):
         self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
 
 
+class TimedRuleTest(unittest.TestCase):
+    def test_a_policy_sentence_that_speaks_of_a_time_stands_beside_every_removal(self):
+        for text in ("Edits leave at half past three.", "Nothing goes out before noon.",
+                     "The reviewer takes edits after the four o'clock call.", "One hand-over a day is the limit."):
+            for answer in (None, "no"):
+                with self.subTest(rule=text, answer=answer):
+                    data = copy.deepcopy(SAMPLE)
+                    data["policy"]["desk"] = text
+                    if answer:
+                        data["answers"] = {"wait_required": {"route": answer}}
+                    result, page, _ = run(data)
+                    if any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+                        self.assertIn(text.rstrip("."), page)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -895,7 +895,8 @@
     },
     {
       "place": "review_policy_v2, ready_routing",
-      "text": "Morning review queue opens at 09:00;"
+      "text": "Morning review queue opens at 09:00;",
+      "quote": true
     },
     {
       "place": "review_policy_v2, ready_routing",

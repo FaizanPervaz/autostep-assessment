@@ -19,6 +19,13 @@ _FIRST = re.compile(r"(?i)\d|\b(only|must|not|never|no|before|until|after|at mos
                     r"daily|weekly|mandatory|insist\w*|wait\w*)\b")
 
 
+# A rule that names a time or a number of times: it is quoted beside a removal, never only counted.
+_TIMED = re.compile(r"(?i)\d|\b(noon|midday|midnight|o'clock|half past|quarter (past|to)|morning|afternoon|evening|night|"
+                    r"hours?|minutes?|daily|weekly|once|twice|a day|a week|per day|until|monday|tuesday|wednesday|"
+                    r"thursday|friday|saturday|sunday)\b|\b(before|after|by|at|from) (one|two|three|four|five|six|"
+                    r"seven|eight|nine|ten|eleven|twelve)\b")
+
+
 def _sentences(text) -> list:
     return [part.strip() for part in re.split(r"(?<=[.!?;])\s+", str(text)) if part.strip()]
 
@@ -111,6 +118,8 @@ def not_weighed(data: dict, finding: dict) -> list:
             entry = {"place": place, "text": " ".join(text.split())}
             if kind in ("note", "unread", "state"):  # what a person said or wrote: it must be read, not counted
                 entry["who"] = (who.get(place) or "no name given") if kind == "note" else place
+            elif kind in ("policy", "role") and _TIMED.search(text):
+                entry["quote"] = True
             found.append(entry)
     return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))
 
