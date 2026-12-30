@@ -751,13 +751,15 @@ def _change_cost(finding: dict, cur: str) -> list:
             f"{cost.get('payback') or 'payback unknown'}."]
 
 
-def _words_to_add(unread: list, held: int | None = None) -> str:
+def _words_to_add(unread: list, held: int | None = None, askable: int | None = None) -> str:
     """What could not be read and what to do about it, said once. ``held``: how many of them the line to run again
     holds, where this run asks for fewer than all."""
     named = ", ".join(f'"{state}"' for state in unread[:5])
     more = f" and {len(unread) - 5} more (all in the JSON)" if len(unread) > 5 else ""
     states = f"{len(unread)} state{'s' if len(unread) != 1 else ''}"
     said = f"Not everything could be read: {states}: {named}{more}."
+    if askable == 0:  # every one was said to fit no meaning: nothing more is promised
+        return f"{said} You said no meaning fits, so it stays unknown and is not asked again."
     if held is None or held >= len(unread):
         return f"{said} Say what they mean with the line below, then run again."
     if not held:
@@ -825,7 +827,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     out = _head(result, brief=True)
     mark = None
     unread = result["unread_states"]
-    words = _words_to_add(unread, words_held)
+    words = _words_to_add(unread, words_held, len(result["words_to_teach"]) if "words_to_teach" in result else None)
     left_out = any(" left out: " in warning for warning in result["warnings"])
     judged = " in the records judged" if left_out else ""
     # Only a finding about work of ours, from states that were read, can be decided on.
