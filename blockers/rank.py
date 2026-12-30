@@ -14,7 +14,7 @@ from blockers import actions, costs, economics
 from blockers.actions import count
 from blockers.economics import Money, amount
 
-AFTER_DONE = "No more units: the work was done before this wait began. Its money can come sooner, not more of it."
+AFTER_DONE = "No more units are claimed: this wait ends with the bill. Its money can come sooner, not more of it."
 CONTROLLABLE = ("internal_wait", "missing_owner", "rework", "slow_step")
 _CONFIDENCE = {"high": 0, "medium": 1, "low": 2}
 
