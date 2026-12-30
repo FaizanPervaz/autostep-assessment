@@ -440,6 +440,15 @@ def _loss(finding: dict, result: dict) -> str:
     return f"each extra unit costs {amount(more, cur)} more than it brings"
 
 
+def nothing_adds(none: list) -> str:
+    """The limits that allow no unit, said once for every page. No paid order is nothing a team can fix."""
+    rooms = [name for name in none if name != "paid demand"]
+    said = ["no paid order is waiting"] if "paid demand" in none else []
+    if rooms:
+        said.append(f"{' and '.join(rooms)} {'allows' if len(rooms) == 1 else 'allow'} none")
+    return f"Nothing adds units as things stand: {', and '.join(said)}." + (" Fix that first." if rooms else "")
+
+
 def _decision(result: dict) -> tuple:
     """The finding the page leads with, and the one sentence that says what to do."""
     findings, cur = result["findings"], result["currency"]
@@ -463,8 +472,7 @@ def _decision(result: dict) -> tuple:
     none = sorted(name for name, value in (top.get("limits") or {}).items()
                   if value == 0 and name != "orders held outside")
     if units == 0 and none and not any(_gain(f) > 0 for f in findings):
-        verb = "allows" if len(none) == 1 else "allow"
-        return top, f"Nothing adds units as things stand: {' and '.join(none)} {verb} none. Fix that first."
+        return top, nothing_adds(none)
     return top, top["action"]["next_step"]
 
 

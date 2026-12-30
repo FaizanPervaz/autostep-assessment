@@ -282,8 +282,7 @@ def _no_gain(data: dict) -> str | None:
     money = economics.read(data)
     units = money.units()
     if units == 0:
-        names = " and ".join(name for name, value in money.limits().items() if value == 0)
-        return f"Nothing more can be delivered as things stand: {names} allows none. Fix that first."
+        return report.nothing_adds([name for name, value in money.limits().items() if value == 0])
     each = money.per_unit()
     if units is not None and each is not None and each <= 0:
         return (f"Do not add volume now: each extra unit costs {money.currency} {count(-each)} more than it brings. "
@@ -329,7 +328,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
     elif state == "no gain":
         head = _no_gain(data)
-        said = ["On your answers the wait is not required, but ending it brings nothing while that stands."]
+        said = ["On your answers the wait is not required; ending it adds no more units while that stands."]
+        if any(((f.get("potential") or {}).get("units") or 0) > 0 for f in result["findings"]):
+            said = [*said, head]  # another finding that adds units heads the page; the limit stands under it
+            head = report._decision(result)[1]
     else:
         head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
