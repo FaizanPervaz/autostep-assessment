@@ -36,6 +36,9 @@ def _what_happened(finding: dict, traces: list) -> str | None:
             if finding.get("compared_with")
             else " longer than it needed to" if finding["action"]["chosen"] == "delete" else "")
     said = f"In {record} ready work waited{long}{than if long else ''}, until {at}"
+    if any(s.get("work_unknown") and str(s.get("step") or "").replace("_", " ") in finding["steps"]
+           for t in traces if t.get("record") == record for s in t.get("segments") or []):  # it may have been work
+        said = f"In {record} it took{long}{than if long else ''}, until {at}"
     if excess := finding.get("excess"):
         said = (f"In {record} work waited {duration(excess['excess_minutes'])} more than the "
                 f"{duration(excess['required_minutes'])} the rule asks for ({excess['source']}), until {at}")
