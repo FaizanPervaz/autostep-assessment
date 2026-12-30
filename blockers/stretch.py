@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 
-from blockers import causes, economics, report, teach, unweighed, wordless
+from blockers import causes, economics, names, report, teach, unweighed, wordless
 from blockers.actions import count
 from blockers.binding import clauses
 from blockers.trace import minutes_of
@@ -222,12 +222,26 @@ def _span(found: dict) -> str:
     return said
 
 
-def _worth(data: dict) -> tuple[list, list]:
-    """``(lines, the one --set still blank)`` for what a removal is worth at most."""
+def _worth(data: dict, sign_off: str | None, room: int) -> tuple[list, list]:
+    """``(lines, the --set the line carries)`` for what a removal is worth at most. A figure that stands in the input
+    under another name is put to the person with its number, never asked for."""
     money = economics.read(data)
     units = money.units()
     if units is None:
-        missing = next(((what, key) for what, key in money.missing() if re.fullmatch(r"economics\.\w+", key)), None)
+        settings, asked, _ = names.propose(data.get("economics"), money, sign_off)
+        if settings:  # a page asks three things at most: the others come after these
+            proposals: list = []
+            for value in settings:
+                if value.endswith("=null"):
+                    proposals[-1].append(value)
+                else:
+                    proposals.append([value])
+            later = ["There are more after these: the next run asks them."] if len(proposals) > room else []
+            return ([*asked[:room], *later, "If that is right, the line below says so."],
+                    [value for group in proposals[:room] for value in group])
+        given = data.get("economics") or {}
+        missing = next(((what, key) for what, key in money.missing()  # an answer that changes nothing is not asked
+                        if re.fullmatch(r"economics\.\w+", key) and key.partition(".")[2] not in given), None)
         if not missing:
             return ["What it is worth is unknown: see the details."], []
         return [f"One figure decides the amount: {missing[0]} ({missing[1]})?"], [f"{missing[1]}={teach.BLANK}"]
@@ -250,6 +264,16 @@ def _plan(found: dict, data: dict) -> list:
             "two weeks. Stop if nothing more is billed."]
 
 
+def _repeats(data: dict) -> list:
+    """A state that comes twice in one record, said as seen: the work may have come back. No word is needed."""
+    said = []
+    for entry in data.get("record_samples") or []:
+        states = [str(e.get("state")) for e in entry.get("source_events") or []]
+        if again := next((s for s in states if states.count(s) > 1), None):
+            said.append(f'In {entry["record"]} "{again}" comes {states.count(again)} times: the work may have come back.')
+    return said[:2]
+
+
 def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     """The page of one gap. It asks one thing about the gap and at most one figure."""
     record, state = found["record"], found["state"]
@@ -259,7 +283,11 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
               f'"{found["to"]}".' if listed else f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?')
     carried = [a for a in arguments.get("answer") or []
                if a.split(".")[0] not in ("stretch", "required") and not a.endswith("=" + teach.BLANK)]
-    figure, blanks = _worth(data)
+    flow = Vocabulary(data, arguments.get("vocabulary")).flow
+    sign_off = next((e["step"] for e in flow if e.get("completes") and not e.get("billed")), None)
+    # Beside the questions about the gap there is room for one figure; a removal page asks nothing else.
+    room = 3 if found["state"] == "removal" else 1
+    figure, blanks = _worth(data, sign_off, room)
     ask, said = [], []
     if state == "open" and found["choice"] != "part":
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
@@ -294,6 +322,8 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         out += [*said, ""]
         said = []
     out += [_span(found), ""]
+    if again := _repeats(data):
+        out += [*again, ""]
     if found["lapsed"]:
         out += ["An earlier answer was about other records or times and does not count.", ""]
     if found["alike"] and state in ("removal", "ask required"):
@@ -303,9 +333,11 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         out += [*quoted, *listed, ""]
     elif state == "open" and found["holding"]:
         out += [*quoted, *listed, ""]
+    if state == "removal" and blanks:  # the figure is still open: the line that settles it
+        ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}=no"]
     if ask:
         sets = [*(v for v in arguments.get("set") or [] if not v.endswith("=" + teach.BLANK)), *blanks]
         line = teach.command(arguments | {"answer": [*carried, *ask], "set": sets}, [])["line"]
-        out += (figure + [""] if blanks else []) + (["Run again with:", "", f"    {line}", ""] if line else [
+        out += (figure + [""] if blanks and state != "removal" else []) + (["Run again with:", "", f"    {line}", ""] if line else [
             f'Add under "answers" in the input: {", ".join(ask)}', ""])
     return "\n".join([*out, "Details: t1_details.md", ""])
