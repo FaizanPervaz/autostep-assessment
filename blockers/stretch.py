@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 
-from blockers import causes, economics, report, teach, wordless
+from blockers import causes, economics, report, teach, unweighed, wordless
 from blockers.actions import count
 from blockers.binding import clauses
 from blockers.trace import minutes_of
@@ -27,7 +27,9 @@ _UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|i
                             r"measured)\b")
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
-MOST_READ = 6  # more sentences than a person reads with care: no removal from this run
+# What a run may change without touching what the person read: figures, taught words and the answers themselves.
+FIGURES = ("answers", "answer_tags", "changed_for_this_run", "economics", "capacities", "change_costs", "vocabulary", "words")
+MOST_READ = 6  # more unplaced policy sentences than a person reads with care: no removal from this run
 # Kinds of holding in other words: a span of time, a part of the day or a shift, one whole lot, something that must
 # ripen. Kinds, not the words of any business.
 _SPAN = re.compile(r"(?i)\b(?:hours?|minutes?|working days?|full day|a day\b|days? (?:between|later|after))\b|"
@@ -99,11 +101,10 @@ def _gaps(data: dict) -> list:
 def _tag(gap: dict, data: dict) -> str:
     """Tied to the records, states and times, and to every sentence that could speak for the wait: change one and
     the answer lapses."""
-    written = [data.get("policy"), [(n.get("speaker"), n.get("note")) for n in data.get("interview_notes") or []
-                                    if isinstance(n, dict)]]
+    written = {k: v for k, v in data.items() if not k.startswith("_") and k not in FIGURES}
     tied = [written] + [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time",
                              "against", "other_from_time", "other_to_time")]
-    return hashlib.sha256(json.dumps(tied).encode("utf-8")).hexdigest()[:8]
+    return hashlib.sha256(json.dumps(tied, default=str).encode("utf-8")).hexdigest()[:8]
 
 
 def passes(data: dict, vocabulary, clause: str) -> bool:
@@ -135,6 +136,30 @@ def clearly_holds(clause: str, gap: dict) -> bool:
     return bool(named(gap["to"]) & named(bare) or causes._KEEPS.search(bare) or _SPAN.search(bare))
 
 
+def _rules(listed: list) -> int:
+    """How many of the listed sentences are of the policy: the notes stand in the list whole and are not counted."""
+    return sum(who.startswith("policy: ") for who, _ in listed)
+
+
+def _elsewhere(data: dict, gap: dict) -> tuple[list, list]:
+    """``(holding, shown)`` outside the policy: a role, a goal, or a text no field of ours holds. One that names the
+    hour at which the gap ends stands against a "no", like a clause; one that may hold is read before answering."""
+    said = []
+    for role, about in (data.get("roles") or {}).items() if isinstance(data.get("roles"), dict) else []:
+        for text in [about.get("expected")] if isinstance(about, dict) else [about]:  # other fields: unread, below
+            said += [(f"role: {str(role).replace('_', ' ')}", part) for part in (clauses(text) if isinstance(text, str) else [])]
+    goals = data.get("objectives")
+    for text in goals.values() if isinstance(goals, dict) else goals if isinstance(goals, list) else [goals]:
+        said += [("goal", part) for part in (clauses(text) if isinstance(text, str) else [])]
+    may_hold = [item for item in said if clearly_holds(item[1], gap)]
+    unread = [(where, part) for where, text in
+              ((entry["place"], entry["text"]) for entry in unweighed.unread_texts(data)) for part in clauses(text)]
+    end = minutes_of(gap["to_time"])
+    names_it = lambda text: end is not None and end % 1440 in causes._times(text) and clearly_holds(text, gap)
+    every = [*may_hold, *(item for item in unread if item not in may_hold)]
+    return [i for i in every if names_it(i[1])], [i for i in every if not names_it(i[1])]
+
+
 def _written(data: dict, vocabulary, gap: dict) -> tuple[list, list]:
     """``(clauses that stand against a "no", everything else the person is shown)`` as ``(who, text)``."""
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
@@ -145,7 +170,8 @@ def _written(data: dict, vocabulary, gap: dict) -> tuple[list, list]:
                 (holding if clearly_holds(part, gap) else shown).append(("policy: " + key.replace("_", " "), part))
     shown += [(wordless._named(str(n.get("id") or ""), str(n.get("speaker") or "") or None), str(n.get("note")))
               for n in data.get("interview_notes") or [] if isinstance(n, dict)]
-    return holding, shown
+    more_holding, more_shown = _elsewhere(data, gap)
+    return holding + more_holding, shown + more_shown
 
 
 def find(data: dict, vocabulary_path, result: dict) -> dict | None:
@@ -166,7 +192,7 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     choice = given.get(tag, "?")
     required = (answers.get("required") or {}).get(tag)
     if choice == "lay":
-        state = ("held" if holding else "too many" if len(notes) > MOST_READ
+        state = ("held" if holding else "too many" if _rules(notes) > MOST_READ
                  else {"yes": "required", "no": "removal", None: "ask required"}[required])
     else:
         state = {"working": "working", "outside": "outside", "rule": "required"}.get(choice, "open")
@@ -219,7 +245,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
         said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
-        if not found["holding"] and len(listed) <= MOST_READ:
+        if not found["holding"] and _rules(found["notes"]) <= MOST_READ:
             # Both in one run; a clause that clearly holds would stand whatever is answered.
             said += ["", *(["The rules and notes say:", "", *listed, ""] if listed else []),
                      f"2. {anyone} It counts only if the first is lay."]

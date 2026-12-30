@@ -147,18 +147,51 @@ class Attacks(Base):
         self.assertRegex(page, r"stretch\.[0-9a-f]+=\?")
 
     def test_more_than_six_sentences_mean_no_removal_in_this_run(self):
-        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six")])
+        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six",
+                                                                  "seven")])
         _, page, _ = self.run_tool(given)
         self.assertNotIn("required.", page)
-        self.assertIn("read these 7", page)
+        self.assertIn("read these 8", page)  # seven rules and the note
         tag = self.tag(page)
         self.assertNotIn(END, self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")[1])
+
+    def test_notes_stand_in_the_list_and_do_not_count_toward_the_six(self):
+        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six")])
+        page = self.run_tool(given)[1]
+        self.assertIn('7 "I carry them over at three." (Maker)', page)
+        self.assertIn(END, self.removal(given)[1])
 
     def test_spans_shifts_whole_sets_and_ripening_hold_clearly_and_an_opening_hour_does_not(self):
         for clause in ("Glue needs a full day", "The evening shift takes them over", "They go as one complete set",
                        "Parts age before fitting", "Two working days between coats"):
             self.assertNotIn(END, self.removal(data(AT_ONCE, clause))[1], clause)
         self.assertIn(END, self.removal(data(AT_ONCE, "The desk opens at 08:30"))[1])
+
+    def test_a_hold_in_a_role_a_goal_or_an_unknown_field_is_read_and_tied(self):
+        hold = "Every piece is held until 15:00"
+        places = (lambda d: d.setdefault("roles", {}).update({"porter": {"expected": hold}}),
+                  lambda d: d.update(objectives=[hold]), lambda d: d.update(house_memo=hold))
+        for place in places:
+            given = data()
+            tag = self.tag(self.run_tool(given)[1])
+            place(given)
+            _, page, result = self.removal(given) if "stretch." in self.run_tool(given)[1] else (0, "", None)
+            self.assertNotIn(END, page)
+            _, again, _ = self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")
+            self.assertNotIn(END, again)
+            self.assertIn(hold, self.run_tool(given)[1])
+
+    def test_a_figure_or_a_word_in_the_same_line_asks_nothing_again(self):
+        given = data()
+        tag = self.tag(self.run_tool(given)[1])
+        for more in (["--set", "economics.unit_price=200"], ["--word", "Ed happy=approved"]):
+            with tempfile.TemporaryDirectory() as temp:
+                path, out, said = Path(temp) / "in.json", Path(temp) / "o", io.StringIO()
+                path.write_text(json.dumps(given), encoding="utf-8")
+                with contextlib.redirect_stdout(said):
+                    cli.main([str(path), "--out", str(out), *more, "--answer", f"stretch.{tag}=lay", "--answer",
+                              f"required.{tag}=no"])
+                self.assertIn(END, (out / "t1.md").read_text(encoding="utf-8"), more)
 
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
