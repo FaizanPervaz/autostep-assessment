@@ -135,3 +135,9 @@ class Scoring(unittest.TestCase):
             stretch = dict(zip(("record", "from", "to"), gap)) | {"state": "removal"}
             found = score(self.given, truth, {"findings": [], "unread_states": [], "stretch": stretch}, "")
             self.assertEqual(verdict, found["verdict"])
+
+    def test_a_required_wait_left_as_it_is_after_the_answer_is_right(self):
+        truth = self.truth | {"kind": "required", "blocked": None, "required_wait": {"record": "CUT-04"}}
+        for record, verdict in (("CUT-04", "right"), ("CUT-05", "cannot")):
+            result = {"findings": [], "unread_states": ["x"], "stretch": {"state": "required", "record": record}}
+            self.assertEqual(verdict, score(self.given, truth, result, "")["verdict"])

@@ -456,6 +456,9 @@ def verdict(facts, result, page):
             if chosen == "question" or unread:
                 return "needs_step"
     elif kind == "required":
+        # answered that a rule wants the time, and the page leaves the planted record's wait as it is
+        if gap.get("state") == "required" and gap.get("record") == (facts.truth.get("required_wait") or {}).get("record"):
+            return "right"
         if not inside and not unread:
             return "right"
         wait = facts.truth.get("required_wait") or {}
