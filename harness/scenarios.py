@@ -49,9 +49,25 @@ def one_run(scenario, out, options):
     return found, result
 
 
-def blank_filled(flag, key, truth, economics):
+def gap_answer(name, about, truth, gap):
+    """What the business would say about the one gap the page asks about."""
+    blocked = truth.get("blocked") or {}
+    ours = (gap.get("record"), gap.get("from"), gap.get("to")) == (blocked.get("record"), blocked.get("from_state"),
+                                                                   blocked.get("to_state"))
+    if name == "required":
+        return "no" if ours else "yes"
+    if ours:
+        return "lay"
+    if gap.get("record") in {o["record"] for o in truth.get("outside") or []}:
+        return "outside"
+    return "rule" if gap.get("record") == (truth.get("required_wait") or {}).get("record") else "working"
+
+
+def blank_filled(flag, key, truth, economics, gap=None):
     """What this business would write in one blank of the printed line; None where the scenario does not know."""
     name, _, about = key.partition(".")
+    if name in ("stretch", "required"):
+        return gap_answer(name, about, truth, gap) if gap and gap.get("tag") == about else None
     if flag == "--word":
         kind = (truth.get("states") or {}).get(key, "none")
         return None if kind == "none" else kind
@@ -63,7 +79,7 @@ def blank_filled(flag, key, truth, economics):
     return economics.get(about) if name == "economics" else None
 
 
-def printed_line(page, truth, economics=None):
+def printed_line(page, truth, economics=None, gap=None):
     """What the page asks to do in one go, its blanks filled truthfully; None when it prints nothing to do.
 
     That is the line to run again, and beside it the "words" entry for state texts that cannot be pasted into a
@@ -79,7 +95,7 @@ def printed_line(page, truth, economics=None):
     for flag, value in given:
         if value.endswith("=?"):
             key = value[:-2]
-            filled = blank_filled(flag, key, truth, economics or {})
+            filled = blank_filled(flag, key, truth, economics or {}, gap)
             if filled is None:
                 continue
             value = f"{key}={filled}"
@@ -89,7 +105,7 @@ def printed_line(page, truth, economics=None):
 
 def the_step(result, truth, out, base_words, economics=None):
     """The options a user adds after the first page: the one thing it asks for, answered truthfully."""
-    if line := printed_line(read(out / "run" / "t1.md"), truth, economics):
+    if line := printed_line(read(out / "run" / "t1.md"), truth, economics, result.get("stretch")):
         return line
     # Was the work done? In these scenarios it is for every record but the ones that wait on somebody outside.
     outside = {o["record"] for o in truth.get("outside") or []}

@@ -127,3 +127,11 @@ class Scoring(unittest.TestCase):
             (scenario / "input.json").write_text("{}", encoding="utf-8")
             found, result = one_run(scenario, scenario / "out", [])
         self.assertEqual(("wrong", None, ["crash"]), (found["verdict"], result, [w["rule"] for w in found["wrong"]]))
+
+    def test_a_removal_reached_by_answers_must_be_the_planted_wait(self):
+        blocked = self.truth["blocked"] | {"from_state": "Ready", "to_state": "Sent"}
+        truth = self.truth | {"blocked": blocked}
+        for gap, verdict in ((("CUT-04", "Ready", "Sent"), "right"), (("CUT-05", "Ready", "Sent"), "wrong")):
+            stretch = dict(zip(("record", "from", "to"), gap)) | {"state": "removal"}
+            found = score(self.given, truth, {"findings": [], "unread_states": [], "stretch": stretch}, "")
+            self.assertEqual(verdict, found["verdict"])

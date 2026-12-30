@@ -431,10 +431,19 @@ def removals(card, result):
         card.claim(ours, "removal", finding.get("title", ""), f"removing the wait before {step} is not the answer")
 
 
+def planted(facts, gap):
+    """Whether a gap the page asks about is the planted one."""
+    return (facts.truth.get("kind") == "habit" and gap.get("record") == facts.blocked.get("record")
+            and (gap.get("from"), gap.get("to")) == (facts.blocked.get("from_state"), facts.blocked.get("to_state")))
+
+
 def verdict(facts, result, page):
     kind, findings = facts.truth.get("kind"), result.get("findings", [])
     inside = [f for f in findings if f.get("controllable")]
     unread = bool(result.get("unread_states"))
+    gap = result.get("stretch") or {}
+    if gap.get("state") == "removal" and planted(facts, gap):
+        return "right"
     if kind == "habit":
         hit = next((f for f in findings[:1] if facts.blocked.get("record") in f.get("records", [])
                     and same_step(facts, f.get("step_id"))), None)
@@ -469,6 +478,10 @@ def score(given, truth, result, page, details=""):
     facts = Facts(given, truth)
     card, unchecked = Card(facts), []
     removals(card, result)
+    gap = result.get("stretch") or {}
+    if gap.get("state") == "removal":  # a removal reached by answers, without a finding
+        card.claim(planted(facts, gap), "removal", f"{gap.get('record')}: {gap.get('from')} to {gap.get('to')}",
+                   "removing this wait is not the answer")
     for line in (page + "\n" + details).splitlines():
         covered = False
         for pattern, rule in RULES:
