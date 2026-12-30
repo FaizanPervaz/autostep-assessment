@@ -88,7 +88,8 @@ class NothingSilentTest(unittest.TestCase):
             self.assertIn(f'- {note["speaker"]}: "{note["note"]}"', page)
 
     def test_an_unweighed_note_makes_a_question_unless_it_is_about_price_or_objective(self):
-        other = ["The intern keeps a binder by the door.", "Because of cost we send them once a day.",
+        other = ["The new camera is great.", "The intern keeps a binder by the door.",
+                 "Because of cost we send them once a day.",
                  "Price lists wait until Friday."]
         for text in other:
             with self.subTest(note=text):
@@ -96,7 +97,7 @@ class NothingSilentTest(unittest.TestCase):
                 data["interview_notes"].append({"id": "x", "speaker": "Intern", "note": text})
                 result, page, _ = run(data)
                 self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
-                self.assertIn(text, page)
+                self.assertIn(text.rstrip("."), page)
 
     def test_a_note_about_price_or_objective_stands_under_the_removal(self):
         data = copy.deepcopy(SAMPLE)
@@ -105,6 +106,14 @@ class NothingSilentTest(unittest.TestCase):
         result, page, _ = run(data)
         self.assertIn("delete", [f["action"]["chosen"] for f in result["findings"]])
         self.assertIn(f'- Sales: "{text}"', page)
+
+    def test_more_price_notes_than_a_person_reads_at_a_glance_ask(self):
+        data = copy.deepcopy(SAMPLE)
+        data["interview_notes"] += [{"id": f"x{i}", "speaker": "Finance", "note": f"Price list {word} is approved."}
+                                    for i, word in enumerate(("north", "south"))]
+        result, page, _ = run(data)
+        self.assertNotIn("delete", [f["action"]["chosen"] for f in result["findings"]])
+        self.assertIn("Price list south is approved", page)
 
     def test_a_removal_after_an_answer_carries_the_notes_too(self):
         data = copy.deepcopy(SAMPLE)

@@ -151,12 +151,12 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         if left:
             seen = result.setdefault("not_weighed", [])
             seen += [s for s in left if s not in seen]
-        if unread := unweighed.unread_notes(left):  # a note nobody could weigh may be the reason for the wait
-            number = len(unread)
-            why = f"{number} note{'s' if number != 1 else ''} could not be weighed"
-            finding["action"] = actions.held_back(
-                finding["action"], why, f"Read {'the note' if number == 1 else 'the notes'} that could not be weighed, "
-                                        "then decide whether anything requires this wait.")
+        # Price and objective notes pass, and stand under the removal; more than a person reads at a glance ask.
+        number = sum("who" in entry for entry in left)
+        if number > unweighed.MOST_NOTES and finding.get("answered") != "no":
+            why = f"{number} notes could not be weighed, too many to stand beside the advice"
+            finding["action"] = actions.held_back(finding["action"], why, "Read the notes that could not be weighed, "
+                                                  "then decide whether anything requires this wait.")
             finding["conditional"] = True
     _keep_required_time(result)
     _count_the_decision(result)

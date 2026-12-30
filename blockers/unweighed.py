@@ -115,17 +115,4 @@ def not_weighed(data: dict, finding: dict) -> list:
     return sorted(found, key=lambda s: ("who" not in s, not _FIRST.search(s["text"])))
 
 
-_PRICE_OR_AIM = re.compile(r"(?i)\b(price[sd]?|pricing|costs?|revenue|margins?|objectives?|goals?)\b")
-_HOLDS = re.compile(r"(?i)\d|\b(wait\w*|hold\w*|held|keep\w*|kept|until|batch\w*|daily|weekly|monthly|once|twice|"
-                    r"morning|afternoon|evening|night|noon|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b")
-
-
-def harmless(text: str) -> bool:
-    """A note that is only about price or the objective: every sentence names one, and it speaks of no time and of
-    holding nothing back."""
-    return not _HOLDS.search(text) and all(_PRICE_OR_AIM.search(sentence) for sentence in _sentences(text))
-
-
-def unread_notes(left: list) -> list:
-    """The unweighed notes that stand in the way of a removal."""
-    return [s for s in left if "who" in s and not harmless(s["text"])]
+MOST_NOTES = 3  # more notes than this beside a removal are not read at a glance
