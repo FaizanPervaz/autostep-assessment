@@ -241,13 +241,9 @@ def _worth(data: dict) -> tuple[list, list]:
 
 
 def _plan(found: dict, data: dict) -> list:
-    """Who, cost, check and stop rule of a removal. No step is known, so a role is named only where one of the two
-    states names it."""
-    roles = data.get("roles") if isinstance(data.get("roles"), dict) else {}
-    states = f"{found['from']} {found['to']}".lower()
-    role = next((name for name in (str(r).replace("_", " ") for r in roles)
-                 if re.search(rf"\b{re.escape(name.lower())}\b", states)), None)
-    who = f"the {role}" if role else f'whoever does "{found["to"]}" today (no role is guessed)'
+    """Who, cost, check and stop rule of a removal. No step is known, so no role is named: one that stands in a state
+    ("Handed to the checker") may be who receives the work, not who does it."""
+    who = f'whoever does "{found["to"]}" today (no role is guessed)'
     return [f"- Who: {who}, once whoever set the rule agrees.",
             "- Cost: nothing recurring, no software (assumed); setup, training, time to value unknown.",
             f'- Check (our proposal): share of records that get from "{found["stretch_from"]}" to '

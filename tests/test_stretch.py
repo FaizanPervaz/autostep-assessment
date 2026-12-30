@@ -200,10 +200,12 @@ class Attacks(Base):
                      '"Lugged to Ed" within 4 min, as B-2 did; two weeks.', "Stop if nothing more is billed."):
             self.assertIn(said, page)
 
-    def test_a_role_that_the_two_states_name_does_the_change(self):
+    def test_a_role_that_a_state_names_may_be_the_receiver_so_none_is_named(self):
         given = data()
         given["roles"] = {"ed": {"expected": "Inspect"}}
-        self.assertIn("- Who: the ed", self.removal(given)[1])
+        page = self.removal(given)[1]
+        self.assertNotIn("- Who: the ed", page)
+        self.assertIn("(no role is guessed)", page)
 
     def test_no_page_that_removes_nothing_carries_those_lines(self):
         _, page, _ = self.run_tool(data())
