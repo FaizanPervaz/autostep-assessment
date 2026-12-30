@@ -373,7 +373,7 @@ RULES = [
      lambda c, m, s: outside_list(c, m.group("records"), m.group("party"), s)),
     (rf"(?P<n>\d[\d,]*) orders worth (?P<v>{AMOUNT}) are held outside", held_outside),
     (rf"Between {AMOUNT} and (?P<top>{AMOUNT}) of contribution \(at most (?P<units>[\d,]+) more units?, "
-     rf"(?P<revenue>{AMOUNT}) revenue\)", worth),
+     rf"(?P<revenue>{AMOUNT}) revenue(?:\)|;)", worth),
     (r"Why (?P<n>[\d,]+): (?P<chain>.+?)\. ", why_units),
     (rf"Required, left as it is: .*?, waited (?P<waited>{DUR})", required),
     (r"^\*\*(No blocker is visible|Nothing inside the team is blocked)", nothing_blocked),
@@ -383,7 +383,7 @@ RULES = [
     (rf" of (?P<x>\S+) \([^)]*\): a sign, not the cause\. It has waited at least (?P<d>{DUR})", waited_at_least),
     (r"Sure: cause \w+ \((?P<k>\d+) of (?P<n>\d+) records?\)", sure),
     (r"Cause: [^|]*?, seen in (?P<k>\d+) of (?P<n>\d+) records?\.", sure),
-    (rf"Price (?P<p>{AMOUNT}), cost (?P<c>{AMOUNT}) a unit", price),
+    (rf"[Pp]rice (?P<p>{AMOUNT}), cost (?P<c>{AMOUNT})", price),
     (rf"\(up to (?P<v>{AMOUNT}) (?P<what>cash|contribution)\)", ask),
     (rf"^\| as given \| (?P<u>\d+) \| (?P<v>{AMOUNT}|a loss|unknown)", as_given),
 ]

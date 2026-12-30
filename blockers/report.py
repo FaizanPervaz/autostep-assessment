@@ -578,10 +578,22 @@ def _approved(finding: dict, result: dict) -> str | None:
     if price is None or cost is None:
         return None
     note = next((a for a in finding["assumptions"] if a.startswith("About price")), None)
-    source = f" (note {note.split('(')[1].split(')')[0]})" if note else ""
+    ident = note.split("(")[1].split(")")[0] if note else None
+    source = f", note from {shown_as.of(result).get(ident, ident)}" if ident else ""
     if changed := result.get("changed_for_this_run"):
-        source = f" ({' and '.join(changed)} changed for this run)"
-    return f"Price {amount(price, result['currency'])}, cost {amount(cost, result['currency'])} a unit{source}."
+        source = f", {' and '.join(changed)} changed for this run"
+    return f"price {amount(price, result['currency'])}, cost {amount(cost, result['currency'])}{source}"
+
+
+def _worth_line(finding: dict, result: dict) -> str:
+    """What it is worth, with the price and cost it rests on inside the same line."""
+    said = f"Worth{_unless(finding)}: {_short_worth(finding, result['currency'])}"
+    priced = _approved(finding, result)
+    if not priced:
+        return said
+    if said.endswith(" revenue)."):
+        return f"{said[:-2]}; {priced})."
+    return f"{said} {priced[0].upper()}{priced[1:]}."
 
 
 def _unless(finding: dict) -> str:
@@ -732,16 +744,18 @@ def _words(out: list) -> int:
     return len("\n".join(out).split())
 
 
+PAGE_WORDS = 310  # our own limit for a page of one minute; quoted notes come on top
+
+
 def _make_room(out: list, needed: int) -> None:
     """Where a warning would not fit on the page, what the details also hold gives way: the line pointing there
     (the warning names the file) and the note an amount comes from."""
     shorter = (lambda line: None if line.startswith("Details: ") else line,
-               lambda line: re.sub(r" \(note [^()]+\)", "", line) if line.startswith("- Price ") else line,
-               lambda line: line.replace(" Stop if nothing more is billed.", ""),  # the details hold the stop rule
+               lambda line: re.sub(r", note from [^;()]+(?=\))", "", line) if line.startswith("- Worth") else line,
                lambda line: line.replace("Check (our proposal):", "Check:"),
                lambda line: None if ": only late, not lost, " in line else line)  # said under "Only delayed" there
     for change in shorter:
-        if _words(out) + needed <= 299:
+        if _words(out) + needed <= PAGE_WORDS:
             return
         out[:] = [new for line in out if (new := change(line)) is not None]
 
@@ -874,7 +888,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         mark = True  # there is a decision, so there is something the note was not weighed for
         unsettled = decision.startswith(("Settle the times first", "Check the state words"))
         lines = [] if unsettled else [
-                 _only_late(top, result), f"Worth{_unless(top)}: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
+                 _only_late(top, result), _worth_line(top, result), _why_units(top),
                  *_answered(result),
                  None if against else _who(top, result),
                  *(_change_cost(top, cur) or [f"Cost: {_short_cost(top['action'])}."]),

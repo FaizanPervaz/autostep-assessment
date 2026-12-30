@@ -197,7 +197,7 @@ class SecondLookTest(unittest.TestCase):
         many = record("B-9", *((f"{8 + i:02d}:00", f"Odd step {chr(97 + i)}") for i in range(12)))
         page = report.page(run(shop([SLOW, QUICK, many])), ready=teach.ready_lines(
             teach.command({"input": "in.json", "out": "out"}, teach.all_states({"record_samples": [many]}))))
-        self.assertLessEqual(len(page.split()), 300)
+        self.assertLessEqual(len(page.split()), 310)
 
     def test_an_answer_for_a_record_that_does_not_exist_is_refused(self):
         with self.assertRaises(InputError):

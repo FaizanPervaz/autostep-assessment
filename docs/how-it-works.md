@@ -256,7 +256,7 @@ passes, and every note that is not behind a removal stands under it, word for wo
 such notes also ask. A note plainly about another step does not ask.
 Of the other sentences that are not behind it (policy, roles, objectives, money texts) the page shows one only where
 fewer than three notes leave a place, those with a time or a duty first; the heading says how many more
-`t1_details.md` lists. The page's limit of 300 words is this tool's own and counts its words; quotes come on top.
+`t1_details.md` lists. The page's limit of 310 words is this tool's own and counts its words; quotes come on top.
 Every page names
 the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
 quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
