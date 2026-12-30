@@ -102,6 +102,11 @@ Full list: `docs/how-it-works.md`. Bad input ends in one sentence and exit 2.
 - A record with a missing time, or with times only partly dated, is left out, named.
 - "Not required" outweighs a note, never a policy clause that sets a time for that wait.
 - A rule's time can be printed as the wait's length.
+- Same screen, another way: may be listed as similar.
+- A trace's bad result worded like the usual one, with no failure word ("Payment on hold" beside "Payment sent"), is
+  not seen.
+- **Video:** 16 frames of three `.mp4` files, read once. Procedures are built from the traces; the video
+  readings stand beside them.
 
 ## How it was made, and what it cost
 
