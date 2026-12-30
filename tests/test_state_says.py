@@ -7,12 +7,12 @@ from tests import test_stretch as gap
 
 EITHER_END = ["Sent on?", "Sent on (tbc)", "Maybe sent on", "Sent on, to confirm", "Unconfirmed", "Cancelled",
               "Check failed", "Rejected by Ed", "Waiting for client approval",
-              "Bounced", "Returned undelivered", "No show", "No-show", "Quote expired",
+              "Returned undelivered", "No show", "No-show", "Quote expired",
               "Deferred", "Postponed to Friday", "Sent to outside lab",
               "At the external tester", "With the subcontractor"]
-AT_THE_END = ["Customer replied", "Not sent yet", "Will be sent", "Sending requested", "Pending"]
+AT_THE_END = ["Bounced", "Customer replied", "Not sent yet", "Will be sent", "Sending requested", "Pending"]
 AT_THE_START = ["Sent to customer", "With the supplier", "On hold until 16:00", "Curing overnight", "Office closed", "Drying in the rack"]
-THE_VERY_WAIT = ["Not sent yet", "Pending"]
+THE_VERY_WAIT = ["Bounced - awaiting send", "Not sent yet", "Pending"]
 PLAIN = ["Delivered to client", "Handed to the customer", "Shipped to client", "Sent to customer", "Lugged to Ed", "Handed to inspector", "Notes passed on", "Ticket done by Ed", "Knot tied"]
 
 
