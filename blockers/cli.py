@@ -190,6 +190,11 @@ def _run(args, started: float) -> int:
 
 def main(argv: list | None = None) -> int:
     started = time.monotonic()
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["verify"]:  # two periods compared; a file of that name is given as ./verify
+        from blockers import verify
+
+        return verify.main(argv[1:])
     parser = argparse.ArgumentParser(prog="python -m blockers", description="What is blocked, what it is worth, "
                                                                             "and the smallest next step.")
     parser.add_argument("input", help="JSON file: the business context with its records")

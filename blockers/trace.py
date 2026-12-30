@@ -7,6 +7,7 @@ from blockers.vocabulary import words
 _CLOCK = re.compile(r"^(?:(\d{4}-\d{2}-\d{2})[T ])?(\d{1,2}):(\d{2})")
 
 from blockers.vocabulary import words
+from blockers import teach
 
 
 def minutes_of(text):
@@ -147,6 +148,60 @@ def _somebody_else(vocabulary, before, event, entry, after):
     return bool(first & roles) or not second & set(words(event["state"]))
 
 
+def _says_finished(vocabulary, event, later):
+    """Whether the text itself says that the work is done, and not only that something is ready or approved.
+
+    "Ready", "Ready for review", "Ready for the inspector" before it goes to the inspector: yes. "Ready for repair",
+    "Materials ready", "Quote approved": the work may still be to come. A list of one's own is taken at its word."""
+    if teach.key(event["state"]) in vocabulary.taught:  # a person, or two readings that agree, said what it means
+        return True
+    entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
+    if not vocabulary.built_in or entry is None or entry.get("hands_over") or entry.get("billed"):
+        return True
+    said = words(event["state"])
+    listed = [words(p) for p in entry["phrases"]]
+    if said in listed:
+        return True
+    rest = {w for w in said if not any(w in p for p in listed)} - _SMALL - {"is", "now", "for", "to", "be", "by"}
+    roles = {word for role in vocabulary.roles for word in role}
+    if entry.get("completes"):
+        return rest <= roles
+    goes_to = {w for e in later for w in words(e["state"])}
+    onward = {w for w in rest if w[:6] in _CHECKED or w in goes_to and (w in roles or w[:4] in _ONWARD)}
+    after = said[max(said.index(p[0]) for p in listed if p[0] in said) + 1:] if any(p[0] in said for p in listed) else []
+    return bool(after) and after[0] in ("for", "to") and rest == onward
+
+
+def _is_the_step(vocabulary, event):
+    """Whether a longer text with a listed word is that step: "routed to" somebody known, "assigned" and a role,
+    "billed"; not "routed cable", "assigned parking slot", "billed deposit". Known are the roles of the input and
+    whoever the records say was assigned; a capital letter proves nobody. A list of one's own is taken at its word."""
+    if teach.key(event["state"]) in vocabulary.taught:  # a person, or two readings that agree, said what it means
+        return True
+    entry = next((e for e in vocabulary.flow if e["state"] == event["kind"]), None)
+    if not vocabulary.built_in or entry is None or not (entry.get("hands_over") or entry.get("billed")):
+        return True
+    said = words(event["state"])
+    known = {word for role in vocabulary.roles for word in role} | vocabulary.people
+    for phrase in sorted((words(p) for p in entry["phrases"]), key=len, reverse=True):
+        for at in range(len(said) - len(phrase) + 1):
+            if said[at:at + len(phrase)] == phrase:
+                rest = {w for w in said[at + len(phrase):] if w not in _SMALL and w != "to"}
+                if entry.get("billed"):
+                    return rest <= {"customer", "client"}
+                return all(w in known or any(w[:4] == e["step"][:4] for e in vocabulary.flow) for w in rest)
+    return True
+
+
+def people(prepared, vocabulary):
+    """The words that name somebody in an "assigned" event of any record: whoever is named there is a person or a place
+    that gets work."""
+    listed = {w for e in vocabulary.flow if e["state"] == "assigned" for p in e["phrases"] for w in words(p)}
+    return {w for events in prepared for e in events if e["kind"] == "assigned" for w in words(e["state"])} - listed - _SMALL - {"to"}
+
+
+_CHECKED = {"review", "check", "checki", "inspec", "approv", "sign", "signof"}  # what follows finished work
+_ONWARD = {"send", "sent", "hand"}
 _SMALL = {"the", "a", "an", "our", "directly", "straight", "work", "job", "owner", "task"}  # name nobody
 
 
@@ -213,6 +268,12 @@ def trace(record, events, vocabulary):
             # Handed to one and then handed on: the first had it, and may have been working on it.
             unsure = unsure or bool(not works and before and before.get("hands_over") and (
                 after["kind"] == kind or entry.get("hands_over") and _somebody_else(vocabulary, before, event, entry, after)))
+            begun_with = next((e for e in reversed(events[:index + 1]) if e["kind"] in states
+                               and not vocabulary.flow[states.index(e["kind"])].get("hands_over")), None)
+            unsure = unsure or not works and not (_is_the_step(vocabulary, after) and _is_the_step(vocabulary, event))
+            unsure = unsure or bool(not works and begun_with and not _says_finished(vocabulary, begun_with, events[index + 1:]))
+            # A state that asks ("Ready?") says nothing for certain, in anybody's word list.
+            unsure = unsure or not works and any("?" in str(e["state"]) for e in (event, after, begun_with) if e)
         segments.append({"from": event["id"], "to": after["id"], "minutes": minutes, "kind": what, "step": step,
                          "basis": "observed" if minutes is not None else "unknown"}
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))

@@ -63,7 +63,8 @@ class NothingBlockedTest(unittest.TestCase):
 
 class MisreadTest(unittest.TestCase):
     def test_a_word_read_out_of_a_longer_text_is_blamed_before_the_clock(self):
-        _, text = run(record("B-7", ("08:00", "Approved"), ("09:00", "Ready to bill")), QUICK)
+        # "Ready to bill" is now read as billed; this one still is "ready" only because the word stands inside it.
+        _, text = run(record("B-7", ("08:00", "Approved"), ("09:00", "Ready to repack")), QUICK)
         self.assertNotIn("times contradict", text)
         self.assertNotIn("contradict the order", text)
         self.assertNotIn("Settle the times", text)
