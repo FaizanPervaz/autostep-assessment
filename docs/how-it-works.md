@@ -91,7 +91,10 @@ asks whether anything requires it. Above that question
 stand, word for word, all policy sentences it could not place, all interview notes, each sentence from a role or a goal
 that may ask for a wait, and each text in a field it does not know. A removal needs both answers (it just lay there;
 nobody requires it) and a record that did the same stretch quickly. "Nobody was there" removes nothing: the page
-says that on this answer the wait follows from working hours, and asks whether hours or a stand-in could change. A sentence that clearly holds the work, or names the
+says that on this answer the wait follows from working hours, and asks whether hours or a stand-in could change. Nor
+does anything remove a wait where a state at the gap itself says it came to nothing or is doubted, is held, is with
+somebody outside, or (at the end) has not happened; the page quotes that state. Where no rule reads a state as a step,
+the advice first says what it takes the state to mean, and the JSON lists those states in `only_if_read_right`. A sentence that clearly holds the work, or names the
 hour at which the gap ends, stands against the answer. With more than six policy sentences to read, no removal is
 proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to what was shown: the
 record, its times and the quoted sentences. Change one of them and it is asked again. Whether a model's reply was fresh

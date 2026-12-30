@@ -79,16 +79,16 @@ Price and cost as given, one month; a removed habit costs nothing (marked).
 
 ## Limits
 
-- A new wording of a state can be misread: look at the two quoted states before acting. Two agreeing model readings can
-  still be wrong.
+- A new wording of a state can be misread: look at the two quoted states before acting. Advice on states the word list
+  does not know is conditional and names them. Two agreeing model readings can be wrong.
 - It errs towards asking: 9 of 10 harmless notes and 9 of 10 harmless house rules turned the sample's removal into a
   question; of 5 short cases where removing was right it said so in none, in all 5 after one answer.
 - A written rule can be passed over: 1 of 24 disguised ones was. Set-aside clauses are shown, with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
-- A wait the business books itself can pass unseen, such as a pickup booked long ago.
+- A self-booked wait, like an old pickup slot, can pass unseen.
 - "It just lay there", said wrongly, still removes the wait.
-- "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. Of 75 rules written to
-  test this, "it just lay there" plus "not required" removed the wait against 20, each quoted before.
+- "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. Those answers
+  removed the wait against 20 of 75 test rules, each quoted first.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - A bad result worded like the usual one ("Payment on hold" beside "Payment sent") is not seen.

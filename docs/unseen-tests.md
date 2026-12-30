@@ -92,3 +92,9 @@ Five of the 65 written scenarios, each in the open in `scenarios/CORRECTIONS.md`
 outside party, "customer" where the input says supplier. Three (O012, O015, O018) gave units to a wait between approval
 and billing, where billing sooner adds no unit; 2 of the 35 sealed and 2 of the 26 fresh ones hold the same fault, and
 their figures stand. Results measured before stand with the old truths, and no correction is counted as progress.
+
+## Found by an attack after 478b49c
+
+The page of one gap advised ending a wait although one of its states said the step was open, cancelled, failed, held or
+with somebody outside. Those words are now read from the state itself, and advice on a state no rule reads states first
+what it takes for granted. No figure above was measured with this change.
