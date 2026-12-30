@@ -41,6 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--config", type=Path)
     parser.add_argument("--name", default="t2", help="name of the two files written")
+    parser.add_argument("--workflow", help="id of the workflow to write first (else the one seen most)")
     parser.add_argument("--vision", choices=("cached", "live", "off"), default="cached",
                         help="read demonstrations' screenshots with a vision model (live needs a signed-in claude)")
     for stream in (sys.stdout, sys.stderr):  # a console that cannot show a character must not end the run
@@ -70,6 +71,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"input not usable: the data or config holds something unexpected ({type(error).__name__})",
               file=sys.stderr)
         return 2
+    if args.workflow:
+        named = [flow for flow in result["workflows"] if flow["id"] == args.workflow]
+        if not named:
+            print(f"input not usable: there is no workflow {args.workflow}; the workflows are "
+                  f"{', '.join(flow['id'] for flow in result['workflows']) or 'none'}", file=sys.stderr)
+            return 2
+        result["workflows"] = named + [flow for flow in result["workflows"] if flow is not named[0]]
     labels = evaluate.templates(args.trace, [i["steps"][0]["source"] for i in result["instances"]]) \
         if adapter is ingest_wonderbread else {}
     result["evaluation"] = evaluate.evaluate(result, labels)  # last: the labels never reach what is above

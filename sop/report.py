@@ -70,7 +70,23 @@ def _workflow(flow: dict) -> list[str]:
     return lines + [""]
 
 
-def _runs(flow: dict, instances: dict, cap) -> list[str]:
+def _repeated(result: dict) -> list:
+    """The other procedures of the recording that were finished more than once."""
+    return [flow for flow in result["workflows"][1:] if len(flow["complete"]) > 1]
+
+
+def _also(result: dict) -> list[str]:
+    if not (others := _repeated(result)):
+        return []
+    lines = ["## Also repeated in this recording", ""]
+    for flow in others:
+        runs = ", ".join(sorted(flow["instances"], key=_order)[:8])
+        lines.append(f"- {flow['id']}: {len(flow['instances'])} runs, {len(flow['complete'])} finished ({runs}). "
+                     f"{flow['purpose']} To write it here: run again with `--workflow {flow['id']}`.")
+    return lines + [""]
+
+
+def _runs(flow: dict, instances: dict, cap, elsewhere: frozenset = frozenset()) -> list[str]:
     lines = ["## The runs", "", "| Run | Status | Confidence | Active (s) | Elapsed (s) | Did not do |",
              "|---|---|---|---|---|---|"]
     head = len(lines)
@@ -78,8 +94,9 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
         run = instances[match["instance"]]
         mark = " estimated" if run["active_basis"] == "estimated" else ""
         least = "at least " if run.get("at_least") else ""
+        missing = ", ".join([*match["missing"], *(["a step failed"] if match.get("failed") else [])])
         lines.append(f"| {match['instance']} | {match['status']} | {match['confidence']} | {least}{_s(run['active_s'])}{mark} "
-                     f"| {least}{_s(run['elapsed_s'])} | {', '.join(match['missing']) or '-'} |")
+                     f"| {least}{_s(run['elapsed_s'])} | {missing or '-'} |")
     if len(flow["matches"]) > SHOWN:
         lines[head + SHOWN:] = [f"| and {len(flow['matches']) - SHOWN} more (in the JSON) | | | | | |"]
     if any(instances[m["instance"]]["active_basis"] == "estimated" for m in flow["matches"]):
@@ -92,8 +109,9 @@ def _runs(flow: dict, instances: dict, cap) -> list[str]:
                    key=lambda o: _order(o["instance"]))
     lines += _some([f"- {o['instance']}: {o['relation']} ({_where(o)}, confidence {o['confidence']}), similarity "
                     f"{o['score']}: {o['why']}." for o in close], len(close))
-    if len(flow["left_out"]) > len(close):
-        lines.append(f"- {len(flow['left_out']) - len(close)} more runs are unrelated (listed in the JSON).")
+    rest = sum(o["instance"] not in elsewhere for o in flow["left_out"] if o not in close)
+    if rest:
+        lines.append(f"- {rest} more runs are unrelated (listed in the JSON).")
     return lines + [""]
 
 
@@ -197,7 +215,8 @@ def text(result: dict) -> str:
     by_id = {i["id"]: i for i in result["instances"]}
     if result["workflows"]:
         chosen = result["workflows"][0]
-        lines += _workflow(chosen) + _runs(chosen, by_id, result.get("gap_cap_s"))
+        elsewhere = frozenset(i for flow in _repeated(result) for i in flow["instances"])
+        lines += _workflow(chosen) + _runs(chosen, by_id, result.get("gap_cap_s"), elsewhere) + _also(result)
     if len(result["workflows"]) < 2 and not result["video"].get("demos"):
         lines += _time(result) + _sources(result)
     lines += _score(result) + _notes(result)

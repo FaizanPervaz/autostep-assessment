@@ -72,7 +72,12 @@ Counted as one workflow: the telling steps are shared and the runs end in the sa
 - demo-19: similar workflow (grouped with demo-23 in a procedure of their own, confidence low), similarity 0.472: it ends on the same screen, but the weighted share of the way (0.47) is under the 0.5 that counts as the same.
 - demo-23: also fits this workflow (grouped with demo-19 in a procedure of their own, confidence low), similarity 0.613: it matches a run here too; it is grouped with demo-19, because runs are placed one at a time, the fullest first, each with the closest match found by then.
 - demo-24: similar workflow (the only run of its kind, confidence low), similarity 0.373: it ends on the same screen, but the weighted share of the way (0.37) is under the 0.5 that counts as the same.
-- 5 more runs are unrelated (listed in the JSON).
+- 3 more runs are unrelated (listed in the JSON).
+
+## Also repeated in this recording
+
+- sop-51042b8b7b: 2 runs, 2 finished (demo-10, demo-17). Derived, not stated in the source: use "<number>" for a chosen Search by keyword, Comment. To write it here: run again with `--workflow sop-51042b8b7b`.
+- sop-8d9ef709fb: 2 runs, 2 finished (demo-19, demo-23). Derived, not stated in the source: use "Bestsellers Report" for a chosen From, To. To write it here: run again with `--workflow sop-8d9ef709fb`.
 
 ## Checked against the dataset's labels afterwards
 

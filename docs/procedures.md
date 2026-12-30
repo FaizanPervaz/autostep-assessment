@@ -25,6 +25,14 @@ similar ("same way, other subject") and give two procedures.
 Where the source names who acts (`person_fields` in `config/sop.json`: user, actor, person, machine, session), each
 person's events are cut into runs on their own, so nobody's work interrupts another's.
 
+## What the page says about a stranger's trace
+
+- A second procedure finished more than once is named on the page with its runs; `--workflow <id>` writes it first.
+- A step whose screen or action says it failed (`failed`, `error`, `could not`, `timed out`) is listed under that step
+  as an exception with its time, and the run is not rated `high`. Other words for failure are not seen.
+- Where an action trace gives end times and one is missing, it is said so: no duration is made from it, and the run's
+  times read "at least". A source that gives moments only, like the demonstrations, is estimated as described below.
+
 ## What was measured
 
 The weighting was chosen on nine of the 24 demonstrations, frozen, then run once on the other fifteen. The

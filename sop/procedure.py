@@ -213,7 +213,8 @@ def procedure(members: list[dict], others: list[dict], config: dict) -> dict:
         "tools": apps, "record": "one run per record, for example " + ", ".join(m["id"] for m in members[:3]),
         "done_when": _done(complete, steps),
         "common": steps, "variants": variants,
-        "matches": [{"instance": m["id"], "status": m["status"], "confidence": m["confidence"], "why": m["why"],
+        "matches": [{"instance": m["id"], "status": m["status"], "why": m["why"], **({"failed": True} if failures(m) else {}),
+                     "confidence": "medium" if failures(m) and m["confidence"] == "high" else m["confidence"],
                      "missing": m["differences"]["missing"]} for m in members],
         "other_order": [m["id"] for m in members if m["differences"]["other_order"]],
         "median_active_s_complete": median([m["active_s"] for m in complete]) if complete else None,
@@ -295,10 +296,26 @@ def _decisions(step, core, members, titles) -> list[str]:
             f"{', '.join(who)} stopped there." for what, who in out.items()]
 
 
+# What a screen or an action says when a step did not work.
+_FAILED = re.compile(r"(?i)\b(failed|failure|fails|error|could not|couldn't|unable to|timed out)\b")
+
+
+def failures(member: dict) -> list[tuple]:
+    """``[(the step of the run, what it says)]`` of every event that says something did not work."""
+    return [(s, said) for s in member["steps"] for said in [s.get("text") or s["action"]] if _FAILED.search(said)]
+
+
 def _exceptions(step, core, members) -> list[str]:
     out = []
     for member in members:
         own = signature(member)
+        last = None  # a failure belongs to the common step it happens at or after
+        for entry in member["steps"]:
+            here = (entry["app"].lower(), entry["action"])
+            last = here if here in core else last
+            said = entry.get("text") or entry["action"]
+            if (last or core[0]) == step and _FAILED.search(said):
+                out.append(f'{member["id"]}: "{said}" at {entry["start_s"]:g} s ({entry["event_id"]}).')
         if member["status"] == "incomplete" and step in own and step != core[-1] \
                 and not any(s in core[core.index(step) + 1:] for s in own) \
                 and not any(s not in core for s in own[own.index(step) + 1:]):
