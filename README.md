@@ -28,7 +28,7 @@ from `unused_<name>_slots`. Schemas: `schemas/`; sample results: `examples/`.
 ## When your words for states are not known
 
 The page names the states it could not read and prints the line to run again with a blank for each. Where it has no
-finding of its own, it shows the largest difference in time between two records, without claiming what it was. Fill
+finding of its own, it shows the largest difference in time between two records, without claiming what it was, and asks what it was. Fill
 the blanks by:
 
 - **One line:** `--word "Repair done=ready"`; a standing list goes in `--vocabulary words.json` (a `flow` you give
@@ -60,8 +60,9 @@ capacity. A proposal is not a return.
 
 It says "remove the wait" only when the **policy** asks for the step at once, another record went through without the
 wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is only
-quoted); or when the person answers that the wait is not required and another record went without it. **It reads
-cues, not meaning, and asks in doubt.**
+quoted); or when the person answers that the wait is not required and another record went without it; or when a person who has read the sentences it could
+   not place answers that nothing requires the wait, and another record went without it. **It reads cues, not meaning,
+   and asks in doubt.**
 
 What was asked and where it is: `docs/requirements.md`.
 
@@ -100,7 +101,8 @@ Full list: `docs/how-it-works.md`. Bad input ends in one sentence and exit 2.
 - A written rule can still be passed over: 1 of 24 disguised to look like another matter was. It is not hidden: each
   clause set aside stands under the removal with why.
 - A record with a missing time, or with times only partly dated, is left out, named.
-- "Not required" outweighs a note, never a policy clause that sets a time for that wait.
+- "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. A rule in unusual words
+  it can outweigh, quoted before it is given and again under the advice.
 - A rule's time can be printed as the wait's length.
 - Same screen, another way: may be listed as similar.
 - A trace's bad result worded like the usual one, with no failure word ("Payment on hold" beside "Payment sent"), is

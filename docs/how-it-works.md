@@ -84,11 +84,15 @@ are asked about: the work may be still to come, or may be the step itself. Some 
 way ("Result ready", "Ready to send"). A list of one's own is taken at its word.
 A state written as a question ("Ready?") is asked about, never deleted, with any list.
 
-Where states cannot be read and no finding of ours stands, the page still compares the records: two states that two
-records both show, and the time between them. It names the largest difference (at least 30 minutes and twice as long),
-quotes the policy and the notes that share a word with those states, and asks what happened. It never says that
-anything waited, and never advises a removal. Records have to share state texts for this; where they do not, the page
-says that nothing can be compared.
+Where a state cannot be read, or a finding rests on a word nobody confirmed, the page shows one stretch between two
+states where a record took far longer than another, and asks what that time was: work, a wait for somebody outside, a
+rule, partly work, or it just lay there. In the same run it asks whether anything requires it. Above that question
+stand, word for word, all policy sentences it could not place, all interview notes, each sentence from a role or a goal
+that may ask for a wait, and each text in a field it does not know. A removal needs both answers (it just lay there;
+nobody requires it) and a record that did the same stretch quickly. A sentence that clearly holds the work, or names the
+hour at which the gap ends, stands against the answer. With more than six policy sentences to read, no removal is
+proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to the input: change a
+rule, a note, a role or a record, and it is asked again.
 
 Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
 it and its author.
