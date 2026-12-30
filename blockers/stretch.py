@@ -18,7 +18,7 @@ from blockers.trace import minutes_of
 from blockers.vocabulary import Vocabulary
 
 CHOICES = {"working": "somebody was working on it", "outside": "it waited for someone outside the team",
-           "rule": "a rule wants that time", "lay": "it just lay there, though somebody was there and could have done it",
+           "rule": "a rule wants that time", "lay": "it just lay there, though somebody was there and free, and could have done it",
            "part": "part of it was work", "away": "nobody was there or free to do it yet (shift, closed, day off, busy with other work)"}
 LONG = 30  # minutes
 _BATCH = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
@@ -132,9 +132,19 @@ def _shared(data: dict) -> list:
     return sorted(found, key=lambda gap: sum(m for _, m in gap["all"]) / len(gap["all"]), reverse=True)
 
 
-def _busy(gap: dict, data: dict) -> dict | None:
-    """Whether the step at the end of the gap was busy with other records for at least half of that time: then the
-    work stood in a queue. A batch shows the opposite: hardly anything is done there while the work lies."""
+def _people(state: str, data: dict) -> set:
+    """Names in a state's text: a speaker of the notes, or a capital inside the text ("QC: Hal", "Pressed by Mia")."""
+    known = {word for note in data.get("interview_notes") or [] if isinstance(note, dict)
+             for word in re.findall(r"[A-Z][a-z]+", str(note.get("speaker") or ""))}
+    found = re.findall(r"[^\W\d_]+", state)
+    return {word for n, word in enumerate(found) if word in known or n and word[:1].isupper() and word[1:].islower()}
+
+
+def _busy(gap: dict, data: dict, others: bool = False) -> dict | None:
+    """Whether the step at the end of the gap, or the person it names, was busy with other records for at least a third
+    of that time: then the work stood in a queue. A batch shows the opposite: hardly anything is done there while the
+    work lies. Records that lie in the same place do not count: they wait too. With ``others``: any other
+    step, where this record began as another one was done (within ten minutes): the turn passed on."""
     records = _timed_records(data)
     mine = next((events for name, events, _, _ in records if name == gap["record"]), None)
     ends = next((i for i in range(1, len(mine or [])) if mine[i][1] == gap["to"] and mine[i - 1][1] == gap["from"]
@@ -142,19 +152,26 @@ def _busy(gap: dict, data: dict) -> dict | None:
     if ends is None:
         return None
     start, end, step = mine[ends - 1][0], mine[ends][0], wordless._key(gap["to"])
+    lies, person, steps = wordless._key(gap["from"]), _people(gap["to"], data), []
     held, names = [], []
     for name, events, _, _ in records:
         if name == gap["record"]:
             continue
         for (at, state), (after, _) in zip(events, events[1:]):
-            if wordless._key(state) == step and min(after, end) > max(at, start):
+            here = wordless._key(state)
+            same = here == step or here != lies and (others or bool(_people(state, data) & person))
+            if same and min(after, end) > max(at, start):
+                steps += [state] if state not in steps else []
                 held.append((max(at, start), min(after, end)))
                 names.append(name)
+    if others and not any(end - 10 <= after <= end for _, after in held):
+        return None
     covered, upto = 0, start
     for at, after in sorted(held):
         covered += max(0, after - max(at, upto))
         upto = max(upto, after)
-    return {"minutes": covered, "records": names} if names and 2 * covered >= end - start else None
+    return {"minutes": covered, "records": list(dict.fromkeys(names)), "steps": steps} \
+        if names and 3 * covered >= end - start else None
 
 
 def _longest_step(data: dict) -> int | None:
@@ -502,7 +519,7 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         head = (f'What is the time between "{found["from"]}" and "{found["to"]}" for?' if found.get("all") else
                 f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?')
         choices = CHOICES | {"lay": f'it just lay there until "{found["to"]}" was done, though somebody was there and '
-                                    "could have done it"}
+                                    "free, and could have done it"}
         said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in choices.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
         if not found["holding"] and _rules(found["notes"]) <= MOST_READ:
@@ -565,6 +582,10 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         out += [*said, ""]
         said = []
     out += [_span(found), ""] if _span(found) else []
+    if state == "open" and not found.get("all") and (meanwhile := _busy(found, data, others=True)):
+        at = " and ".join(f'"{step}"' for step in meanwhile["steps"][:2])
+        out += [f"Meanwhile {', '.join(meanwhile['records'][:3])} went through {at}. If the same person does that and had no "
+                "time for this one, the answer is away.", ""]
     if again := _repeats(data, vocabulary):
         out += [*again, ""]
     if found["lapsed"]:
