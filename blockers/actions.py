@@ -73,6 +73,25 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
+_A_TIME = re.compile(r"(?i)\d|\b(?:hours?|minutes?|days?|noon|midnight|morning|afternoon|evening|night|o'clock|daily|weekly|"
+                     r"overnight)\b")
+_NEGATED = re.compile(r"(?i)\b(?:no|not|never|nothing|nobody|none|don'?t|without)\b")
+
+
+def _unsure(text: str) -> bool:
+    """A "no" with no time beside it may keep the wait or forbid it: nothing is claimed about which."""
+    return bool(_NEGATED.search(text)) and not _A_TIME.search(text)
+
+
+def _held_by(held: dict) -> str:
+    """A written clause that no answer outweighs, said to do only what can be seen in it."""
+    text = str(held.get("text")).strip(" .")
+    quote = f'"{text}" ({", ".join(filter(None, [str(held.get("source")), held.get("who")]))})'
+    if _unsure(text):
+        return f"{quote}: we cannot place this sentence"
+    return f"{quote} {'sets a time' if _A_TIME.search(text) else 'holds work back'}, whatever was answered"
+
+
 def outside_thing(cause: dict, taught: dict | None = None) -> str | None:
     """What is waited for from outside, in the input's words: the rest of "waiting for ...", or a whole state the
     person said waits outside (``taught``: the input's "words")."""
@@ -227,8 +246,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = (str(blocker.get("text")) if by == "excess" else
                 f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
-                f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
-                "sets a time, whatever was answered" if by == "written" else
+                _held_by(blocker) if by == "written" or by == "unnamed" and "who" not in blocker
+                and _unsure(str(blocker.get("text"))) else
                 f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
                 + (("speaks of the wait; whether it requires it is not clear" if blocker.get("by") == "note" else "asks for the wait")
                    if blocker.get("kind") == "asks_wait"
@@ -254,8 +273,10 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                              f"Let one record go without the wait and see, then {do} as soon as it is ready: {said}.")
         written = next((i for i in cause.get("in_the_way") or [] if i.get("by") == "written"), None)
         if written and cause.get("answered") != "no" and relation == "contradicts" and cause.get("policy_clause"):
-            next_step = (f'Two rules meet here: "{str(cause["policy_clause"]).rstrip(".")}" and '
-                         f'"{str(written["text"]).rstrip(".")}" ({written["source"]}). Ask {who} which holds.')
+            text = str(written["text"]).rstrip(".")
+            next_step = (f'Ask {who} about "{text}" ({written["source"]}): we cannot place this sentence.' if _unsure(text) else
+                         f'Two rules meet here: "{str(cause["policy_clause"]).rstrip(".")}" and "{text}" '
+                         f'({written["source"]}). Ask {who} which holds.')
         reasons = {
             "question": f"Not enough to remove it: {said}.",
             "delete": "Only with the policy behind it, nothing asking for the wait, and a record that went without.",

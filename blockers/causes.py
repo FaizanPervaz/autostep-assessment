@@ -426,7 +426,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         if key == "source" or not text:
             continue
         for clause in binding.clauses(text):
-            if clause and (data.get("_bound") or touches(clause) and not of_another_step(clause)) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
+            if clause and not _forbids_waiting(clause) and (data.get("_bound") or touches(clause) and not of_another_step(clause)) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
     def said_by(role, speaker):
         return " ".join(words(role)) in " ".join(words(speaker))
@@ -472,7 +472,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                           "kind": kind, "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
-            if touches(sentence) and sort(sentence) == "asks_wait":
+            if touches(sentence) and sort(sentence) == "asks_wait" and not _forbids_waiting(sentence):
                 found.append({"source": f"roles.{role}", "text": sentence, "kind": "asks_wait"})
     return found
 
@@ -758,6 +758,8 @@ def _wait_causes(found, normal, required, asking, lengths, record, records, data
             or _requirer(data, vocabulary, step, end["state"])
         if not working:  # clauses that may concern this step without saying so: in the way, never proof
             for clause in [*data["_loose"], *hinted]:
+                if _forbids_waiting(clause["text"]):
+                    continue
                 item = {"source": clause["source"], "text": clause["text"], "kind": "not_understood", "by": "unnamed"}
                 if item not in finding.setdefault("in_the_way", []):
                     finding["in_the_way"].append(item)
@@ -986,6 +988,8 @@ def _written_rules(data, cause):
         if key == "source" or not isinstance(text, str):
             continue
         for clause in binding.clauses(text):
+            if _forbids_waiting(clause):
+                continue
             times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
             named = ended is not None and ended % 1440 in times
             holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)
@@ -1025,6 +1029,32 @@ _KEEPS = re.compile(r"(?i)\b(until|till|only (?:after|once|when|at|in|from)|not 
                     r"day closes|close of (?:the )?(?:day|business)|in the (?:late |early )?(?:morning|afternoon|evening|night)|"
                     r"(?:one|single|complete|full) (?:lot|set|batch|parcel|round|run)s?)\b|"
                     r"\b(?:no|not|never|nothing|none|nobody)\b.*\bbefore\b|\bbefore\b.*\b(?:no|not|never)\b")
+# A clause that forbids waiting wants speed: "no cut sits waiting", "do not hold ready cuts back", "never batch". The
+# whole clause must be of that kind. A second "no", an exception, a limit or another act makes it something else:
+# "nothing goes without waiting", "do not hand it over while it waits", "no cut waits longer than four hours".
+_LIE = (r"(?:sit|sits|sitting|wait|waits|waiting|lie|lies|lying|held|hold|holds|holding|queue|queues|queuing|queueing|queued|pile|piles|"
+        r"piling|piled|batch|batches|batched|batching|bundle|bundled|bundling|collect|collected|collecting|gather|gathered|park|parked|"
+        r"linger|lingers|delay|delays|delayed|delaying|stay|stays|rest|rests|stored|keep|kept|keeping|left)")
+_NO_WAIT = re.compile(
+    rf"(?i)(?:(?:no|nothing|nobody|none)(?: \w+){{0,3}}?|(?:\w+ ){{0,4}}?(?:do not|don't|must not|may not|should not|shall not|cannot|"
+    rf"never|not to|is not to|are not to)(?: be| ever)?(?: let(?: \w+){{1,3}}?)?) {_LIE}\b(?P<tail>.*)|"
+    rf"no (?:holding|waiting|queuing|queueing|batching|delay|delays|piling|sitting|bundling)\b(?P<tail2>.*)|"
+    rf"(?:keep|cut|reduce) (?:the )?(?:waiting|waits?|delays?|queues?|idle time)(?: times?)?\b(?P<tail3>.*)|"
+    rf"(?:waiting|holding|batching|queuing|delays?)(?: \w+){{0,3}}? (?:is|are) (?:not allowed|forbidden|not wanted|to be avoided)(?P<tail4>.*)")
+_NOT_PLAIN = re.compile(r"(?i)\d|\b(?:without|unless|except|until|till|before (?!review|the review|sign|check|inspect|approv)|after|only|longer|more than|less than|at least|"
+                        r"not|never|no|nothing|but|if|when|while|hours?|minutes?|days?|once|other than|then)\b")
+
+
+def _forbids_waiting(clause) -> bool:
+    """Whether the whole clause forbids a wait. It then holds nothing back; it is no proof for a removal either."""
+    found = _NO_WAIT.fullmatch(" ".join(str(clause).split()).strip(" .!"))
+    if not found:
+        return False
+    tail = next((t for t in found.groupdict().values() if t is not None), "")
+    head = str(clause)[:len(str(clause)) - len(tail) - 1]
+    return not _NOT_PLAIN.search(tail) and not re.search(r"(?i)\bwithout\b|\bbefore\b|\bwhile\b|\bthat\b", head)
+
+
 _TURNS = re.compile(r"(?i)\b(?:but|however|except|unless|though|although|yet|provided|as long as|only)\b")
 _RHYTHM = re.compile(r"(?i)\b(batch\w*|rounds?|collection|bundle|lot|tray|parcel|van|run)\b")
 
@@ -1055,6 +1085,8 @@ def _written_for_the_wait(data, vocabulary, cause, required, strong=False):
     found = []
     for source, clause in said:
         if any(" ".join(clause.split()) in fact for fact in kept):
+            continue
+        if _forbids_waiting(clause):
             continue
         asks = any(vocabulary.has(clause, p, False) for p in vocabulary.at_once)
         part = _TURNS.split(clause, maxsplit=1)[-1] if asks and _TURNS.search(clause) else "" if asks else clause
@@ -1114,8 +1146,10 @@ def _unplaced_rules(data, vocabulary, cause, required):
             if any(" ".join(clause.split()) in fact for fact in kept) \
                     or any(vocabulary.has(clause, p, False) for p in (*vocabulary.at_once, *vocabulary.timing)):
                 continue  # the rule that asks for it at once, or one that already explains a required wait
-            why = None
-            if missing and (_TURN_TO.search(clause) or _AT_RANDOM.search(clause)):
+            why = "it wants no waiting" if _forbids_waiting(clause) else None
+            if why:
+                pass
+            elif missing and (_TURN_TO.search(clause) or _AT_RANDOM.search(clause)):
                 why = "a missing reviewer"
             elif _CHECK_STAYS.fullmatch(" ".join(clause.split()).strip(" .")) and not times and not _BEFORE_CHECK.search(clause):
                 why = "the check stays"
