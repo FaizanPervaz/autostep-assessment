@@ -68,36 +68,55 @@ def _beside(data, states) -> list:
     return [{"source": source, "text": text} for shares, timed, source, text in near if shares or timed][:5]
 
 
+def _largest(records, anchors):
+    """The stretch of one record that exceeds the same stretch of another by most. Each pair of states is looked up
+    once with its two quickest records, so that a thousand records do not have to be held against each other."""
+    quickest: dict = {}  # (first, last) -> up to two (minutes, place of the record, its name), of different names
+    for number, (name, events) in enumerate(records):
+        own = anchors[number]
+        shared = sorted(own, key=own.get)
+        for i, first in enumerate(shared):
+            for last in shared[i + 1:]:
+                entry = (events[own[last]][0] - events[own[first]][0], number, name)
+                held = quickest.setdefault((first, last), [])
+                held.append(entry)
+                held.sort()
+                if len(held) > 1 and held[0][2] == held[1][2]:
+                    del held[1]
+                del held[2:]
+    best = None
+    for number, (name, events) in enumerate(records):
+        own = anchors[number]
+        shared = sorted(own, key=own.get)
+        for i, first in enumerate(shared):
+            for last in shared[i + 1:]:
+                found = next((e for e in quickest[(first, last)] if e[2] != name), None)
+                if not found:
+                    continue
+                a, b = own[first], own[last]
+                took, quick = events[b][0] - events[a][0], found[0]
+                if took < _LONG or took < 2 * quick:
+                    continue
+                # the largest difference, then the narrowest stretch; of equals the first as the input lists them
+                order = (took - quick, a - b, -number, -found[1], -a, -b)
+                if best is None or order > best[0]:
+                    best = (order, name, records[found[1]][0], events, a, b, took, quick, first, last)
+    return best[1:] if best else None
+
+
 def compare(data: dict, money) -> dict:
     """The one stretch with the largest difference; "record" is None when nothing can be compared."""
     midnight = data.get("times_may_cross_midnight")
     records = [(r["record"], events) for r in data.get("record_samples") or [] if (events := _timed(r, midnight))]
-    anchors = {name: _anchors(events) for name, events in records}
-    best = None
-    for name, events in records:
-        for other, against in records:
-            if other == name:
-                continue
-            shared = sorted(anchors[name].keys() & anchors[other].keys(), key=anchors[name].get)
-            for i, first in enumerate(shared):
-                for last in shared[i + 1:]:
-                    a, b = anchors[name][first], anchors[name][last]
-                    c, d = anchors[other][first], anchors[other][last]
-                    if c >= d:
-                        continue  # the two do not agree on the order
-                    took, quick = events[b][0] - events[a][0], against[d][0] - against[c][0]
-                    if took < _LONG or took < 2 * quick:
-                        continue
-                    rank = (took - quick, a - b)  # the largest difference, then the narrowest stretch
-                    if best is None or rank > best[0]:
-                        best = (rank, name, other, events, a, b, took, quick, first, last)
+    anchors = [_anchors(events) for _, events in records]  # by place: two records may share a name
+    best = _largest(records, anchors)
     left_out = len(data.get("record_samples") or []) - len(records)
     if best is None:
         return {"record": None, "left_out": left_out}
-    _, name, other, events, a, b, took, quick, first, last = best
+    name, other, events, a, b, took, quick, first, last = best
     gap = max(range(a, b), key=lambda i: events[i + 1][0] - events[i][0])
-    compared = sum(1 for n, _ in records if n != name and first in anchors[n] and last in anchors[n]
-                   and anchors[n][first] < anchors[n][last])
+    compared = sum(1 for (n, _), held in zip(records, anchors) if n != name and first in held and last in held
+                   and held[first] < held[last])
     return {"record": name, "against": other, "from": events[a][1], "to": events[b][1], "minutes": took,
             "other_minutes": quick, "compared_records": compared,
             "gap": {"from": events[gap][1], "to": events[gap + 1][1], "minutes": events[gap + 1][0] - events[gap][0]},
