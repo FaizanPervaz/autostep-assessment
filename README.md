@@ -58,24 +58,24 @@ businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
 | 35 sealed | model, once (first, blind) | 9 | 6 | 20 | 0 |
 | 35 sealed | same replies after a fix, not blind | 9 | 23 | 3 | 0 |
 | 26 fresh | rules, once | 7 | 18 | 1 | 0 |
-| 30 by others | rules, first tries | 0 | 16 | 11 | **3** |
-| 12 more | rules, once | 1 | 5 | 4 | **2** |
+| 30 typed by separate AI agents | rules, first tries | 0 | 16 | 11 | **3** |
+| 12 more, typed by separate AI agents | rules, once | 1 | 5 | 4 | **2** |
 
 The 65 open were learned from (`python -m harness.scenarios`). Wording and reader are models: real words do worse.
 The first sealed model run found a fault (a lapsing answer); its figure stands. 5 of the 65 truths were corrected
 after a first run (`scenarios/CORRECTIONS.md`).
 
-**3 of the 30 were wrong:** a check, "revision done", read as work come back; "hand it on at once" to an assessor with
+No human tester. **3 of the 30 were wrong:** a check, "revision done", read as work come back; "hand it on at once" to an assessor with
 no free capacity; two checks read as one step. **2 of the last 12:** "hand it on at once" for work that waited on the
 only worker's shift (answerable now, untested blind); money on a wait of ours where only an outsider holds work (mended
 since, untested blind).
 
 Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15 held-back demonstrations: precision
-1.00, recall 0.80. Models tried: `docs/reader.md`.
+1.00, recall 0.80. Models: `docs/reader.md`.
 
 ## Assumptions
 
-Price and variable cost as given, one month; a removed habit costs nothing (marked).
+Price and cost as given, one month; a removed habit costs nothing (marked).
 
 ## Limits
 

@@ -24,9 +24,9 @@ advising to remove a wait that had to stay.
 | Three more businesses by an AI agent that had read the code earlier, without answers | 2 passed (figures exact where shown), 1 failed: one step's wording unread, then "nothing inside the team is blocked"; no wrong delete or wrong figure | the unread state is now named and nothing is claimed (still no advice for it) |
 | The same three, with answers | after "no", one page advises removing a wait no policy speaks of: differs from the sealed expectation (a question or a trial); kept, because the policy is silent, the answer was "not required" and the same day's records contradict the note, which the page quotes; after "yes", one page points to questions it does not show | the two faults after "yes" mended; "no" kept as said |
 
-## Businesses typed by others, with their own state words
+## Businesses typed by separate AI agents, with their own state words
 
-Twelve small businesses typed by one agent and six by another, each sealed before any change for them: **right at
+No human tester typed any of them. Twelve small businesses typed by one AI agent and six by another, each sealed before any change for them: **right at
 once 0 of 12 and 0 of 6**. Nearly every page only listed the states it could not read; the one of the six with only
 known words showed no money.
 
@@ -51,7 +51,7 @@ harmless house rules one kept the removal. Tests: `tests/test_policy_holds.py`.
 
 ## The sealed runs, once each
 
-Counts are: right at once, right after answers, could not or missed, wrong. The two agents who typed businesses counted
+Counts are: right at once, right after answers, could not or missed, wrong. The two AI agents who typed businesses counted
 runs differently, so no figure per run is given.
 
 | Set | Read by | At once | After answers | Could not or missed | Wrong |
@@ -60,13 +60,13 @@ runs differently, so no figure per run is given.
 | the same 35 (found a fault: an answer lapsed between a live reply and a stored one) | model | 9 | 6 | 20 | 0 |
 | the 35 again, the same stored replies after the mend (not blind, not a new figure) | model | 9 | 23 | 3 | 0 |
 | 26 made fresh afterwards (4 of 30 refused by the wording check, mostly ones with nothing to remove) | rules | 7 | 18 | 1 | 0 |
-| 6 typed by a separate agent (missed: a bounced quote redone) | rules | 0 | 4 | 2 | 0 |
-| 6 new ones typed by a separate agent | rules, and model | 0 | 2 | 2 | **2** |
-| 6 more typed by a second agent | rules | 0 | 4 | 2 | 0 |
-| 6 further ones typed by the first of them | rules | 0 | 1 | 4 | **1** |
-| 6 further ones typed by the second | rules | 0 | 5 | 1 | 0 |
-| the last 6 typed by the first | rules | 1 | 1 | 3 | **1** |
-| the last 6 typed by the second | rules | 0 | 4 | 1 | **1** |
+| 6 typed by a separate AI agent (missed: a bounced quote redone) | rules | 0 | 4 | 2 | 0 |
+| 6 new ones typed by a separate AI agent | rules, and model | 0 | 2 | 2 | **2** |
+| 6 more typed by a second AI agent | rules | 0 | 4 | 2 | 0 |
+| 6 further ones typed by the first AI agent | rules | 0 | 1 | 4 | **1** |
+| 6 further ones typed by the second AI agent | rules | 0 | 5 | 1 | 0 |
+| the last 6 typed by the first AI agent | rules | 1 | 1 | 3 | **1** |
+| the last 6 typed by the second AI agent | rules | 0 | 4 | 1 | **1** |
 
 The wrong ones: a checking step, "revision done", read as work come back, and "hand it on at once" to an assessor with
 no free capacity (the 6 new ones); two different checks read as one step (the further 6); work waiting for the only
