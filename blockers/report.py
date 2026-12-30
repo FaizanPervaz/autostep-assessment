@@ -4,6 +4,7 @@ import re
 
 from common.text import cell, one_line
 from blockers import economics, questions, rank
+from blockers import trace as tracing
 from blockers.actions import count, duration
 from blockers.economics import amount
 
@@ -102,6 +103,17 @@ def _flags(findings: list, data: dict, traces: list) -> list:
     return said
 
 
+def _unread_records(data: dict, traced: dict) -> dict:
+    """{record: how many of its states could not be read, and its events as given}."""
+    found: dict = {}
+    for entry in traced.get("unmapped_states") or []:
+        if isinstance(entry, dict):
+            found[entry["record"]] = found.get(entry["record"], 0) + 1
+    return {r["record"]: {"unread": found[r["record"]], "events": [
+        {"time": e.get("time"), "state": e.get("state")} for e in r.get("source_events") or []]}
+            for r in data.get("record_samples") or [] if r["record"] in found}
+
+
 def analyse(data: dict, traced: dict, money=None) -> dict:
     """The whole result for one input and what was traced in it. ``money``: the figures, when changed."""
     money = money or economics.read(data)
@@ -137,6 +149,8 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
         "not_findings": _not_findings(traced),
         "warnings": warnings,
     }
+    if unread := _unread_records(data, traced):  # only then, so that other results stay as they are
+        result["unread_records"] = unread
     _keep_required_time(result)
     _count_the_decision(result)
     return result
@@ -267,6 +281,22 @@ def _look_alikes(findings: list) -> list:
     return said
 
 
+def _misread(result: dict) -> bool:
+    """Whether the records that do not fit have their times in order: then it is the states, as read, that do not."""
+    bad = [w for w in result["warnings"] if tracing.out_of_order(w)]
+    return bool(bad) and all(tracing.WORDS in w for w in bad)
+
+
+def _not_judged(result: dict) -> list:
+    """Each record with a state nobody could read, as its events and their times: nothing is concluded from them."""
+    out = []
+    for name, entry in list(result.get("unread_records", {}).items())[:20]:
+        said = ", ".join(f'{e["time"] or "no time"} "{e["state"]}"' for e in entry["events"])
+        number = entry["unread"]
+        out.append(f"- {name}, not judged ({number} state{'s' if number != 1 else ''} unread): {said}")
+    return out
+
+
 def _records_table(result: dict) -> list:
     """One line a record: how long it waited, how long the work took, why, and where it ended."""
     because = {record: f"Work waits on {f['waits_for'][record]}" if len(set(f["waits_for"].values())) > 1
@@ -284,7 +314,14 @@ def _records_table(result: dict) -> list:
                  else "billed" if trace.get("billable_observed") else "approved; no billing event")
         waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
         if trace.get("record") in _doubtful(result):
-            rows.append(f"| {cell(trace.get('record'))} | times contradict | - | not judged | {trace.get('outcome')} |")
+            fault = "states out of order" if _misread(result) else "times contradict"
+            rows.append(f"| {cell(trace.get('record'))} | {fault} | - | not judged | {trace.get('outcome')} |")
+            continue
+        if unread := result.get("unread_records", {}).get(trace.get("record"), {}).get("unread"):  # shown below, not judged
+            known = because.get(trace.get("record"), "not judged")
+            end = "billed" if trace.get("billable_observed") else "not judged"
+            rows.append(f"| {cell(trace.get('record'))} | not judged: {unread} state{'s' if unread != 1 else ''} "
+                        f"unread | - | {known} | {end} |")
             continue
         outside = _outside_wait(trace)
         if outside and trace.get("outcome") != "completed":  # still open: one figure, and it is a floor
@@ -376,7 +413,7 @@ def _answered(result: dict) -> list:
 
 def _doubtful(result: dict) -> set:
     """Records whose event times contradict the process: their waits are not to be believed."""
-    return {w.split(":")[0] for w in result["warnings"] if "times contradict" in w}
+    return {w.split(":")[0] for w in result["warnings"] if tracing.out_of_order(w)}
 
 
 _AT_ONCE = re.compile(r"(?i)as soon as|immediately|at once|without delay|straight ?away|same day|within \d")
@@ -595,7 +632,9 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         out += [f"**{more:,} more record{'s are' if more != 1 else ' is'} left out, named in the JSON.**", ""]
     none_judged = bool(result["traces"]) and len(skipped) >= len(result["traces"])
     if _doubtful(result):
-        out += [f"**Check the times first:** they contradict the order of work for {_few(sorted(_doubtful(result)), result)}.", ""]
+        which = _few(sorted(_doubtful(result)), result)
+        out += [f"**Check the state words first:** as read, they are not in the order of work for {which}." if _misread(result)
+                else f"**Check the times first:** they contradict the order of work for {which}.", ""]
     if blind:
         out += ["## The one decision", "", f"**{words}**", ""]
     elif none_judged and not findings:  # nothing was looked at, so nothing is said to be free or unexplained
@@ -621,27 +660,29 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     else:
         top, decision = _decision(result)
         if doubtful := sorted(_doubtful(result)):
-            decision = (f"Settle the times first: for {_few(doubtful, result)} they contradict the order of work. "
-                        f"Change nothing until the records are right.")
+            said = (f"Check the state words first: for {_few(doubtful, result)}, as read, they are not in the order "
+                    "of work." if _misread(result)
+                    else f"Settle the times first: for {_few(doubtful, result)} they contradict the order of work.")
+            decision = f"{said} Change nothing until the records are right."
         ending = re.search(r'until (\S+) \([^():]*: "([^"]*)"\)', top.get("what_happened") or "")
-        if ending and "batch" not in decision and not decision.startswith(("Settle", "Do not add")):
+        if ending and "batch" not in decision and not decision.startswith(("Settle", "Check the state words", "Do not add")):
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
-        against = decision.startswith(("Do not add volume now", "Settle the times first"))
+        against = decision.startswith(("Do not add volume now", "Settle the times first", "Check the state words"))
         out += ["## The one decision", "", f"**{decision}**", ""]
-        if not decision.startswith("Settle"):
+        if not decision.startswith(("Settle", "Check the state words")):
             out += _answer(top)
         if not unread and not any(f["controllable"] for f in findings):
             out[2:2] = [f"**Nothing inside the team is blocked{judged}:** what waits, waits on others or on a rule.", ""]
-        if top["what_happened"] and not decision.startswith("Settle the times first"):
+        if top["what_happened"] and not decision.startswith(("Settle the times first", "Check the state words")):
             said = top["what_happened"].replace(" longer than it needed to", " too long") \
                 .replace("From the interview", "Note").replace(" ready work waited", " work waited")
             out += [re.sub(r' \([^()]*: "[^"]*"\)\.', ".", said), ""]
             clause = _asks_at_once(top)
             if clause and top["action"]["chosen"] == "delete":
                 out += [clause, ""]
-        if top.get("contradiction") and not top.get("set_hour") and not decision.startswith("Settle the times first"):
+        if top.get("contradiction") and not top.get("set_hour") and not decision.startswith(("Settle the times first", "Check the state words")):
             out += [_sentence(top["contradiction"]), ""]
-        unsettled = decision.startswith("Settle the times first")
+        unsettled = decision.startswith(("Settle the times first", "Check the state words"))
         lines = [] if unsettled else [
                  _only_late(top, result), f"Worth{_unless(top)}: {_short_worth(top, cur)}", _why_units(top), _approved(top, result),
                  *_answered(result),
@@ -689,6 +730,8 @@ def details(result: dict, changed: list | None = None) -> str:
         over = len(table) - 52
         more = ["", f"{over:,} more record{'s are' if over != 1 else ' is'} in the JSON."] if over > 0 else []
         out += ["## Record by record", ""] + table[:52] + more + [""]
+        if shown := _not_judged(result):
+            out += shown + [""]
     if result.get("flags"):
         out += result["flags"] + [""]
     out += _look_alikes(findings)[1:] + [""]

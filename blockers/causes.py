@@ -936,7 +936,7 @@ def analyse(data, vocabulary_path=None):
     midnight = data.get("times_may_cross_midnight")
     tracing.UNREADABLE.clear()
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
-    if not midnight and any("contradict" in w for w in warnings):
+    if not midnight and any(tracing.out_of_order(w) for w in warnings):
         # One record shows that the clock passes something it does not say. A record whose states cannot show it
         # (a wait with no steps) is then not trusted either when its times lie half a day apart. Order in the list
         # plays no part.
@@ -958,7 +958,7 @@ def analyse(data, vocabulary_path=None):
     found, controls, observations, normal, required, asking, lengths = {}, [], [], {}, {}, {}, {}
     # A record whose times contradict is not judged: no finding, no money, no comparison. The others decide as
     # if it were not there; only when they show nothing do the times come first.
-    contradicting = {w.split(":")[0] for w in warnings if "times contradict" in w}
+    contradicting = {w.split(":")[0] for w in warnings if tracing.out_of_order(w)}
     bad = contradicting | set(tracing.UNREADABLE)
     traced, judged = records, _Records()
     judged.extend(r for r in records if r.name not in bad)
@@ -971,10 +971,17 @@ def analyse(data, vocabulary_path=None):
             if segment["kind"] in ("waiting", "elapsed_work") and at is not None and (segment["minutes"] or 0) >= vocabulary.long_wait:
                 vocabulary.ends.setdefault(segment["step"], set()).add(at % 1440)
                 vocabulary.ended.setdefault(segment["step"], set()).add(record.name)
+    partly = {entry["record"] for entry in unmapped}  # records with a state nobody can read
     for record in records:
         _condition_causes(found, controls, record, data, vocabulary)
         _wait_causes(found, normal, required, asking, lengths, record, records, data, vocabulary)
-        _open_waits(found, record, data, vocabulary)
+        if record.name not in partly:  # "the next step has not started" cannot be said of an unread state
+            _open_waits(found, record, data, vocabulary)
+    # What could not be read is not turned into a finding about the business: the words are asked for instead.
+    found = {key: finding for key, finding in found.items() if key[0] != "unknown"}
+    for record in records:
+        if record.name in partly and record.trace["outcome"] == "open":
+            record.trace["outcome"] = "unknown"
     for finding in found.values():  # the quick record that shows the step can be done at once
         benchmark = finding["benchmark"]
         if benchmark:
@@ -1007,13 +1014,15 @@ def analyse(data, vocabulary_path=None):
     controls = list({(c["record"], c["why"]): c for c in controls if c["record"] not in blocked}.values())
     total_events = sum(len(r.events) for r in records)
     if total_events and len(unmapped) * 2 > total_events:
-        found = {key: finding for key, finding in found.items() if key[0] == "unknown"}
+        found = {}
         controls = []
         warnings.append(f"{len(unmapped)} of {total_events} states could not be read, so no cause is claimed; add "
                         "their words to the word list (vocabulary)")
     has_policy = any(text for key, text in (data.get("policy") or {}).items() if key != "source")
     some_billed = any(r.trace["billable_observed"] for r in records)
     for record in records:
+        if record.name in partly:
+            continue
         if record.trace["outcome"] == "completed" and not record.trace["billable_observed"] and some_billed:
             observations.append({"record": record.name, "what": "approved, but no billing event in the data",
                                  "meaning": "unknown, to be checked; not a loss",
@@ -1041,7 +1050,7 @@ def analyse(data, vocabulary_path=None):
     # still decides, else it stays the reason why nothing is decided.
     left = set(tracing.UNREADABLE) | (contradicting if finished and len(bad) <= len(judged) else set())
     if left:
-        warnings[:] = [w for w in warnings if not (w.split(":")[0] in left and ("times contradict" in w
+        warnings[:] = [w for w in warnings if not (w.split(":")[0] in left and (tracing.out_of_order(w)
                                                                               or "cannot be read" in w))]
         warnings += [f"{name} left out: {tracing.UNREADABLE.get(name) or tracing.CONTRADICTIONS.get(name, 'the times do not fit')}; "
                      f"it is not judged ({len(judged)} of {len(traced)} records judged)" for name in sorted(left)]

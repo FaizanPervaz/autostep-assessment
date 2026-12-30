@@ -252,14 +252,14 @@ class StepWordsTest(unittest.TestCase):
 
 
 class UnknownStateTest(unittest.TestCase):
-    def test_a_long_wait_behind_an_unknown_word_stays_a_finding(self):
+    def test_a_long_wait_beside_an_unknown_word_claims_nothing_and_is_named_as_unread(self):
         data = sample()
         event = data["record_samples"][0]["source_events"][2]
         event["state"] = "Coordinator frobnicates the edit"
         result = analyse(data)
-        found = causes(result)[("unknown", "route")]
-        self.assertEqual((found["records"], found["confidence"]["level"], found["controllable"]), (["CUT-04"], "low", False))
-        self.assertIn(event["id"], [e["id"] for e in found["evidence"]])
+        self.assertEqual([c for c in result["causes"] if "CUT-04" in c["records"]], [])
+        self.assertEqual([s["event"] for s in result["unmapped_states"]], [event["id"]])
+        self.assertNotEqual(result["traces"][0]["outcome"], "open")
 
     def test_a_short_one_is_only_listed(self):
         result = analyse(business(record("a", ("09:00", "Ready"), ("09:05", "Frobnicated"), ("09:10", "Approved"))))

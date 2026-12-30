@@ -4,6 +4,8 @@ import re
 
 _CLOCK = re.compile(r"^(?:(\d{4}-\d{2}-\d{2})[T ])?(\d{1,2}):(\d{2})")
 
+from blockers.vocabulary import words
+
 
 def minutes_of(text):
     """Minutes since a fixed point for "HH:MM" or "YYYY-MM-DDTHH:MM"; None when the time is not usable."""
@@ -72,14 +74,23 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
         if rank(event) is not None and not (event["kind"] == owner and not done):
             ranks.append(rank(event))
     if ranks != sorted(ranks) and not any(e["kind"] == "rework" for e in ordered):
-        return untimed(name, events, warnings)
+        listed = {tuple(words(p)) for entry in [*vocabulary.flow, *vocabulary.conditions.values()] for p in entry["phrases"]}
+        misread = any(rank(e) is not None and tuple(words(e["state"])) not in listed for e in events)
+        return untimed(name, events, warnings, misread)
     return ordered
 
 
-def untimed(name, events, warnings):
-    """The given order with no clock: a length computed from times that contradict would be a false statement."""
-    warnings.append(f"{name}: the event times contradict the order of the process, so no wait of this record is "
-                    "computed; if the times pass midnight, give dates or set times_may_cross_midnight")
+def untimed(name, events, warnings, misread=False):
+    """The given order with no clock: a length computed from times that contradict would be a false statement.
+
+    ``misread``: a state of this record was read from words inside a longer text, so the times may well be
+    right and the reading wrong, and the warning says so."""
+    if misread:
+        warnings.append(f"{name}: the {WORDS} of work, so no wait of this record is computed; a state word may be "
+                        "read wrongly, or a time is wrong")
+    else:
+        warnings.append(f"{name}: the event {TIMES} of the process, so no wait of this record is computed; if the "
+                        "times pass midnight, give dates or set times_may_cross_midnight")
     clock = sorted((e for e in events if e["at"] is not None), key=lambda e: e["at"])
     CONTRADICTIONS[name] = next((f"{later['state']} {later.get('time')} before {earlier['state']} {earlier.get('time')}"
                                  for i, later in enumerate(clock) for earlier in clock[i + 1:]
@@ -87,6 +98,14 @@ def untimed(name, events, warnings):
     for event in events:
         event["at"] = None
     return events
+
+
+TIMES, WORDS = "times contradict the order", "states, as read, are not in the order"
+
+
+def out_of_order(warning: str) -> bool:
+    """Whether a warning says a record is not judged because its events do not fit the order of work."""
+    return TIMES in warning or WORDS in warning
 
 
 UNREADABLE: dict = {}  # record -> the event whose given time is no time
