@@ -13,6 +13,7 @@ from blockers.ingest import InputError
 
 MOST = 12  # words in one line: a person decides each of them
 BLANK = "?"
+DECLINED = "none"  # "no meaning of the list fits": the state stays unknown and is not asked for again
 # (class, the plain name, what it means, an example). The first eight are the table and the numbers of --teach.
 # People under pressure take the nearest row, so each row says what it is not.
 CLASSES = (
@@ -75,6 +76,18 @@ def allowed(states: list) -> str:
     return "; ".join(f"{_PLAIN.get(cls, cls)} = {means.get(cls, 'a step of your word list')}" for cls in listed)
 
 
+def declined(name) -> bool:
+    return str(name).strip().casefold() == DECLINED
+
+
+def came_back(entry: dict, asked: bool = True) -> str:
+    """The question about a state that may say the work came back, or the sentence that it is still open."""
+    said = f'In {printable(entry["record"])} "{printable(entry["state"])}" may mean that the work came back.'
+    if asked:
+        return f"{said} Did it? Write sent back, or {DECLINED} if it did not."
+    return f'{said} If it did, add --word "{printable(entry["state"])}=sent back" to the line.'
+
+
 def read_words(given: list) -> dict:
     """``["text=name", ...]`` from the command line as ``{text: name}``; ``=?`` left unfilled says nothing.
     Where one state is given twice, the last one counts: a corrected word is appended to the printed line."""
@@ -111,7 +124,7 @@ def taught(data: dict, states: list) -> dict:
     present = {key(e.get("state")) for r in data.get("record_samples") or [] for e in r.get("source_events") or []}
     found: dict = {}
     for text, name in (data.get("words") or {}).items():
-        if name == BLANK:
+        if name == BLANK or declined(name):
             continue
         cls = class_of(name, states)
         if cls is None:
@@ -136,6 +149,8 @@ def unread(data: dict, traced: dict) -> list:
     found: dict = {}
     for entry in traced.get("unmapped_states") or []:
         state = str(entry["state"])
+        if key(state) in {key(t) for t, n in (data.get("words") or {}).items() if declined(n)}:
+            continue
         if key(state) in found:
             found[key(state)]["count"] += 1
             continue
@@ -205,6 +220,8 @@ def ready_lines(ready: dict, facts: list | None = None) -> list:
         what = "yes, no, a number or a meaning" if facts else "a meaning"
         how = f"Run again with each {BLANK} replaced by {what}:" if f"={BLANK}" in ready["line"] else "Run again with:"
         out += [how, "", f"    {ready['line']}", ""]
+        if ready["line"].count(f'={BLANK}"') and "--word" in ready["line"]:
+            out += [f"For a state that fits no meaning, write {DECLINED}.", ""]
         out += ["Nothing is filled in for you. A blank stays open. If an answer changes what is asked, the page asks "
                 "once more.", ""] if facts else []
     if ready["block"]:

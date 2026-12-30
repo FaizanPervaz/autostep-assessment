@@ -11,7 +11,7 @@ import hashlib
 import json
 import re
 
-from blockers import causes, economics, names, report, teach, unweighed, wordless
+from blockers import teach, causes, economics, names, report, teach, unweighed, wordless
 from blockers.actions import count
 from blockers.binding import clauses
 from blockers.trace import minutes_of
@@ -184,7 +184,9 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     only_asked = [f for f in ours if f["action"]["chosen"] == "question"]
     stuck = bool(data.get("model_reading")) and len(only_asked) == len(ours) > 0
     extra = stuck and not (waiting or nothing_yet or given)  # this page would otherwise be the reader's own
-    if not (waiting or nothing_yet or stuck or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+    # A state said to fit no meaning is not asked for again, so the question about the gap, which needs no word, comes.
+    declined = result.get("unread_states") and any(map(teach.declined, (data.get("words") or {}).values()))
+    if not (waiting or nothing_yet or stuck or declined or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
         return None
     gaps = _gaps(data)
     if extra:  # only the gap the finding is about

@@ -112,7 +112,7 @@ def _taught(data: dict, traces: list) -> list:
     found = []
     states = [str(e.get("state")) for r in data.get("record_samples") or [] for e in r.get("source_events") or []]
     for text, name in (data.get("words") or {}).items():
-        if name == teach.BLANK:
+        if name == teach.BLANK or teach.declined(name):
             continue
         cls = teach.class_of(name, [name]) or name
         records = [r["record"] for r in data.get("record_samples") or []
@@ -176,6 +176,7 @@ def analyse(data: dict, traced: dict, money=None) -> dict:
                  for s in traced.get("unmapped_states") or []]
     result = {
         "schema_version": SCHEMA_VERSION,
+        "maybe_returned": traced.get("maybe_returned") or [],
         "unread_states": list(dict.fromkeys(str(s.get("state")) if isinstance(s, dict) else str(s)
                                             for s in traced.get("unmapped_states") or [])),
         "changed_for_this_run": rank.changed(data, money),
@@ -937,6 +938,12 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
     if aside:  # put in last and above what was not weighed: its quotes come on top and push none of our lines out
         at = next((i for i, line in enumerate(out) if line.startswith(READ_FIRST)), below())
         out[at:at] = aside
+    # A state that may say the work came back is never dropped: where this run does not ask about it, it is said.
+    returned = result.get("maybe_returned") or []
+    if any(q in (ready or []) and q not in out for q in map(teach.came_back, returned)):
+        out[below():below()] = [*ready, ""]  # a page with no decision of its own still asks, with the line
+    if still := [teach.came_back(e, asked=False) for e in returned if teach.came_back(e) not in out]:
+        out[below():below()] = [*still, ""]
     text = "\n".join(out)
     if "## Ask before acting" not in text:
         text = text.replace(": see the questions below.", ".")

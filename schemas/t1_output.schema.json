@@ -804,6 +804,11 @@
       "type": "array",
       "description": "with a removal: each sentence of the input that is not behind it, with its place"
     },
+    "maybe_returned": {
+      "type": "array",
+      "description": "States that may say the work came back, where the record does not show it. Asked, never claimed.",
+      "items": {"type": "object", "properties": {"record": {}, "state": {"type": "string"}}, "additionalProperties": false}
+    },
     "unread_states": {
       "type": "array",
       "description": "state words that are not in the word list",

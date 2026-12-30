@@ -30,6 +30,21 @@ def mixes_dates(minutes) -> bool:
     return len({at >= 1440 for at in minutes if at is not None}) == 2
 
 
+def _only_shown_rework(ordered, vocabulary) -> None:
+    """A state read as "sent back" is rework only where the record shows it too: afterwards a step or a state comes
+    again, or the record goes back to an earlier step. A word of the list, or a model's reading, is not enough
+    ("Revision done" may be the normal check): the page asks. A person's own word is."""
+    for at, event in enumerate(ordered):
+        if event["kind"] != "rework" or teach.key(event["state"]) in vocabulary.by_person:
+            continue
+        before, after = ordered[:at], ordered[at + 1:]
+        reached = max((vocabulary.states.index(e["kind"]) for e in before if e["kind"] in vocabulary.states), default=-1)
+        seen = {teach.key(e["state"]) for e in before}
+        if not any(teach.key(e["state"]) in seen
+                   or e["kind"] in vocabulary.states and vocabulary.states.index(e["kind"]) <= reached for e in after):
+            event["kind"] = "not_shown"  # nothing is claimed from it; whether the work came back is asked
+
+
 def prepare(record, vocabulary, may_cross_midnight, warnings):
     """The record's events without doubles, in time order, each with its class and minute."""
     name, events, seen, ids = record["record"], [], set(), {}
@@ -65,6 +80,7 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
                     day += 1440
                 event["at"] += day
                 before = event["at"]
+        _only_shown_rework(events, vocabulary)
         return events
     ordered = sorted((e for e in events if e["at"] is not None),
                      key=lambda e: (e["at"], -1 if rank(e) is None else rank(e), str(e["id"])))
@@ -75,6 +91,7 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
             place = max((i + 1 for i, other in enumerate(ordered)
                          if rank(other) is not None and rank(other) <= rank(event)), default=0)
         ordered.insert(place, event)
+    _only_shown_rework(ordered, vocabulary)
     # Saying who does it may come at any time before it is done: only work finished before it was begun or handed
     # over, or signed off before it was done, is out of order.
     owner = next((e["state"] for e in vocabulary.flow if e.get("hands_over")), None)

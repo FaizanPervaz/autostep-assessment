@@ -244,6 +244,13 @@ text means. Case, spacing, punctuation and numbers do not count. The meanings ar
 `approved`, `billed`, `waiting outside`, `sent back`, `late mark`, `no owner`, `waiting inside` and the states of an
 own word list. A word no record has, or an unknown meaning, stops the run with one sentence. The command line wins
 over the input. A taught word only classifies the state: it ties no policy sentence or note to a step.
+`none` says that no meaning fits: the state stays unknown and is not asked for again, and the question about the gap,
+which needs no word, can come.
+
+Rework is claimed only where a word and the record both say so: the state is read as `sent back`, and afterwards a step
+or a state comes again or the record goes back to an earlier step. Where only a word of the list or a model's reading
+says it ("Revision done" may be the normal check), the page asks whether the work came back and claims nothing. A
+meaning a person typed is their word and counts.
 
 When states cannot be read, the page and the screen print the command to run again with `=?` for each of at most
 twelve, most frequent first; nothing is guessed, and `=?` left unfilled means still unread. The screen and
