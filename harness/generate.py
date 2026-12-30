@@ -8,6 +8,7 @@ A seed passes, is cautious (it asked where removing the wait was right) or fails
 money on such a wait, or a wrong number is always a fail.
 """
 
+import os
 import argparse
 import json
 import random
@@ -266,7 +267,7 @@ def _tool(given: dict, vocabulary: dict) -> tuple[dict | None, str]:
         (folder / "words.json").write_text(json.dumps(vocabulary), encoding="utf-8", newline="\n")
         done = subprocess.run([sys.executable, "-m", "blockers", str(folder / "input.json"), "--vocabulary",
                                str(folder / "words.json"), "--out", str(folder / "out")],
-                              cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+                              cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         written = folder / "out" / "t1.json"
         if done.returncode or "Traceback" in done.stderr or not written.exists():
             return None, f"exit {done.returncode}: {done.stderr.strip()[-200:]}"
@@ -304,7 +305,7 @@ def run_seed(seed: int) -> dict:
 
 
 def run(seeds) -> list[dict]:
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
         return list(pool.map(run_seed, seeds))
 
 

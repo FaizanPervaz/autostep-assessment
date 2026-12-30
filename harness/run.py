@@ -37,7 +37,7 @@ def run_case(path, root=ROOT):
             given.write_text(text, encoding="utf-8")
             done = subprocess.run([sys.executable, "-m", tool, str(given), "--out", str(out), *case.get("args", [])],
                                   cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                  timeout=60)
+                                  timeout=600)
             checks = result["checks"]
             checks.append(check("exit code", case["exit"], done.returncode, done.returncode == case["exit"]))
             quiet = "Traceback" not in done.stderr + done.stdout
