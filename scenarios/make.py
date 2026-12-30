@@ -291,9 +291,11 @@ def check(items: list, used: list) -> dict:
               f"business, give the meaning of each numbered label. Meanings:\n{meanings}\n"
               "Also: policy = \"at_once\" (hand over without delay) or \"must_wait\" (not before a time); note = "
               "\"habit\" (own habit of batching), \"rule\" (waits because a rule says so) or \"fine\" (no delay); and "
-              "where field names are listed, keys = {demand, price, cost, review, export} to the listed names.\n"
+              "where field names are listed, keys = {demand, price, cost, review, export} to the listed names; and "
+              "acts = for each label that waits on somebody outside the business, who has to act: \"customer\" or "
+              "\"supplier\", judged from the label alone and the trade.\n"
               "Reply [{\"business\": n, \"labels\": {\"1\": meaning, ...}, \"policy\": ..., \"note\": ..., \"keys\": "
-              "{...}}].\n\n" + "\n".join(blocks))
+              "{...}, \"acts\": {\"<label number>\": \"customer\" or \"supplier\"}}].\n\n" + "\n".join(blocks))
     good = {}
     answers = {int(a["business"]): a for a in ask(prompt, CHECKER, used)}
     for number, spec, words in items:
@@ -304,6 +306,9 @@ def check(items: list, used: list) -> dict:
         note = {"habit": "habit", "required": "rule"}.get(spec["kind"], "fine")
         if a.get("policy") != policy or a.get("note") != note:
             wrong.append("policy or note")
+        acts = {order[number][int(i) - 1]: m for i, m in a.get("acts", {}).items() if int(i) <= len(order[number])}
+        if any(acts.get(slot) != words["party"] for slot in ("outside_wait", "outside_missing") if slot in words["states"]):
+            wrong.append("outside party")
         if spec["stratum"] == "E" and a.get("keys") != words["keys"]:
             wrong.append("keys")
         good[number] = not wrong

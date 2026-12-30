@@ -7,7 +7,7 @@
  "outside": [
   {
    "record": "KPP-107",
-   "party": "customer"
+   "party": "supplier"
   }
  ],
  "rework": [],
@@ -45,5 +45,6 @@
   "Parts still not in from supplier": "waiting_external",
   "No QC set": "missing_owner",
   "WM assigned QC": "assigned"
- }
+ },
+ "corrected": "outside party was \"customer\"; the input itself says \"Parts still not in from supplier\""
 }

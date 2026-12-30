@@ -1,9 +1,11 @@
 """The scorer passes a true page and catches each kind of false sentence planted in it."""
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from harness.scenarios import main, one_run, printed_line
 from harness.score import score
@@ -94,3 +96,19 @@ class Scoring(unittest.TestCase):
         self.assertEqual(["--set", "economics.unit_price=40", "--word", "Done it=ready"],
                          printed_line(page, {"states": {"Done it": "ready"}}))
         self.assertIsNone(printed_line('python -m blockers in.json --word "Done it=?"', {}))
+
+    def test_wording_whose_outside_party_is_not_the_truth_is_written_again(self):
+        from scenarios import make
+
+        words = {"states": {slot: slot for slot in make.MEANING}, "party": "customer", "policy": "p",
+                 "note_doer": "n"}
+        spec = {"seed": 1, "kind": "habit", "stratum": "D"}
+        order = sorted(words["states"].items())
+        for said, good in (("customer", True), ("supplier", False), (None, False)):
+            def reply(prompt, system, used):
+                listed = dict((int(n), text) for n, text in re.findall(r"^  (\d+)\. (\w+)$", prompt, re.M))
+                return [{"business": 1, "labels": {str(n): slot for n, slot in listed.items()}, "policy": "at_once",
+                         "note": "habit", "acts": {str(n): said for n, slot in listed.items()
+                                                   if slot.startswith("outside") and said}}]
+            with mock.patch.object(make, "ask", reply):
+                self.assertEqual({1: good}, make.check([(1, spec, words)], []), said)

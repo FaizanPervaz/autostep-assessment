@@ -199,6 +199,10 @@ def main(argv=None):
         text += (f"\n\nTokens paid in this run: {sum(r['reader'].get('tokens') or 0 for r in records)}. "
                  f"Read by the rules alone because the model was not used: {len(fell)}"
                  + (f" ({', '.join(fell)})" if fell else "") + ".")
+    corrected = [s.name for s in scenarios if "corrected" in json.loads(read(s / "truth.json"))]
+    if corrected:
+        text += (f"\n\nTruth corrected after its first runs: {', '.join(corrected)} (scenarios/CORRECTIONS.md). "
+                 "Earlier results with the old truth stand as measured.")
     (out / "table.md").write_text(text + "\n", encoding="utf-8", newline="\n")
     print(text)
     return 0
