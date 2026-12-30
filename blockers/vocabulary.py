@@ -79,6 +79,9 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+        # Read only as a whole state text, and not as a phrase: phrases also tie policy and notes to a step.
+        ours_only = table["flow"] == json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]
+        self.billable = [re.compile(form) for form in table["billable_forms"]] if ours_only else []
 
     def step_words(self, step):
         """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
@@ -136,6 +139,8 @@ class Vocabulary:
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
+        if any(form.fullmatch(" ".join(words(state))) for form in self.billable):
+            return "billable"  # "ready to bill": the work is finished, not about to begin
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
                    for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]
         return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state
