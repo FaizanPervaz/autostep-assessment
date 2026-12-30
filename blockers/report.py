@@ -705,7 +705,8 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if ending and "batch" not in decision and not decision.startswith(("Settle", "Do not add")):
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
-        out += ["## The one decision", "", *_before_answering(top, decision), f"**{decision}**", ""]
+        shown = "" if decision.startswith("Settle the times first") else top.get("what_happened") or ""
+        out += ["## The one decision", "", *_before_answering(top, decision + shown), f"**{decision}**", ""]
         if not decision.startswith("Settle"):
             out += _answer(top)
         if not unread and not any(f["controllable"] for f in findings):

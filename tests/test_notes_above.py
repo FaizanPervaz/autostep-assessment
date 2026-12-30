@@ -1,6 +1,8 @@
 """Every note that could require the wait stands above the question it is weighed by, and after the answer."""
 
+import json
 import unittest
+from pathlib import Path
 
 from blockers import causes, economics, report
 
@@ -35,6 +37,15 @@ class NotesAboveTest(unittest.TestCase):
             self.assertIn(note.rstrip("."), before, note)
         finding = next(f for f in result["findings"] if f["step_id"] == "route")
         self.assertEqual({e["source"] for e in finding["speak_for"]}, {"n0", "n1", "n2", "n3"})
+
+    def test_a_note_the_page_already_quotes_is_not_said_twice(self):
+        data = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "t1" / "business_context.json")
+                          .read_text(encoding="utf-8"))
+        data["policy"]["ready_routing"] = "Ready edits are collected for the reviewer"
+        text = report.page(report.analyse(data, causes.analyse(data), economics.read(data)))
+        note = next(n for n in data["interview_notes"] if n["id"] == "i2")["note"].rstrip(".")
+        self.assertIn(note, text)
+        self.assertNotIn("Read before answering, i2", text)
 
     def test_all_of_them_are_still_on_the_page_after_no(self):
         text, _ = page("no")
