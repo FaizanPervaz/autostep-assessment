@@ -255,12 +255,6 @@ stand. `=no` keeps the question and says to check the word. Records not confirme
 
 ## When the words are unknown
 
-Where a state cannot be read and no finding of ours remains, the page says what can be seen without the words: the
-one stretch between two states where a record took far longer than another, asked about with four possible answers
-(somebody was working on it, it waited outside, a rule wants that time, it just lay there). Policy sentences and notes
-that set a time or share a word with those states are quoted beside it. It never calls the time waiting and never
-advises a removal.
-
 Every open yes-or-no question of a page is also printed as one line with a blank for each, with nothing filled in; a
 "finished" holds only for the record, state and time it was asked about. A figure given under a key of your own name
 is proposed as a `--set` and used only when you run it.

@@ -28,8 +28,8 @@ from `unused_<name>_slots`. Schemas: `schemas/`; sample results: `examples/`.
 ## When your words for states are not known
 
 The page names the states it could not read and prints the line to run again with a blank for each. Where it has no
-finding of its own, it shows the largest difference in time between two records, without claiming what it was, and asks what it was. Fill
-the blanks by:
+finding of its own, it shows the largest difference in time between two records, without claiming what it was, and
+asks what it was. Fill the blanks by:
 
 - **One line:** `--word "Repair done=ready"`; a standing list goes in `--vocabulary words.json` (a `flow` you give
   replaces the whole list).
@@ -58,11 +58,11 @@ them.
 Events become waiting, work, rework or an outside wait. More units are the smallest of paid demand and every free
 capacity. A proposal is not a return.
 
-It says "remove the wait" only when the **policy** asks for the step at once, another record went through without the
-wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is only
-quoted); or when the person answers that the wait is not required and another record went without it; or when a person who has read the sentences it could
-   not place answers that nothing requires the wait, and another record went without it. **It reads cues, not meaning,
-   and asks in doubt.**
+It says "remove the wait" only when the **policy** asks for the step at once, another record went through without
+the wait, no rule stands against it, and no note is left that it could not read (talk of prices and of the goal is
+only quoted); or when the person answers that the wait is not required and another record went without it; or when a
+person who has read the sentences it could not place answers that nothing requires the wait, and another record went
+without it. **It reads cues, not meaning, and asks in doubt.**
 
 What was asked and where it is: `docs/requirements.md`.
 
