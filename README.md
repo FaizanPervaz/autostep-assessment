@@ -92,8 +92,9 @@ Price and cost as given, one month; a removed habit costs nothing (marked).
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about two minutes, calls no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932
-tokens (the agents' own sessions not counted). Screenshots and video about $0.65.
+Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about two minutes, calls
+no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932 tokens (the
+agents' own sessions not counted). Screenshots and video about $0.65.
 
 [WONDERBREAD](https://github.com/HazyResearch/wonderbread) (HazyResearch),
 [CC BY 4.0](https://zenodo.org/records/14094162). Other data is fictional.

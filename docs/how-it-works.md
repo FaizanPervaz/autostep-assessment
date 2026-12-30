@@ -105,6 +105,15 @@ proposed. The page of a removal repeats every sentence the answer outweighed. Th
 record, its times and the quoted sentences. Change one of them and it is asked again. Whether a model's reply was fresh
 or found again changes neither the page nor the answer.
 
+Where no record was quicker, nothing can be compared. When the page would otherwise end, with no finding and no word
+left to ask, it asks about the longest step that at least half of the records share and that took 30 minutes or more in
+half of those: it lists how long each record took and says that nothing shows it can go faster. The answers are the
+same. On "it just lay there" and "nobody requires it" it removes nothing and gives no amount: it proposes to hand on one
+record at once and compare. It does not ask where a rule explains the time. Where every step of every record was short,
+it says so, although a word may be unread. Where another record was at a step until just before this one went on, the
+page says which, so that a person can see whether the same worker had no time. After the answer "working", a step that
+comes twice in a record heads the page: the work may have come back.
+
 Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
 it and its author.
 
