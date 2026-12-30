@@ -187,6 +187,12 @@ def _run(args, started: float) -> int:
     if settings and (need := names.still_needed(data.get("economics"), settings, sign_off)):
         settings, named = [*settings, need[0]], [*named, need[1]]
 
+    # A figure that is proposed is not asked for a second time as a numbered question.
+    proposed = {value.split("=")[0] for value in settings if not value.endswith("=null")}
+    retired = {"q-" + value.split("=")[0].partition(".")[2] for value in settings if value.endswith("=null")}
+    result["questions"] = [q for q in result["questions"]
+                           if facts.figure_of(q) not in proposed and q["id"] not in retired]
+
     # What this run asks: at most three things, whatever they are.
     found = facts.find(data, args.vocabulary, result)
     figures = [value.split("=")[0] for value in settings if not value.endswith("=null")]
@@ -220,13 +226,17 @@ def _run(args, started: float) -> int:
         return ready | {"more": len(states) - len(asked_states)}
 
     # One line for all: a proposed figure takes the place of the blank for it.
-    kept = [(value, said) for value, said in zip(settings, named)
-            if value.endswith("=null") or value.split("=")[0] in wanted["figure"]]
-    if all(value.endswith("=null") for value, _ in kept):
-        kept = []  # nothing is left to propose: retiring a key alone says nothing
-    settings, named = [value for value, _ in kept], [said for _, said in kept]
+    proposals, sentences = [], iter(named)  # a proposal is its setting, any key it retires, and its one question
+    for value in settings:
+        if value.endswith("=null"):
+            proposals[-1][0].append(value)
+        else:
+            proposals.append(([value], next(sentences)))
+    kept = [(values, said) for values, said in proposals if values[0].split("=")[0] in wanted["figure"]]
+    settings, named = [v for values, _ in kept for v in values], [said for _, said in kept]
     taken = {value.split("=")[0] for value in settings}
-    line_settings = [*args.set, *(f"{name}={teach.BLANK}" for name in wanted["figure"] if name not in taken), *settings]
+    line_settings = [*args.set, *(f"{name}={teach.BLANK}" for name in wanted["figure"]
+                                  if name not in taken and "<" not in name), *settings]  # <step> is no key
     ready = ready_for(line_settings)
     if settings:
         ready = ready | {"asked": [*(ready.get("asked") or []), *named,
