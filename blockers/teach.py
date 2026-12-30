@@ -5,6 +5,7 @@ classifies the state: it does not tie policy or notes to a step. When states are
 again is printed with a blank, ``=?``, for each: nothing is guessed. ``--teach`` asks for them one by one.
 """
 
+import hashlib
 import json
 import re
 
@@ -33,6 +34,11 @@ _OTHER_NAMES = {"waiting outside": "waiting_external", "outside": "waiting_exter
 # Only these go into a line a person pastes into a shell; the state text is somebody else's.
 _SAFE_STATE = re.compile(r"(?!-)[\w .,:/()-]+")
 _UNSAFE_ARGUMENT = re.compile("[\"$`%!\r\n\u201c\u201d\u201e]")
+
+
+def tag(state: str, at, meaning: str) -> str:
+    """Ties a "finished" to what was shown: the state, its time and what it was read to mean."""
+    return hashlib.sha1(f"{key(state)}|{at}|{meaning}".encode()).hexdigest()[:6]
 
 
 def pasteable(text: str) -> bool:
@@ -148,16 +154,16 @@ def command(arguments: dict, states: list) -> dict:
                 parts += [f"--{flag}", f'"{value}"']
                 values.append(str(value))
     words = [item.rpartition("=")[::2] for item in arguments.get("word") or []]
-    for text, name in [*words, *((s["state"], s.get("guess") or BLANK) for s in shown)]:
+    for text, name in [*words, *((s["state"], BLANK) for s in shown)]:
         if _SAFE_STATE.fullmatch(text):
             parts += ["--word", f'"{text}={name}"']
         else:
             block[text] = name
     pasted = not any(_UNSAFE_ARGUMENT.search(value) for value in values)
     if not pasted:
-        block = dict(words) | {s["state"]: s.get("guess") or BLANK for s in shown}
+        block = dict(words) | {s["state"]: BLANK for s in shown}
     asked = [f'Is "{printable(s["state"])}" waiting on somebody outside ({printable(s["record"])}, since '
-             f'{printable(s["time"])})? A model reads it so; the line below says yes, so change it if not.'
+             f'{printable(s["time"])})? A model reads it so; if it is, write: waiting outside.'
              for s in shown if s.get("guess") == "waiting outside"]
     return {"line": " ".join(parts) if pasted else None, "block": block, "more": max(0, len(states) - MOST),
             "asked": asked}
@@ -172,12 +178,17 @@ def _name(state):
     return f'"{printable(state)}"'
 
 
-def ready_lines(ready: dict) -> list:
-    """The line to copy and, where a state must not be pasted, the entry for the input file."""
+def ready_lines(ready: dict, facts: list | None = None) -> list:
+    """The line to copy with its questions above it and, where a state must not be pasted, the entry for the input
+    file. ``facts``: the open yes-or-no questions, one line each."""
     out = [line for question in ready.get("asked") or [] for line in (question, "")]
+    out += ["What is open:", "", *facts, ""] if facts else []
     if ready["line"]:
-        how = f"Run again with each {BLANK} replaced by a meaning:" if f"={BLANK}" in ready["line"] else "Run again with:"
+        what = "yes, no, a number or a meaning" if facts else "a meaning"
+        how = f"Run again with each {BLANK} replaced by {what}:" if f"={BLANK}" in ready["line"] else "Run again with:"
         out += [how, "", f"    {ready['line']}", ""]
+        out += ["Nothing is filled in for you. A blank stays open. If an answer changes what is asked, the page asks "
+                "once more.", ""] if facts else []
     if ready["block"]:
         said = json.dumps(ready["block"], ensure_ascii=False)
         said = "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in said)
@@ -208,9 +219,16 @@ def help_text(states: list) -> str:
     return "\n".join([*table(), "", "The unread states:", *seen(states), ""])
 
 
-def unmatched_capacity(data: dict, vocabulary_path=None) -> str | None:
-    """The work step, where the input gives a free capacity under a name of its own that is not that step's: the
-    line then asks for it too."""
+def may_name_a_capacity(data: dict, unread_states) -> bool:
+    """Whether an unread state shares a word with a capacity the input gives."""
+    said = {word[:4] for state in unread_states for word in re.findall(r"[a-z]{4,}", str(state).lower())}
+    named = (re.match(r"unused_(.+)_slots$", key_) for key_ in data.get("economics") or {})
+    return any(said & {word[:4] for word in m[1].split("_") if len(word) >= 4} for m in named if m)
+
+
+def unmatched_capacity(data: dict, vocabulary_path=None, unread_states=()) -> str | None:
+    """The work step, where the input gives free capacities and none of them is that step's: the line then asks for
+    it too. Not where one is, nor where an unread state shares a word with one and may turn out to name it."""
     given = data.get("economics") or {}
     names = [m[1] for key_ in given if (m := re.match(r"unused_(.+)_slots$", key_))]
     from blockers.vocabulary import Vocabulary, words  # it imports this module
@@ -219,8 +237,12 @@ def unmatched_capacity(data: dict, vocabulary_path=None) -> str | None:
     step = next((e for e in vocabulary.flow if e.get("work")), None)
     if not names or not step or f"unused_{step['step']}_slots" in given:
         return None
-    own = {word[:4] for text in [step["step"], step["state"], *step["phrases"]] for word in words(text)}
-    return step["step"] if any(not own & {word[:4] for word in words(n)} for n in names) else None
+    taught_here = [text for text, cls in vocabulary.taught.items() if cls == step["state"]]
+    texts = [step["step"], step["state"], *step["phrases"], *taught_here, *unread_states]
+    texts += [role for role, told in (data.get("roles") or {}).items()  # who does the step: a capacity may carry it
+              if {w[:4] for w in words(told.get("expected") or "")} & {w[:4] for w in words(step["step"])}]
+    own = {word[:4] for text in texts for word in words(text) if len(word) >= 4}
+    return None if any(own & {word[:4] for word in words(n)} for n in names) else step["step"]
 
 
 def ask(states: list, say=None, answer=None) -> dict:

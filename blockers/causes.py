@@ -346,6 +346,18 @@ def _whose(vocabulary, roles, step, note):
     return "note" if note.get("_here") or _does(vocabulary, roles, step, str(note.get("speaker") or "")) else "unnamed"
 
 
+_POINTS = {"it", "its", "this", "that", "them", "they", "these", "those", "so", "otherwise", "then"}
+
+
+# Small words of other languages that English does not have: two of them and the note cannot be read here.
+_FOREIGN = set("la el los las que une est pas avec pour der das und nicht ist werden il che non sono por para uma "
+               "voor het een niet de en".split()) - {"non", "en"}
+
+
+def _cannot_be_read(text) -> bool:
+    return any(c.isalpha() and not c.isascii() for c in text) or len(_FOREIGN & set(words(text))) >= 2
+
+
 def _in_the_way(data, vocabulary, step, target, end, record, ready):
     """Every sentence that touches this step and does not clearly leave the delete open.
 
@@ -375,8 +387,11 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
         others = _roots(" ".join(w for e in vocabulary.flow if e["step"] != step for w in [e["step"], *e["phrases"]]))
         return bool(named & others) and not named & ending
 
+    # What the end of the wait is called ("batch"), apart from the step and the people in it.
+    called = {w for w in words(end["state"]) if len(w) > 3} & {w for p in vocabulary.schedule for w in words(p)}
+
     def touches(sentence):
-        return bool(here & _stems(sentence)) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
+        return bool(here & _stems(sentence)) or bool(called & set(words(sentence))) or bool(re.search(rf"\b{re.escape(record.lower())}\b", sentence.lower())) \
             or end["at"] is not None and end["at"] % 1440 in _times(sentence)
 
     found = []
@@ -403,11 +418,15 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
             holds = any(vocabulary.has(whole, p, False) for p in vocabulary.holding)
             timed = bool(_times(whole)) or not set(words(whole)) & vocabulary.money_words \
                 and any(vocabulary.has(whole, p, False) for p in vocabulary.order_words)
-            if (holds or timed) and not of_another_step(whole) \
+            # Somebody who says that something is required, or must not change, is heard whoever it is.
+            owed = _cannot_be_read(whole) or not set(words(whole)) & vocabulary.money_words and (
+                any(vocabulary.has(whole, p, False) for p in vocabulary.duty)
+                or bool(_POINTS & set(words(whole))))  # "The evening crew relies on it": on what, nobody can tell
+            if (holds or timed or owed) and not of_another_step(whole) \
                     and not _understood(vocabulary, whole, _stems(" ".join([step, *vocabulary.flow[target]["phrases"]])),
                                         True):
                 found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note)})
+                              "kind": "not_understood", "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
             continue
         own_name = set(words(speaker))
         waits = {word[:4] for word in [*words(step), *(w for p in vocabulary.flow[target]["phrases"] for w in words(p))]}
@@ -422,7 +441,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
                 else "not_understood"
             # Quoted whole: the next sentence may be the one that takes the reason back.
             found.append({"source": note.get("id") or f"interview_notes[{number}]", "text": whole.strip(),
-                          "kind": kind, "by": _whose(vocabulary, roles, step, note)})
+                          "kind": kind, "by": _whose(vocabulary, roles, step, note), "who": str(note.get("speaker") or "")})
     for role, told in roles.items():
         for sentence in _sentences(told.get("expected") or ""):
             if touches(sentence) and sort(sentence) == "asks_wait":
@@ -864,9 +883,14 @@ def _feeds(data, vocabulary, step):
     entry = next((e for e in vocabulary.flow[start:] if e.get("work") and e["state"] in vocabulary.present), None)
     if not entry:
         return None
-    # A taught state of this step names its capacity too. It only names a capacity: it ties no rule to the step.
-    taught = [text for text, cls in vocabulary.taught.items() if cls == entry["state"]]
-    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"], *taught]))
+    # A state read as a whole for this step, taught or by a built-in form, names its capacity too. It only names a
+    # capacity: it ties no rule to the step. A listed word inside a longer text ("approved for export") does not.
+    named = [text for text, cls in vocabulary.taught.items() if cls == entry["state"]]
+    forms = [pattern for pattern, meant in vocabulary.later if meant == entry["state"]]
+    if forms:
+        named += sorted({str(e["state"]) for r in data.get("record_samples") or [] for e in r["source_events"]
+                         if any(form.fullmatch(" ".join(words(str(e["state"])))) for form in forms)})
+    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"], *named]))
     for role, told in (data.get("roles") or {}).items():
         if _stems(told.get("expected") or "") & stems:  # who does that work: a capacity may carry their name
             stems = stems | _stems(role)
@@ -900,6 +924,58 @@ def _held_back(data, causes):
                 cause["in_the_way"] = [*(cause.get("in_the_way") or []), {
                     "source": found["source"], "text": found["text"], "kind": "asks_wait", "by": "model"}]
                 cause["obsolete_rule_suspected"] = False
+
+
+# A clause that holds work back by a time: a clock time, a length of time, or "not before" and its like.
+_HOLDS_BY_TIME = re.compile(
+    r"(?i)\bnot\s+(?:\w+\s+){0,5}?(?:before|until|earlier)\b|\b(?:never|nothing|no)\b[^.;]*\b(?:before|until|earlier)\b|"
+    r"\b(?:no earlier|not earlier|earlier than|only (?:after|at|from)|at least|until|till|overnight)\b|"
+    r"\b(?:half|quarter) (?:past|to)\b|\bin the (?:morning|afternoon|evening|night)\b|"
+    r"\b(?:for|after) (?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:minutes?|hours?|days?)\b")
+
+
+def _written_rules(data, cause):
+    """The policy clauses that set a time. A person's "no" does not outweigh what is written in the policy.
+
+    Passed over: an hour at or before the start of the wait, and a clause whose words are those of other events and
+    not of this wait ("cultures rest four hours" where the wait is for the first test), unless it names the very
+    hour the wait ended."""
+    ended = tracing.minutes_of(cause.get("wait_ended_at"))
+    began, here, elsewhere = [], set(), set()
+    for record in data["record_samples"]:
+        events = record["source_events"]
+        ours = set()
+        if record["record"] in cause["records"] and events:
+            began.append(tracing.minutes_of(events[0].get("time")))
+            ours = {i for at, e in enumerate(events) if ended is not None and tracing.minutes_of(e.get("time")) == ended
+                    for i in (at - 1, at) if i >= 0}
+        for at, event in enumerate(events):
+            (here if at in ours else elsewhere).update(w[:5] for w in words(event["state"]) if len(w) >= 4)
+    after = min((at % 1440 for at in began if at is not None), default=-1)
+    policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
+    found = []
+    for key, text in policy.items():
+        if key == "source" or not isinstance(text, str):
+            continue
+        for clause in re.split(r";|(?<=[.!?])\s+", text):
+            times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
+            named = ended is not None and ended % 1440 in times
+            holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)
+            if named or holds and not (said & (elsewhere - here) and not said & here):
+                found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(),
+                              "kind": "asks_wait", "by": "written", "named": named})
+    return sorted(found, key=lambda item: not item.pop("named"))[:1]
+
+
+def _say_outweighed(data, cause, warnings):
+    """A "no" outweighs a note, and the page keeps showing the note it outweighed."""
+    notes = {str(n.get("id") or f"interview_notes[{i}]"): n for i, n in enumerate(data.get("interview_notes") or [])}
+    for item in cause.get("in_the_way") or []:
+        if note := notes.get(str(item.get("source"))):
+            who = ", ".join(filter(None, [str(item["source"]), str(note.get("speaker") or "")])).replace(", ", " (", 1)
+            said = f'Your answer outweighs {who}{")" if "(" in who else ""}: "{str(note.get("note")).strip()}"'
+            if said not in warnings:
+                warnings.append(said)
 
 
 def _answered(data, vocabulary, causes, required, warnings):
@@ -938,7 +1014,9 @@ def _answered(data, vocabulary, causes, required, warnings):
             required.setdefault(key, []).extend((name, 0) for name in cause["records"])
             continue
         if answer == "no":
-            cause["in_the_way"] = [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
+            _say_outweighed(data, cause, warnings)
+            cause["in_the_way"] = _written_rules(data, cause) \
+                + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
             cause["obsolete_rule_suspected"] = not cause["in_the_way"]
         kept.append(cause)
@@ -1022,9 +1100,11 @@ def _confirmed(data, vocabulary, causes, records):
     asks for the wait: it lifts this block and no other, and every proof still has to stand by itself.
     """
     done = (data.get("answers") or {}).get("work_done") or {}
+    tags = data.get("answer_tags") or {}
     by_name = {record.name: record for record in records}
+    given = {entry["record"] for entry in data.get("record_samples") or []}
     for name, answer in done.items():
-        if name not in by_name:
+        if name not in given:  # a record left out for its times is still in the input: its answer just has no use
             raise InputError(f"there is no record '{name}' to answer for")
         if answer not in ("yes", "no"):
             raise InputError(f"the answer for the work on '{name}' is yes or no")
@@ -1047,6 +1127,15 @@ def _confirmed(data, vocabulary, causes, records):
             at = max((i for i in before if taught[i] == "ready"), default=max(before or taught, default=None))
             return None if at is None else events[at]
 
+        def shown(wait):
+            """What the person is shown of this wait, as a tag."""
+            _, first, _, word = wait
+            return teach.tag(word["state"], first.get("time"), vocabulary.taught[teach.key(word["state"])])
+
+        def finished(name, wait):
+            """A "yes" holds only for what was shown when it was given; else it lapses and is asked again."""
+            return done.get(name) == "yes" and tags.get(name) in (None, shown(wait))
+
         def waited(name):
             """(minutes, first event, last event, taught event or None) of a measured wait at this step; None where
             the record has none, and such a record carries no delete."""
@@ -1061,7 +1150,7 @@ def _confirmed(data, vocabulary, causes, records):
 
         waits = {name: waited(name) for name in cause["records"] if name in by_name}
         sure = [n for n, wait in waits.items()
-                if wait and n not in refused and (wait[3] is None or done.get(n) == "yes")]
+                if wait and n not in refused and (wait[3] is None or finished(n, wait))]
         pending = [n for n, wait in waits.items() if n not in sure and (
             wait or any(teach.key(e["state"]) in vocabulary.taught for e in by_name[n].events))]
         quick_wait = None
@@ -1070,7 +1159,7 @@ def _confirmed(data, vocabulary, causes, records):
             first, last = (ids.index(i) for i in cause["benchmark"]["events"])
             events = by_name[quick].events
             quick_wait = (cause["benchmark"]["minutes"], events[first], events[last], rests_on(quick, first, last))
-        quick_sure = bool(quick_wait) and quick not in refused and (quick_wait[3] is None or done.get(quick) == "yes")
+        quick_sure = bool(quick_wait) and quick not in refused and (quick_wait[3] is None or finished(quick, quick_wait))
         cause["confirmed"] = [{"record": n, "at": _clock((waits.get(n) or quick_wait)[1])}
                               for n in dict.fromkeys([*sure, quick]) if done.get(n) == "yes"
                               and (waits.get(n) or n == quick and quick_wait)]
@@ -1094,7 +1183,13 @@ def _confirmed(data, vocabulary, causes, records):
             continue
         _, first, last, word = wait
         meaning = teach.plain(vocabulary.taught[teach.key(word["state"])])
+        every = {n: waits[n] for n in pending if waits[n] and waits[n][3] and n not in refused}
+        if not quick_sure and quick_wait and quick_wait[3] and quick not in refused:
+            every[quick] = quick_wait
         cause["confirm"] = {
+            "all": [{"record": n, "tag": shown(w), "question": f'Was all work on {n} finished at {_clock(w[1])} '
+                     f'("{w[3]["state"]}"), with nothing left to do or to wait for until {_clock(w[2])}?'}
+                    for n, w in every.items()],
             "record": asked, "more": more, "state": word["state"], "meaning": meaning,
             "refused": done.get(asked) == "no",
             "by_model": teach.key(word["state"]) in data.get("read_by_model", []),

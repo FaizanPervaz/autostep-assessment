@@ -77,6 +77,7 @@ class Vocabulary:
             self.requirement = table["requirement_phrases"]
             self.wait_cues = table["wait_cues"]
             self.holding, self.order_words = table["holding_words"], table["order_words"]
+            self.duty = table["duty_words"]
             self.money_words = set(table["money_words"])
             self.time_words = set(table["time_words"])
             self.bare_act_words = set(table["bare_act_words"])

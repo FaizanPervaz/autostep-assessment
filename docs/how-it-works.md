@@ -90,6 +90,10 @@ quotes the policy and the notes that share a word with those states, and asks wh
 anything waited, and never advises a removal. Records have to share state texts for this; where they do not, the page
 says that nothing can be compared.
 
+Who wrote a note never decides whether it is heard. A note from anybody that speaks of a duty, names the wait as
+the event does, points at something ("it", "this") or is in another language turns a removal into a question that
+quotes it and its author. A note that may matter in words none of these cover can still be passed over.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
