@@ -309,16 +309,19 @@ def trace(record, events, vocabulary):
                         | ({"work_unknown": True} if what == "waiting" and unsure else {}))
     work = [s["minutes"] for s in segments if s["kind"] == "elapsed_work"]
     known = [e for e in events if e["kind"] != "unmapped"]
+    # A state at the end that may say the work came back: whether it is done is not known, until a person says so.
+    maybe = [e for e in events if e["kind"] == "not_shown" and teach.key(e["state"]) not in vocabulary.declined]
+    unsettled = condition == "not_shown" and bool(maybe)
     result = {
         "record": record["record"],
-        "outcome": "completed" if completed else "open" if known else "unknown",
+        "outcome": "unknown" if unsettled else "completed" if completed else "open" if known else "unknown",
         "billable_observed": billed,
         "events": [e["id"] for e in events],
         "segments": segments,
         "active_minutes": None,
         "active_minutes_at_most": sum(work) if work and None not in work else None,
-        "rework": "observed" if reworked else "none observed",
-        "open_ended": bool(known) and not completed,
+        "rework": "observed" if reworked else "not known" if unsettled else "none observed",
+        "open_ended": bool(known) and not completed and not unsettled,
     }
     last = events[-1]["at"] if events else None
     if condition not in (None, "not_shown") and since is not None and last is not None:

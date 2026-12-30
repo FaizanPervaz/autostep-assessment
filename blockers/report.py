@@ -387,7 +387,7 @@ def _records_table(result: dict) -> list:
         waits = [s for s in segments if s.get("kind") != "elapsed_work" and s.get("minutes") is not None]
         longest = max(waits, key=lambda s: s["minutes"], default=None)
         work = [s["minutes"] for s in segments if s.get("kind") == "elapsed_work" and s.get("minutes") is not None]
-        ended = ("open" if trace.get("outcome") != "completed"
+        ended = ("not known" if trace.get("rework") == "not known" else "open" if trace.get("outcome") != "completed"
                  else "billed" if trace.get("billable_observed") else "approved; no billing event")
         waited = f"{duration(longest['minutes'])} ({str(longest.get('step')).replace('_', ' ')})" if longest else "?"
         if trace.get("record") in _doubtful(result):
