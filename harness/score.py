@@ -350,7 +350,19 @@ def at_most(card, m, line):
         card.claim(int(m.group("u").replace(",", "")) == units, "figure", line, f"the units are {units}")
 
 
+def at_a_loss(card, m, line):
+    units = card.facts.money.get("units")
+    if units is not None:
+        card.claim(number(m.group("u")) == units, "figure", line, f"the units are {units}")
+    price = [card.facts.economics.get(k) for k in ("unit_price", "realized_price_per_incremental_approved_video")]
+    cost = [card.facts.economics.get(k) for k in ("unit_cost", "incremental_cost_per_video")]
+    price, cost = [v for v in price if v is not None], [v for v in cost if v is not None]
+    if price and cost:
+        card.claim(number(m.group("x")) == cost[0] - price[0], "figure", line, f"the loss on one is {cost[0] - price[0]}")
+
+
 RULES = [
+    (rf"would add (?P<u>[\d,]+) (?:more )?units?, each at a loss of (?:[A-Z]{{3}} )?(?P<x>{AMOUNT})", at_a_loss),
     (rf'^\*\*Between "(?P<a>.+?)" and "(?P<b>.+?)" (?P<x>\S+) took (?P<d>{DUR}), (?P<y>\S+) took (?P<e>{DUR}|0 min)\.\*\*',
      two_records),
     (rf'^What was it for (?P<x>\S+) between "(?P<a>.+?)" and "(?P<b>.+?)" \((?P<d>{DUR})\):', one_stretch),
