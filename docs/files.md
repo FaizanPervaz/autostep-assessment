@@ -20,6 +20,11 @@
 | `blockers/actions.py` | the smallest change, and how to check it |
 | `blockers/questions.py` | at most three questions, by what they move |
 | `blockers/report.py` | the page and the details |
+| `blockers/unweighed.py` | what a removal did not weigh and which fields are not read |
+| `blockers/shown_as.py` | pages name who said something, never an id |
+| `blockers/wordless.py` | what can be seen without the words |
+| `blockers/facts.py` | every open yes-or-no question, for one line |
+| `blockers/readers/` | the optional model reader and its stored replies |
 | `blockers/scenarios.py` | the same records with other figures |
 | **Second tool** | |
 | `sop/cli.py`, `__main__.py` | command line |
@@ -46,5 +51,5 @@
 | `fixtures/` | sample inputs and public demonstrations |
 | `examples/` | results from a real run, held current by a test |
 | `tests/` | unit and end-to-end tests; `tests/judged/` holds notes and businesses whose right answer an AI agent worked out from the input |
-| `docs/` | how it works, the second tool, prior work, the model that was tried and left out, this list |
+| `docs/` | how it works, the second tool, prior work, models as readers, this list; `docs/requirements.md`: what was asked and where it is |
 | `.github/workflows/check.yml` | manual run on three systems and three Python versions |

@@ -1,11 +1,13 @@
-# Tried and left out: a model that reads
+# Models as readers: what was tried, and what is in
+
+The tool reads with rules by default: no model, no account, nothing leaves the machine. A model reader is optional
+(`--reader claude`); how it works is in `docs/how-it-works.md`, "The optional model reader". It was built after the
+two attempts below, which each missed a bar set beforehand and are not part of the tool.
 
 The unseen cases used here were written by separate AI agents: most had not looked at the code, the reviewer and one
 engineer had (marked), with the expected figures worked out from the input before the first run.
 
-The tool reads policy, notes and state words with rules: no model, no account, nothing leaves the machine. Two ways
-of using a model (claude-sonnet-5-6) were built and measured against a bar set beforehand. Neither met it, so
-neither is part of the tool.
+Both used claude-sonnet-5-6.
 
 "Cautious" means it asked where removing the wait was right. "Wrong" means an answer that fails the case.
 

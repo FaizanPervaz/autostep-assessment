@@ -90,9 +90,14 @@ quotes the policy and the notes that share a word with those states, and asks wh
 anything waited, and never advises a removal. Records have to share state texts for this; where they do not, the page
 says that nothing can be compared.
 
-Who wrote a note never decides whether it is heard. A note from anybody that speaks of a duty, names the wait as
-the event does, points at something ("it", "this") or is in another language turns a removal into a question that
-quotes it and its author. A note that may matter in words none of these cover can still be passed over.
+Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
+it and its author.
+
+A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
+when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
+other clause turns the removal into a question that quotes it, in any wording or language, so harmless rules of a
+business ask too. After "not required", a clause that names the hour or the wait, or holds work back, still stands. Three of twenty unseen
+rules still passed (an hour written as words, a queue the lead opens each afternoon).
 
 A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
 when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
@@ -243,6 +248,27 @@ wait, the advice is a question about the work: was all of it finished? `--answer
 block and nothing else: the policy, the quick record and the absence of anything asking for the wait still have to
 stand. `=no` keeps the question and says to check the word. Records not confirmed are named and not counted.
 
+## When the words are unknown
+
+Where a state cannot be read and no finding of ours remains, the page says what can be seen without the words: the
+one stretch between two states where a record took far longer than another, asked about with four possible answers
+(somebody was working on it, it waited outside, a rule wants that time, it just lay there). Policy sentences and notes
+that set a time or share a word with those states are quoted beside it. It never calls the time waiting and never
+advises a removal.
+
+Every open yes-or-no question of a page is also printed as one line with a blank for each, with nothing filled in; a
+"finished" holds only for the record, state and time it was asked about. A figure given under a key of your own name
+is proposed as a `--set` and used only when you run it.
+
+## The optional model reader
+
+`--reader claude` asks a model only when a state is unread. It sends the records, roles, policy and interview notes,
+without company name or money, through the signed-in `claude` command line. One call names a class for each event;
+a second, not seeing the first, states plain facts, from which code derives a class. A state is read only where both
+agree. Such a word counts like a taught one; "waiting outside" is only proposed; a text read as a reason to wait only
+holds a removal back. If the call fails, the rules alone read the input and the page says why. `--reader replay` uses
+stored replies, so a run repeats without an account; `python run.py` calls no model.
+
 ## Verify: what changed after the fix
 
 `python -m blockers verify BEFORE.json AFTER.json --out DIR` compares two periods of one business with the same
@@ -264,7 +290,7 @@ The files in `fixtures/verify/` are made-up and say so first on the page: no per
 
 A note the tool cannot read turns a removal into a question that quotes it; only talk of prices and of the objective
 passes, and every note that is not behind a removal stands under it, word for word with its author. More than three
-such notes also ask. A note plainly about another step does not ask.
+such notes also ask. A note that another finding or rule already used does not ask.
 Of the other sentences that are not behind it (policy, roles, objectives, money texts) the page shows one only where
 fewer than three notes leave a place, those with a time or a duty first; the heading says how many more
 `t1_details.md` lists. The page's limit of 310 words is this tool's own. The two warning blocks (set aside, not weighed) come on top and
@@ -279,7 +305,7 @@ quoted as such: only a person can say whether the step is meant, and no removal 
   states it could not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.
-- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+- An answer 'not required' does not override a time set by a written rule; the page then says who has to change the
   rule.
 - After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
