@@ -1003,6 +1003,8 @@ def _nobody_used(data, vocabulary, causes, required):
             continue
         for number, note in enumerate(data.get("interview_notes") or []):
             name, whole = note.get("id") or f"interview_notes[{number}]", str(note.get("note") or "").strip()
+            # Only from whoever does this step is "I hold them" a bare act; from anybody else it is a limit they set.
+            doer = _does(vocabulary, data.get("roles") or {}, cause["step"], str(note.get("speaker") or ""))
             # What waits before this step and what the speaker is expected to do: naming them is the bare act.
             objects = _stems(" ".join([cause["step"], *(part for entry in vocabulary.full_flow
                                                         for part in [entry["state"], *entry["phrases"]])]))
@@ -1010,7 +1012,7 @@ def _nobody_used(data, vocabulary, causes, required):
                 if " ".join(words(role)) in " ".join(words(str(note.get("speaker") or ""))):
                     objects |= _stems(told.get("expected") or "")
             if whole and name not in used and not set(words(whole)) & apart \
-                    and not _understood(vocabulary, whole, objects, True):
+                    and not _understood(vocabulary, whole, objects if doer else set(), doer):
                 cause.setdefault("in_the_way", []).append({"source": name, "text": whole, "kind": "not_understood",
                                                            "by": "unnamed", "who": str(note.get("speaker") or "")})
 

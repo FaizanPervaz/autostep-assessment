@@ -1,0 +1,13 @@
+{
+ "about": "Differences from the hand values, decided after they were seen. The hand values stay as written. A ruling holds only while the page gives exactly the advice named here.",
+ "cases": {
+  "garage": {"given": "question: JOB-41 at route", "counts": "cautious",
+             "why": "asks about the same wait and quotes the note, where removing it is right"},
+  "lettings": {"given": "question: TCK-5 at assign", "counts": "cautious",
+               "why": "asks about the same wait and quotes the note, where removing it is right"},
+  "lettings_demand_given": {"given": "question: TCK-5 at assign", "counts": "cautious",
+                            "why": "the same wait as in lettings; demand changes only the amount"},
+  "veterinary_lab_as_sealed": {"given": "question: SMP-303 at send", "counts": "differs",
+                               "why": "another true wait is named first; the one judged by hand stands second on the page"}
+ }
+}

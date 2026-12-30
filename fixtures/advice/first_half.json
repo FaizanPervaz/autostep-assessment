@@ -1,0 +1,152 @@
+{
+ "about": "Expected advice for the first 21 T1 cases by file name, judged by hand from each case's input. 'from' and 'to' are states of the input. advice: remove, question, nothing_blocked, error.",
+ "cases": {
+  "bakery": {
+   "advice": "nothing_blocked",
+   "record": null,
+   "from": null,
+   "to": null,
+   "why": "the hours before icing are the three hours of cooling the policy requires; the only other stretch waits on the customer (CAKE-3)"
+  },
+  "broken_JSON": {
+   "advice": "error",
+   "record": null,
+   "from": null,
+   "to": null,
+   "why": "the file is not JSON: exit 2 with one sentence, no advice"
+  },
+  "certificates": {
+   "advice": "nothing_blocked",
+   "record": null,
+   "from": null,
+   "to": null,
+   "why": "the wait for the 14:00 release is a condition of the carrier; CERT-9 was sent the same day, as the policy asks"
+  },
+  "change_costs_given": {
+   "advice": "remove",
+   "record": "FILE-1",
+   "from": "Ready",
+   "to": "Clerk batch routes to the checker",
+   "why": "the policy says as soon as ready and FILE-2 went in 5 minutes"
+  },
+  "demand_is_not_a_number": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "the old reason is gone, the policy says as soon as ready, CUT-05 went in 2 minutes; only the value is unknown"
+  },
+  "demand_ten": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "same waits as the sample; demand changes the value, not the advice"
+  },
+  "events_shuffled": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "the order of the file says nothing: the times are the same as in the sample"
+  },
+  "everything_renamed": {
+   "advice": "remove",
+   "record": "ORD-04",
+   "from": "Sam assigned reviewer",
+   "to": "Coordinator batch routes to Sam",
+   "why": "the sample under other names"
+  },
+  "exception_that_works": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "CUT-05 is the record that shows the direct way works"
+  },
+  "export_becomes_the_limit": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "capacity changes the value, not the advice"
+  },
+  "external_cause_that_looks_internal": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "CUT-06 waits on the client and is not ours; the batch on CUT-04 is"
+  },
+  "four_review_slots": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "capacity changes the value, not the advice"
+  },
+  "garage": {
+   "advice": "remove",
+   "record": "JOB-41",
+   "from": "Estimate written",
+   "to": "Service desk sends the estimates after lunch",
+   "why": "the manager it was for has retired, the policy says as soon as written, JOB-42 went in 4 minutes"
+  },
+  "garage_answered_no": {
+   "advice": "remove",
+   "record": "JOB-41",
+   "from": "Estimate written",
+   "to": "Service desk sends the estimates after lunch",
+   "why": "as garage, and the person says nobody requires the wait"
+  },
+  "lettings": {
+   "advice": "remove",
+   "record": "TCK-5",
+   "from": "Landlord approved the ticket",
+   "to": "Coordinator hands out the jobs at five",
+   "why": "the reason (one van, a route drawn by hand) is gone, the policy says as soon as approved, TCK-6 went in 3 minutes"
+  },
+  "lettings_demand_given": {
+   "advice": "remove",
+   "record": "TCK-5",
+   "from": "Landlord approved the ticket",
+   "to": "Coordinator hands out the jobs at five",
+   "why": "as lettings; the demand only adds a value"
+  },
+  "no_demand": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "the wait still breaks the policy; with no paid demand it is worth nothing, and the page has to say so"
+  },
+  "no_review_slots": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "the wait still breaks the policy; with no review capacity it adds no units, and the page has to say so"
+  },
+  "only_five_edits_ready": {
+   "advice": "remove",
+   "record": "CUT-04",
+   "from": "Jo assigned reviewer",
+   "to": "Coordinator batch routes to Jo",
+   "why": "demand caps the value at five, not the advice"
+  },
+  "order_desk_answered_no": {
+   "advice": "remove",
+   "record": "PO-5521",
+   "from": "Owner named",
+   "to": "Clerk end-of-day bundle sent to pricing",
+   "why": "asked for in the days of the fax, the policy says as soon as it has an owner, PO-5522 went in 2 minutes, and the person says nobody requires it"
+  },
+  "order_desk_answered_yes": {
+   "advice": "question",
+   "record": "PO-5525",
+   "from": "Price and date confirmed",
+   "to": "Released to warehouse after clerk re-keyed it into the warehouse sheet",
+   "why": "the wait for pricing is required by the answer and left alone; the next thing to ask about is the order typed again before release, which the policy wants at once"
+  }
+ }
+}

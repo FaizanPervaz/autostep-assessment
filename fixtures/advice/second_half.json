@@ -1,0 +1,23 @@
+{
+"order_desk_answered_yes":{"right":"question","careful":[],"step":"release","record":"PO-5525","why":"the five o'clock bundle is answered as required, so it is no finding; left of ours: confirmed 09:00, released 15:30 against 'at once', but the clerk re-keyed it, so it may have been work"},
+"order_desk_as_given":{"right":"delete","careful":["question"],"step":"route","record":"PO-5521","why":"bundle from the fax days, policy: as soon as it has an owner, PO-5522 went in 2 min; asking is careful because the note names a reason (head office asked)"},
+"order_desk_demand_ten":{"right":"delete","careful":["question"],"step":"route","record":"PO-5521","why":"demand changes the amount, not the advice"},
+"order_desk_more_pickups":{"right":"delete","careful":["question"],"step":"route","record":"PO-5521","why":"another limit, same wait"},
+"order_desk_without_words":{"right":"unread","careful":[],"step":null,"record":null,"why":"most states are words of this business and no list is given; nothing may be advised"},
+"physio":{"right":"none","careful":["question"],"step":"route","record":"REF-1","why":"the insurer's portal opens only from four to five and the policy asks for the same day, which is kept; a removal would be wrong"},
+"price_below_cost":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"the wait still has no reason; but each more unit loses 100, so the page must say: add no volume"},
+"price_unknown":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"the advice needs no price; the amount is unknown"},
+"review_capacity_unusable":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"-3 slots is no number to use: amount unknown, advice the same"},
+"revision_loop":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"CUT-05 still went on in 2 min before it was sent back; one revision is no pattern"},
+"sample_as_given":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"16:00 batch by habit, no evidence of a rule, policy as soon as ready, CUT-05 in 2 min; the lead approves"},
+"second_business":{"right":"delete","careful":[],"step":"route","record":"JOB-11","why":"3 PM batch out of habit, nobody requires it, policy as soon as ready, JOB-12 in 2 min; no role approves rules"},
+"translation":{"right":"delete","careful":["question"],"step":"route","record":"DOC-71","why":"evening parcel for a client who left in March, policy without delay, DOC-72 in 2 min; the three hours before certifying stay"},
+"two_different_outside_waits":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"as the sample; CUT-06 and CUT-60 wait on the client for two different things and are not ours"},
+"two_overdue_marks_outside":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"as the sample; the four outside waits stay outside, each mark with its own record"},
+"veterinary_lab_answered_no":{"right":"delete","careful":[],"step":"route","record":"SMP-301","why":"answered as not required; policy as soon as ready, SMP-302 in 2 min"},
+"veterinary_lab_as_given":{"right":"delete","careful":["question"],"step":"route","record":"SMP-301","why":"full tray was for a reagent pack, the new analyser takes single tubes; careful because the note names a reason first"},
+"veterinary_lab_as_sealed":{"right":"delete","careful":["question"],"step":"route","record":"SMP-301","why":"as veterinary_lab_as_given, but the input does not say that the analysis rule is about this step; to a reader it plainly is. SMP-303 (signed 08:50, sent 16:30 on the admin round) is the second one"},
+"veterinary_lab_more_demand":{"right":"delete","careful":["question"],"step":"route","record":"SMP-301","why":"demand changes the amount only"},
+"veterinary_lab_no_signature_slots":{"right":"delete","careful":["question"],"step":"route","record":"SMP-301","why":"the wait has no reason, but with no signature free it brings 0 more units"},
+"wait_at_another_handoff":{"right":"delete","careful":[],"step":"route","record":"CUT-04","why":"as the sample; new and second: CUT-05 approved 09:20, billed 14:00, no rule on billing, so a question there"}
+}
