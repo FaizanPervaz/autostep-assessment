@@ -28,7 +28,7 @@ _UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|i
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
 # What a run may change without touching what the person read: figures, taught words and the answers themselves.
-FIGURES = ("answers", "economics", "capacities", "change_costs", "vocabulary", "words")
+FIGURES = ("answers", "answer_tags", "changed_for_this_run", "economics", "capacities", "change_costs", "vocabulary", "words")
 MOST_READ = 6  # more unplaced policy sentences than a person reads with care: no removal from this run
 # Kinds of holding in other words: a span of time, a part of the day or a shift, one whole lot, something that must
 # ripen. Kinds, not the words of any business.

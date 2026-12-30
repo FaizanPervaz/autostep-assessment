@@ -181,6 +181,18 @@ class Attacks(Base):
             self.assertNotIn(END, again)
             self.assertIn(hold, self.run_tool(given)[1])
 
+    def test_a_figure_or_a_word_in_the_same_line_asks_nothing_again(self):
+        given = data()
+        tag = self.tag(self.run_tool(given)[1])
+        for more in (["--set", "economics.unit_price=200"], ["--word", "Ed happy=approved"]):
+            with tempfile.TemporaryDirectory() as temp:
+                path, out, said = Path(temp) / "in.json", Path(temp) / "o", io.StringIO()
+                path.write_text(json.dumps(given), encoding="utf-8")
+                with contextlib.redirect_stdout(said):
+                    cli.main([str(path), "--out", str(out), *more, "--answer", f"stretch.{tag}=lay", "--answer",
+                              f"required.{tag}=no"])
+                self.assertIn(END, (out / "t1.md").read_text(encoding="utf-8"), more)
+
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
         tag = self.tag(self.run_tool(given)[1])
