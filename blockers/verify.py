@@ -69,6 +69,11 @@ def _events(data: dict, vocabulary) -> tuple[dict, dict]:
             left[entry["record"]] = "its times cannot be used"
         else:
             found[entry["record"]] = events
+    # "Still waiting when the data ends" subtracts one record's time from another's: all of one kind, or not at all.
+    if tracing.mixes_dates(e["at"] for events in found.values() for e in events):
+        for name in [n for n, events in found.items() if any(e["at"] is not None and e["at"] < 1440 for e in events)]:
+            del found[name]
+            left[name] = "its times have no date while others have one"
     return found, left
 
 

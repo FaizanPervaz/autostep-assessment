@@ -8,7 +8,7 @@ import re
 
 from blockers.actions import count
 from blockers.binding import clauses
-from blockers.trace import minutes_of, spans_half_a_day
+from blockers.trace import minutes_of, mixes_dates, spans_half_a_day
 from blockers.vocabulary import words
 
 _LONG = 30  # minutes: shorter than this is not worth a question
@@ -28,7 +28,7 @@ def _key(state) -> str:
 def _timed(record, midnight):
     """The record's events in time order with their minutes, or None where a time is missing or cannot be trusted."""
     events = [(minutes_of(e.get("time")), str(e["state"])) for e in record["source_events"]]
-    if any(at is None for at, _ in events):
+    if any(at is None for at, _ in events) or mixes_dates(at for at, _ in events):
         return None
     if not midnight:
         ordered = sorted(events, key=lambda e: e[0])

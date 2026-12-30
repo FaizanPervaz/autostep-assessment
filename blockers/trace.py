@@ -25,6 +25,11 @@ def minutes_of(text):
     return day * 1440 + int(found[2]) * 60 + int(found[3])
 
 
+def mixes_dates(minutes) -> bool:
+    """Whether readable times with a date and without one stand together: they must never be subtracted."""
+    return len({at >= 1440 for at in minutes if at is not None}) == 2
+
+
 def prepare(record, vocabulary, may_cross_midnight, warnings):
     """The record's events without doubles, in time order, each with its class and minute."""
     name, events, seen, ids = record["record"], [], set(), {}
@@ -47,6 +52,11 @@ def prepare(record, vocabulary, may_cross_midnight, warnings):
     def rank(event):
         return vocabulary.states.index(event["kind"]) if event["kind"] in vocabulary.states else None
 
+    if mixes_dates(e["at"] for e in events):  # nobody knows which day a bare clock time means
+        UNREADABLE[name] = "its times are partly with a date and partly without, so they cannot be compared"
+        for event in events:
+            event["at"] = None
+        return events
     if may_cross_midnight:  # the given order is the truth; a smaller clock time is the next day
         day, before = 0, None
         for event in events:
