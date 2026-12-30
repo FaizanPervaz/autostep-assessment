@@ -948,15 +948,27 @@ def _written_rules(data, cause):
     return sorted(found, key=lambda item: not item.pop("named"))[:1]
 
 
-def _say_outweighed(data, cause, warnings):
-    """A "no" outweighs a note, and the page keeps showing the note it outweighed."""
-    notes = {str(n.get("id") or f"interview_notes[{i}]"): n for i, n in enumerate(data.get("interview_notes") or [])}
-    for item in cause.get("in_the_way") or []:
-        if note := notes.get(str(item.get("source"))):
-            who = ", ".join(filter(None, [str(item["source"]), str(note.get("speaker") or "")])).replace(", ", " (", 1)
-            said = f'Your answer outweighs {who}{")" if "(" in who else ""}: "{str(note.get("note")).strip()}"'
-            if said not in warnings:
-                warnings.append(said)
+def _speaks_for(data, vocabulary, cause) -> list:
+    """Every note that could require this wait: what stands in its way, and any that sets a time or states a duty."""
+    tied = {str(item.get("source")) for item in cause.get("in_the_way") or []}
+    found = []
+    for number, note in enumerate(data.get("interview_notes") or []):
+        source, text = str(note.get("id") or f"interview_notes[{number}]"), str(note.get("note") or "").strip()
+        holds = bool(_times(text)) or bool(_HOLDS_BY_TIME.search(text))
+        duty = not set(words(text)) & vocabulary.money_words and any(vocabulary.has(text, p, False)
+                                                                     for p in vocabulary.duty)
+        if source in tied or holds or duty:
+            found.append({"source": source, "who": str(note.get("speaker") or ""), "text": text})
+    return found
+
+
+def _say_outweighed(cause, warnings):
+    """A "no" outweighs a note, and the page keeps showing the notes it outweighed."""
+    for note in cause.get("speak_for") or []:
+        who = f"{note['source']} ({note['who']})" if note["who"] else note["source"]
+        said = f'Your answer outweighs {who}: "{note["text"]}"'
+        if said not in warnings:
+            warnings.append(said)
 
 
 def _answered(data, vocabulary, causes, required, warnings):
@@ -998,7 +1010,7 @@ def _answered(data, vocabulary, causes, required, warnings):
             required.setdefault(key, []).extend((name, 0) for name in cause["records"])
             continue
         if answer == "no":
-            _say_outweighed(data, cause, warnings)
+            _say_outweighed(cause, warnings)
             cause["in_the_way"] = _written_rules(data, cause) \
                 + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
@@ -1146,6 +1158,9 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
+    for cause in finished:
+        if cause["cause_type"] == "internal_wait":
+            cause["speak_for"] = _speaks_for(data, vocabulary, cause)
     finished = _answered(data, vocabulary, finished, required, warnings)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
         for cause in finished:

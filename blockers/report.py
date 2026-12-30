@@ -517,6 +517,19 @@ def _few(records: list, result: dict) -> str:
     return f"{len(records):,} records, the longest waits {', '.join(worst)}"
 
 
+def _before_answering(finding: dict, decision: str) -> list:
+    """The notes that could require the wait, above the question they are weighed by. What the decision already
+    quotes is not said twice."""
+    if finding["cause"]["type"] != "internal_wait" or finding["action"]["chosen"] != "question":
+        return []
+    left = [n for n in finding.get("speak_for") or [] if n["text"].rstrip(".") not in decision]
+    said = [f"Read before answering, {n['source']}{' (' + n['who'] + ')' if n['who'] else ''}: "
+            f"\"{n['text']}\"" for n in left[:6]]
+    if len(left) > 6:
+        said.append(f"Read before answering: {len(left) - 6} more notes, in the JSON.")
+    return [line for one in said for line in (one, "")]
+
+
 def _answer(finding: dict) -> list:
     """Under a question that a person can answer: the option that answers it. After "no": that it was answered."""
     if finding["cause"]["type"] != "internal_wait":
@@ -687,7 +700,7 @@ def page(result: dict, changed: list | None = None, details: str = "t1_details.m
         if ending and "batch" not in decision and not decision.startswith(("Settle", "Do not add")):
             decision += f' The wait ends at {ending[1].rstrip(".")} with "{ending[2]}".'
         against = decision.startswith(("Do not add volume now", "Settle the times first"))
-        out += ["## The one decision", "", f"**{decision}**", ""]
+        out += ["## The one decision", "", *_before_answering(top, decision), f"**{decision}**", ""]
         mark = len(out)  # what was not weighed stands right under the decision
         if not decision.startswith("Settle"):
             out += _answer(top)
