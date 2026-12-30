@@ -51,5 +51,5 @@
 | `fixtures/` | sample inputs and public demonstrations |
 | `examples/` | results from a real run, held current by a test |
 | `tests/` | unit and end-to-end tests; `tests/judged/` holds notes and businesses whose right answer an AI agent worked out from the input |
-| `docs/` | how it works, the second tool, prior work, models as readers, this list |
+| `docs/` | how it works, the second tool, prior work, models as readers, this list; `docs/requirements.md`: what was asked and where it is |
 | `.github/workflows/check.yml` | manual run on three systems and three Python versions |

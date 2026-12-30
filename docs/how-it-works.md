@@ -90,9 +90,8 @@ quotes the policy and the notes that share a word with those states, and asks wh
 anything waited, and never advises a removal. Records have to share state texts for this; where they do not, the page
 says that nothing can be compared.
 
-Who wrote a note never decides whether it is heard. A note from anybody that speaks of a duty, names the wait as
-the event does, points at something ("it", "this") or is in another language turns a removal into a question that
-quotes it and its author. A note that may matter in words none of these cover can still be passed over.
+Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
+it and its author.
 
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
@@ -288,7 +287,7 @@ quoted as such: only a person can say whether the step is meant, and no removal 
   states it could not read, `t1.json` all of them.
 - A time a rule sets can be printed as the length of the wait ('6 h 0 min before being sent') even where the rule
   names an hour.
-- An answer 'not required' does not override an hour set by a written rule; the page then says who has to change the
+- An answer 'not required' does not override a time set by a written rule; the page then says who has to change the
   rule.
 - After an answer the tool trusts the answer over a note that says otherwise; it quotes the note beside it.
 - In doubt it asks: of 5 short cases where removing was right it said so in none, and in all 5 after one answer.
