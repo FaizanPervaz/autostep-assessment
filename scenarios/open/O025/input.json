@@ -1,0 +1,215 @@
+{
+ "company": "Larkfield Medical Transcription",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Meet contracted turnaround on all dictations, STATs first",
+  "Release only QA-reviewed reports to providers"
+ ],
+ "roles": {
+  "medical_transcriptionist": {
+   "expected": "Types dictations, flags inaudibles and sends each finished report on to QA."
+  },
+  "qa_editor": {
+   "expected": "Proofs against audio, fixes or returns, and signs off for release."
+  },
+  "production_supervisor": {
+   "expected": "Assigns a QA editor where none is listed and watches TAT."
+  }
+ },
+ "policy": {
+  "source": "transcription_sop",
+  "qa_handoff_timing": "Transcribed reports move to QA as soon as typing is complete. No holding, no queuing for later. QA review is still mandatory on every report before release to the provider.",
+  "no_qa_editor_rule": "Report with no QA editor listed? Escalate to the production supervisor to assign one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 3,
+  "unit_price": 1490,
+  "unit_cost": 790,
+  "unused_review_slots": 27,
+  "unused_export_slots": 6
+ },
+ "record_samples": [
+  {
+   "record": "LMT-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "09:25",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s15",
+     "time": "09:27",
+     "system": "QA review module",
+     "state": "Straight to QA"
+    },
+    {
+     "id": "s16",
+     "time": "09:45",
+     "system": "QA review module",
+     "state": "Returned for corrections"
+    },
+    {
+     "id": "s17",
+     "time": "12:45",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s18",
+     "time": "12:47",
+     "system": "QA review module",
+     "state": "Straight to QA"
+    },
+    {
+     "id": "s19",
+     "time": "13:05",
+     "system": "QA review module",
+     "state": "QA signed off"
+    },
+    {
+     "id": "s20",
+     "time": "13:15",
+     "system": "QuickBooks Online",
+     "state": "Bill lines"
+    }
+   ]
+  },
+  {
+   "record": "LMT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:25",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s2",
+     "time": "09:26",
+     "system": "TAT worklist",
+     "state": "QA ed: Bo"
+    },
+    {
+     "id": "s3",
+     "time": "16:00",
+     "system": "Google Sheets line log",
+     "state": "Batch send > Bo"
+    },
+    {
+     "id": "s4",
+     "time": "16:20",
+     "system": "QA review module",
+     "state": "QA signed off"
+    },
+    {
+     "id": "s5",
+     "time": "16:30",
+     "system": "QuickBooks Online",
+     "state": "Bill lines"
+    }
+   ]
+  },
+  {
+   "record": "LMT-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "09:25",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s7",
+     "time": "09:28",
+     "system": "QA review module",
+     "state": "Straight to QA"
+    },
+    {
+     "id": "s8",
+     "time": "09:41",
+     "system": "QA review module",
+     "state": "QA signed off"
+    },
+    {
+     "id": "s9",
+     "time": "09:59",
+     "system": "QuickBooks Online",
+     "state": "Bill lines"
+    }
+   ]
+  },
+  {
+   "record": "LMT-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:34",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s11",
+     "time": "09:37",
+     "system": "QA review module",
+     "state": "Straight to QA"
+    },
+    {
+     "id": "s12",
+     "time": "09:57",
+     "system": "QA review module",
+     "state": "QA signed off"
+    },
+    {
+     "id": "s13",
+     "time": "10:08",
+     "system": "QuickBooks Online",
+     "state": "Bill lines"
+    }
+   ]
+  },
+  {
+   "record": "LMT-113",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "10:20",
+     "system": "Fluency transcription queue",
+     "state": "Transcribed"
+    },
+    {
+     "id": "s22",
+     "time": "10:23",
+     "system": "QA review module",
+     "state": "Straight to QA"
+    },
+    {
+     "id": "s23",
+     "time": "10:39",
+     "system": "QA review module",
+     "state": "QA signed off"
+    },
+    {
+     "id": "s24",
+     "time": "10:51",
+     "system": "QuickBooks Online",
+     "state": "Bill lines"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Dr. Anita Rao (owner)",
+   "note": "Accuracy and turnaround. A wrong drug dose or a swapped left/right in a chart is the thing that keeps me up, and clinics drop us if op notes run late."
+  },
+  {
+   "id": "i2",
+   "speaker": "Medical Transcriptionist",
+   "note": "I usually send my finished files across all together at 16:00. Just habit tbh, nothing says I have to."
+  }
+ ]
+}

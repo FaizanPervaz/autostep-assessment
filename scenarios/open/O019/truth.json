@@ -1,0 +1,55 @@
+{
+ "id": "O019",
+ "stratum": "B",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "CUT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Pia assigned reviewer",
+  "to_state": "Coordinator batch routes to Pia",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122",
+  "CUT-125",
+  "CUT-128"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122",
+  "CUT-125",
+  "CUT-128"
+ ],
+ "money": {
+  "units": 10,
+  "revenue": 15900,
+  "ceiling": 6800,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Ready": "ready",
+  "Pia assigned reviewer": "assigned",
+  "Coordinator batch routes to Pia": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed"
+ }
+}

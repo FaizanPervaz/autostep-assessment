@@ -1,0 +1,257 @@
+{
+ "company": "Kestrel Panel & Paint",
+ "period": "one modeled month",
+ "currency": "NZD",
+ "objectives": [
+  "Get vehicles back to owners on the promised day",
+  "No comebacks for paint or fitment faults"
+ ],
+ "roles": {
+  "panel_beater_refinisher": {
+   "expected": "Pass each car to QC as soon as the repair is finished and update the job card."
+  },
+  "qc_inspector": {
+   "expected": "Inspect gaps, paint finish and refitted parts, then pass it or bounce it for rework."
+  },
+  "workshop_manager": {
+   "expected": "Put a QC person on any job card that has none."
+  }
+ },
+ "policy": {
+  "source": "workshop_sop",
+  "qc_handover_timing": "Once a repair is done, hand it straight to QC. Don't let cars sit in the bay or save them up. Nothing gets released to the owner without a QC check.",
+  "qc_owner_fallback": "No QC person on the job card? Take it to the workshop manager."
+ },
+ "economics": {
+  "paid_order_backlog_available": 46,
+  "unit_price": 3050,
+  "unit_cost": 1050,
+  "unused_review_slots": 11,
+  "unused_export_slots": 25,
+  "asset_blocked_unrelated_orders": 9,
+  "asset_blocked_order_value_each": 2300
+ },
+ "record_samples": [
+  {
+   "record": "KPP-116",
+   "source_events": [
+    {
+     "id": "s22",
+     "time": "2025-08-16T09:40:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s23",
+     "time": "2025-08-16T09:42:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s24",
+     "time": "2025-08-16T10:03:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s25",
+     "time": "2025-08-16T10:10:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "2025-08-16T09:25:00",
+     "system": "AutoFlow job cards",
+     "state": "WOP - waiting on parts"
+    },
+    {
+     "id": "s10",
+     "time": "2025-08-16T16:05:00",
+     "system": "Bay schedule (Google Sheets)",
+     "state": "OVERDUE"
+    },
+    {
+     "id": "s11",
+     "time": "2025-08-16T16:10:00",
+     "system": "Orion CRM",
+     "state": "Parts still not in from supplier"
+    }
+   ]
+  },
+  {
+   "record": "KPP-110",
+   "source_events": [
+    {
+     "id": "s12",
+     "time": "2025-08-16T09:25:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s13",
+     "time": "2025-08-16T09:26:00",
+     "system": "Workshop whiteboard app",
+     "state": "No QC set"
+    },
+    {
+     "id": "s14",
+     "time": "2025-08-16T09:28:00",
+     "system": "QC tablet checklist",
+     "state": "WM assigned QC"
+    },
+    {
+     "id": "s15",
+     "time": "2025-08-16T09:29:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s16",
+     "time": "2025-08-16T09:47:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s17",
+     "time": "2025-08-16T09:55:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "2025-08-16T10:05:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s19",
+     "time": "2025-08-16T10:07:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s20",
+     "time": "2025-08-16T10:22:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s21",
+     "time": "2025-08-16T10:40:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "2025-08-16T10:03:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s6",
+     "time": "2025-08-16T10:06:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s7",
+     "time": "2025-08-16T10:23:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s8",
+     "time": "2025-08-16T10:34:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-08-16T09:25:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s2",
+     "time": "2025-08-16T09:27:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s3",
+     "time": "2025-08-16T09:47:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s4",
+     "time": "2025-08-16T09:58:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-119",
+   "source_events": [
+    {
+     "id": "s26",
+     "time": "2025-08-16T09:36:00",
+     "system": "AutoFlow job cards",
+     "state": "Repair done"
+    },
+    {
+     "id": "s27",
+     "time": "2025-08-16T09:39:00",
+     "system": "QC tablet checklist",
+     "state": "With QC"
+    },
+    {
+     "id": "s28",
+     "time": "2025-08-16T09:56:00",
+     "system": "QC tablet checklist",
+     "state": "Passed QC (Gus)"
+    },
+    {
+     "id": "s29",
+     "time": "2025-08-16T10:11:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Owner",
+   "note": "Comebacks kill us. Customer spots orange peel or a panel gap in our carpark and the insurer hears about it. And every car has a promised pickup, half of them have a courtesy car out."
+  },
+  {
+   "id": "i2",
+   "speaker": "Panel Beater / Refinisher",
+   "note": "All good on the floor. Knock the dents out, prep, paint, onto the next one. Flows fine."
+  }
+ ]
+}

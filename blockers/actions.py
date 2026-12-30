@@ -71,8 +71,9 @@ def _two_rules(cause: dict, data: dict) -> tuple | None:
     return (at_once, timed) if at_once and timed else None
 
 
-def outside_thing(cause: dict) -> str | None:
-    """What is waited for from outside, in the input's words: the rest of "waiting for ..."."""
+def outside_thing(cause: dict, taught: dict | None = None) -> str | None:
+    """What is waited for from outside, in the input's words: the rest of "waiting for ...", or a whole state the
+    person said waits outside (``taught``: the input's "words")."""
     for entry in cause.get("evidence") or []:
         if found := re.match(r"(?i)\s*(?:waiting|awaiting|waits)\s+(?:(?:for|on)\s+)?(.+?)[\s.]*$",
                              str(entry.get("fact"))):
@@ -80,7 +81,9 @@ def outside_thing(cause: dict) -> str | None:
             if re.match(r"(?i)(?!(?:the|a|an|his|her|their|our)\b)\S+(?: \S+)? to ", waited):
                 waited = f"the {waited}"  # "client to return the form" names a party
             return waited
-    return None
+    said = {teach.key(text) for text, name in (taught or {}).items()
+            if teach.class_of(name, []) == "waiting_external"}
+    return next((f'"{e.get("fact")}"' for e in cause.get("evidence") or [] if teach.key(e.get("fact")) in said), None)
 
 
 def tied_note(cause: dict) -> dict | None:
@@ -153,6 +156,19 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "simplify": "Only if part of the reason stands.",
             "accelerate": "A faster hand-over keeps the wait.",
             "automate": "Automating comes after the reason is known.",
+        }
+    elif kind == "internal_wait" and (confirm := cause.get("confirm")):
+        said = (f'The model read "{confirm["state"]}" as {confirm["meaning"]}.' if confirm.get("by_model")
+                else f'You said "{confirm["state"]}" means {confirm["meaning"]}.')
+        chosen = "question"
+        next_step = (f'{said} You also said work on {confirm["record"]} was not finished then: check what that state '
+                     "means before anything is removed." if confirm["refused"] else f'{said} {confirm["question"]}')
+        reasons = {
+            "question": "The delete would rest on a word given for this run.",
+            "delete": "Only once the work is confirmed finished.",
+            "simplify": "Nothing to simplify before that is known.",
+            "accelerate": "A faster hand-over before the work is finished helps nobody.",
+            "automate": "Automating comes after that is known.",
         }
     elif (kind == "internal_wait" and (cause.get("answered") == "no"
                                        or relation == "contradicts" and cause.get("policy_clause"))

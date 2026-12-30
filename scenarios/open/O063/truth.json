@@ -1,0 +1,43 @@
+{
+ "id": "O063",
+ "stratum": "F",
+ "kind": "outside_only",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "KTS-107",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "KTS-101",
+  "KTS-104",
+  "KTS-110"
+ ],
+ "must_not_blame": [
+  "KTS-101",
+  "KTS-104",
+  "KTS-110",
+  "KTS-107"
+ ],
+ "money": {
+  "units": 14,
+  "revenue": 4200,
+  "ceiling": 280,
+  "binding": [
+   "export"
+  ],
+  "exposure": 9350
+ },
+ "states": {
+  "Fired & done - to QC": "ready",
+  "Handed to QC": "routed",
+  "Passed by Eli ✓": "approved",
+  "Add to invoice": "billable",
+  "Stuck - client hasn't sent logo artwork": "waiting_external",
+  "Past due date": "late_flag",
+  "Still no artwork from client": "waiting_external"
+ }
+}

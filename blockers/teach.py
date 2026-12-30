@@ -1,0 +1,237 @@
+"""Saying in one line what a state text means, and the help printed when some states cannot be read.
+
+``--word "Repair done=ready"`` (or ``"words"`` in the input) says what a whole state text means. It only
+classifies the state: it does not tie policy or notes to a step. When states are unread, the command to run
+again is printed with a blank, ``=?``, for each: nothing is guessed. ``--teach`` asks for them one by one.
+"""
+
+import json
+import re
+
+from blockers.ingest import InputError
+
+MOST = 12  # words in one line: a person decides each of them
+BLANK = "?"
+# (class, the plain name, what it means, an example). The first eight are the table and the numbers of --teach.
+# People under pressure take the nearest row, so each row says what it is not.
+CLASSES = (
+    ("ready", "ready", "ALL work on it is done, only passing it on is left (not: intake done)", "Repair done"),
+    ("assigned", "assigned", "we know who will do the next step", "Mechanic named"),
+    ("routed", "handed over", "the next person IN THE TEAM has it (not: the customer)", "Handed to inspector"),
+    ("approved", "approved", "the FINISHED work was checked, fine (not: order accepted)", "Passed inspection"),
+    ("billable", "billed", "the invoice for the finished work is out (not: deposit paid)", "Invoice sent"),
+    ("waiting_external", "waiting outside", "someone outside the team must act", "Waiting for spare part"),
+    ("rework", "sent back", "it has to be done again", "Returned by inspector"),
+    ("late_flag", "late mark", "it is only marked late", "Marked overdue"),
+    ("missing_owner", "no owner", "nobody is named for it", "Owner missing"),
+    ("waiting_internal", "waiting inside", "it waits on somebody in the team", "Waiting for inspector"),
+)
+NONE_OF_THESE = "none of these, or work has only begun: it stays unknown, and that is safe"
+_PLAIN = {cls: name for cls, name, _, _ in CLASSES}
+_OTHER_NAMES = {"waiting outside": "waiting_external", "outside": "waiting_external", "late": "late_flag"}
+
+# Only these go into a line a person pastes into a shell; the state text is somebody else's.
+_SAFE_STATE = re.compile(r"(?!-)[\w .,:/()-]+")
+_UNSAFE_ARGUMENT = re.compile("[\"$`%!\r\n\u201c\u201d\u201e]")
+
+
+def pasteable(text: str) -> bool:
+    """Whether somebody else's text may stand in a line that is pasted into a shell."""
+    return bool(_SAFE_STATE.fullmatch(text))
+
+
+def key(text) -> str:
+    """One state whatever its case, spacing, punctuation or numbers ("Invoice 4711 sent")."""
+    bare = re.sub(r"[!-/:-@\[-`{-~\s]+", " ", str(text).casefold()).strip()
+    return re.sub(r"\d+", "0", bare)
+
+
+def class_of(given: str, states: list) -> str | None:
+    """The class a person named: its own name or the plain one, whatever the case and spacing."""
+    said = " ".join(str(given).replace("_", " ").split()).casefold()
+    names = {name.replace("_", " ").casefold(): name for name in [*states, *_PLAIN]}
+    names |= {name: cls for cls, name in _PLAIN.items()} | _OTHER_NAMES
+    found = names.get(said) or names.get(said.replace("-", " "))
+    return found if found in states or found in _PLAIN and found not in ("ready", "assigned", "routed", "approved",
+                                                                       "billable") else None
+
+
+def plain(cls: str) -> str:
+    return _PLAIN.get(cls, cls)
+
+
+def allowed(states: list) -> str:
+    """The names a word may be given, each with what it means."""
+    means = {cls: text for cls, _, text, _ in CLASSES}
+    listed = [*states, *(cls for cls, *_ in CLASSES if cls not in ("ready", "assigned", "routed", "approved",
+                                                                  "billable"))]
+    return "; ".join(f"{_PLAIN.get(cls, cls)} = {means.get(cls, 'a step of your word list')}" for cls in listed)
+
+
+def read_words(given: list) -> dict:
+    """``["text=name", ...]`` from the command line as ``{text: name}``; ``=?`` left unfilled says nothing."""
+    found, seen = {}, {}
+    for item in given:
+        text, equals, name = item.rpartition("=")
+        name = name.strip()
+        if not equals or not text.strip():
+            raise InputError(f'--word takes "STATE TEXT=meaning", not {item!r}')
+        if name == BLANK:
+            continue
+        if seen.setdefault(key(text), name.casefold()) != name.casefold():
+            raise InputError(f"--word gives {text!r} two different meanings")
+        found[text] = name
+    return found
+
+
+def taught(data: dict, states: list) -> dict:
+    """``{state key: class}`` from the input's "words". A word no record has, or an unknown name, is refused."""
+    present = {key(e.get("state")) for r in data.get("record_samples") or [] for e in r.get("source_events") or []}
+    found: dict = {}
+    for text, name in (data.get("words") or {}).items():
+        if name == BLANK:
+            continue
+        cls = class_of(name, states)
+        if cls is None:
+            raise InputError(f"{name!r} is not a meaning a word can be given; use one of: {allowed(states)}")
+        if key(text) not in present:
+            raise InputError(f"no record has the state {text!r}, so the word given for it changes nothing")
+        if found.setdefault(key(text), cls) != cls:
+            raise InputError(f"two different meanings are given for {text!r}")
+    return found
+
+
+def merge(data: dict, given: dict) -> None:
+    """Words of the command line join those of the input and win over them."""
+    if given:
+        over = {key(text) for text in given}
+        data["words"] = {t: n for t, n in (data.get("words") or {}).items() if key(t) not in over} | given
+
+
+def unread(data: dict, traced: dict) -> list:
+    """Each unread state once, most frequent first, with the first record that shows it and what surrounds it."""
+    records = {r["record"]: r.get("source_events") or [] for r in data.get("record_samples") or []}
+    found: dict = {}
+    for entry in traced.get("unmapped_states") or []:
+        state = str(entry["state"])
+        if key(state) in found:
+            found[key(state)]["count"] += 1
+            continue
+        events = records.get(entry["record"]) or []
+        at = next((i for i, e in enumerate(events) if e.get("id") == entry["event"]), 0)
+        found[key(state)] = {
+            "state": state, "count": 1, "record": str(entry["record"]),
+            "time": str(events[at].get("time") or "no time") if events else "no time",
+            "before": str(events[at - 1]["state"]) if at > 0 else None,
+            "after": str(events[at + 1]["state"]) if at + 1 < len(events) else None}
+    return sorted(found.values(), key=lambda entry: -entry["count"])
+
+
+def all_states(data: dict) -> list:
+    """Every state of the records once, as ``unread`` gives them, so that one can be asked again."""
+    every = [{"record": r["record"], "event": e.get("id"), "state": e["state"]}
+             for r in data.get("record_samples") or [] for e in r.get("source_events") or []]
+    return unread(data, {"unmapped_states": every})
+
+
+def command(arguments: dict, states: list) -> dict:
+    """``line``: the command to run again, or None where it cannot be pasted safely. ``block``: the words as the
+    input's "words" entry, for states that must not be pasted into a shell."""
+    shown = states[:MOST]
+    out = arguments["out"].rstrip("\\/") or "."
+    parts = ["python", "-m", "blockers", f'"{arguments["input"]}"', "--out", f'"{out}"']
+    values, block = [arguments["input"], out], {}
+    for flag in ("vocabulary", "scenarios", "set", "answer", "reader"):
+        listed = arguments.get(flag)
+        for value in listed if isinstance(listed, list) else [listed]:
+            if value:
+                parts += [f"--{flag}", f'"{value}"']
+                values.append(str(value))
+    words = [item.rpartition("=")[::2] for item in arguments.get("word") or []]
+    for text, name in [*words, *((s["state"], s.get("guess") or BLANK) for s in shown)]:
+        if _SAFE_STATE.fullmatch(text):
+            parts += ["--word", f'"{text}={name}"']
+        else:
+            block[text] = name
+    pasted = not any(_UNSAFE_ARGUMENT.search(value) for value in values)
+    if not pasted:
+        block = dict(words) | {s["state"]: s.get("guess") or BLANK for s in shown}
+    asked = [f'Is "{printable(s["state"])}" waiting on somebody outside ({printable(s["record"])}, since '
+             f'{printable(s["time"])})? A model reads it so; the line below says yes, so change it if not.'
+             for s in shown if s.get("guess") == "waiting outside"]
+    return {"line": " ".join(parts) if pasted else None, "block": block, "more": max(0, len(states) - MOST),
+            "asked": asked}
+
+
+def printable(text) -> str:
+    """State text as it may be shown in a terminal: no control characters, which could repaint the screen."""
+    return "".join(c if c.isprintable() else " " for c in str(text))
+
+
+def _name(state):
+    return f'"{printable(state)}"'
+
+
+def ready_lines(ready: dict) -> list:
+    """The line to copy and, where a state must not be pasted, the entry for the input file."""
+    out = [line for question in ready.get("asked") or [] for line in (question, "")]
+    if ready["line"]:
+        out += [f"Run again with each {BLANK} replaced by a meaning:", "", f"    {ready['line']}", ""]
+    if ready["block"]:
+        said = json.dumps(ready["block"], ensure_ascii=False)
+        said = "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in said)
+        out += [f"Add this to the input file, with a meaning for each {BLANK}:", "", f'    "words": {said}', ""]
+    if ready["more"]:
+        out += [f"{ready['more']} more unread states are left after these.", ""]
+    return out
+
+
+def table() -> list:
+    return ["| meaning | what it says | example |", "|---|---|---|"] + [
+        f"| {name} | {text} | {example} |" for _, name, text, example in CLASSES[:8]] + ["", f"Or {NONE_OF_THESE}."]
+
+
+def seen(states: list) -> list:
+    """Each unread state where it stands, so that its meaning can be seen."""
+    out = []
+    for entry in states[:MOST]:
+        before = _name(entry["before"]) if entry["before"] is not None else "(nothing)"
+        after = _name(entry["after"]) if entry["after"] is not None else "(nothing)"
+        out.append(f"- {_name(entry['state'])}: {printable(entry['record'])} at {printable(entry['time'])}, "
+                   f"after {before}, before {after}")
+    return out
+
+
+def help_text(states: list, ready: dict) -> str:
+    """The line, the table of meanings under it, and the unread states in their records."""
+    return "\n".join([*ready_lines(ready), *table(), "", "The unread states:", *seen(states), ""])
+
+
+def ask(states: list, say=None, answer=None) -> dict:
+    """One question for each unread state: a number of the table, Enter to skip, b to go back. ``{state: class}``,
+    after all choices are shown once. End of input raises ``EOFError``: nothing is taken from half an interview."""
+    say, answer = say or print, answer or input
+    shown, lines = states[:MOST], seen(states)
+    menu = [f"  {n}  {name}: {text}" for n, (_, name, text, _) in enumerate(CLASSES[:8], 1)]
+    say("\n".join([*menu, f"  Enter  {NONE_OF_THESE}", "  b  back one"]))
+    if len(states) > MOST:
+        say(f"The {MOST} most frequent of {len(states)} unread states are asked.")
+    chosen: list = [None] * len(shown)
+    at = 0
+    while True:
+        while at < len(shown):
+            say("\n" + lines[at][2:])
+            said = answer("1 to 8, Enter = skip, b = back: ").strip().lower()
+            if said == "b":
+                at = max(0, at - 1)
+            elif not said or len(said) == 1 and said in "12345678":
+                chosen[at] = CLASSES[int(said) - 1] if said else None
+                at += 1
+            else:
+                say("Type a number from 1 to 8, b, or press Enter to skip.")
+        say("\nYour choices:")
+        for entry, choice in zip(shown, chosen):
+            say(f"  {_name(entry['state'])} = {choice[1] if choice else 'unknown'}")
+        if answer("Enter = run, b = back: ").strip().lower() != "b":
+            return {entry["state"]: choice[1] for entry, choice in zip(shown, chosen) if choice}
+        at = max(0, len(shown) - 1)

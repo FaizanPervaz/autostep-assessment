@@ -1,0 +1,164 @@
+{
+ "company": "Brassbound Awards",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get every award out ahead of the customer's presentation date",
+  "Zero remakes from misspelt or misaligned plates"
+ ],
+ "roles": {
+  "engraver": {
+   "expected": "Pass each finished piece to proofing as soon as it's done, without saving them up."
+  },
+  "proof_checker": {
+   "expected": "Check spelling, dates, plate alignment and fittings against the approved proof, then pass it or send it back."
+  },
+  "workshop_manager": {
+   "expected": "Name a proof checker for any job card that has none, and keep the bench moving."
+  }
+ },
+ "policy": {
+  "source": "workshop_handbook",
+  "prompt_qc_handoff_rule": "Once an engraved and assembled piece is finished it goes to the checker straight away. No holding it back to build up a tray. Every piece still gets proofed against the order sheet before it's boxed.",
+  "unassigned_checker_rule": "If the job card has no checker named, take it to the workshop owner and ask who's proofing it."
+ },
+ "economics": {
+  "paid_orders_waiting": 59,
+  "rush_job_price": 3930,
+  "blank_and_plate_cost": 1290,
+  "proof_slots_free": 5,
+  "engrave_slots_free": 8,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 1300
+ },
+ "record_samples": [
+  {
+   "record": "BBA-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-09-19T08:43:00",
+     "system": "JobBoard",
+     "state": "ENGRAVED+ASSEMBLED"
+    },
+    {
+     "id": "s11",
+     "time": "2025-09-19T08:46:00",
+     "system": "ProofPad",
+     "state": "Sent to proof"
+    },
+    {
+     "id": "s12",
+     "time": "2025-09-19T08:59:00",
+     "system": "ProofPad",
+     "state": "Proof OK - Kit"
+    },
+    {
+     "id": "s13",
+     "time": "2025-09-19T09:17:00",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BBA-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-09-19T08:08:00",
+     "system": "JobBoard",
+     "state": "ENGRAVED+ASSEMBLED"
+    },
+    {
+     "id": "s7",
+     "time": "2025-09-19T08:09:00",
+     "system": "ProofPad",
+     "state": "Sent to proof"
+    },
+    {
+     "id": "s8",
+     "time": "2025-09-19T08:30:00",
+     "system": "ProofPad",
+     "state": "Proof OK - Kit"
+    },
+    {
+     "id": "s9",
+     "time": "2025-09-19T08:36:00",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BBA-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-09-19T08:08:00",
+     "system": "JobBoard",
+     "state": "ENGRAVED+ASSEMBLED"
+    },
+    {
+     "id": "s2",
+     "time": "2025-09-19T08:09:00",
+     "system": "Bench Queue",
+     "state": "Proofer: Kit"
+    },
+    {
+     "id": "s3",
+     "time": "2025-09-19T16:00:00",
+     "system": "Google Sheets",
+     "state": "Tray to Kit"
+    },
+    {
+     "id": "s4",
+     "time": "2025-09-19T16:20:00",
+     "system": "ProofPad",
+     "state": "Proof OK - Kit"
+    },
+    {
+     "id": "s5",
+     "time": "2025-09-19T16:30:00",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BBA-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-09-19T08:08:00",
+     "system": "JobBoard",
+     "state": "HOLD - awaiting names list"
+    },
+    {
+     "id": "s15",
+     "time": "2025-09-19T14:48:00",
+     "system": "Google Sheets",
+     "state": "OVERDUE"
+    },
+    {
+     "id": "s16",
+     "time": "2025-09-19T14:53:00",
+     "system": "Capsule",
+     "state": "Cust artwork still not in"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Gareth (owner)",
+   "note": "What matters to me is names spelt right and trophies on the table before presentation night. A cup that misses the do is worth nothing to anyone."
+  },
+  {
+   "id": "i2",
+   "speaker": "Engraver",
+   "note": "I usually walk the lot over to proofing in one go at 16:00. Just how I've always done it, there's no rule saying I have to."
+  }
+ ]
+}

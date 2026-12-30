@@ -10,6 +10,7 @@ from itertools import accumulate
 from blockers import binding
 from blockers import trace as tracing
 from blockers.ingest import InputError
+from blockers import teach
 from blockers.vocabulary import Vocabulary, words
 
 _PLAIN = set("this that with from have been were will must should could would they them their there when what which "
@@ -886,6 +887,19 @@ def _notes_of(data, vocabulary, steps) -> set:
     return found
 
 
+def _held_back(data, causes):
+    """A reason to wait that a model reads in the input stands in the way like any other. It only ever holds back."""
+    for cause in causes:
+        if cause.get("cause_type") != "internal_wait":
+            continue
+        for found in data.get("model_cautions") or []:
+            here = found["step"] in (None, cause["step"])
+            if here and not any(found["text"] in item["text"] for item in cause.get("in_the_way") or []):
+                cause["in_the_way"] = [*(cause.get("in_the_way") or []), {
+                    "source": found["source"], "text": found["text"], "kind": "asks_wait", "by": "model"}]
+                cause["obsolete_rule_suspected"] = False
+
+
 def _answered(data, vocabulary, causes, required, warnings):
     """What the person answered to "is this wait required?", step by step.
 
@@ -929,12 +943,111 @@ def _answered(data, vocabulary, causes, required, warnings):
     return kept
 
 
+def _later_forms_break_the_order(data, vocabulary, midnight):
+    """Whether reading the whole-state forms puts a record out of the order of work that was in order without them:
+    a shop that invoices first. They are then unread for the whole run, so no record is lost to them."""
+    def out_of_order(events):
+        def rank(event):
+            return vocabulary.states.index(event[0]) if event[0] in vocabulary.states else -1
+        ordered = events if midnight else sorted((e for e in events if e[1] is not None), key=lambda e: (e[1], rank(e)))
+        owner = next((e["state"] for e in vocabulary.flow if e.get("hands_over")), None)
+        sign_off = {e["state"] for e in vocabulary.flow if e.get("completes")}
+        ranks, done = [], False
+        for event in ordered:
+            done = done or event[0] in sign_off
+            if rank(event) >= 0 and not (event[0] == owner and not done):
+                ranks.append(rank(event))
+        return ranks != sorted(ranks) and not any(e[0] == "rework" for e in ordered)
+
+    def read(record, forms):
+        kept, vocabulary.later = vocabulary.later, forms
+        events = [(vocabulary.classify(e["state"]), tracing.minutes_of(e.get("time"))) for e in record["source_events"]]
+        vocabulary.later = kept
+        return events
+
+    for record in data["record_samples"]:
+        with_them, without = read(record, vocabulary.later), read(record, [])
+        if with_them != without and out_of_order(with_them) and not out_of_order(without):
+            return True
+    return False
+
+
+def _clock(event):
+    return event.get("time") or "an unknown time"
+
+
+def _confirmed(data, vocabulary, causes, records):
+    """No delete rests on a word the person taught without a second look at the work itself.
+
+    A record that shows a taught state at or before the end of the wait counts towards a delete only once the
+    person says its work was finished ("work_done.RECORD=yes"). That answer says nothing about whether anybody
+    asks for the wait: it lifts this block and no other, and every proof still has to stand by itself.
+    """
+    done = (data.get("answers") or {}).get("work_done") or {}
+    by_name = {record.name: record for record in records}
+    for name, answer in done.items():
+        if name not in by_name:
+            raise InputError(f"there is no record '{name}' to answer for")
+        if answer not in ("yes", "no"):
+            raise InputError(f"the answer for the work on '{name}' is yes or no")
+    if not vocabulary.taught:
+        return
+    for cause in causes:
+        if cause["cause_type"] != "internal_wait" or not cause.get("obsolete_rule_suspected"):
+            continue
+
+        def waited(name, step=cause["step"]):
+            """(minutes, first event, last event, the taught event it rests on) of this record's wait."""
+            record = by_name[name]
+            found = [s for s in record.trace["segments"] if s["step"] == step and s["minutes"] is not None]
+            if not found:
+                return None
+            segment = max(found, key=lambda s: s["minutes"])
+            ids = [e["id"] for e in record.events]
+            first, last = ids.index(segment["from"]), ids.index(segment["to"])
+            taught = [e for e in record.events[:last + 1] if teach.key(e["state"]) in vocabulary.taught]
+            return (segment["minutes"], record.events[first], record.events[last], taught[-1]) if taught else None
+
+        waits = {name: waited(name) for name in cause["records"] if name in by_name}
+        sure = [name for name, wait in waits.items() if wait is None or done.get(name) == "yes"]
+        pending = [name for name in waits if name not in sure]
+        quick = (cause.get("benchmark") or {}).get("record")
+        quick_wait = waited(quick) if quick in by_name else None
+        quick_sure = quick_wait is None or done.get(quick) == "yes"
+        cause["confirmed"] = [{"record": n, "at": _clock((waits.get(n) or quick_wait)[1])}
+                              for n in dict.fromkeys([*sure, quick]) if n and done.get(n) == "yes"
+                              and (waits.get(n) or n == quick and quick_wait)]
+        if sure and quick_sure:
+            if pending:
+                cause["records"] = [n for n in cause["records"] if n in sure]
+                cause["records_completed_anyway"] = [n for n in cause["records_completed_anyway"] if n in sure]
+                cause["avoidable_minutes"] = {n: v for n, v in cause["avoidable_minutes"].items() if n in sure}
+                cause["not_confirmed"] = pending
+            continue
+        if sure and not quick_sure:
+            asked, wait, more = quick, quick_wait, 0
+        else:  # the longest that has not been answered; one answered "no" only when nothing else is left
+            asked = max(pending, key=lambda n: (done.get(n) != "no", waits[n][0]))
+            wait, more = waits[asked], len(pending) - 1
+        _, first, last, word = wait
+        meaning = teach.plain(vocabulary.taught[teach.key(word["state"])])
+        cause["confirm"] = {
+            "record": asked, "more": more, "state": word["state"], "meaning": meaning,
+            "refused": done.get(asked) == "no",
+            "by_model": teach.key(word["state"]) in data.get("read_by_model", []),
+            "question": f'Was all work on {asked} finished at {_clock(first)}, with nothing left to do or to wait for '
+                        f'until {_clock(last)}?' + (f" The same is open for {more} more." if more else "")}
+        cause["obsolete_rule_suspected"] = False
+
+
 def analyse(data, vocabulary_path=None):
     """The traces/1 structure of docs/how-it-works.md for an input that passed blockers.ingest."""
     vocabulary = Vocabulary(data, vocabulary_path)
     warnings, unmapped, records = [], [], _Records()
     midnight = data.get("times_may_cross_midnight")
     tracing.UNREADABLE.clear()
+    if vocabulary.later and _later_forms_break_the_order(data, vocabulary, midnight):
+        vocabulary.later = []
     prepared = [tracing.prepare(entry, vocabulary, midnight, warnings) for entry in data["record_samples"]]
     if not midnight and any(tracing.out_of_order(w) for w in warnings):
         # One record shows that the clock passes something it does not say. A record whose states cannot show it
@@ -1017,7 +1130,7 @@ def analyse(data, vocabulary_path=None):
         found = {}
         controls = []
         warnings.append(f"{len(unmapped)} of {total_events} states could not be read, so no cause is claimed; add "
-                        "their words to the word list (vocabulary)")
+                        "say what they mean with --word")
     has_policy = any(text for key, text in (data.get("policy") or {}).items() if key != "source")
     some_billed = any(r.trace["billable_observed"] for r in records)
     for record in records:
@@ -1038,7 +1151,9 @@ def analyse(data, vocabulary_path=None):
         full = vocabulary.views.get(cause["step"], {}).get("_full", {})
         for item in cause["evidence"]:
             item["fact"] = full.get(item["fact"], item["fact"])
+    _held_back(data, finished)
     finished = _answered(data, vocabulary, finished, required, warnings)
+    _confirmed(data, vocabulary, finished, records)
     if len(bad) > len(judged):  # what the page withholds is withheld in the result too, with the reason
         for cause in finished:
             cause["status"] = "withheld"

@@ -1,0 +1,51 @@
+{
+ "id": "O016",
+ "stratum": "B",
+ "kind": "habit",
+ "blocked": {
+  "record": "CUT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Oz assigned reviewer",
+  "to_state": "Coordinator batch routes to Oz",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "money": {
+  "units": 22,
+  "revenue": 52360,
+  "ceiling": 51700,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Ready": "ready",
+  "Oz assigned reviewer": "assigned",
+  "Coordinator batch routes to Oz": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed",
+  "Reviewer missing": "missing_owner",
+  "Lead assigned reviewer": "assigned"
+ }
+}

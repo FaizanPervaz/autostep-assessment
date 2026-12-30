@@ -1,0 +1,56 @@
+{
+ "id": "O029",
+ "stratum": "C",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "KDC-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA owner = Pia",
+  "to_state": "Bulk handover → Pia",
+  "step": "route"
+ },
+ "outside": [
+  {
+   "record": "KDC-110",
+   "party": "supplier"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "KDC-104",
+  "KDC-107",
+  "KDC-113",
+  "KDC-116",
+  "KDC-119"
+ ],
+ "must_not_blame": [
+  "KDC-104",
+  "KDC-107",
+  "KDC-113",
+  "KDC-116",
+  "KDC-119",
+  "KDC-110"
+ ],
+ "money": {
+  "units": 8,
+  "revenue": 21200,
+  "ceiling": null,
+  "binding": [
+   "review"
+  ],
+  "exposure": 24200
+ },
+ "states": {
+  "Build done / pending QA handoff": "ready",
+  "QA owner = Pia": "assigned",
+  "Bulk handover → Pia": "routed",
+  "QA OK (Pia)": "approved",
+  "To be invoiced": "billable",
+  "Single unit passed to QA": "routed",
+  "Pending: distie hardware": "waiting_external",
+  "SLA date passed": "late_flag",
+  "Supplier yet to ship docks/units": "waiting_external"
+ }
+}

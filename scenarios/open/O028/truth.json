@@ -1,0 +1,50 @@
+{
+ "id": "O028",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "FW-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Hal will inspect",
+  "to_state": "Tray load going to Hal",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "FW-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "FW-104",
+  "FW-107"
+ ],
+ "must_not_blame": [
+  "FW-104",
+  "FW-107",
+  "FW-110"
+ ],
+ "money": {
+  "units": 13,
+  "revenue": 34710,
+  "ceiling": 18720,
+  "binding": [
+   "export"
+  ],
+  "exposure": 10350
+ },
+ "states": {
+  "All fired & cleaned, to hand over": "ready",
+  "Hal will inspect": "assigned",
+  "Tray load going to Hal": "routed",
+  "Passed by Hal 👍": "approved",
+  "Ready for invoicing": "billable",
+  "Walked straight to inspector": "routed",
+  "Stalled - need customer's logo art": "waiting_external",
+  "Behind date": "late_flag",
+  "Still no artwork from customer": "waiting_external"
+ }
+}

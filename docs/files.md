@@ -8,6 +8,7 @@
 | `blockers/cli.py`, `__main__.py` | command line |
 | `blockers/ingest.py` | reads and checks the input |
 | `blockers/vocabulary.py` | what a state text means |
+| `blockers/teach.py` | words taught for one run, the line to copy, and `--teach` |
 | `blockers/trace.py` | each record's events in order, and what each gap was |
 | `blockers/binding.py` | which step a clause or note speaks of |
 | `blockers/causes.py` | why records wait |
@@ -36,6 +37,8 @@
 | **Proof** | |
 | `harness/run.py`, `load.py`, `compare.py`, `report.py` | read the case files, run them, hold results against them, write the scorecard |
 | `harness/generate.py`, `scale.py` | businesses with a planted truth; timing of both tools |
+| `harness/scenarios.py`, `score.py` | count how the written scenarios come out; hold each page against its truth |
+| `scenarios/` | the written scenarios and their generator |
 | `cases/` | inputs with their expected results |
 | `fixtures/` | sample inputs and public demonstrations |
 | `examples/` | results from a real run, held current by a test |

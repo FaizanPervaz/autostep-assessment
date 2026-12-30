@@ -1,0 +1,52 @@
+{
+ "id": "O039",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "HVD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Chkr: Fen",
+  "to_state": "Bulk issued to Fen",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "HVD-113"
+ ],
+ "smooth": [
+  "HVD-104",
+  "HVD-107",
+  "HVD-116",
+  "HVD-119",
+  "HVD-122"
+ ],
+ "must_not_blame": [
+  "HVD-104",
+  "HVD-107",
+  "HVD-116",
+  "HVD-119",
+  "HVD-122"
+ ],
+ "money": {
+  "units": 9,
+  "revenue": 2430,
+  "ceiling": 720,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Dwgs complete": "ready",
+  "Chkr: Fen": "assigned",
+  "Bulk issued to Fen": "routed",
+  "Checked OK - Fen": "approved",
+  "To invoice": "billable",
+  "Sent for check": "routed",
+  "Chkr TBC": "missing_owner",
+  "Director allocated Fen": "assigned",
+  "Redlines - revise": "rework"
+ }
+}

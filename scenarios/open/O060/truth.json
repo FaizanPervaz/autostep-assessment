@@ -1,0 +1,45 @@
+{
+ "id": "O060",
+ "stratum": "F",
+ "kind": "outside_only",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "LCT-107",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "LCT-101",
+  "LCT-104",
+  "LCT-110",
+  "LCT-113"
+ ],
+ "must_not_blame": [
+  "LCT-101",
+  "LCT-104",
+  "LCT-110",
+  "LCT-113",
+  "LCT-107"
+ ],
+ "money": {
+  "units": 22,
+  "revenue": 80740,
+  "ceiling": 29480,
+  "binding": [
+   "review"
+  ],
+  "exposure": 7700
+ },
+ "states": {
+  "Typed - Complete": "ready",
+  "Sent to QA": "routed",
+  "QA Passed - Nia": "approved",
+  "Ready to Invoice": "billable",
+  "Pend - Awaiting Dictation Audio": "waiting_external",
+  "TAT Exceeded": "late_flag",
+  "Audio still not rec'd from clinic": "waiting_external"
+ }
+}

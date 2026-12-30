@@ -1,0 +1,158 @@
+{
+ "company": "Kiln & Thistle Studio",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Send out commissions that match the client's brief first time",
+  "Keep seconds and refires to a minimum"
+ ],
+ "roles": {
+  "studio_potter": {
+   "expected": "Finish throwing, trimming, glazing and firing, then pass the piece to QC right away."
+  },
+  "glaze_qc_lead": {
+   "expected": "Check glaze fit, dimensions, foot ring and the order spec, then pass it or send it back."
+  },
+  "studio_manager": {
+   "expected": "Name a checker for any commission that lacks one and keep the order board current."
+  }
+ },
+ "policy": {
+  "source": "Studio Handbook, p.4 'Off the wheel, onto the QC shelf'",
+  "qc_handoff_rule": "Once a commission is finished, it goes to the checker straight away. Don't park it on the drying racks or wait for a full shelf. Nothing gets wrapped or billed without that second look.",
+  "no_checker_rule": "If a piece has no checker named, take it to the studio manager, who will pick one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 55,
+  "unit_price": 300,
+  "unit_cost": 280,
+  "unused_review_slots": 38,
+  "unused_export_slots": 14,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 850
+ },
+ "record_samples": [
+  {
+   "record": "KTS-110",
+   "source_events": [
+    {
+     "id": "s12",
+     "time": "09:41",
+     "system": "Trello",
+     "state": "Fired & done - to QC"
+    },
+    {
+     "id": "s13",
+     "time": "09:43",
+     "system": "QC Shelf Cards",
+     "state": "Handed to QC"
+    },
+    {
+     "id": "s14",
+     "time": "09:59",
+     "system": "QC Shelf Cards",
+     "state": "Passed by Eli ✓"
+    },
+    {
+     "id": "s15",
+     "time": "10:09",
+     "system": "Xero",
+     "state": "Add to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KTS-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:58",
+     "system": "Trello",
+     "state": "Fired & done - to QC"
+    },
+    {
+     "id": "s2",
+     "time": "09:01",
+     "system": "QC Shelf Cards",
+     "state": "Handed to QC"
+    },
+    {
+     "id": "s3",
+     "time": "09:23",
+     "system": "QC Shelf Cards",
+     "state": "Passed by Eli ✓"
+    },
+    {
+     "id": "s4",
+     "time": "09:29",
+     "system": "Xero",
+     "state": "Add to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KTS-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "08:58",
+     "system": "Trello",
+     "state": "Stuck - client hasn't sent logo artwork"
+    },
+    {
+     "id": "s10",
+     "time": "15:38",
+     "system": "Kiln Log (Google Sheets)",
+     "state": "Past due date"
+    },
+    {
+     "id": "s11",
+     "time": "15:43",
+     "system": "HoneyBook",
+     "state": "Still no artwork from client"
+    }
+   ]
+  },
+  {
+   "record": "KTS-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "09:08",
+     "system": "Trello",
+     "state": "Fired & done - to QC"
+    },
+    {
+     "id": "s6",
+     "time": "09:11",
+     "system": "QC Shelf Cards",
+     "state": "Handed to QC"
+    },
+    {
+     "id": "s7",
+     "time": "09:33",
+     "system": "QC Shelf Cards",
+     "state": "Passed by Eli ✓"
+    },
+    {
+     "id": "s8",
+     "time": "09:43",
+     "system": "Xero",
+     "state": "Add to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marnie (owner)",
+   "note": "What I care about is that every mug and platter leaving here is food safe, matches what the client asked for, and has no crawling or pinholes. Our name is stamped on the bottom."
+  },
+  {
+   "id": "i2",
+   "speaker": "Studio Potter",
+   "note": "All good on my end, the last kiln load came out lovely and pieces are moving through nicely."
+  }
+ ]
+}

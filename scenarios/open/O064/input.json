@@ -1,0 +1,234 @@
+{
+ "company": "Brightbay Device Services",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Zero day-one faults on delivered devices",
+  "Every asset tagged, enrolled and recorded against the client"
+ ],
+ "roles": {
+  "deployment_technician": {
+   "expected": "Image, enrol and configure each device, then release to QA no earlier than the SOP time."
+  },
+  "qa_technician": {
+   "expected": "Verify encryption, MDM compliance, apps and user profile against the build sheet."
+  },
+  "service_desk_manager": {
+   "expected": "Allocate QA where the field is blank and watch the deployment queue."
+  }
+ },
+ "policy": {
+  "source": "SOP-IMG-07 Bench to QA Handover",
+  "qa_release_time": "Do not hand completed builds to QA before 14:00. The MDM compliance report only refreshes with the daily sync, and anything checked earlier is read against stale policy and patch data.",
+  "qa_unassigned_rule": "Where a ticket has no QA tech named, escalate to the Service Desk Manager to allocate one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 37,
+  "unit_price": 2380,
+  "unit_cost": 2140,
+  "unused_review_slots": 20,
+  "unused_export_slots": 3,
+  "asset_blocked_unrelated_orders": 2,
+  "asset_blocked_order_value_each": 350
+ },
+ "record_samples": [
+  {
+   "record": "BDS-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:01",
+     "system": "HaloPSA",
+     "state": "ON_HOLD - client M365 licences not supplied"
+    },
+    {
+     "id": "s15",
+     "time": "14:41",
+     "system": "Asset Register (Excel)",
+     "state": "OVERDUE"
+    },
+    {
+     "id": "s16",
+     "time": "14:46",
+     "system": "HubSpot",
+     "state": "AWAITING CLIENT LIC (chased, nil)"
+    }
+   ]
+  },
+  {
+   "record": "BDS-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:01",
+     "system": "HaloPSA",
+     "state": "BUILD_COMPLETE"
+    },
+    {
+     "id": "s7",
+     "time": "08:03",
+     "system": "QA Checklist in IT Glue",
+     "state": "REL_TO_QA"
+    },
+    {
+     "id": "s8",
+     "time": "08:24",
+     "system": "QA Checklist in IT Glue",
+     "state": "QA_PASS (Hal)"
+    },
+    {
+     "id": "s9",
+     "time": "08:29",
+     "system": "MYOB",
+     "state": "READY_TO_INVOICE"
+    }
+   ]
+  },
+  {
+   "record": "BDS-116",
+   "source_events": [
+    {
+     "id": "s23",
+     "time": "08:25",
+     "system": "HaloPSA",
+     "state": "BUILD_COMPLETE"
+    },
+    {
+     "id": "s24",
+     "time": "08:28",
+     "system": "QA Checklist in IT Glue",
+     "state": "REL_TO_QA"
+    },
+    {
+     "id": "s25",
+     "time": "08:41",
+     "system": "QA Checklist in IT Glue",
+     "state": "QA_PASS (Hal)"
+    },
+    {
+     "id": "s26",
+     "time": "08:54",
+     "system": "MYOB",
+     "state": "READY_TO_INVOICE"
+    }
+   ]
+  },
+  {
+   "record": "BDS-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "08:01",
+     "system": "HaloPSA",
+     "state": "BUILD_COMPLETE"
+    },
+    {
+     "id": "s18",
+     "time": "08:02",
+     "system": "Build Queue",
+     "state": "QA_UNASSIGNED"
+    },
+    {
+     "id": "s19",
+     "time": "08:04",
+     "system": "QA Checklist in IT Glue",
+     "state": "SDM_ALLOC > Hal"
+    },
+    {
+     "id": "s20",
+     "time": "08:05",
+     "system": "QA Checklist in IT Glue",
+     "state": "REL_TO_QA"
+    },
+    {
+     "id": "s21",
+     "time": "08:23",
+     "system": "QA Checklist in IT Glue",
+     "state": "QA_PASS (Hal)"
+    },
+    {
+     "id": "s22",
+     "time": "08:31",
+     "system": "MYOB",
+     "state": "READY_TO_INVOICE"
+    }
+   ]
+  },
+  {
+   "record": "BDS-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:01",
+     "system": "HaloPSA",
+     "state": "BUILD_COMPLETE"
+    },
+    {
+     "id": "s2",
+     "time": "08:02",
+     "system": "Build Queue",
+     "state": "QA_ALLOC: Hal / not released"
+    },
+    {
+     "id": "s3",
+     "time": "14:00",
+     "system": "Asset Register (Excel)",
+     "state": "BULK_REL > Hal"
+    },
+    {
+     "id": "s4",
+     "time": "14:20",
+     "system": "QA Checklist in IT Glue",
+     "state": "QA_PASS (Hal)"
+    },
+    {
+     "id": "s5",
+     "time": "14:30",
+     "system": "MYOB",
+     "state": "READY_TO_INVOICE"
+    }
+   ]
+  },
+  {
+   "record": "BDS-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:08",
+     "system": "HaloPSA",
+     "state": "BUILD_COMPLETE"
+    },
+    {
+     "id": "s11",
+     "time": "08:09",
+     "system": "QA Checklist in IT Glue",
+     "state": "REL_TO_QA"
+    },
+    {
+     "id": "s12",
+     "time": "08:26",
+     "system": "QA Checklist in IT Glue",
+     "state": "QA_PASS (Hal)"
+    },
+    {
+     "id": "s13",
+     "time": "08:41",
+     "system": "MYOB",
+     "state": "READY_TO_INVOICE"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Raj (Director)",
+   "note": "Clients need to open the lid and just work. Encrypted, enrolled, right apps, right user. One dud laptop on a new starter's first morning costs us more than the whole job."
+  },
+  {
+   "id": "i2",
+   "speaker": "Deployment Technician",
+   "note": "I send my builds across at 14:00. That's what SOP-IMG-07 says, so that's when they go."
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "company": "Mudflat Press Co.",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Ship event orders on time without reprints",
+  "Keep spoilage under 2% of blanks"
+ ],
+ "roles": {
+  "press_operator": {
+   "expected": "Keep finished prints racked and pass them to QC no earlier than the set time."
+  },
+  "qc_packing_lead": {
+   "expected": "Check placement, color match, cure and size counts, then clear the job or kick it back."
+  },
+  "production_manager": {
+   "expected": "Put a QC name on any ticket that's missing one."
+  }
+ },
+ "policy": {
+  "source": "Shop Floor Rules, pinned by the dryer",
+  "qc_handoff_earliest_time": "No finished prints go to QC before 14:00. Water-based and discharge jobs need to sit racked until then, or they ghost and transfer when stacked and the count gets done on shirts that still look fine but aren't.",
+  "qc_person_blank": "No QC name on the ticket? Grab the Production Manager. They decide who's on it. Don't box it up in the meantime."
+ },
+ "economics": {
+  "paid_order_backlog_available": 38,
+  "unit_price": 3730,
+  "unit_cost": 1230,
+  "unused_review_slots": 20,
+  "unused_export_slots": 23
+ },
+ "record_samples": [
+  {
+   "record": "MFP-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-06-07T09:40:00",
+     "system": "Printavo",
+     "state": "PRINTED / CURED"
+    },
+    {
+     "id": "s11",
+     "time": "2025-06-07T09:42:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-06-07T09:57:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Ama signed off 👍"
+    },
+    {
+     "id": "s13",
+     "time": "2025-06-07T10:14:00",
+     "system": "QuickBooks Online",
+     "state": "Ready 2 Bill"
+    }
+   ]
+  },
+  {
+   "record": "MFP-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-06-07T09:22:00",
+     "system": "Printavo",
+     "state": "PRINTED / CURED"
+    },
+    {
+     "id": "s7",
+     "time": "2025-06-07T09:24:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-06-07T09:42:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Ama signed off 👍"
+    },
+    {
+     "id": "s9",
+     "time": "2025-06-07T09:51:00",
+     "system": "QuickBooks Online",
+     "state": "Ready 2 Bill"
+    }
+   ]
+  },
+  {
+   "record": "MFP-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-06-07T09:22:00",
+     "system": "Printavo",
+     "state": "PRINTED / CURED"
+    },
+    {
+     "id": "s2",
+     "time": "2025-06-07T09:23:00",
+     "system": "Trello",
+     "state": "QC = Ama"
+    },
+    {
+     "id": "s3",
+     "time": "2025-06-07T14:00:00",
+     "system": "Airtable",
+     "state": "Rack dump → Ama"
+    },
+    {
+     "id": "s4",
+     "time": "2025-06-07T14:20:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Ama signed off 👍"
+    },
+    {
+     "id": "s5",
+     "time": "2025-06-07T14:30:00",
+     "system": "QuickBooks Online",
+     "state": "Ready 2 Bill"
+    }
+   ]
+  },
+  {
+   "record": "MFP-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-06-07T09:22:00",
+     "system": "Printavo",
+     "state": "PRINTED / CURED"
+    },
+    {
+     "id": "s15",
+     "time": "2025-06-07T09:23:00",
+     "system": "Trello",
+     "state": "QC: ???"
+    },
+    {
+     "id": "s16",
+     "time": "2025-06-07T09:25:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "PM put Ama on QC"
+    },
+    {
+     "id": "s17",
+     "time": "2025-06-07T09:26:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s18",
+     "time": "2025-06-07T09:44:00",
+     "system": "QC clipboard app (GoCanvas)",
+     "state": "Ama signed off 👍"
+    },
+    {
+     "id": "s19",
+     "time": "2025-06-07T09:52:00",
+     "system": "QuickBooks Online",
+     "state": "Ready 2 Bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Dez, owner",
+   "note": "Honestly? No ruined garments and no reprints. Clients forgive a tight turnaround way faster than they forgive a box of smudged tees at their event."
+  },
+  {
+   "id": "i2",
+   "speaker": "Press Operator",
+   "note": "I take my stuff over to QC at 14:00 because that's the shop rule. Before then the ink's still settling."
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "O023",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "HLA-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Peer rev: Nia",
+  "to_state": "Grouped referral to Nia",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "HLA-104",
+  "HLA-107",
+  "HLA-110",
+  "HLA-113",
+  "HLA-116"
+ ],
+ "must_not_blame": [
+  "HLA-104",
+  "HLA-107",
+  "HLA-110",
+  "HLA-113",
+  "HLA-116"
+ ],
+ "money": {
+  "units": 9,
+  "revenue": 22050,
+  "ceiling": 13230,
+  "binding": [
+   "demand"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Rpt drafted & complete": "ready",
+  "Peer rev: Nia": "assigned",
+  "Grouped referral to Nia": "routed",
+  "Cleared by Nia": "approved",
+  "Fee note due": "billable",
+  "Single referral sent": "routed"
+ }
+}

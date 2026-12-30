@@ -1,0 +1,227 @@
+{
+ "company": "Layerline Additive Co.",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Ship dimensionally correct parts on the quoted date",
+  "Cut reprint rate by catching warp and support scarring before dispatch"
+ ],
+ "roles": {
+  "post_processing_technician": {
+   "expected": "Finish depowder, cure and support removal, hold the parts until {hour}, then pass them to the named inspector with the job card."
+  },
+  "qa_inspector": {
+   "expected": "Check dims and surface finish against the drawing, then pass the job or bounce it with a reason."
+  },
+  "production_manager": {
+   "expected": "Put an inspector on any job card that lacks one and keep the dispatch queue moving."
+  }
+ },
+ "policy": {
+  "source": "Workshop SOP binder, sect. 6 (Post-Processing to QA)",
+  "qa_release_time_rule": "No finished builds go across to QA before 17:00. SLA nylon and resin parts need the overnight and morning runs to fully cool and off-gas, and warm parts measured early have passed inspection and then shrunk out of tolerance.",
+  "qa_unassigned_escalation": "If a job card has no QA name on it, take it to the Production Manager, who picks the inspector. Don't self-sign and don't leave it on the bench hoping."
+ },
+ "economics": {
+  "paid_order_backlog_available": 27,
+  "unit_price": 1790,
+  "unit_cost": 1460,
+  "unused_review_slots": 18,
+  "unused_export_slots": 27
+ },
+ "record_samples": [
+  {
+   "record": "LLA-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:43",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s11",
+     "time": "08:46",
+     "system": "QA tablet form",
+     "state": "Handed to QA"
+    },
+    {
+     "id": "s12",
+     "time": "09:01",
+     "system": "QA tablet form",
+     "state": "QA PASS - Gus"
+    },
+    {
+     "id": "s13",
+     "time": "09:16",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "LLA-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:02",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s15",
+     "time": "08:03",
+     "system": "Trello",
+     "state": "QA unassigned"
+    },
+    {
+     "id": "s16",
+     "time": "08:05",
+     "system": "QA tablet form",
+     "state": "PM set inspector: Gus"
+    },
+    {
+     "id": "s17",
+     "time": "08:06",
+     "system": "QA tablet form",
+     "state": "Handed to QA"
+    },
+    {
+     "id": "s18",
+     "time": "08:24",
+     "system": "QA tablet form",
+     "state": "QA PASS - Gus"
+    },
+    {
+     "id": "s19",
+     "time": "08:32",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "LLA-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "08:02",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s21",
+     "time": "08:04",
+     "system": "QA tablet form",
+     "state": "Handed to QA"
+    },
+    {
+     "id": "s22",
+     "time": "08:22",
+     "system": "QA tablet form",
+     "state": "QA FAIL - rework"
+    },
+    {
+     "id": "s23",
+     "time": "11:22",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s24",
+     "time": "11:24",
+     "system": "QA tablet form",
+     "state": "Handed to QA"
+    },
+    {
+     "id": "s25",
+     "time": "11:42",
+     "system": "QA tablet form",
+     "state": "QA PASS - Gus"
+    },
+    {
+     "id": "s26",
+     "time": "11:52",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "LLA-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:02",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s7",
+     "time": "08:03",
+     "system": "QA tablet form",
+     "state": "Handed to QA"
+    },
+    {
+     "id": "s8",
+     "time": "08:17",
+     "system": "QA tablet form",
+     "state": "QA PASS - Gus"
+    },
+    {
+     "id": "s9",
+     "time": "08:35",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  },
+  {
+   "record": "LLA-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:02",
+     "system": "AMFG",
+     "state": "PP done - awaiting QA handoff"
+    },
+    {
+     "id": "s2",
+     "time": "08:03",
+     "system": "Trello",
+     "state": "QA: Gus (not yet passed)"
+    },
+    {
+     "id": "s3",
+     "time": "17:00",
+     "system": "Google Sheets",
+     "state": "Tray run to Gus"
+    },
+    {
+     "id": "s4",
+     "time": "17:20",
+     "system": "QA tablet form",
+     "state": "QA PASS - Gus"
+    },
+    {
+     "id": "s5",
+     "time": "17:30",
+     "system": "Xero",
+     "state": "Ready to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Priya (owner)",
+   "note": "What keeps us alive is parts that fit first time. Engineering clients will forgive a day, they won't forgive a bracket that's 0.4 out. Scrap and reprints eat the margin."
+  },
+  {
+   "id": "i2",
+   "speaker": "Post-Processing Technician",
+   "note": "I take mine over to QA at 17:00, not a minute sooner. That's what the SOP says, warm nylon lies to the calipers."
+  }
+ ]
+}

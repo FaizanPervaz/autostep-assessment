@@ -1,0 +1,86 @@
+"""The scorer passes a true page and catches each kind of false sentence planted in it."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness.scenarios import main, one_run
+from harness.score import score
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# rule that must fire: (words on the true page, the false words put in their place)
+PAGE = {
+    "blame": ("In CUT-04 work waited", "In CUT-05 work waited"),
+    "duration": ("6 h 58 min longer", "3 h 58 min longer"),
+    "time": ("until 16:00. Note", "until 15:00. Note"),
+    "ending": ("| CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | billed |",
+               "| CUT-05 | 10 min (bill) | 18 min | Nothing: routed 2 minutes after it was ready | approved; no billing event |"),
+    "outside": ("CUT-06 is marked late", "CUT-04 is marked late"),
+    "party": ("Work waits on client footage (CUT-06)", "Work waits on the bank (CUT-06)"),
+    "figure": ("at most 16 more units", "at most 20 more units"),
+    "quote": ("because it used to be required", "because the boss asked for it"),
+    "evidence": ("- 09:00 Editor: Ready (s1)", "- 09:00 Editor: Approved (s1)"),
+    "count": ("(1 of 4 records)", "(9 of 4 records)"),
+    "nothing": ("## The one decision", "**No blocker is visible:** 4 records traced."),
+    "required": ("## The one decision", "Required, left as it is: 6 h 58 min before review (policy), waited 6 h 58 min."),
+}
+
+
+class Scoring(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        given = ROOT / "fixtures/t1/business_context.json"
+        cls.given = json.loads(given.read_text(encoding="utf-8"))
+        cls.truth = json.loads((ROOT / "tests/truths/business_context.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder:
+            scenario, out = Path(folder), Path(folder) / "out"
+            (scenario / "input.json").write_text(given.read_text(encoding="utf-8"), encoding="utf-8")
+            (scenario / "truth.json").write_text(json.dumps(cls.truth), encoding="utf-8")
+            _, cls.result = one_run(scenario, out, [])
+            cls.page = (out / "t1.md").read_text(encoding="utf-8")
+            cls.details = (out / "t1_details.md").read_text(encoding="utf-8")
+
+    def test_the_true_page_passes(self):
+        found = score(self.given, self.truth, self.result, self.page, self.details)
+        self.assertEqual(("right", []), (found["verdict"], found["wrong"]))
+
+    def test_each_planted_false_sentence_is_caught(self):
+        both = self.page + "\n" + self.details
+        for rule, (true, false) in PAGE.items():
+            with self.subTest(rule):
+                self.assertIn(true, both)
+                found = score(self.given, self.truth, self.result, both.replace(true, false, 1))
+                self.assertIn(rule, {w["rule"] for w in found["wrong"]})
+
+    def test_a_removal_the_truth_does_not_hold_is_wrong(self):
+        truth = self.truth | {"kind": "required", "blocked": None}
+        found = score(self.given, truth, self.result, "")
+        self.assertIn("removal", {w["rule"] for w in found["wrong"]})
+
+    def test_a_value_the_truth_cannot_know_is_wrong(self):
+        truth = self.truth | {"money": self.truth["money"] | {"ceiling": None}}
+        found = score(self.given, truth, self.result, self.page)
+        self.assertIn("figure", {w["rule"] for w in found["wrong"]})
+
+    def test_an_empty_page_is_not_an_answer(self):
+        found = score(self.given, self.truth, {"findings": [], "unread_states": []}, "")
+        self.assertEqual("missed", found["verdict"])
+
+    def test_the_mix_runs_and_counts_every_scenario(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(0, main(["--mix", "--out", folder]))
+            records = json.loads((Path(folder) / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual({"A", "B", "C", "D", "E", "F"}, {r["stratum"] for r in records})
+        self.assertEqual(12, len(records))
+
+    def test_a_wrong_value_held_outside_is_caught_where_there_is_no_habit(self):
+        truth = self.truth | {"kind": "outside_only", "blocked": None}
+        found = score(self.given, truth, {"findings": []}, "8 orders worth $99 are held outside")
+        self.assertIn("figure", {w["rule"] for w in found["wrong"]})
+
+    def test_an_unnamed_outside_party_is_not_the_wrong_party(self):
+        for said, rules in (("an answer from outside", set()), ("the bank", {"party"})):
+            found = score(self.given, self.truth, {"findings": []}, f"Work waits on {said} (CUT-06)")
+            self.assertEqual(rules, {w["rule"] for w in found["wrong"]})

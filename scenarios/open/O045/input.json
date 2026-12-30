@@ -1,0 +1,168 @@
+{
+ "company": "Hollow Oak Bakehouse",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Zero wrong-message cakes at pickup",
+  "Every order checked before the customer's collection slot"
+ ],
+ "roles": {
+  "cake_decorator": {
+   "expected": "Finish each order and send it for check as soon as it's done"
+  },
+  "front_of_house_supervisor": {
+   "expected": "Check spec, lettering and allergen label, then pass or bounce"
+  },
+  "bakery_manager": {
+   "expected": "Name a checker when an order has none"
+  }
+ },
+ "policy": {
+  "source": "kitchen_handbook",
+  "pass_to_qc_immediately": "Once an order's baked and finished, send it to the checker straight off. Don't sit on it. Every order still gets checked before it leaves.",
+  "no_checker_fallback": "Nobody down to check? Go to Dee (bakery manager) and she'll pick someone."
+ },
+ "economics": {
+  "paid_order_backlog_available": 40,
+  "unit_price": 360,
+  "unit_cost": 110,
+  "unused_review_slots": 17,
+  "unused_export_slots": 21
+ },
+ "record_samples": [
+  {
+   "record": "HOB-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-07-18T09:11:00",
+     "system": "BakeSmart",
+     "state": "Decorated - done"
+    },
+    {
+     "id": "s7",
+     "time": "2025-07-18T09:13:00",
+     "system": "QC Tablet",
+     "state": "Sent to check"
+    },
+    {
+     "id": "s8",
+     "time": "2025-07-18T09:26:00",
+     "system": "QC Tablet",
+     "state": "QC OK - Lou"
+    },
+    {
+     "id": "s9",
+     "time": "2025-07-18T09:44:00",
+     "system": "Xero",
+     "state": "Raise inv"
+    }
+   ]
+  },
+  {
+   "record": "HOB-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-07-18T10:00:00",
+     "system": "BakeSmart",
+     "state": "Decorated - done"
+    },
+    {
+     "id": "s11",
+     "time": "2025-07-18T10:03:00",
+     "system": "QC Tablet",
+     "state": "Sent to check"
+    },
+    {
+     "id": "s12",
+     "time": "2025-07-18T10:24:00",
+     "system": "QC Tablet",
+     "state": "QC OK - Lou"
+    },
+    {
+     "id": "s13",
+     "time": "2025-07-18T10:32:00",
+     "system": "Xero",
+     "state": "Raise inv"
+    }
+   ]
+  },
+  {
+   "record": "HOB-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-07-18T09:11:00",
+     "system": "BakeSmart",
+     "state": "Decorated - done"
+    },
+    {
+     "id": "s2",
+     "time": "2025-07-18T09:12:00",
+     "system": "Today's Bake Sheet",
+     "state": "Checker set: Lou"
+    },
+    {
+     "id": "s3",
+     "time": "2025-07-18T17:00:00",
+     "system": "Orders Google Sheet",
+     "state": "Bulk passed to Lou"
+    },
+    {
+     "id": "s4",
+     "time": "2025-07-18T17:20:00",
+     "system": "QC Tablet",
+     "state": "QC OK - Lou"
+    },
+    {
+     "id": "s5",
+     "time": "2025-07-18T17:30:00",
+     "system": "Xero",
+     "state": "Raise inv"
+    }
+   ]
+  },
+  {
+   "record": "HOB-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-07-18T09:43:00",
+     "system": "BakeSmart",
+     "state": "Decorated - done"
+    },
+    {
+     "id": "s15",
+     "time": "2025-07-18T09:45:00",
+     "system": "QC Tablet",
+     "state": "Sent to check"
+    },
+    {
+     "id": "s16",
+     "time": "2025-07-18T10:03:00",
+     "system": "QC Tablet",
+     "state": "QC OK - Lou"
+    },
+    {
+     "id": "s17",
+     "time": "2025-07-18T10:13:00",
+     "system": "Xero",
+     "state": "Raise inv"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marta Quill",
+   "note": "What matters to me: the cake that goes out is the one they asked for, right names, right allergens, on the day."
+  },
+  {
+   "id": "i2",
+   "speaker": "Cake Decorator",
+   "note": "I usually drop them all over at 17:00. Just how I've always done it, no one's told me to."
+  }
+ ]
+}

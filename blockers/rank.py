@@ -43,7 +43,7 @@ def _outside(cause: dict, data: dict, records: list) -> tuple[dict, dict]:
         if entry.get("record") not in records:
             continue
         events = entry.get("source_events") or []
-        if thing := actions.outside_thing({"evidence": [{"fact": e.get("state")} for e in events]}):
+        if thing := actions.outside_thing({"evidence": [{"fact": e.get("state")} for e in events]}, data.get("words")):
             waits[entry["record"]] = thing
         if own := [e.get("id") for e in events if e.get("id") in flags]:
             flagged[entry["record"]] = own
@@ -65,7 +65,7 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
     do = cause.get("step_do") or f'start the step "{step}"'
     noun = cause.get("step_label") or f'the step "{step}"'
     if kind == "external_wait":  # their words for what is waited for, not a word of ours
-        noun = actions.outside_thing(cause) or "an answer from outside"
+        noun = actions.outside_thing(cause, data.get("words")) or "an answer from outside"
         do = f"follow up {noun}"
     records = list(cause.get("records") or [])
     waits, flagged = _outside(cause, data, records) if kind == "external_wait" else ({}, {})
@@ -141,6 +141,9 @@ def _finding(cause: dict, data: dict, money: Money, total: int) -> dict:
         "verification": check,
         "waits_for": waits,
         "flagged": flagged,
+        "confirm": cause.get("confirm"),
+        "confirmed": list(cause.get("confirmed") or []),
+        "not_confirmed": list(cause.get("not_confirmed") or []),
     }
 
 

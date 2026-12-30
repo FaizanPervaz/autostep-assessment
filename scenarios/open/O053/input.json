@@ -1,0 +1,244 @@
+{
+ "company": "Hollin & Ash Joinery",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Deliver commissions on the agreed week with no finish defects",
+  "Keep bench and spray area flowing without rework"
+ ],
+ "roles": {
+  "cabinet_maker": {
+   "expected": "Hold finished pieces until {hour}, then hand them to QC."
+  },
+  "qc_finisher": {
+   "expected": "Check joints, drawer runs, finish and dimensions against the drawing; pass or return."
+  },
+  "workshop_foreman": {
+   "expected": "Assign a QC name to any job sheet lacking one and plan bench time."
+  }
+ },
+ "policy": {
+  "source": "shop_rules",
+  "finish_cure_handover_window": "Do not pass finished pieces to QC before 17:00. Oil and lacquer applied the previous afternoon need the overnight cure; handling earlier leaves fingerprints and drag marks, and tacky surfaces hide defects from the inspector.",
+  "checker_not_named_step": "No QC name on the job sheet? Go to the workshop foreman and get one assigned."
+ },
+ "economics": {
+  "paid_commissions_queued": 27,
+  "price_per_extra_piece": 750,
+  "material_cost_per_piece": 730,
+  "qc_slots_open": 20,
+  "finishing_slots_open": 13
+ },
+ "record_samples": [
+  {
+   "record": "HAJ-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:23",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s7",
+     "time": "08:26",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s8",
+     "time": "08:43",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s9",
+     "time": "08:51",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  },
+  {
+   "record": "HAJ-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:23",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s15",
+     "time": "08:25",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s16",
+     "time": "08:43",
+     "system": "QC clipboard app",
+     "state": "Back to bench"
+    },
+    {
+     "id": "s17",
+     "time": "11:43",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s18",
+     "time": "11:45",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s19",
+     "time": "12:03",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s20",
+     "time": "12:13",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  },
+  {
+   "record": "HAJ-113",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "09:09",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s22",
+     "time": "09:11",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s23",
+     "time": "09:31",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s24",
+     "time": "09:38",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  },
+  {
+   "record": "HAJ-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:23",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s2",
+     "time": "08:24",
+     "system": "Trello",
+     "state": "QC → Bo"
+    },
+    {
+     "id": "s3",
+     "time": "17:00",
+     "system": "LibreOffice Calc",
+     "state": "Run handed to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "17:20",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s5",
+     "time": "17:30",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  },
+  {
+   "record": "HAJ-116",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "08:30",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s26",
+     "time": "08:33",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s27",
+     "time": "08:53",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s28",
+     "time": "09:03",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  },
+  {
+   "record": "HAJ-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:31",
+     "system": "Craftybase",
+     "state": "Bench done"
+    },
+    {
+     "id": "s11",
+     "time": "08:34",
+     "system": "QC clipboard app",
+     "state": "In QC"
+    },
+    {
+     "id": "s12",
+     "time": "08:48",
+     "system": "QC clipboard app",
+     "state": "QC pass – Bo"
+    },
+    {
+     "id": "s13",
+     "time": "09:00",
+     "system": "Holded",
+     "state": "Invoice now"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Marta (owner)",
+   "note": "For me it's pieces that leave here flawless and arrive when we told the client. I'd sooner be a day careful than pay for a refinish."
+  },
+  {
+   "id": "i2",
+   "speaker": "Cabinet Maker",
+   "note": "I take mine to QC at 17:00 because that's what the shop rule says, simple as that."
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "company": "Pennyroyal Tax Partners",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Hit ATO lodgment program due dates",
+  "Cut review points per return"
+ ],
+ "roles": {
+  "tax_accountant": {
+   "expected": "Hand each completed return to the reviewer as soon as prep is finished."
+  },
+  "senior_reviewer": {
+   "expected": "Review workpapers and the return, sign off or send back with points."
+  },
+  "principal": {
+   "expected": "Allocate a reviewer where none is set."
+  }
+ },
+ "policy": {
+  "source": "practice_procedures_manual",
+  "review_handoff_timing": "Once a return is prepared, pass it to the reviewer straight away. Review is mandatory before anything is lodged.",
+  "no_reviewer_fallback": "No reviewer on the job? Take it to the principal to allocate one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 51,
+  "unit_price": 360,
+  "unit_cost": 40,
+  "unused_review_slots": 29,
+  "unused_export_slots": 15,
+  "asset_blocked_unrelated_orders": 10,
+  "asset_blocked_order_value_each": 2100
+ },
+ "record_samples": [
+  {
+   "record": "PTP-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "08:45",
+     "system": "XPM",
+     "state": "Prep complete"
+    },
+    {
+     "id": "s18",
+     "time": "08:47",
+     "system": "CCH iFirm",
+     "state": "Sent to review"
+    },
+    {
+     "id": "s19",
+     "time": "09:05",
+     "system": "CCH iFirm",
+     "state": "Review points - rework"
+    },
+    {
+     "id": "s20",
+     "time": "12:05",
+     "system": "XPM",
+     "state": "Prep complete"
+    },
+    {
+     "id": "s21",
+     "time": "12:07",
+     "system": "CCH iFirm",
+     "state": "Sent to review"
+    },
+    {
+     "id": "s22",
+     "time": "12:25",
+     "system": "CCH iFirm",
+     "state": "Rev'd OK (Nia)"
+    },
+    {
+     "id": "s23",
+     "time": "12:35",
+     "system": "Xero Practice Manager",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "PTP-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:45",
+     "system": "XPM",
+     "state": "Prep complete"
+    },
+    {
+     "id": "s7",
+     "time": "08:48",
+     "system": "CCH iFirm",
+     "state": "Sent to review"
+    },
+    {
+     "id": "s8",
+     "time": "09:04",
+     "system": "CCH iFirm",
+     "state": "Rev'd OK (Nia)"
+    },
+    {
+     "id": "s9",
+     "time": "09:15",
+     "system": "Xero Practice Manager",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "PTP-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:45",
+     "system": "XPM",
+     "state": "Waiting on client docs"
+    },
+    {
+     "id": "s15",
+     "time": "15:25",
+     "system": "Google Sheets lodgment tracker",
+     "state": "Past due"
+    },
+    {
+     "id": "s16",
+     "time": "15:30",
+     "system": "HubSpot",
+     "state": "PAYG summary / bank stmts o/s"
+    }
+   ]
+  },
+  {
+   "record": "PTP-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:45",
+     "system": "XPM",
+     "state": "Prep complete"
+    },
+    {
+     "id": "s2",
+     "time": "08:46",
+     "system": "FYI Docs",
+     "state": "Reviewer set - Nia"
+    },
+    {
+     "id": "s3",
+     "time": "16:00",
+     "system": "Google Sheets lodgment tracker",
+     "state": "Batch to Nia"
+    },
+    {
+     "id": "s4",
+     "time": "16:20",
+     "system": "CCH iFirm",
+     "state": "Rev'd OK (Nia)"
+    },
+    {
+     "id": "s5",
+     "time": "16:30",
+     "system": "Xero Practice Manager",
+     "state": "Ready to bill"
+    }
+   ]
+  },
+  {
+   "record": "PTP-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:26",
+     "system": "XPM",
+     "state": "Prep complete"
+    },
+    {
+     "id": "s11",
+     "time": "09:28",
+     "system": "CCH iFirm",
+     "state": "Sent to review"
+    },
+    {
+     "id": "s12",
+     "time": "09:48",
+     "system": "CCH iFirm",
+     "state": "Rev'd OK (Nia)"
+    },
+    {
+     "id": "s13",
+     "time": "09:54",
+     "system": "Xero Practice Manager",
+     "state": "Ready to bill"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Principal",
+   "note": "Clients trust us not to get them a nasty letter from the ATO. Accuracy and lodgment dates are the whole game."
+  },
+  {
+   "id": "i2",
+   "speaker": "Tax Accountant",
+   "note": "Tbh I tend to send my preps over in a bundle at 16:00. It's just what I've always done, there's no rule for it."
+  }
+ ]
+}

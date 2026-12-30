@@ -1,0 +1,46 @@
+{
+ "id": "O025",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "LMT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA ed: Bo",
+  "to_state": "Batch send > Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "LMT-110"
+ ],
+ "smooth": [
+  "LMT-104",
+  "LMT-107",
+  "LMT-113"
+ ],
+ "must_not_blame": [
+  "LMT-104",
+  "LMT-107",
+  "LMT-113"
+ ],
+ "money": {
+  "units": 3,
+  "revenue": 4470,
+  "ceiling": 2100,
+  "binding": [
+   "demand"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Transcribed": "ready",
+  "QA ed: Bo": "assigned",
+  "Batch send > Bo": "routed",
+  "QA signed off": "approved",
+  "Bill lines": "billable",
+  "Straight to QA": "routed",
+  "Returned for corrections": "rework"
+ }
+}

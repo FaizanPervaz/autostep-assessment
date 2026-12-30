@@ -1,0 +1,314 @@
+{
+ "company": "Harrow & Vale Drafting Studio",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get planning and building regs packs out without revision loops",
+  "Keep fee stages billed on time"
+ ],
+ "roles": {
+  "architectural_technician": {
+   "expected": "Send each finished drawing set to the named checker as soon as it's complete, without holding it for a later round."
+  },
+  "senior_technologist": {
+   "expected": "Check the set for dimensions, annotation and regs compliance, then pass it or bounce it back with redlines."
+  },
+  "studio_director": {
+   "expected": "Name a checker for any job that lacks one."
+  }
+ },
+ "policy": {
+  "source": "studio_handbook",
+  "issue_to_checker_promptly": "Completed drawing sets go across to the checker as soon as they're done. No sitting on them. Every set still gets a check before it leaves the studio.",
+  "unassigned_checker_route": "If a job has no checker against it, raise it with the studio director the same day and she'll name one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 58,
+  "unit_price": 270,
+  "unit_cost": 190,
+  "unused_review_slots": 9,
+  "unused_export_slots": 23
+ },
+ "record_samples": [
+  {
+   "record": "HVD-119",
+   "source_events": [
+    {
+     "id": "s31",
+     "time": "09:14",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s32",
+     "time": "09:16",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s33",
+     "time": "09:38",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s34",
+     "time": "09:42",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "09:30",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s28",
+     "time": "09:33",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s29",
+     "time": "09:54",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s30",
+     "time": "09:58",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-122",
+   "source_events": [
+    {
+     "id": "s35",
+     "time": "08:39",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s36",
+     "time": "08:40",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s37",
+     "time": "09:00",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s38",
+     "time": "09:11",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "08:32",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s21",
+     "time": "08:34",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s22",
+     "time": "08:52",
+     "system": "Bluebeam Revu",
+     "state": "Redlines - revise"
+    },
+    {
+     "id": "s23",
+     "time": "11:52",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s24",
+     "time": "11:54",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s25",
+     "time": "12:12",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s26",
+     "time": "12:22",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:32",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s7",
+     "time": "08:34",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s8",
+     "time": "08:49",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s9",
+     "time": "09:02",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:32",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s15",
+     "time": "08:33",
+     "system": "Trello",
+     "state": "Chkr TBC"
+    },
+    {
+     "id": "s16",
+     "time": "08:35",
+     "system": "Bluebeam Revu",
+     "state": "Director allocated Fen"
+    },
+    {
+     "id": "s17",
+     "time": "08:36",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s18",
+     "time": "08:54",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s19",
+     "time": "09:02",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:08",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s11",
+     "time": "09:09",
+     "system": "Bluebeam Revu",
+     "state": "Sent for check"
+    },
+    {
+     "id": "s12",
+     "time": "09:33",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s13",
+     "time": "09:39",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "HVD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:32",
+     "system": "Monograph",
+     "state": "Dwgs complete"
+    },
+    {
+     "id": "s2",
+     "time": "08:33",
+     "system": "Trello",
+     "state": "Chkr: Fen"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Excel drawing register",
+     "state": "Bulk issued to Fen"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "Bluebeam Revu",
+     "state": "Checked OK - Fen"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Studio Director",
+   "note": "What I care about is planning submissions going out right first time. A wrong dimension costs us a client far faster than a missed lunch."
+  },
+  {
+   "id": "i2",
+   "speaker": "Architectural Technician",
+   "note": "I usually drop all my finished sheets on the checker in one lump at 15:00. Just habit, nobody's asked me to do it that way."
+  }
+ ]
+}

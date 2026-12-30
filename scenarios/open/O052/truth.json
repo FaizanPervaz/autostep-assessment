@@ -1,0 +1,45 @@
+{
+ "id": "O052",
+ "stratum": "E",
+ "kind": "habit",
+ "blocked": {
+  "record": "SMC-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Insp: Oz",
+  "to_state": "Bulk handover > Oz",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "SMC-104",
+  "SMC-107",
+  "SMC-110",
+  "SMC-113"
+ ],
+ "must_not_blame": [
+  "SMC-104",
+  "SMC-107",
+  "SMC-110",
+  "SMC-113"
+ ],
+ "money": {
+  "units": 31,
+  "revenue": 58280,
+  "ceiling": null,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Tools down - WO complete": "ready",
+  "Insp: Oz": "assigned",
+  "Bulk handover > Oz": "routed",
+  "Signed off (Oz)": "approved",
+  "To Bill": "billable",
+  "Passed to insp": "routed"
+ }
+}

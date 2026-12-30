@@ -1,0 +1,46 @@
+{
+ "id": "O042",
+ "stratum": "D",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "LLA-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA: Gus (not yet passed)",
+  "to_state": "Tray run to Gus",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [
+  "LLA-113"
+ ],
+ "smooth": [
+  "LLA-104",
+  "LLA-107"
+ ],
+ "must_not_blame": [
+  "LLA-104",
+  "LLA-107"
+ ],
+ "money": {
+  "units": 18,
+  "revenue": 32220,
+  "ceiling": 5940,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "PP done - awaiting QA handoff": "ready",
+  "QA: Gus (not yet passed)": "assigned",
+  "Tray run to Gus": "routed",
+  "QA PASS - Gus": "approved",
+  "Ready to invoice": "billable",
+  "Handed to QA": "routed",
+  "QA unassigned": "missing_owner",
+  "PM set inspector: Gus": "assigned",
+  "QA FAIL - rework": "rework"
+ }
+}

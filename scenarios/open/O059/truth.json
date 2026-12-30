@@ -1,0 +1,49 @@
+{
+ "id": "O059",
+ "stratum": "F",
+ "kind": "fine",
+ "blocked": null,
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "KPP-107",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "KPP-101",
+  "KPP-104",
+  "KPP-113",
+  "KPP-116",
+  "KPP-119"
+ ],
+ "must_not_blame": [
+  "KPP-101",
+  "KPP-104",
+  "KPP-113",
+  "KPP-116",
+  "KPP-119",
+  "KPP-107"
+ ],
+ "money": {
+  "units": 11,
+  "revenue": 33550,
+  "ceiling": 22000,
+  "binding": [
+   "review"
+  ],
+  "exposure": 20700
+ },
+ "states": {
+  "Repair done": "ready",
+  "With QC": "routed",
+  "Passed QC (Gus)": "approved",
+  "To invoice": "billable",
+  "WOP - waiting on parts": "waiting_external",
+  "OVERDUE": "late_flag",
+  "Parts still not in from supplier": "waiting_external",
+  "No QC set": "missing_owner",
+  "WM assigned QC": "assigned"
+ }
+}

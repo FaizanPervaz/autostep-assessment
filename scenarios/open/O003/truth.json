@@ -1,0 +1,58 @@
+{
+ "id": "O003",
+ "stratum": "A",
+ "kind": "habit",
+ "blocked": {
+  "record": "CUT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Ira assigned reviewer",
+  "to_state": "Coordinator batch routes to Ira",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "CUT-110",
+   "party": "client"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122",
+  "CUT-110"
+ ],
+ "money": {
+  "units": 8,
+  "revenue": 15440,
+  "ceiling": 7600,
+  "binding": [
+   "review"
+  ],
+  "exposure": 1750
+ },
+ "states": {
+  "Ready": "ready",
+  "Ira assigned reviewer": "assigned",
+  "Coordinator batch routes to Ira": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed",
+  "Waiting for client footage": "waiting_external",
+  "Marked overdue": "late_flag",
+  "Client has not supplied footage": "waiting_external",
+  "Reviewer missing": "missing_owner",
+  "Lead assigned reviewer": "assigned"
+ }
+}

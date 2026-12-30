@@ -1,0 +1,48 @@
+{
+ "id": "O033",
+ "stratum": "C",
+ "kind": "habit",
+ "blocked": {
+  "record": "QSD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Proofer allocated: Mo",
+  "to_state": "Drafter's bundle sent over to Mo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "QSD-113"
+ ],
+ "smooth": [
+  "QSD-104",
+  "QSD-107",
+  "QSD-116"
+ ],
+ "must_not_blame": [
+  "QSD-104",
+  "QSD-107",
+  "QSD-116"
+ ],
+ "money": {
+  "units": 5,
+  "revenue": 12800,
+  "ceiling": null,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Drafting complete": "ready",
+  "Proofer allocated: Mo": "assigned",
+  "Drafter's bundle sent over to Mo": "routed",
+  "Signed off": "approved",
+  "OK to invoice": "billable",
+  "Passed straight to proofing": "routed",
+  "No proofer named": "missing_owner",
+  "Proofer picked by manager": "assigned",
+  "Returned for amendments": "rework"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "id": "O012",
+ "stratum": "B",
+ "kind": "habit",
+ "blocked": {
+  "record": "CUT-101",
+  "from_event": "s3",
+  "to_event": "s4",
+  "from_state": "Approved",
+  "to_state": "Billable",
+  "step": "bill"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "CUT-110"
+ ],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122"
+ ],
+ "money": {
+  "units": 17,
+  "revenue": 10370,
+  "ceiling": 7990,
+  "binding": [
+   "demand"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Ready": "ready",
+  "Routed directly to reviewer": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Changes requested": "rework"
+ }
+}

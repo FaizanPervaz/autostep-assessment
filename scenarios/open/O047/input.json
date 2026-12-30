@@ -1,0 +1,251 @@
+{
+ "company": "Brightline Sign Works",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "No reprints from missed proof errors",
+  "Hit every scheduled install date"
+ ],
+ "roles": {
+  "sign_fabricator": {
+   "expected": "Hold finished pieces until the set time, then pass to QC"
+  },
+  "qc_inspector": {
+   "expected": "Verify spelling, dims, color match and finish against proof"
+  },
+  "production_manager": {
+   "expected": "Put an inspector on jobs that have none"
+  }
+ },
+ "policy": {
+  "source": "shop_rules",
+  "qc_handover_not_before": "Do not hand finished signs to QC before 16:00. Paint, vinyl adhesive and laminate need the cure time; handling early leaves prints and lifts edges. QC check is still required.",
+  "qc_unassigned_step": "No inspector listed on the job? Take it to the production manager."
+ },
+ "economics": {
+  "paid_order_backlog_available": 31,
+  "unit_price": 3360,
+  "unit_cost": 1970,
+  "unused_review_slots": 8,
+  "unused_export_slots": 7,
+  "asset_blocked_unrelated_orders": 10,
+  "asset_blocked_order_value_each": 2500
+ },
+ "record_samples": [
+  {
+   "record": "BSW-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-02-04T08:22:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s11",
+     "time": "2025-02-04T08:23:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-02-04T08:44:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s13",
+     "time": "2025-02-04T08:52:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "BSW-119",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "2025-02-04T09:12:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s26",
+     "time": "2025-02-04T09:15:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s27",
+     "time": "2025-02-04T09:35:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s28",
+     "time": "2025-02-04T09:46:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "BSW-116",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "2025-02-04T08:25:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s22",
+     "time": "2025-02-04T08:28:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s23",
+     "time": "2025-02-04T08:47:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s24",
+     "time": "2025-02-04T08:57:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "BSW-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-02-04T08:38:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s18",
+     "time": "2025-02-04T08:41:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s19",
+     "time": "2025-02-04T08:58:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s20",
+     "time": "2025-02-04T09:07:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "BSW-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-02-04T08:15:00",
+     "system": "shopVOX",
+     "state": "Hold: client proof sign-off"
+    },
+    {
+     "id": "s15",
+     "time": "2025-02-04T14:55:00",
+     "system": "Job Log.xlsx",
+     "state": "Past Due"
+    },
+    {
+     "id": "s16",
+     "time": "2025-02-04T15:00:00",
+     "system": "HubSpot",
+     "state": "Still need vector logo from client"
+    }
+   ]
+  },
+  {
+   "record": "BSW-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-02-04T08:15:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s2",
+     "time": "2025-02-04T08:16:00",
+     "system": "Production Board",
+     "state": "Inspector: Fen"
+    },
+    {
+     "id": "s3",
+     "time": "2025-02-04T16:00:00",
+     "system": "Job Log.xlsx",
+     "state": "Rack released to Fen"
+    },
+    {
+     "id": "s4",
+     "time": "2025-02-04T16:20:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s5",
+     "time": "2025-02-04T16:30:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  },
+  {
+   "record": "BSW-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-02-04T08:15:00",
+     "system": "shopVOX",
+     "state": "FAB COMPLETE"
+    },
+    {
+     "id": "s7",
+     "time": "2025-02-04T08:18:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "Sent to QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-02-04T08:30:00",
+     "system": "QC Checklist (GoCanvas)",
+     "state": "QC Passed - Fen"
+    },
+    {
+     "id": "s9",
+     "time": "2025-02-04T08:50:00",
+     "system": "QuickBooks Online",
+     "state": "To Be Invoiced"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Glen Harlow",
+   "note": "A sign with a typo or a peeling corner is our name on a wall for years. Get it right before it goes on the truck."
+  },
+  {
+   "id": "i2",
+   "speaker": "Sign Fabricator",
+   "note": "I hand mine over at 16:00 because the shop rule says not before then, stuff's still curing."
+  }
+ ]
+}

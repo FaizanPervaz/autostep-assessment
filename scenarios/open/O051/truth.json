@@ -1,0 +1,50 @@
+{
+ "id": "O051",
+ "stratum": "E",
+ "kind": "habit",
+ "blocked": {
+  "record": "BBA-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Proofer: Kit",
+  "to_state": "Tray to Kit",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "BBA-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [],
+ "smooth": [
+  "BBA-104",
+  "BBA-107"
+ ],
+ "must_not_blame": [
+  "BBA-104",
+  "BBA-107",
+  "BBA-110"
+ ],
+ "money": {
+  "units": 5,
+  "revenue": 19650,
+  "ceiling": 13200,
+  "binding": [
+   "review"
+  ],
+  "exposure": 14300
+ },
+ "states": {
+  "ENGRAVED+ASSEMBLED": "ready",
+  "Proofer: Kit": "assigned",
+  "Tray to Kit": "routed",
+  "Proof OK - Kit": "approved",
+  "Ready to invoice": "billable",
+  "Sent to proof": "routed",
+  "HOLD - awaiting names list": "waiting_external",
+  "OVERDUE": "late_flag",
+  "Cust artwork still not in": "waiting_external"
+ }
+}

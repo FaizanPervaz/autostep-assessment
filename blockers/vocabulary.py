@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from blockers import teach
 from blockers.ingest import InputError
 
 DEFAULT = Path(__file__).resolve().parent.parent / "config" / "vocabulary.json"
@@ -34,6 +35,16 @@ def _merge(base, extra):
         else:
             merged[name] = value
     return merged
+
+
+def _later_forms(table, roles):
+    """(pattern, state) for the few forms read only as a whole state text. They say what a state is and are not
+    "phrases", which also decide the step a policy clause or a note belongs to. A flow of one's own has none."""
+    if table["flow"] != json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]:
+        return []
+    role = "|".join(" ".join(role) for role in roles if role)
+    return [(re.compile(form.replace("{role}", f"({role})")), state)
+            for state, forms in table["later_forms"].items() for form in forms if role or "{role}" not in form]
 
 
 class Vocabulary:
@@ -79,6 +90,8 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+        self.later = _later_forms(table, self.roles)
+        self.taught = teach.taught(data, self.states)
 
     def step_words(self, step):
         """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
@@ -122,6 +135,8 @@ class Vocabulary:
     def classify(self, state):
         """A flow state, a condition (missing_owner, waiting_external, waiting_internal, waiting_unknown, rework,
         late_flag) or "unmapped"."""
+        if said_so := self.taught.get(teach.key(state)):  # the person's word wins over every list
+            return said_so
         if self._missing_owner(state):
             return "missing_owner"
         external = self.conditions["waiting_external"]
@@ -136,6 +151,10 @@ class Vocabulary:
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
+        said = " ".join(words(state))
+        for pattern, meant in self.later:
+            if pattern.fullmatch(said):
+                return meant
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
                    for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]
         return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state

@@ -1,0 +1,226 @@
+{
+ "company": "Harbourline Loss Adjusting",
+ "period": "one modeled month",
+ "currency": "NZD",
+ "objectives": [
+  "Issue reviewed reports within insurer service timeframes",
+  "Keep quantum and policy cover errors out of released reports"
+ ],
+ "roles": {
+  "loss_adjuster": {
+   "expected": "Refer each report for review when it's complete, with photos, quotes and reserve noted on file."
+  },
+  "technical_reviewer": {
+   "expected": "Test cover, quantum and reserve against the policy wording, then clear it or send it back with notes."
+  },
+  "claims_team_leader": {
+   "expected": "Allocate a reviewer where none is recorded and keep files inside insurer service levels."
+  }
+ },
+ "policy": {
+  "source": "Claims Handling Standard 4.2 (peer review)",
+  "peer_review_referral": "A completed assessment report is to be referred for peer review without delay. No report goes to the insurer unreviewed.",
+  "no_reviewer_escalation": "If the file has no reviewer recorded, escalate to the Claims Team Leader for allocation."
+ },
+ "economics": {
+  "paid_order_backlog_available": 9,
+  "unit_price": 2450,
+  "unit_cost": 980,
+  "unused_review_slots": 37,
+  "unused_export_slots": 35
+ },
+ "record_samples": [
+  {
+   "record": "HLA-116",
+   "source_events": [
+    {
+     "id": "s22",
+     "time": "2025-06-06T08:51:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s23",
+     "time": "2025-06-06T08:54:00",
+     "system": "Peer Review queue",
+     "state": "Single referral sent"
+    },
+    {
+     "id": "s24",
+     "time": "2025-06-06T09:13:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s25",
+     "time": "2025-06-06T09:21:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  },
+  {
+   "record": "HLA-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "2025-06-06T09:13:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s19",
+     "time": "2025-06-06T09:14:00",
+     "system": "Peer Review queue",
+     "state": "Single referral sent"
+    },
+    {
+     "id": "s20",
+     "time": "2025-06-06T09:30:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s21",
+     "time": "2025-06-06T09:45:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  },
+  {
+   "record": "HLA-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-06-06T08:46:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-06-06T08:47:00",
+     "system": "Peer Review queue",
+     "state": "Single referral sent"
+    },
+    {
+     "id": "s12",
+     "time": "2025-06-06T09:11:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s13",
+     "time": "2025-06-06T09:17:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  },
+  {
+   "record": "HLA-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-06-06T08:35:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-06-06T08:38:00",
+     "system": "Peer Review queue",
+     "state": "Single referral sent"
+    },
+    {
+     "id": "s8",
+     "time": "2025-06-06T08:52:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s9",
+     "time": "2025-06-06T09:08:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  },
+  {
+   "record": "HLA-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-06-06T09:07:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-06-06T09:09:00",
+     "system": "Peer Review queue",
+     "state": "Single referral sent"
+    },
+    {
+     "id": "s16",
+     "time": "2025-06-06T09:30:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s17",
+     "time": "2025-06-06T09:41:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  },
+  {
+   "record": "HLA-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-06-06T08:35:00",
+     "system": "ClaimsPro",
+     "state": "Rpt drafted & complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-06-06T08:36:00",
+     "system": "My Diary tasks",
+     "state": "Peer rev: Nia"
+    },
+    {
+     "id": "s3",
+     "time": "2025-06-06T16:00:00",
+     "system": "SLA tracker (Excel)",
+     "state": "Grouped referral to Nia"
+    },
+    {
+     "id": "s4",
+     "time": "2025-06-06T16:20:00",
+     "system": "Peer Review queue",
+     "state": "Cleared by Nia"
+    },
+    {
+     "id": "s5",
+     "time": "2025-06-06T16:30:00",
+     "system": "Xero",
+     "state": "Fee note due"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Denise, Managing Principal",
+   "note": "Insurers keep sending us work because our reports are sound and prompt. There's a family waiting on a settlement behind most of these files."
+  },
+  {
+   "id": "i2",
+   "speaker": "Loss Adjuster",
+   "note": "I generally flick my finished reports over in one go at 16:00. It's only a routine I've fallen into, nothing says I have to wait."
+  }
+ ]
+}

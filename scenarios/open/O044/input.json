@@ -1,0 +1,285 @@
+{
+ "company": "Halvard Horology Service",
+ "period": "one modeled month",
+ "currency": "CHF",
+ "objectives": [
+  "Zero warranty comebacks on serviced movements",
+  "Return every watch within the quoted turnaround"
+ ],
+ "roles": {
+  "bench_watchmaker": {
+   "expected": "Send each watch to QC as soon as the service is signed off, with timegrapher readings on the job."
+  },
+  "qc_watchmaker": {
+   "expected": "Verify rate, amplitude, power reserve, water resistance and case condition; release or return it."
+  },
+  "workshop_manager": {
+   "expected": "Allocate a QC watchmaker wherever the job shows none."
+  }
+ },
+ "policy": {
+  "source": "Service Manual rev. 4, bench-to-QC page",
+  "qc_handover_timing": "Completed services move to QC immediately on sign-off at the bench. QC is mandatory on every watch, no exceptions for simple jobs.",
+  "qc_assignee_fallback": "Where no QC watchmaker is listed, refer to the Workshop Manager for allocation."
+ },
+ "economics": {
+  "paid_order_backlog_available": 3,
+  "unit_price": 2660,
+  "unit_cost": 2510,
+  "unused_review_slots": 23,
+  "unused_export_slots": 25
+ },
+ "record_samples": [
+  {
+   "record": "HHS-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-03-13T09:09:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s15",
+     "time": "2025-03-13T09:10:00",
+     "system": "bench tray log",
+     "state": "QC: none"
+    },
+    {
+     "id": "s16",
+     "time": "2025-03-13T09:12:00",
+     "system": "Witschi test record",
+     "state": "WM allocated Oz"
+    },
+    {
+     "id": "s17",
+     "time": "2025-03-13T09:13:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s18",
+     "time": "2025-03-13T09:31:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s19",
+     "time": "2025-03-13T09:39:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-03-13T09:29:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s11",
+     "time": "2025-03-13T09:31:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-03-13T09:45:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-03-13T09:59:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-03-13T09:09:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s2",
+     "time": "2025-03-13T09:10:00",
+     "system": "bench tray log",
+     "state": "QC alloc: Oz"
+    },
+    {
+     "id": "s3",
+     "time": "2025-03-13T14:00:00",
+     "system": "Excel",
+     "state": "Tray transfer > Oz"
+    },
+    {
+     "id": "s4",
+     "time": "2025-03-13T14:20:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-03-13T14:30:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "2025-03-13T09:09:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s21",
+     "time": "2025-03-13T09:11:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s22",
+     "time": "2025-03-13T09:29:00",
+     "system": "Witschi test record",
+     "state": "QC reject - redo"
+    },
+    {
+     "id": "s23",
+     "time": "2025-03-13T12:29:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s24",
+     "time": "2025-03-13T12:31:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s25",
+     "time": "2025-03-13T12:49:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s26",
+     "time": "2025-03-13T12:59:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "2025-03-13T09:50:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s28",
+     "time": "2025-03-13T09:51:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s29",
+     "time": "2025-03-13T10:15:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s30",
+     "time": "2025-03-13T10:18:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-119",
+   "source_events": [
+    {
+     "id": "s31",
+     "time": "2025-03-13T09:39:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s32",
+     "time": "2025-03-13T09:40:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s33",
+     "time": "2025-03-13T09:56:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s34",
+     "time": "2025-03-13T10:08:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  },
+  {
+   "record": "HHS-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-03-13T09:09:00",
+     "system": "RepairShopr",
+     "state": "Bench complete / pre-QC"
+    },
+    {
+     "id": "s7",
+     "time": "2025-03-13T09:10:00",
+     "system": "Witschi test record",
+     "state": "In QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-03-13T09:27:00",
+     "system": "Witschi test record",
+     "state": "QC passed (Oz)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-03-13T09:42:00",
+     "system": "Bexio",
+     "state": "Release to invoicing"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Ingrid Halvard",
+   "note": "People hand us their father's watch. It goes back keeping time, sealed, and without a single new mark on the case. Comebacks are what hurt us."
+  },
+  {
+   "id": "i2",
+   "speaker": "Bench Watchmaker",
+   "note": "I tend to do one drop to QC at 14:00 with whatever's in my tray. Just how I've always worked, there's nothing saying I have to."
+  }
+ ]
+}

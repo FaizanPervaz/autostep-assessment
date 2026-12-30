@@ -1,0 +1,49 @@
+{
+ "id": "O038",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "QG-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Reader: Bo - pp not sent",
+  "to_state": "Bundle sent to Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "QG-104",
+  "QG-107",
+  "QG-113",
+  "QG-116",
+  "QG-119"
+ ],
+ "must_not_blame": [
+  "QG-104",
+  "QG-107",
+  "QG-113",
+  "QG-116",
+  "QG-119"
+ ],
+ "money": {
+  "units": 10,
+  "revenue": 39400,
+  "ceiling": 24900,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Comp complete, preflight OK": "ready",
+  "Reader: Bo - pp not sent": "assigned",
+  "Bundle sent to Bo": "routed",
+  "Passed by Bo": "approved",
+  "Cleared for invoicing": "billable",
+  "Ch. released to reader": "routed",
+  "No reader": "missing_owner",
+  "ME assigned Bo": "assigned"
+ }
+}
