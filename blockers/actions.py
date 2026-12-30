@@ -5,6 +5,8 @@ The first rung that removes the cause is chosen. Costs that nobody has stated ar
 
 import re
 
+from blockers import teach
+
 OUR_THRESHOLD = 30  # minutes: a shorter wait is not treated as a blocker
 RUNGS = ("question", "delete", "simplify", "accelerate", "automate")
 

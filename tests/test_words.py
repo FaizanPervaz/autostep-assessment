@@ -71,6 +71,23 @@ class WordsTest(unittest.TestCase):
         self.assertIn('Your words in this run: "Intake done" = ready.', report.page(run(shop())))
 
 
+    def test_any_meaning_can_be_taught_without_a_crash(self):
+        other = record("B-7", ("08:00", "Ready"), ("08:05", "Glaze set"), ("09:00", "Routed"))
+        for _, meaning, _, _ in teach.CLASSES:
+            with self.subTest(meaning=meaning):
+                result = run(shop([SLOW, QUICK, other], words={"Intake done": "ready", "Glaze set": meaning}))
+                report.page(result)
+                report.details(result)
+
+    def test_a_capacity_named_after_a_taught_state_is_that_steps(self):
+        slow = record("B-1", ("08:30", "Ready"), ("15:00", "Routed"), ("15:20", "Decoration checked"), ("15:40", "Billed"))
+        quick = record("B-2", ("08:30", "Ready"), ("08:34", "Routed"), ("08:50", "Decoration checked"), ("09:00", "Billed"))
+        money = {"paid_order_backlog_available": 12, "unused_decoration_slots": 7, "unit_price": 100, "unit_cost": 65}
+        result = run(shop([slow, quick], words={"Decoration checked": "approved"}, economics=money))
+        self.assertNotIn("capacity of the review step", report.page(result))
+        self.assertEqual(result["findings"][0]["potential"]["units"], 7)
+
+
 class SecondLookTest(unittest.TestCase):
     """A delete never rests on a taught word until the person has confirmed the work itself."""
 

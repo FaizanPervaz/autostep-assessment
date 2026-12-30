@@ -864,7 +864,9 @@ def _feeds(data, vocabulary, step):
     entry = next((e for e in vocabulary.flow[start:] if e.get("work") and e["state"] in vocabulary.present), None)
     if not entry:
         return None
-    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"]]))
+    # A taught state of this step names its capacity too. It only names a capacity: it ties no rule to the step.
+    taught = [text for text, cls in vocabulary.taught.items() if cls == entry["state"]]
+    stems = _stems(" ".join([entry["step"], entry["state"], *entry["phrases"], *taught]))
     for role, told in (data.get("roles") or {}).items():
         if _stems(told.get("expected") or "") & stems:  # who does that work: a capacity may carry their name
             stems = stems | _stems(role)
