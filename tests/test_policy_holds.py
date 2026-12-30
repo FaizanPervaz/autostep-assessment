@@ -16,7 +16,8 @@ HOLDS = ("Ready edits are held until 16:00 before review.",
          "Ready edits leave with the afternoon round.",
          "The reviewer's collection is at 4 PM.",
          "Nothing is routed until the reviewer has finished lunch.")
-BESIDE = ("Gloves are worn in the edit room.", "Footage is archived within 30 days.")
+BESIDE = ("Morning review queue opens at 09:00.", "Every edit keeps its final sign-off.",
+          "Where nobody is named, ask the lead.")
 
 
 def run(clause):
@@ -38,6 +39,15 @@ class PolicyHoldsTest(unittest.TestCase):
             page = run(clause)[2]
             self.assertIn(f'Two rules meet here: "assignment should happen as soon as ready" and "{clause.rstrip(".")}"',
                           page, clause)
+
+    def test_a_rule_nobody_could_place_asks_in_any_wording_or_language(self):
+        for clause in ("The routing desk opens after lunch.", "Edits go out at sixteen hundred.",
+                       "A full day lies between cut and review.", "A tray goes over once it is full.",
+                       "Fertige Schnitte gehen erst am Abend an die Pruefung.", "Les montages partent le soir.",
+                       "Edits leave at 16h00."):
+            deleted, _, page = run(clause)
+            self.assertFalse(deleted, clause)
+            self.assertIn(clause.rstrip("."), page, clause)
 
     def test_a_clause_about_something_else_keeps_the_removal(self):
         for clause in BESIDE:

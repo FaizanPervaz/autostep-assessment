@@ -81,9 +81,10 @@ A state written as a question ("Ready?") is asked about, never deleted, with any
 Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
 it and its author.
 
-A written rule that keeps a wait beside "as soon as ready" (it names the hour or the wait, or holds back this step or
-the next) turns the removal into a question that quotes it, also after "not required". A rule worded in a way these do
-not cover can still be passed over; it is then listed with what was not weighed.
+A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
+when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
+other clause turns the removal into a question that quotes it, in any wording or language, so harmless rules of a
+business ask too. After "not required", a clause that names the hour or the wait, or holds work back, still stands.
 
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
