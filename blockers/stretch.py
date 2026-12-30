@@ -27,6 +27,14 @@ _UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|i
                             r"measured)\b")
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
+MOST_READ = 6  # more sentences than a person reads with care: no removal from this run
+# Kinds of holding in other words: a span of time, a part of the day or a shift, one whole lot, something that must
+# ripen. Kinds, not the words of any business.
+_SPAN = re.compile(r"(?i)\b(?:hours?|minutes?|working days?|full day|a day\b|days? (?:between|later|after))\b|"
+                   r"\b(?:late |early )?(?:afternoon|evening|night|daylight|noon|midnight|lunch|dusk)\b|\bshift\b|"
+                   r"\bclose\b|\bpiecemeal|\bsingle\b|\bcomplete (?:set|series|folder)|\bseries\b|\bminimum of\b|"
+                   r"\bmature|\bage\b|\bcool|\bcur(?:e|ing)\b|\bdry|\bset(?:tle|ting)\b|\brest\b|\bfreeze\b|"
+                   r"\bfrom \w+ onwards?\b|\bsecond half\b|\bat the end\b")
 _CHECK_STAYS = re.compile(r"(?i)\b(every|each|all)\b[^.;]*\b(check(ed)?|review(ed)?|inspect(ed|ion)?|signed off)\b|"
                           r"\b(check|review|inspection|sign-?off)\b[^.;]*\b(required|stays|is kept|needed)\b|"
                           r"\b(no|nothing)\b[^.;]*\bun(checked|reviewed|inspected)\b")
@@ -88,8 +96,12 @@ def _gaps(data: dict) -> list:
     return [gap for _, gap in sorted(found.values(), key=lambda item: (item[0][1], item[0][0]), reverse=True)]
 
 
-def _tag(gap: dict) -> str:
-    tied = [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time",
+def _tag(gap: dict, data: dict) -> str:
+    """Tied to the records, states and times, and to every sentence that could speak for the wait: change one and
+    the answer lapses."""
+    written = [data.get("policy"), [(n.get("speaker"), n.get("note")) for n in data.get("interview_notes") or []
+                                    if isinstance(n, dict)]]
+    tied = [written] + [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time",
                              "against", "other_from_time", "other_to_time")]
     return hashlib.sha256(json.dumps(tied).encode("utf-8")).hexdigest()[:8]
 
@@ -109,15 +121,18 @@ def passes(data: dict, vocabulary, clause: str) -> bool:
 
 def clearly_holds(clause: str, gap: dict) -> bool:
     """It names the hour at which the gap ends, or the gap as its second state does (batch, tray, round), or holds
-    something back. A hold that is forbidden, "once it is done" and "until it has been checked" hold nothing."""
-    end = minutes_of(gap["to_time"])
-    if end is not None and end % 1440 in causes._times(clause):
-        return True
+    something back, in words or by a kind of holding. A clause that forbids waiting, an opening hour, "once it is
+    done" and "until it has been checked" hold nothing."""
     if causes._forbids_waiting(clause):
         return False
+    times, end, start = causes._times(clause), minutes_of(gap["to_time"]), minutes_of(gap["from_time"])
+    if end is not None and end % 1440 in times:
+        return True
+    if times and start is not None and max(times) <= start % 1440 + 60 and not causes._KEEPS.search(clause):
+        return False  # an hour at about the start of the work opens a desk; it holds nothing back
     bare = _UNTIL_CHECKED.sub(" ", _ONCE_DONE.sub(" ", clause))
     named = lambda text: {word.lower()[:5] for word in _BATCH.findall(text)}
-    return bool(named(gap["to"]) & named(bare) or causes._KEEPS.search(bare))
+    return bool(named(gap["to"]) & named(bare) or causes._KEEPS.search(bare) or _SPAN.search(bare))
 
 
 def _written(data: dict, vocabulary, gap: dict) -> tuple[list, list]:
@@ -126,8 +141,8 @@ def _written(data: dict, vocabulary, gap: dict) -> tuple[list, list]:
     holding, shown = [], []
     for key, text in policy.items():
         for part in clauses(text) if key != "source" and isinstance(text, str) else []:
-            stands = not passes(data, vocabulary, part) and clearly_holds(part, gap)
-            (holding if stands else shown).append(("policy: " + key.replace("_", " "), part))
+            if not passes(data, vocabulary, part):  # a placed sentence asks nothing of the person
+                (holding if clearly_holds(part, gap) else shown).append(("policy: " + key.replace("_", " "), part))
     shown += [(wordless._named(str(n.get("id") or ""), str(n.get("speaker") or "") or None), str(n.get("note")))
               for n in data.get("interview_notes") or [] if isinstance(n, dict)]
     return holding, shown
@@ -145,13 +160,14 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     gaps = _gaps(data)
     if not gaps:
         return None
-    gap = next((g for g in gaps if _tag(g) in given), gaps[0])  # the one answered, else the largest difference
-    tag = _tag(gap)
+    gap = next((g for g in gaps if _tag(g, data) in given), gaps[0])  # the one answered, else the largest difference
+    tag = _tag(gap, data)
     holding, notes = _written(data, Vocabulary(data, vocabulary_path), gap)
     choice = given.get(tag, "?")
     required = (answers.get("required") or {}).get(tag)
     if choice == "lay":
-        state = "held" if holding else {"yes": "required", "no": "removal", None: "ask required"}[required]
+        state = ("held" if holding else "too many" if len(notes) > MOST_READ
+                 else {"yes": "required", "no": "removal", None: "ask required"}[required])
     else:
         state = {"working": "working", "outside": "outside", "rule": "required"}.get(choice, "open")
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
@@ -191,7 +207,10 @@ def _worth(data: dict) -> tuple[list, list]:
 def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     """The page of one gap. It asks one thing about the gap and at most one figure."""
     record, state = found["record"], found["state"]
-    quoted = [f'Beside it, {who}: "{text}"' for who, text in [*found["holding"], *found["notes"]]]
+    listed = [f'{n} "{text}" ({who.removesuffix(" says")})' for n, (who, text) in enumerate(found["notes"], 1)]
+    quoted = [f'Beside it, {who}: "{text}"' for who, text in found["holding"]]
+    anyone = (f'Does any of them, or anybody, require this wait? yes | no. The wait: from "{found["from"]}" to '
+              f'"{found["to"]}".' if listed else f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?')
     carried = [a for a in arguments.get("answer") or []
                if a.split(".")[0] not in ("stretch", "required") and not a.endswith("=" + teach.BLANK)]
     figure, blanks = _worth(data)
@@ -200,33 +219,44 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         head = f'What was {record}\'s time between "{found["from"]}" and "{found["to"]}" for?'
         said = ["1. Answer with one of:", "", *[f"- {key}: {text}" for key, text in CHOICES.items()]]
         ask = [f"stretch.{found['tag']}={teach.BLANK}"]
-        if not found["holding"]:  # both in one run; a clause that clearly holds would stand whatever is answered
-            said += ["", f'2. Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)? '
-                         "It counts only if the first is lay."]
+        if not found["holding"] and len(listed) <= MOST_READ:
+            # Both in one run; a clause that clearly holds would stand whatever is answered.
+            said += ["", *(["The rules and notes say:", "", *listed, ""] if listed else []),
+                     f"2. {anyone} It counts only if the first is lay."]
             ask += [f"required.{found['tag']}={teach.BLANK}"]
+        elif not found["holding"]:
+            said += ["", f"No removal can come from this run: read these {len(listed)} rules and notes first.", "",
+                     *listed]
     elif state == "ask required":
-        head = f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?'
+        head = anyone
+        said = ["The rules and notes say:", "", *listed] if listed else []
         ask = [f"stretch.{found['tag']}=lay", f"required.{found['tag']}={teach.BLANK}"]
     elif state == "removal":
         head = (f'End the wait between "{found["from"]}" and "{found["to"]}": hand it on at once, as '
                 f'{found["against"]}.')
-        said = ["Rests on your two answers.", "", *figure]
+        said = (["This rests on your answer that none of these requires the wait:", "", *listed]
+                if listed else ["Rests on your two answers."]) + ["", *figure]
     else:
         head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
                 "required": f"A rule wants that time for {record}: it stays.",
                 "held": "A written rule may want that time: no removal is proposed. Ask whoever set it.",
+                "too many": f"Read these {len(listed)} rules and notes first: no removal is proposed from this run.",
                 "open": f"Part of {record}'s time was work: it stays open, nothing is proposed."}[state]
-    out = report._head(result, brief=True) + ["## The one decision", "", f"**{head}**", "", _span(found), ""]
+    out = report._head(result, brief=True) + ["## The one decision", "", f"**{head}**", ""]
+    if state == "removal":  # what the advice rests on stands first under it
+        out += [*said, ""]
+        said = []
+    out += [_span(found), ""]
     if found["lapsed"]:
         out += ["An earlier answer was about other records or times and does not count.", ""]
     if found["alike"] and state in ("removal", "ask required"):
         out += [f"{found['alike']} more look the same; their time is not added here.", ""]
     out += (said + [""]) if said else []
-    if state == "removal":  # what the answer outweighed stays on the page
-        quoted = [f'Your answer outweighs {who}: "{text}"' for who, text in [*found["holding"], *found["notes"]]]
-    if state in ("open", "ask required", "held", "required", "removal") and quoted:
-        out += quoted + [""]
+    if state in ("held", "required", "too many"):
+        out += [*quoted, *listed, ""]
+    elif state == "open" and found["holding"]:
+        out += [*quoted, *listed, ""]
     if ask:
         sets = [*(v for v in arguments.get("set") or [] if not v.endswith("=" + teach.BLANK)), *blanks]
         line = teach.command(arguments | {"answer": [*carried, *ask], "set": sets}, [])["line"]

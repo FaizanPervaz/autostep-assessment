@@ -79,7 +79,8 @@ class Question(Base):
         self.assertIn(f'"required.{tag}=?"', line)
         self.assertIn("counts only if the first is lay", page)
         above = page.split("Run again with")[0]
-        for said in ("Grab the chef", "I carry them over at three.", "Does anyone require"):
+        for said in ('1 "Grab the chef', '2 "I carry them over at three."', "(Maker)",
+                     "Does any of them, or anybody, require this wait?"):
             self.assertIn(said, above)
 
     def test_where_a_clause_holds_anyway_the_second_question_is_not_asked(self):
@@ -97,8 +98,10 @@ class Question(Base):
         _, page, result = self.removal(data())
         self.assertIn('End the wait between "Stitched" and "Lugged to Ed"', page)
         self.assertIn("as B-2", page)
-        self.assertIn("Rests on your two answers.", page)
+        self.assertIn("This rests on your answer that none of these requires the wait:", page)
         self.assertEqual("removal", result["stretch"]["state"])
+        under = [x for x in page.split("**End the wait", 1)[1].splitlines()[1:] if x]
+        self.assertTrue(under[0].startswith("This rests on your answer"), under[0])
 
 
 class Attacks(Base):
@@ -123,7 +126,7 @@ class Attacks(Base):
             self.assertIn(clause, asked.split("Run again with")[0], clause)
             _, page, _ = self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")
             self.assertIn(END, page, clause)
-            self.assertIn("Your answer outweighs", page)
+            self.assertIn("This rests on your answer that none of these requires the wait:", page)
             self.assertIn(clause, page)
             self.assertIn("I carry them over at three.", page)
 
@@ -135,6 +138,27 @@ class Attacks(Base):
         given = data("Once a piece is done it goes to the inspector straight away", "Nothing leaves here unchecked")
         self.assertIn(END, self.removal(given)[1])
         self.assertNotIn(END, self.removal(data(AT_ONCE, "Pieces go over once a day"))[1])
+
+    def test_a_rule_added_after_the_answer_makes_it_lapse(self):
+        tag = self.tag(self.run_tool(data())[1])
+        _, page, _ = self.run_tool(data(AT_ONCE, "The chef likes a word first"), f"stretch.{tag}=lay",
+                                   f"required.{tag}=no")
+        self.assertNotIn(END, page)
+        self.assertRegex(page, r"stretch\.[0-9a-f]+=\?")
+
+    def test_more_than_six_sentences_mean_no_removal_in_this_run(self):
+        given = data(AT_ONCE, *[f"House custom number {w}" for w in ("one", "two", "three", "four", "five", "six")])
+        _, page, _ = self.run_tool(given)
+        self.assertNotIn("required.", page)
+        self.assertIn("read these 7", page)
+        tag = self.tag(page)
+        self.assertNotIn(END, self.run_tool(given, f"stretch.{tag}=lay", f"required.{tag}=no")[1])
+
+    def test_spans_shifts_whole_sets_and_ripening_hold_clearly_and_an_opening_hour_does_not(self):
+        for clause in ("Glue needs a full day", "The evening shift takes them over", "They go as one complete set",
+                       "Parts age before fitting", "Two working days between coats"):
+            self.assertNotIn(END, self.removal(data(AT_ONCE, clause))[1], clause)
+        self.assertIn(END, self.removal(data(AT_ONCE, "The desk opens at 08:30"))[1])
 
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
