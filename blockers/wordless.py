@@ -91,8 +91,9 @@ def compare(data: dict, money) -> dict:
                     rank = (took - quick, a - b)  # the largest difference, then the narrowest stretch
                     if best is None or rank > best[0]:
                         best = (rank, name, other, events, a, b, took, quick, first, last)
+    left_out = len(data.get("record_samples") or []) - len(records)
     if best is None:
-        return {"record": None}
+        return {"record": None, "left_out": left_out}
     _, name, other, events, a, b, took, quick, first, last = best
     gap = max(range(a, b), key=lambda i: events[i + 1][0] - events[i][0])
     compared = sum(1 for n, _ in records if n != name and first in anchors[n] and last in anchors[n]
@@ -108,8 +109,14 @@ def lines(found: dict) -> list:
     """The pointer as page lines."""
     out = ["## What can be seen without the words", ""]
     if not found["record"]:
-        return out + [f"Nothing can be compared: no two records share two states between which one took at least "
-                      f"{_LONG} minutes and twice as long as the other. This says nothing either way.", ""]
+        left = found.get("left_out")
+        out += [f"Nothing can be compared: no stretch was found between two states, each shown once by two records "
+                f"with usable times, where one took at least {_LONG} minutes and twice as long. This says nothing "
+                f"either way.", ""]
+        if left:
+            out += [f"{left} record{'s were' if left != 1 else ' was'} left out of the comparison: a time is missing "
+                    f"or cannot be trusted.", ""]
+        return out
     name, gap = found["record"], found["gap"]
     out += [f"**Between \"{found['from']}\" and \"{found['to']}\" {name} took {_duration(found['minutes'])}, "
             f"{found['against']} took {_duration(found['other_minutes'])}.**", ""]

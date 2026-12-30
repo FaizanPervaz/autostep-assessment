@@ -62,6 +62,12 @@ class PointerTest(unittest.TestCase):
             self.assertIsNone(wordless.compare(data, economics.read(data))["record"], records)
         self.assertIn("nothing can be compared", page({"record_samples": records}).lower())
 
+    def test_the_page_says_only_what_was_looked_for_when_nothing_can_be_compared(self):
+        records = [job("a", ("09:00", "Qa"), ("12:00", "Qb")), job("b", ("09:00", "Qa"), (None, "Qb"))]
+        said = page({"record_samples": records})
+        self.assertNotIn("no two records share", said)
+        self.assertIn("1 record was left out of the comparison: a time is missing or cannot be trusted.", said)
+
     def test_policy_and_notes_that_share_a_word_are_quoted_beside_it(self):
         data = {"record_samples": [job("a", ("09:00", "Glaze applied"), ("15:00", "Kiln loaded")),
                                    job("b", ("09:00", "Glaze applied"), ("09:10", "Kiln loaded"))],
