@@ -209,8 +209,8 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     record, state = found["record"], found["state"]
     listed = [f'{n} "{text}" ({who.removesuffix(" says")})' for n, (who, text) in enumerate(found["notes"], 1)]
     quoted = [f'Beside it, {who}: "{text}"' for who, text in found["holding"]]
-    anyone = (f'Does any of them, or anybody, require this wait (from "{found["from"]}" to "{found["to"]}")? yes | no.'
-              if listed else f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?')
+    anyone = (f'Does any of them, or anybody, require this wait? yes | no. The wait: from "{found["from"]}" to '
+              f'"{found["to"]}".' if listed else f'Does anyone require that time between "{found["from"]}" and "{found["to"]}" (yes or no)?')
     carried = [a for a in arguments.get("answer") or []
                if a.split(".")[0] not in ("stretch", "required") and not a.endswith("=" + teach.BLANK)]
     figure, blanks = _worth(data)
