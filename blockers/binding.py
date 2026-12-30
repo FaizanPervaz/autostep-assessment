@@ -95,9 +95,9 @@ _ABBREVIATION = re.compile(r"(?i)\b(?:a\.m|p\.m|e\.g|i\.e|approx|etc|vs|min|max|
 _EXCEPTION = re.compile(r"(?i)^(?:unless|except|only if|only when|but\b|save (?:for|when)|other than)")
 
 
-def clauses(text: str) -> list:
+def clauses(text: str, semicolons: bool = True) -> list:
     """The sentences and semicolon parts of a text, each whole: an exception stays with the rule it limits."""
-    pieces = re.split(r"(;\s*|(?<=[.!?])\s+)", str(text))
+    pieces = re.split(r"(;\s*|(?<=[.!?])\s+)" if semicolons else r"((?<=[.!?])\s+)", str(text))
     parts = [pieces[0]]
     for gap, piece in zip(pieces[1::2], pieces[2::2]):
         cut_short = _ABBREVIATION.search(parts[-1]) and not piece[:1].isupper()

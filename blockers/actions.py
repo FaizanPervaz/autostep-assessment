@@ -142,6 +142,10 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             next_step = f'The policy says two things here: "{both[0]}" and "{both[1]}". Ask {who} which holds.'
         if cause.get("answered") == "no":  # answered already: what is left is to change the rule
             next_step = f"Have {who} change the rule{f' ({policy})' if policy else ''}, then end the wait."
+            if held := next((i for i in cause.get("in_the_way") or [] if i.get("by") == "written"), None):
+                said_by = ", ".join(filter(None, [str(held.get("source")), held.get("who")]))
+                next_step = (f'Ask {who} whether this still holds, whatever was answered: '
+                             f'"{str(held.get("text")).strip(" .")}" ({said_by}).')
         reasons = {
             "question": "The wait is the policy. Only the person who owns the rule can change it.",
             "delete": "Not before the rule is changed.",
@@ -190,8 +194,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
         said = (str(blocker.get("text")) if by == "excess" else
                 f"the word list does not say whether somebody is working on it {blocker.get('text')}" if by == "work" else
                 f"{blocker.get('text')}, so they may have been busy" if by == "busy" else
-                f'"{str(blocker.get("text")).strip(" .")}" ({blocker.get("source")}) is written in the policy and sets a '
-                "time, whatever was answered" if by == "written" else
+                f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
+                "sets a time, whatever was answered" if by == "written" else
                 f'"{str(blocker.get("text")).strip(" .")}" ({", ".join(filter(None, [str(blocker.get("source")), blocker.get("who")]))}) '
                 + (("speaks of the wait; whether it requires it is not clear" if blocker.get("by") == "note" else "asks for the wait")
                    if blocker.get("kind") == "asks_wait"

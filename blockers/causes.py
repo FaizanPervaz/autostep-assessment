@@ -256,7 +256,7 @@ class _Records(list):
 
 
 def _sentences(text):
-    return [part.strip() for part in re.split(r"(?<=[.!?])\s+", text) if part.strip()]
+    return binding.clauses(text, semicolons=False)
 
 
 def _clause(entries):
@@ -908,12 +908,14 @@ def _notes_of(data, vocabulary, steps) -> set:
 # A clause that holds work back by a time: a clock time, a length of time, or "not before" and its like.
 _HOLDS_BY_TIME = re.compile(
     r"(?i)\bnot\s+(?:\w+\s+){0,5}?(?:before|until|earlier)\b|\b(?:never|nothing|no)\b[^.;]*\b(?:before|until|earlier)\b|"
-    r"\b(?:no earlier|not earlier|earlier than|only (?:after|at|from)|at least|until)\b|"
+    r"\b(?:no earlier|not earlier|earlier than|only (?:after|at|from)|at least|until|till|overnight)\b|"
+    r"\b(?:half|quarter) (?:past|to)\b|\bin the (?:morning|afternoon|evening|night)\b|"
     r"\b(?:for|after) (?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:minutes?|hours?|days?)\b")
 
 
-def _written_rules(data, cause):
-    """The policy clauses that set a time. A person's "no" does not outweigh what is written.
+def _written_rules(data, vocabulary, cause):
+    """The policy clauses and notes that set a time. A person's "no" does not outweigh what is written, unless the
+    note itself doubts it ("used to", "nobody requires it").
 
     Passed over: an hour at or before the start of the wait, and a clause whose words are those of other events and
     not of this wait ("cultures rest four hours" where the wait is for the first test), unless it names the very
@@ -931,17 +933,26 @@ def _written_rules(data, cause):
             (here if at in ours else elsewhere).update(w[:5] for w in words(event["state"]) if len(w) >= 4)
     after = min((at % 1440 for at in began if at is not None), default=-1)
     policy = data.get("policy") if isinstance(data.get("policy"), dict) else {}
+    written = [(policy.get("source") or f"policy.{key}", clause, "")
+               for key, text in policy.items() if key != "source" and isinstance(text, str)
+               for clause in binding.clauses(text)]
+    for number, note in enumerate(data.get("interview_notes") or []):
+        whole = str(note.get("note") or "")
+        doubts = any(vocabulary.has(whole, p, False) for p in (*vocabulary.stale, *vocabulary.habit)) \
+            or any(form.search(whole.lower()) for form in vocabulary.rule_gone)
+        if not doubts:
+            written.append((note.get("id") or f"interview_notes[{number}]", whole, str(note.get("speaker") or "")))
     found = []
-    for key, text in policy.items():
-        if key == "source" or not isinstance(text, str):
-            continue
-        for clause in binding.clauses(text):
-            times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
-            named = ended is not None and ended % 1440 in times
-            holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)
-            if named or holds and not (said & (elsewhere - here) and not said & here):
-                found.append({"source": policy.get("source") or f"policy.{key}", "text": clause.strip(),
-                              "kind": "asks_wait", "by": "written", "named": named})
+    for source, clause, who in written:
+        times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
+        named = ended is not None and ended % 1440 in times
+        # "I hold them until the tray is full" tells a habit; "not across until the glue has set" tells a rule.
+        said_as_rule = [re.sub(r"(?i)\b(?:until|till)\b", "", part) if re.match(r"(?i)\s*(?:i|we)\b", part) else part
+                        for part in _sentences(clause)] if who else [clause]
+        holds = any(hour > after for hour in times) or any(_HOLDS_BY_TIME.search(part) for part in said_as_rule)
+        if named or holds and not (said & (elsewhere - here) and not said & here):
+            found.append({"source": source, "text": clause.strip(), "kind": "asks_wait", "by": "written", "who": who,
+                          "named": named})
     return sorted(found, key=lambda item: not item.pop("named"))[:1]
 
 
@@ -981,7 +992,7 @@ def _answered(data, vocabulary, causes, required, warnings):
             required.setdefault(key, []).extend((name, 0) for name in cause["records"])
             continue
         if answer == "no":
-            cause["in_the_way"] = _written_rules(data, cause) \
+            cause["in_the_way"] = _written_rules(data, vocabulary, cause) \
                 + [i for i in cause["in_the_way"] if i.get("by") in ("work", "busy", "excess")]
             cause["wait_required_by"], cause["untied_rule"], cause["answered"] = None, None, "no"
             cause["obsolete_rule_suspected"] = not cause["in_the_way"]
