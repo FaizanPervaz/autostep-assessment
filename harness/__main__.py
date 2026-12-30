@@ -41,9 +41,6 @@ def main(argv=None):
                                            newline="\n")
     (args.out / "scorecard.json").write_text(json.dumps(summary | {"cases": results}, indent=2, ensure_ascii=False)
                                              + "\n", encoding="utf-8", newline="\n")
-    print(f"cases: {summary['cases_pass']} pass, {summary['cases_cautious']} cautious, {summary['cases_differ']} differ, "
-          f"{summary['cases_fail']} fail; "
-          f"claims not shown: {len(summary['not_shown'])}. See {args.out / 'scorecard.md'}")
     for r in results:
         if r.get("cautious"):
             print(f"  CAUTIOUS {r['name']}: {r['why']}")
@@ -54,6 +51,10 @@ def main(argv=None):
             print(f"  FAIL {r['name']}: {first['check']}: expected {first['expected']!r}, got {first['got']!r}"[:200])
     if made:
         print(generate.line(made))
+    # The total goes last: run.py shows only the last lines.
+    print(f"cases: {summary['cases_pass']} pass, {summary['cases_cautious']} cautious, {summary['cases_differ']} differ, "
+          f"{summary['cases_fail']} fail; "
+          f"claims not shown: {len(summary['not_shown'])}. See {args.out / 'scorecard.md'}")
     return 1 if summary["cases_fail"] or any(m["outcome"] == "fail" for m in made) else 0
 
 
