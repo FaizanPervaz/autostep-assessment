@@ -114,6 +114,18 @@ def would_delete(cause: dict) -> bool:
             and bool((cause.get("benchmark") or {}).get("record")))
 
 
+def _same_receiver(cause: dict, data: dict, blocker: dict) -> str | None:
+    """The clause, where it is the policy's and names a role that an event of this wait names too."""
+    text = str(blocker.get("text") or "").strip(" .")
+    policy = data.get("policy") or {}
+    if not text or not any(text in str(value) for key, value in policy.items() if key != "source"):
+        return None
+    events = " ".join(str(e.get("fact")) for e in cause.get("evidence") or []
+                      if e.get("system") not in ("policy", "interview"))
+    named = (rf"(?i)\b{re.escape(role)}\b" for role in data.get("roles") or {})
+    return text if any(re.search(word, text) and re.search(word, events) for word in named) else None
+
+
 def plan(cause: dict, data: dict, do: str, noun: str) -> dict:
     """The plan of ``_plan``; a cause whose judgement is withheld proposes nothing, here as on the page."""
     found = _plan(cause, data, do, noun)
@@ -219,6 +231,9 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
                 if blocker else f"{asker} asks for a wait here" if asker
                 else "the policy asks for it at once, yet no record is seen going without the wait"
                 if relation == "contradicts" else "nothing in the input shows that the wait may go")
+        if by == "unnamed" and (quote := _same_receiver(cause, data, blocker)):
+            said = (f'the policy says "{quote}". It names the same receiver; whether this step is meant, only you '
+                    "can say")
         chosen, next_step = "question", f"Ask {who} whether anything requires a wait before anyone may {do}: {said}."
         if cause.get("answered") == "no":  # do not ask again what was just answered
             # Trying without the wait is for where nobody has; past a minimum, or with a record that already did,

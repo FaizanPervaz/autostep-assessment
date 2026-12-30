@@ -76,6 +76,9 @@ def _control(args, data, traced, result, words, causes):
                 words += [f"{text}={name}" for text, name in chosen.items()]
         elif wait:
             steps.add(wait["step_id"])
+            for note in wait.get("speak_for") or []:  # what speaks for the wait, before anyone is asked
+                print(f"Note {teach.printable(note['source'])} ({teach.printable(note['who'])}): "
+                      f"{teach.printable(note['text'])}")
             noun = wait["step_noun"]
             asked = f"work to wait before it is {noun[6:]}" if noun.startswith("being ") else f"a wait before {noun}"
             answer = _yes_no(f"\nDoes anyone require {asked}?")

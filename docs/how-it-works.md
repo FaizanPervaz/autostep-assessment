@@ -94,6 +94,9 @@ Who wrote a note never decides whether it is heard. A note from anybody that spe
 the event does, points at something ("it", "this") or is in another language turns a removal into a question that
 quotes it and its author. A note that may matter in words none of these cover can still be passed over.
 
+Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
+question about that wait, and stays on the page after the answer.
+
 Two marks on a step of an own word list decide what a gap is: `"work": true` (the time before this state is work)
 and `"hands_over": true` or `false` (after this state somebody has the thing, or nobody does). Without them a gap
 may be either, and removing it is never advised.
@@ -245,6 +248,13 @@ program, words and settings; BEFORE is worked out again and names the step and t
   consistent with the change.
 
 The files in `fixtures/verify/` are made-up and say so first on the page: no period after a change exists.
+
+## Nothing left out in silence
+
+With a removal, the page says how many sentences of the input are not behind it (policy, roles, notes, objectives,
+money texts) and prints up to three where they fit; `t1_details.md` lists all of them word for word. Every page names
+the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
+quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
 
 ## Limits in full
 
