@@ -50,7 +50,7 @@ class SecondWorkflowTest(unittest.TestCase):
         first, _ = run(self.EVENTS)
         second = first["workflows"][1]["id"]
         _, page = run(self.EVENTS, "--workflow", second)
-        self.assertIn(f"## Procedure {second}", page)
+        self.assertIn("## Procedure: Create Order draft in Stock", page)
         self.assertIn("Create", page.split("## The runs")[0])
 
 

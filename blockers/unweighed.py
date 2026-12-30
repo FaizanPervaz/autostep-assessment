@@ -128,7 +128,7 @@ def _label(place: str, kind: str, data: dict) -> str:
     if kind == "policy":
         return "policy"
     if kind == "role":
-        return f"role: {place.partition('.')[2]}"
+        return f"{place.partition('.')[2]}'s role"
     if kind == "objective":
         return f"goal {int(place[place.index('[') + 1:-1]) + 1}"
     return {"money": "economics", "unread": "a field that is not read", "state": "a state text"}.get(kind, place)

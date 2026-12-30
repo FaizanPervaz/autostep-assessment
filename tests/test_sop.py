@@ -61,7 +61,7 @@ class Sample(unittest.TestCase):
 
     def test_the_document_reads_as_a_procedure(self):
         said = report.text(self.result)
-        for part in ("Finished when:", "the work is not done: CL-104 stopped there", "IN-77: unrelated",
+        for part in ("Finished when:", "The run stopped there, so the work was not done", "IN-77: unrelated",
                      "Paste and save done in one action", "e01 0-12s"):
             self.assertIn(part, said)
         self.assertNotIn("none observed", said)

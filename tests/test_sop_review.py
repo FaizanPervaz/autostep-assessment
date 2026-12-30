@@ -77,7 +77,7 @@ class Words(unittest.TestCase):
 
     def test_every_step_says_its_four_parts(self):
         said = report.text(self.analyse([event(1, 0), event(2, 1000, text="Job AB-2")]))
-        for part in ("Needs:", "Gives:", "Decision: none seen in 2 runs.", "Exception: none seen in 2 runs."):
+        for part in ("Needs:", "Gives:", "Where a step lists no decision or exception, none was seen in 2 runs."):
             self.assertIn(part, said)
 
     def test_a_record_name_cannot_break_the_tables(self):

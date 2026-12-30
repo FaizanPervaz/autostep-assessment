@@ -46,22 +46,55 @@ def _evidence(items: list[dict]) -> str:
     return shown + (f"; and {len(items) - 3} more (in the JSON)" if len(items) > 3 else "")
 
 
+def _plain(title: str) -> str:
+    return " ".join(title.replace("<record>", "").split())
+
+
+def _title(flow: dict) -> str:
+    """The job in plain words: where it starts and where it ends."""
+    if not flow["common"]:
+        return flow["id"]
+    first, last = _plain(flow["common"][0]["title"]), _plain(flow["common"][-1]["title"])
+    return first if first == last else f"{first}, through to {last}"
+
+
+def _summary(flow: dict, instances: dict) -> list[str]:
+    """One paragraph on top: the job, how long it takes, where it breaks."""
+    took = flow.get("median_active_s_complete")
+    guessed = any(instances[i]["active_basis"] == "estimated" for i in flow["instances"])
+    time = "how long a finished run takes is not known" if took is None else \
+        f"a finished run takes {'an estimated ' if guessed else ''}{_s(took)} s of active work"
+    steps = [(step["app"].lower(), step["action"]) for step in flow["common"]]
+    breaks = []
+    for match in flow["matches"]:
+        done = [i for i, step in enumerate(steps, 1)
+                if f"{step[0]}: {step[1]}" not in [m.lower() for m in match["missing"]]]
+        if match["status"] == "incomplete":
+            breaks.append(f"{match['instance']} did not finish" + (f" (stopped after step {done[-1]})" if done else ""))
+        elif match.get("failed"):
+            breaks.append(f"{match['instance']} shows a failed or odd step")
+    where = "; ".join(breaks[:3]) + (f"; and {len(breaks) - 3} more" if len(breaks) > 3 else "") or "no run broke off"
+    return [f"**In short:** {_title(flow)}. Seen {len(flow['instances'])} times, finished {len(flow['complete'])}; "
+            f"{time}. Where it breaks: {where}.", ""]
+
+
 def _workflow(flow: dict) -> list[str]:
     """The consolidated procedure on its own: what a new colleague works by."""
-    lines = [f"## Procedure {flow['id']}", "",
+    lines = [f"## Procedure: {_title(flow)}", "",
              f"- Purpose: {flow['purpose']}", f"- Starts when: {flow['trigger']}",
              f"- Tools: {', '.join(flow['tools'])}", f"- Seen in {len(flow['instances'])} runs, "
              f"{len(flow['complete'])} finished", f"- Finished when: {flow['done_when']}", "", "### Steps", ""]
+    if any(not step["decisions"] or not step["exceptions"] for step in flow["common"]):
+        lines += [f"Where a step lists no decision or exception, none was seen in {len(flow['instances'])} runs.", ""]
     for step in flow["common"]:
         lines.append(f"{step['number']}. **{step['title']}.**")
-        none = f"none seen in {len(flow['instances'])} runs."
         lines.append(f"   - Needs: {'; '.join(step['inputs']) or 'not recorded in the trace'}")
         gives = "not recorded in the trace" if step["outputs"] == ["not recorded"] else "; ".join(step["outputs"])
         lines.append(f"   - Gives: {gives}")
         if step["check"]:
             lines.append(f"   - Check: {step['check']}.")
-        lines += [f"   - Decision: {s}" for s in step["decisions"][:5]] or [f"   - Decision: {none}"]
-        lines += [f"   - Exception: {s}" for s in step["exceptions"][:5]] or [f"   - Exception: {none}"]
+        lines += [f"   - Decision: {s}" for s in step["decisions"][:5]]
+        lines += [f"   - Exception: {s}" for s in step["exceptions"][:5]]
         if len(step["exceptions"]) > 5:
             lines.append(f"   - and {len(step['exceptions']) - 5} more exceptions (in the JSON).")
         lines.append(f"   - Seen: {_evidence(step['evidence'])}")
@@ -83,7 +116,7 @@ def _also(result: dict) -> list[str]:
     lines = ["## Also repeated in this recording", ""]
     for flow in others:
         runs = ", ".join(sorted(flow["instances"], key=_order)[:8])
-        lines.append(f"- {flow['id']}: {len(flow['instances'])} runs, {len(flow['complete'])} finished ({runs}). "
+        lines.append(f"- {_title(flow)}: {len(flow['instances'])} runs, {len(flow['complete'])} finished ({runs}). "
                      f"{flow['purpose']} To write it here: run again with `--workflow {flow['id']}`.")
     return lines + [""]
 
@@ -202,6 +235,9 @@ def _score(result: dict) -> list[str]:
 
 def _notes(result: dict) -> list[str]:
     note = result["video"]["note"]
+    if note.startswith("video inference not tested"):
+        note = ("no recording came with this trace, so no video was read for it; frames of three videos of the public "
+                "demonstrations were read separately (docs/procedures.md)")
     return ([note[0].upper() + note[1:] + "."] if note else []) + [f"Warning: {w}." for w in result["warnings"]]
 
 
@@ -219,7 +255,8 @@ def text(result: dict) -> str:
     if result["workflows"]:
         chosen = result["workflows"][0]
         elsewhere = frozenset(i for flow in _repeated(result) for i in flow["instances"])
-        lines += _workflow(chosen) + _runs(chosen, by_id, result.get("gap_cap_s"), elsewhere) + _also(result)
+        lines += _summary(chosen, by_id) + _workflow(chosen) \
+            + _runs(chosen, by_id, result.get("gap_cap_s"), elsewhere) + _also(result)
     if len(result["workflows"]) < 2 and not result["video"].get("demos"):
         lines += _time(result) + _sources(result)
     lines += _score(result) + _notes(result)
@@ -230,6 +267,8 @@ def appendix(result: dict) -> str:
     """Everything else: other workflows, what the screenshots showed, time and sources of every run."""
     result = _safe(result)
     lines = ["# Other workflows and detail", ""]
+    lines += ["Workflow ids: " + "; ".join(f"{flow['id']} = {_title(flow)}" for flow in result["workflows"]) + ".", ""] \
+        if result["workflows"] else []
     for flow in result["workflows"][1:]:
         lines += _workflow(flow)
     lines += _screens(result) + _videos(result) + _time(result) + _sources(result)

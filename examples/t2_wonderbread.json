@@ -6302,7 +6302,7 @@
     ]
   },
   "run": {
-    "duration_s": 4.554,
+    "duration_s": 5.631,
     "model_calls": 0,
     "tokens": 0,
     "connector_calls": 0,
