@@ -99,6 +99,8 @@ def measure(records: dict, vocabulary, start: str, target: str, limit: float) ->
 
 
 def _share(found: dict) -> str:
+    if len(found["left_out"]) > found["n"]:
+        return f"not known: {found['n']} counted, {len(found['left_out'])} left out"
     said = f"{found['in_time']} of {found['n']}"
     return said + (f" ({100 * found['in_time'] / found['n']:.0f} %)" if found["n"] >= FEW else "")
 
@@ -191,11 +193,15 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
         now = measure(part(later_records, False), vocabulary, start, target, limit)
         was["left_out"] |= left
         now["left_out"] |= later_left
+        unseen = [label for label, f in (("BEFORE", was), ("AFTER", now)) if len(f["left_out"]) > f["n"]]
         share = now["in_time"] / now["n"] if now["n"] else None
         earlier = was["in_time"] / was["n"] if was["n"] else 0
-        done = None if share is None else "carried out" if share >= CARRIED else \
+        done = None if share is None or unseen else "carried out" if share >= CARRIED else \
             "partly carried out" if share > earlier else "not carried out"
-        if done is None:
+        for label in unseen:  # a share of the few that could be read would speak for the many that could not
+            reasons.append(f"more records of {label} are left out than counted, so it is not known whether the change "
+                           "was carried out")
+        if done is None and not unseen:
             reasons.append("no record of AFTER became ready, so whether the change happened is not known")
         change = {"step": found["step_id"], "what": found["verification"]["metric"], "limit_minutes": limit,
                   "before": was, "after": now, "carried_out": done,
@@ -238,13 +244,14 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
     cost = cost if isinstance(cost, dict) else {}
     one_off, running = _number(cost.get("one_off")), _number(cost.get("running"))
     net = None if None in (volume, one_off, running) else round(volume - one_off - running, 2)
+    out["contribution_per_unit_before"] = each
     out["units"] = {
         "before": _figure(units_was, "observed"), "before_days": days[0],
         "after": _figure(units_now, "observed"), "after_days": days[1],
         "expected_without_change": _figure(None if expected is None else round(expected, 1), "modelled"),
         "extra": _figure(extra, "modelled" if days[0] != days[1] else "observed"),
-        "effect_of_volume": _figure(volume, "modelled"),
-        "effect_of_price_and_cost": _figure(price_line, "modelled"),
+        "units_times_contribution": _figure(volume, "modelled"),
+        "changed_price_or_cost": _figure(price_line, "modelled"),
         "cost_once": _figure(one_off, "observed"), "cost_running": _figure(running, "observed"),
         "net": _figure(net, "modelled"),
         "billed_revenue": _figure(_number(_actuals(after).get("billed_revenue")), "observed"),
@@ -254,7 +261,15 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
 
     changed = []
     was_facts, now_facts = _facts(before, old), _facts(after, new)
+    notes = []
     for name in sorted(set(was_facts) | set(now_facts)):
+        if name == "period in days":  # already worked out of the figures: shown with the units, no cause
+            continue
+        if name == "paid demand" and extra and old.demand is not None and new.demand is not None \
+                and 0 < old.demand - new.demand <= extra:
+            notes.append(f"Paid demand fell from {_said(old.demand)} to {_said(new.demand)}, as filling the extra "
+                         "units would do.")
+            continue
         if was_facts.get(name) != now_facts.get(name):
             said = f"{name} changed" if name in ("roles", "policy") else \
                 f"{name}: {_said(was_facts.get(name))} before, {_said(now_facts.get(name))} after"
@@ -265,14 +280,15 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
     if extra is not None and ceiling is not None and extra > ceiling * days[1] / days[0]:
         changed.append(f"{extra:g} more units is more than this change can explain (at most "
                        f"{ceiling * days[1] / days[0]:g})")
-    notes = []
     if extra and extra > 0 and old.demand is not None and new.demand is not None \
             and old.demand - new.demand >= extra and not _actuals(after).get("new_orders"):
         notes.append("Late is not more: the waiting orders fell by as much, and no new orders are given, so part of "
                      "it can be orders that would have been billed later.")
-    seen = [f"{len(d['record_samples'])} records for {_said(u)} units billed"
-            for d, u in ((before, units_was), (after, units_now))]
-    notes.append(f"Seen in the files: {seen[0]} before, {seen[1]} after.")
+    seen = [f"{len(d['record_samples'])} record{'s' if len(d['record_samples']) != 1 else ''} for {_said(u)} units "
+            f"billed {when}" for d, u, when in ((before, units_was, "before"), (after, units_now, "after"))
+            if u is not None]
+    if seen:
+        notes.append(f"Seen in the files: {', '.join(seen)}.")
     if any(u and len(d["record_samples"]) < u / 2 for d, u in ((before, units_was), (after, units_now))):
         notes.append("The files hold under half of the units billed: what the other units waited is not seen.")
     history = [h for h in before.get("earlier_periods") or after.get("earlier_periods") or []
@@ -299,8 +315,11 @@ def compare(before: dict, after: dict, vocabulary_path=None) -> dict:
     else:
         verdict = "not separable" if changed else "consistent"
     few = bool(change) and min(change["before"]["n"], change["after"]["n"]) < FEW
+    step_next = NEXT[verdict]
+    if verdict == "fewer units" and not change["moved"]:
+        step_next = "Stop, and find out why fewer were billed."
     out["verdict"] = {"code": verdict, "text": VERDICTS[verdict], "reasons": reasons, "few_records": few,
-                      "next": NEXT[verdict]}
+                      "next": step_next}
     return out
 
 
@@ -315,8 +334,8 @@ def page(out: dict) -> str:
     lines += [f"# {out.get('company') or 'This business'}: what changed", "",
               f"**{verdict['text']}.**" + (" Too few records to say more than what these show."
                                            if verdict["few_records"] else ""), ""]
-    lines += [f"- Cannot be compared: {reason}." for reason in verdict["reasons"]]
-    lines += ["", "## Did the change happen", ""]
+    lines += [f"- Cannot be compared: {reason}." for reason in verdict["reasons"]] + ([""] if verdict["reasons"] else [])
+    lines += ["## Did the change happen", ""]
     if change:
         was, now = change["before"], change["after"]
         lines += [f"Measured: {change['what']}. Limit and step come from BEFORE.", "",
@@ -349,11 +368,13 @@ def page(out: dict) -> str:
     if extra is not None:
         lines += [f"- Without the change {_said(units['expected_without_change']['value'])} were expected in those days "
                   f"(modelled): {extra:+,g} units."]
-    lines += [f"- Effect of volume, at the price and cost of BEFORE (modelled): {money('effect_of_volume')}."]
-    if units["effect_of_price_and_cost"]["value"] is not None:
-        lines += [f"- Effect of a changed price or cost, its own line (modelled): {money('effect_of_price_and_cost')}."]
+    each = out["contribution_per_unit_before"]
+    times = "" if extra is None or each is None else f"{extra:+,g} units x {amount(each, cur)} each, "
+    lines += [f"- {times or 'Units x contribution, '}whatever brought them (modelled): {money('units_times_contribution')}."]
+    if units["changed_price_or_cost"]["value"] is not None:
+        lines += [f"- A changed price or cost, its own line (modelled): {money('changed_price_or_cost')}."]
     lines += [f"- Cost of the change: {money('cost_once')} once, {money('cost_running')} a period.",
-              f"- Net of volume and cost (modelled): {money('net')}.",
+              f"- That less the cost of the change, whatever brought the units (modelled): {money('net')}.",
               f"- Cash collected, apart (observed): {money('cash_collected')}."]
     if units["billed_revenue"]["value"] is not None:
         lines += [f"- Billed revenue (observed): {money('billed_revenue')}."]

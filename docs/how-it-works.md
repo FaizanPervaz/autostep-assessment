@@ -194,11 +194,11 @@ program, words and settings; BEFORE is worked out again and names the step and t
 `running`), `billed_revenue`, `cash_collected`, `hours_spent`, `new_orders`.
 
 - **Did it happen:** ready records handed on within the limit, before and after. At least 8 of 10 is carried out;
-  less but more than before is partly. A longer wait at another step, or more rework, is named.
-- **Did it bring more:** billed units against those expected for a period of that length, times price less cost of
-  BEFORE (modelled), less the cost of the change. An unknown cost leaves the net unknown.
-- **How do we know:** demand, capacities, price, cost, roles, policy, other causes and period length that differ are
-  named; then, or with more units than the change allows, the result is not separable. Otherwise it is only
+  less but more than before is partly; with more records left out than counted it is not known. A longer wait at another step, or more rework, is named.
+- **Did it bring more:** billed units against those expected for a period of that length; that difference times price
+  less cost of BEFORE (modelled, whatever brought the units), less the cost of the change. An unknown cost leaves the net unknown.
+- **How do we know:** demand, capacities, price, cost, roles, policy and other causes that differ are
+  named (a paid demand that falls by no more than the extra units is not one, nor is another period length); then, or with more units than the change allows, the result is not separable. Otherwise it is only
   consistent with the change.
 
 The files in `fixtures/verify/` are made-up and say so first on the page: no period after a change exists.

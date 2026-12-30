@@ -41,7 +41,7 @@ def value(out, name):
 class VerifyTest(unittest.TestCase):
     def test_the_worked_example(self):
         out, page = run(AFTER)
-        self.assertEqual((out["verdict"]["code"], value(out, "extra"), value(out, "effect_of_volume"), value(out, "net")),
+        self.assertEqual((out["verdict"]["code"], value(out, "extra"), value(out, "units_times_contribution"), value(out, "net")),
                          ("consistent", 12, 14400, 13900))
         self.assertEqual((out["change"]["before"]["in_time"], out["change"]["before"]["n"],
                           out["change"]["after"]["in_time"], out["change"]["after"]["n"]), (1, 2, 11, 12))
@@ -57,7 +57,7 @@ class VerifyTest(unittest.TestCase):
 
     def test_periods_of_different_length_are_compared_per_day(self):
         out, _ = run(after(period_days=14, billed_units=100))
-        self.assertEqual((value(out, "expected_without_change"), value(out, "extra"), value(out, "effect_of_volume")),
+        self.assertEqual((value(out, "expected_without_change"), value(out, "extra"), value(out, "units_times_contribution")),
                          (89.6, 10.4, 12480))
         self.assertEqual(out["units"]["extra"]["basis"], "modelled")
 
@@ -70,7 +70,7 @@ class VerifyTest(unittest.TestCase):
 
     def test_fewer_units(self):
         out, _ = run(after(billed_units=188))
-        self.assertEqual((out["verdict"]["code"], value(out, "extra"), value(out, "effect_of_volume")),
+        self.assertEqual((out["verdict"]["code"], value(out, "extra"), value(out, "units_times_contribution")),
                          ("fewer units", -4, -4800))
 
     def test_without_units_nothing_is_compared_and_the_change_is_still_shown(self):
@@ -78,7 +78,7 @@ class VerifyTest(unittest.TestCase):
         del later["actuals"]["billed_units"]
         out, page = run(later)
         self.assertEqual(out["verdict"]["code"], "not comparable")
-        self.assertIsNone(value(out, "effect_of_volume"))
+        self.assertIsNone(value(out, "units_times_contribution"))
         self.assertIn("11 of 12", page)
 
     def test_a_period_in_words_is_no_length(self):
@@ -118,7 +118,7 @@ class VerifyTest(unittest.TestCase):
         del later["actuals"]["change_cost"]
         out, page = run(later)
         self.assertIsNone(value(out, "net"))
-        self.assertIn("Net of volume and cost (modelled): unknown.", page)
+        self.assertIn("whatever brought the units (modelled): unknown.", page)
 
     def test_the_same_file_twice_is_not_compared(self):
         self.assertEqual(run(BEFORE)[0]["verdict"]["code"], "not comparable")
@@ -127,6 +127,41 @@ class VerifyTest(unittest.TestCase):
         for later in (AFTER, after(billed_units=212), after(billed_units=188), BEFORE):
             page = run(later)[1].lower()
             self.assertIsNone(re.search(r"\b(proven|caused|saved|realised return|roi)\b", page))
+
+    def test_the_money_is_not_called_the_effect_of_a_change_that_never_happened(self):
+        later = after()
+        for entry in later["record_samples"][:9]:
+            entry["source_events"][1]["time"] = entry["source_events"][2]["time"]
+        out, page = run(later)
+        self.assertIn("whatever brought them", page)
+        self.assertNotIn("effect", page.lower())
+        self.assertNotIn("effect", json.dumps(out))
+
+    def test_a_backlog_that_falls_by_the_extra_units_is_no_other_cause_and_a_length_is_none(self):
+        later = after()
+        later["economics"]["paid_order_backlog_available"] = 12
+        self.assertEqual(run(later)[0]["verdict"]["code"], "consistent")
+        for figure in (60, 2):
+            later["economics"]["paid_order_backlog_available"] = figure
+            self.assertEqual(run(later)[0]["verdict"]["code"], "not separable")
+        self.assertNotIn("period in days", " ".join(run(after(period_days=14, billed_units=100))[0]["what_else_changed"]))
+
+    def test_more_records_left_out_than_counted_gives_no_share(self):
+        later = after()
+        for entry in later["record_samples"][1:12]:
+            del entry["source_events"][1]
+        out, page = run(later)
+        self.assertEqual(out["verdict"]["code"], "not comparable")
+        self.assertIsNone(out["change"]["carried_out"])
+        self.assertNotIn("1 of 1", page)
+
+    def test_nothing_is_said_of_units_that_are_not_given_or_of_moves_that_are_none(self):
+        later = after()
+        del later["actuals"]["billed_units"]
+        page = run(later)[1]
+        self.assertNotIn("unknown units", page)
+        self.assertNotIn("what moved", run(after(billed_units=188))[1])
+        self.assertNotIn("\n\n\n", run(AFTER)[1])
 
     def test_the_command_writes_both_files(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
