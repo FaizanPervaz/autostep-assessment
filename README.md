@@ -22,7 +22,7 @@ python -m sop fixtures/t2/activity_trace.json --out out/mine
 The sample page decides: "With the lead's approval, end the 16:00 batch: send ready work to its reviewer as soon as
 it is ready."
 
-A page asks at most three numbered questions: `--set` changes a figure, `--answer` settles a wait. Capacities are read
+A page asks at most three things (words, facts, figures or questions): `--set` changes a figure, `--answer` settles a wait. Capacities are read
 from `unused_<name>_slots`. Schemas: `schemas/`; sample results: `examples/`.
 
 ## When your words for states are not known
@@ -95,8 +95,9 @@ Full list: `docs/how-it-works.md`. Bad input ends in one sentence and exit 2.
 
 - An untried wording can be misread: look at the two quoted states before acting. Two agreeing model readings can
   still be wrong.
-- It errs towards asking: 9 of 10 harmless extra notes, and 6 of 10 harmless house rules, turned the sample's removal
+- It errs towards asking: 9 of 10 harmless extra notes, and 8 of 10 harmless house rules, turned the sample's removal
   into a question; of 5 short cases where removing was right it said so in none, in all 5 after one answer.
+- A written rule can still be passed over: 3 of 20 unseen ones were (an hour in words, a queue opened each afternoon).
 - A record with a missing or only partly dated time is left out, named.
 - "Not required" outweighs a note, never a policy clause that sets a time for that wait.
 - A rule's time can be printed as the wait's length.

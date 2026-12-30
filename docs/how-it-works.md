@@ -93,6 +93,12 @@ says that nothing can be compared.
 Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
 it and its author.
 
+A policy clause beside "as soon as ready" lets a removal pass only if it is plainly about something else: who steps in
+when somebody is missing, that the check itself stays, a later step, or an hour at about the start of the work. Every
+other clause turns the removal into a question that quotes it, in any wording or language, so harmless rules of a
+business ask too. After "not required", a clause that names the hour or the wait, or holds work back, still stands. Three of twenty unseen
+rules still passed (an hour written as words, a queue the lead opens each afternoon).
+
 Every note that could require a wait (one tied to it, or one that sets a time or states a duty) stands above the
 question about that wait, and stays on the page after the answer.
 
