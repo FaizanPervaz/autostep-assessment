@@ -1034,6 +1034,7 @@ def _confirmed(data, vocabulary, causes, records):
         cause["confirm"] = {
             "record": asked, "more": more, "state": word["state"], "meaning": meaning,
             "refused": done.get(asked) == "no",
+            "by_model": teach.key(word["state"]) in data.get("read_by_model", []),
             "question": f'Was all work on {asked} finished at {_clock(first)}, with nothing left to do or to wait for '
                         f'until {_clock(last)}?' + (f" The same is open for {more} more." if more else "")}
         cause["obsolete_rule_suspected"] = False

@@ -10,7 +10,7 @@ import tempfile
 
 MODEL = "claude-opus-5-6"
 EFFORT = "medium"
-TIMEOUT_S = 240
+TIMEOUT_S = 60
 
 
 class ReaderError(RuntimeError):

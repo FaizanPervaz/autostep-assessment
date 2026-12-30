@@ -84,6 +84,7 @@ def _run(args, started: float) -> int:
     words = [item for item in args.word if not item.rstrip().endswith("=" + teach.BLANK)]
     data.pop("read_by_model", None)  # these two come from a reader only, never from the input
     data.pop("model_cautions", None)
+    data.pop("model_reading", None)
     folder = Path(args.out).parent if args.out.endswith(".json") else Path(args.out)
     reader = readers.read(data, args.reader, args.vocabulary,
                           cache=folder / "reader_replies" if args.reader == "claude" else None)

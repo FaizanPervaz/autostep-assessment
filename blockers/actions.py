@@ -158,7 +158,8 @@ def _plan(cause: dict, data: dict, do: str, noun: str) -> dict:
             "automate": "Automating comes after the reason is known.",
         }
     elif kind == "internal_wait" and (confirm := cause.get("confirm")):
-        said = f'You said "{confirm["state"]}" means {confirm["meaning"]}.'
+        said = (f'The model read "{confirm["state"]}" as {confirm["meaning"]}.' if confirm.get("by_model")
+                else f'You said "{confirm["state"]}" means {confirm["meaning"]}.')
         chosen = "question"
         next_step = (f'{said} You also said work on {confirm["record"]} was not finished then: check what that state '
                      "means before anything is removed." if confirm["refused"] else f'{said} {confirm["question"]}')

@@ -114,17 +114,24 @@ def _taught(data: dict, traces: list) -> list:
                    if any(teach.key(e.get("state")) == teach.key(text) for e in r.get("source_events") or [])]
         shown = next((s for s in states if teach.key(s) == teach.key(text)), text)
         found.append({"state": shown, "meaning": teach.plain(cls), "records": records}
-                     | ({"by": "model"} if teach.key(text) in data.get("read_by_model", []) else {}))
+                     | ({"by": "model", "reader": _reader_name(data)} if teach.key(text) in data.get("read_by_model", []) else {}))
     return found
+
+
+def _reader_name(data: dict) -> str:
+    said = data.get("model_reading") or {}
+    return f"{said.get('model')}" + (f", stored reply of {said['stored']}" if said.get("stored") else "")
 
 
 def _your_words(taught: list) -> str:
     read = [t for t in taught if t.get("by") == "model"]
     mine = [t for t in taught if t.get("by") != "model"]
     if read:
-        listed = ", ".join(f'"{t["state"]}" = {t["meaning"]}' for t in read[:6])
+        listed = ", ".join(f'"{t["state"]}" = {t["meaning"]} ({len(t["records"])} records)' for t in read[:6])
         more = f" and {len(read) - 6} more (all in the JSON)" if len(read) > 6 else ""
-        return f"Read by a model, please check: {listed}{more}." + (f" {_your_words(mine)}" if mine else "")
+        by = read[0].get("reader") or "a model"
+        return (f"Read by the model {by} (records, roles, policy and notes were sent to it), please check: "
+                f"{listed}{more}." + (f" {_your_words(mine)}" if mine else ""))
     said = ", ".join(f'"{t["state"]}" = {t["meaning"]}' for t in taught[:4])
     return f"Your words in this run: {said}" + (f" and {len(taught) - 4} more (all in the JSON)." if len(taught) > 4 else ".")
 
