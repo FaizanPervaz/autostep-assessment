@@ -1,0 +1,226 @@
+{
+ "company": "Kestrel Panel & Paint",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get vehicles back to drivers on the promised date with no rework comebacks",
+  "Keep every completed job independently QC'd before invoicing"
+ ],
+ "roles": {
+  "panel_paint_tech": {
+   "expected": "Finishes the repair, updates the job card and hands it to QC no earlier than the set time."
+  },
+  "qc_inspector": {
+   "expected": "Checks gaps, colour match, finish and refit, then passes it or bounces it for rectification."
+  },
+  "workshop_controller": {
+   "expected": "Names an inspector on any job lacking one and keeps the bays moving."
+  }
+ },
+ "policy": {
+  "source": "bodyshop_qc_procedure",
+  "qc_handover_earliest_time": "Completed repairs are not to go to QC before 15:00. Fresh lacquer needs the morning to flash off and harden in the bay, and dust nibs or solvent pop don't show properly until it has. Inspecting early means missed defects and fingermarks in soft paint.",
+  "qc_unassigned_rule": "If a job card has no QC inspector on it, don't leave it sat. Take it to the workshop controller, who will put a name on it."
+ },
+ "economics": {
+  "paid_order_backlog_available": 52,
+  "unit_price": 1660,
+  "unit_cost": 1250,
+  "unused_review_slots": 37,
+  "unused_export_slots": 30
+ },
+ "record_samples": [
+  {
+   "record": "KPP-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "08:58",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s19",
+     "time": "08:59",
+     "system": "QC tablet checklist",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s20",
+     "time": "09:15",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s21",
+     "time": "09:31",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-116",
+   "source_events": [
+    {
+     "id": "s22",
+     "time": "08:14",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s23",
+     "time": "08:15",
+     "system": "QC tablet checklist",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s24",
+     "time": "08:33",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s25",
+     "time": "08:43",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "08:43",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s15",
+     "time": "08:45",
+     "system": "QC tablet checklist",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s16",
+     "time": "09:02",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s17",
+     "time": "09:11",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "08:51",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s11",
+     "time": "08:53",
+     "system": "QC tablet checklist",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s12",
+     "time": "09:09",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s13",
+     "time": "09:22",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "08:07",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s7",
+     "time": "08:09",
+     "system": "QC tablet checklist",
+     "state": "Sent straight to QC"
+    },
+    {
+     "id": "s8",
+     "time": "08:26",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s9",
+     "time": "08:38",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "KPP-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "08:07",
+     "system": "Bodyshop job cards",
+     "state": "Work complete"
+    },
+    {
+     "id": "s2",
+     "time": "08:08",
+     "system": "Workshop planner board",
+     "state": "QC: Lou"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Excel bay tracker",
+     "state": "Bulk pass to Lou"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "QC tablet checklist",
+     "state": "QC pass"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Sage 50",
+     "state": "OK to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Gary (owner)",
+   "note": "What I care about is no comebacks. A car that bounces back from the insurer or the driver costs us a courtesy car, bay time and our name."
+  },
+  {
+   "id": "i2",
+   "speaker": "Panel & Paint Tech",
+   "note": "I pass mine over at 15:00 coz that's the rule, paint's got to go off first."
+  }
+ ]
+}

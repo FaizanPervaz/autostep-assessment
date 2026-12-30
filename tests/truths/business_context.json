@@ -1,0 +1,39 @@
+{
+ "kind": "habit",
+ "states": {
+  "Ready": "ready",
+  "Jo assigned reviewer": "assigned",
+  "Coordinator batch routes to Jo": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed",
+  "Waiting for client footage": "waiting_external",
+  "Marked overdue": "late_flag",
+  "Client has not supplied footage": "waiting_external",
+  "Reviewer missing": "missing_owner",
+  "Lead assigned reviewer": "assigned"
+ },
+ "blocked": {
+  "record": "CUT-04",
+  "step": "route"
+ },
+ "smooth": [
+  "CUT-05",
+  "CUT-07"
+ ],
+ "outside": [
+  {
+   "record": "CUT-06",
+   "party": "client"
+  }
+ ],
+ "money": {
+  "units": 16,
+  "revenue": 32000,
+  "ceiling": 19200,
+  "exposure": 16000,
+  "binding": [
+   "review"
+  ]
+ }
+}

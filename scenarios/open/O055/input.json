@@ -1,0 +1,251 @@
+{
+ "company": "Copperline Engraving Co.",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Zero spelling or layout errors reaching customers",
+  "Hit promised collection and dispatch dates"
+ ],
+ "roles": {
+  "hand_machine_engraver": {
+   "expected": "Pass each finished piece to the named checker as it comes off the bench."
+  },
+  "proof_checker": {
+   "expected": "Check text, layout and finish against the signed proof, then pass it or send it back."
+  },
+  "workshop_manager": {
+   "expected": "Put a named checker on any finished job that hasn't got one."
+  }
+ },
+ "policy": {
+  "source": "workshop_handbook",
+  "bench_to_qc_rule": "Workshop rule: finished pieces go to the checker straight off the bench. Every piece still gets checked before it's wrapped.",
+  "no_checker_rule": "If the job ticket has no checker on it, ask the gaffer."
+ },
+ "economics": {
+  "paid_orders_waiting": 51,
+  "charge_per_extra_job": 1920,
+  "cost_per_extra_job": 1840,
+  "spare_qc_slots": 7,
+  "spare_bench_slots": 19,
+  "asset_blocked_unrelated_orders": 5,
+  "asset_blocked_order_value_each": 2450
+ },
+ "record_samples": [
+  {
+   "record": "CLE-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-04-13T09:17:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s11",
+     "time": "2025-04-13T09:19:00",
+     "system": "QC tab",
+     "state": "Passed to QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-04-13T09:32:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-04-13T09:48:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "CLE-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-04-13T08:34:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s7",
+     "time": "2025-04-13T08:35:00",
+     "system": "QC tab",
+     "state": "Passed to QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-04-13T08:55:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-04-13T09:09:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "CLE-116",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "2025-04-13T09:08:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s22",
+     "time": "2025-04-13T09:10:00",
+     "system": "QC tab",
+     "state": "Passed to QC"
+    },
+    {
+     "id": "s23",
+     "time": "2025-04-13T09:29:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s24",
+     "time": "2025-04-13T09:38:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "CLE-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-04-13T09:15:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s18",
+     "time": "2025-04-13T09:18:00",
+     "system": "QC tab",
+     "state": "Passed to QC"
+    },
+    {
+     "id": "s19",
+     "time": "2025-04-13T09:36:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s20",
+     "time": "2025-04-13T09:46:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "CLE-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-04-13T08:34:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s2",
+     "time": "2025-04-13T08:35:00",
+     "system": "Bench Board (Trello)",
+     "state": "Checker: Bo"
+    },
+    {
+     "id": "s3",
+     "time": "2025-04-13T14:00:00",
+     "system": "Excel",
+     "state": "Tray taken to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "2025-04-13T14:20:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-04-13T14:30:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  },
+  {
+   "record": "CLE-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-04-13T08:34:00",
+     "system": "Job Bag",
+     "state": "Waiting cust - artwork/proof"
+    },
+    {
+     "id": "s15",
+     "time": "2025-04-13T15:14:00",
+     "system": "Excel",
+     "state": "OVERDUE"
+    },
+    {
+     "id": "s16",
+     "time": "2025-04-13T15:19:00",
+     "system": "Capsule",
+     "state": "Cust still not sent artwork"
+    }
+   ]
+  },
+  {
+   "record": "CLE-119",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "2025-04-13T08:49:00",
+     "system": "Job Bag",
+     "state": "Cut & finished"
+    },
+    {
+     "id": "s26",
+     "time": "2025-04-13T08:50:00",
+     "system": "QC tab",
+     "state": "Passed to QC"
+    },
+    {
+     "id": "s27",
+     "time": "2025-04-13T09:06:00",
+     "system": "QC tab",
+     "state": "QC OK (Bo)"
+    },
+    {
+     "id": "s28",
+     "time": "2025-04-13T09:17:00",
+     "system": "Xero",
+     "state": "To invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Rob Ashdown (proprietor)",
+   "note": "Spelling and dates have to be spot on, you can't un-cut brass. And I want orders out the door when promised."
+  },
+  {
+   "id": "i2",
+   "speaker": "Hand & Machine Engraver",
+   "note": "I tend to take the lot over at 14:00. Habit, really. Nowt says I have to."
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "company": "Larkspur Clinical Transcripts",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Hit 24-hr TAT on all clinic dictation, STATs in 2",
+  "Hold QA accuracy at 98.5% or better"
+ ],
+ "roles": {
+  "medical_transcriptionist": {
+   "expected": "Send each finished report to QA right away; if no editor is listed, tell the Production Supervisor."
+  },
+  "qa_editor": {
+   "expected": "Proof the report against the audio, then pass it or return it with corrections."
+  },
+  "production_supervisor": {
+   "expected": "Name a QA editor for any finished report that has none."
+  }
+ },
+ "policy": {
+  "source": "qa_handbook",
+  "immediate_qa_release": "Completed reports are to be routed to QA as soon as typing is finished. No holding for end of shift. Every report still gets a QA pass before release to the client.",
+  "unassigned_qa_fallback": "If a finished report shows no QA editor, the MT notifies the Production Supervisor, who names one."
+ },
+ "economics": {
+  "paid_order_backlog_available": 42,
+  "unit_price": 3670,
+  "unit_cost": 2330,
+  "unused_review_slots": 22,
+  "unused_export_slots": 32,
+  "asset_blocked_unrelated_orders": 7,
+  "asset_blocked_order_value_each": 1100
+ },
+ "record_samples": [
+  {
+   "record": "LCT-113",
+   "source_events": [
+    {
+     "id": "s16",
+     "time": "2025-07-19T09:45:00",
+     "system": "Fluency Transcription",
+     "state": "Typed - Complete"
+    },
+    {
+     "id": "s17",
+     "time": "2025-07-19T09:48:00",
+     "system": "QA Review Module",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s18",
+     "time": "2025-07-19T10:07:00",
+     "system": "QA Review Module",
+     "state": "QA Passed - Nia"
+    },
+    {
+     "id": "s19",
+     "time": "2025-07-19T10:16:00",
+     "system": "QuickBooks",
+     "state": "Ready to Invoice"
+    }
+   ]
+  },
+  {
+   "record": "LCT-110",
+   "source_events": [
+    {
+     "id": "s12",
+     "time": "2025-07-19T08:54:00",
+     "system": "Fluency Transcription",
+     "state": "Typed - Complete"
+    },
+    {
+     "id": "s13",
+     "time": "2025-07-19T08:56:00",
+     "system": "QA Review Module",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s14",
+     "time": "2025-07-19T09:19:00",
+     "system": "QA Review Module",
+     "state": "QA Passed - Nia"
+    },
+    {
+     "id": "s15",
+     "time": "2025-07-19T09:24:00",
+     "system": "QuickBooks",
+     "state": "Ready to Invoice"
+    }
+   ]
+  },
+  {
+   "record": "LCT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-07-19T08:46:00",
+     "system": "Fluency Transcription",
+     "state": "Typed - Complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-07-19T08:49:00",
+     "system": "QA Review Module",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s3",
+     "time": "2025-07-19T09:08:00",
+     "system": "QA Review Module",
+     "state": "QA Passed - Nia"
+    },
+    {
+     "id": "s4",
+     "time": "2025-07-19T09:15:00",
+     "system": "QuickBooks",
+     "state": "Ready to Invoice"
+    }
+   ]
+  },
+  {
+   "record": "LCT-104",
+   "source_events": [
+    {
+     "id": "s5",
+     "time": "2025-07-19T09:03:00",
+     "system": "Fluency Transcription",
+     "state": "Typed - Complete"
+    },
+    {
+     "id": "s6",
+     "time": "2025-07-19T09:04:00",
+     "system": "QA Review Module",
+     "state": "Sent to QA"
+    },
+    {
+     "id": "s7",
+     "time": "2025-07-19T09:28:00",
+     "system": "QA Review Module",
+     "state": "QA Passed - Nia"
+    },
+    {
+     "id": "s8",
+     "time": "2025-07-19T09:32:00",
+     "system": "QuickBooks",
+     "state": "Ready to Invoice"
+    }
+   ]
+  },
+  {
+   "record": "LCT-107",
+   "source_events": [
+    {
+     "id": "s9",
+     "time": "2025-07-19T08:46:00",
+     "system": "Fluency Transcription",
+     "state": "Pend - Awaiting Dictation Audio"
+    },
+    {
+     "id": "s10",
+     "time": "2025-07-19T15:26:00",
+     "system": "Line Count Tracker.xlsx",
+     "state": "TAT Exceeded"
+    },
+    {
+     "id": "s11",
+     "time": "2025-07-19T15:31:00",
+     "system": "HubSpot",
+     "state": "Audio still not rec'd from clinic"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Denise Harrow, Owner",
+   "note": "Our clinics chart off these. TAT and accuracy are why they stay with us, and one wrong dosage can lose an account."
+  },
+  {
+   "id": "i2",
+   "speaker": "Medical Transcriptionist",
+   "note": "Queue's been moving fine. Audio on the cardio group is clean this week and my templates are behaving."
+  }
+ ]
+}

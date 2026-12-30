@@ -1,0 +1,251 @@
+{
+ "company": "Kestrel Deploy Co.",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Zero day-one faults at the user's desk",
+  "Meet agreed rollout dates"
+ ],
+ "roles": {
+  "deployment_technician": {
+   "expected": "Hold finished builds until {hour}, then hand them to QA."
+  },
+  "qa_technician": {
+   "expected": "Verify enrolment, patch level, encryption and apps; pass or bounce with a fault note."
+  },
+  "service_desk_manager": {
+   "expected": "Assign a QA tech to any job without one."
+  }
+ },
+ "policy": {
+  "source": "Bench SOP 7.2",
+  "qa_release_hold": "Do not hand imaged devices to QA before 16:00. The overnight MDM sync and patch push must have landed first, otherwise QA is checking a build that is about to change under them.",
+  "qa_unassigned_action": "Where no QA tech is listed on the job, escalate to the service desk manager to have one named."
+ },
+ "economics": {
+  "paid_order_backlog_available": 49,
+  "unit_price": 2650,
+  "unit_cost": 2820,
+  "unused_review_slots": 8,
+  "unused_export_slots": 24,
+  "asset_blocked_unrelated_orders": 11,
+  "asset_blocked_order_value_each": 2200
+ },
+ "record_samples": [
+  {
+   "record": "KDC-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-03-07T08:57:00",
+     "system": "Intune",
+     "state": "Pending: distie hardware"
+    },
+    {
+     "id": "s15",
+     "time": "2025-03-07T15:37:00",
+     "system": "Excel",
+     "state": "SLA date passed"
+    },
+    {
+     "id": "s16",
+     "time": "2025-03-07T15:42:00",
+     "system": "Pipedrive",
+     "state": "Supplier yet to ship docks/units"
+    }
+   ]
+  },
+  {
+   "record": "KDC-113",
+   "source_events": [
+    {
+     "id": "s17",
+     "time": "2025-03-07T09:49:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s18",
+     "time": "2025-03-07T09:50:00",
+     "system": "QA checklist in SharePoint",
+     "state": "Single unit passed to QA"
+    },
+    {
+     "id": "s19",
+     "time": "2025-03-07T10:12:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s20",
+     "time": "2025-03-07T10:17:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "KDC-116",
+   "source_events": [
+    {
+     "id": "s21",
+     "time": "2025-03-07T09:27:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s22",
+     "time": "2025-03-07T09:29:00",
+     "system": "QA checklist in SharePoint",
+     "state": "Single unit passed to QA"
+    },
+    {
+     "id": "s23",
+     "time": "2025-03-07T09:46:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s24",
+     "time": "2025-03-07T09:59:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "KDC-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-03-07T08:57:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s7",
+     "time": "2025-03-07T09:00:00",
+     "system": "QA checklist in SharePoint",
+     "state": "Single unit passed to QA"
+    },
+    {
+     "id": "s8",
+     "time": "2025-03-07T09:12:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s9",
+     "time": "2025-03-07T09:27:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "KDC-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-03-07T09:47:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s11",
+     "time": "2025-03-07T09:49:00",
+     "system": "QA checklist in SharePoint",
+     "state": "Single unit passed to QA"
+    },
+    {
+     "id": "s12",
+     "time": "2025-03-07T10:03:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s13",
+     "time": "2025-03-07T10:21:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "KDC-119",
+   "source_events": [
+    {
+     "id": "s25",
+     "time": "2025-03-07T09:11:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s26",
+     "time": "2025-03-07T09:14:00",
+     "system": "QA checklist in SharePoint",
+     "state": "Single unit passed to QA"
+    },
+    {
+     "id": "s27",
+     "time": "2025-03-07T09:28:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s28",
+     "time": "2025-03-07T09:40:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  },
+  {
+   "record": "KDC-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-03-07T08:57:00",
+     "system": "Intune",
+     "state": "Build done / pending QA handoff"
+    },
+    {
+     "id": "s2",
+     "time": "2025-03-07T08:58:00",
+     "system": "HaloPSA",
+     "state": "QA owner = Pia"
+    },
+    {
+     "id": "s3",
+     "time": "2025-03-07T16:00:00",
+     "system": "Excel",
+     "state": "Bulk handover → Pia"
+    },
+    {
+     "id": "s4",
+     "time": "2025-03-07T16:20:00",
+     "system": "QA checklist in SharePoint",
+     "state": "QA OK (Pia)"
+    },
+    {
+     "id": "s5",
+     "time": "2025-03-07T16:30:00",
+     "system": "MYOB",
+     "state": "To be invoiced"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Devraj (Director)",
+   "note": "A laptop has to work the moment the user opens it. Repeat site visits kill our margin and our name."
+  },
+  {
+   "id": "i2",
+   "speaker": "Deployment Technician",
+   "note": "I hand mine across at 16:00 because the SOP says not before then, so the sync's had time to finish."
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "company": "Fernridge Outdoor Design",
+ "period": "one modeled month",
+ "currency": "AUD",
+ "objectives": [
+  "Get checked quotes to clients while the lead is still warm",
+  "Stop takeoff errors eating into margin"
+ ],
+ "roles": {
+  "landscape_designer": {
+   "expected": "Hand each quote to review once the plan, plant schedule and pricing are complete."
+  },
+  "senior_estimator": {
+   "expected": "Verify quantities, rates and margin, then clear it or send it back with comments."
+  },
+  "design_director": {
+   "expected": "Allocate a reviewer to any orphaned quote and watch turnaround times."
+  }
+ },
+ "policy": {
+  "source": "Quoting Procedure v3",
+  "estimate_review_handover": "As soon as a design quote is fully priced, the designer passes it to the estimator-reviewer. Nothing goes to a client unchecked.",
+  "reviewer_gap_action": "Where a quote has nobody down to review it, raise it with the design director to allocate someone."
+ },
+ "economics": {
+  "paid_order_backlog_available": 59,
+  "unit_price": 3800,
+  "unit_cost": 240,
+  "unused_review_slots": 21,
+  "unused_export_slots": 37
+ },
+ "record_samples": [
+  {
+   "record": "FOD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "09:12",
+     "system": "Vectorworks Landmark",
+     "state": "Priced up - done"
+    },
+    {
+     "id": "s11",
+     "time": "09:14",
+     "system": "Bluebeam Revu",
+     "state": "Straight to estimator"
+    },
+    {
+     "id": "s12",
+     "time": "09:34",
+     "system": "Bluebeam Revu",
+     "state": "Cleared by Oz"
+    },
+    {
+     "id": "s13",
+     "time": "09:42",
+     "system": "MYOB",
+     "state": "Raise design fee inv"
+    }
+   ]
+  },
+  {
+   "record": "FOD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "09:07",
+     "system": "Vectorworks Landmark",
+     "state": "Priced up - done"
+    },
+    {
+     "id": "s7",
+     "time": "09:10",
+     "system": "Bluebeam Revu",
+     "state": "Straight to estimator"
+    },
+    {
+     "id": "s8",
+     "time": "09:32",
+     "system": "Bluebeam Revu",
+     "state": "Cleared by Oz"
+    },
+    {
+     "id": "s9",
+     "time": "09:41",
+     "system": "MYOB",
+     "state": "Raise design fee inv"
+    }
+   ]
+  },
+  {
+   "record": "FOD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:07",
+     "system": "Vectorworks Landmark",
+     "state": "Priced up - done"
+    },
+    {
+     "id": "s2",
+     "time": "09:08",
+     "system": "Monday.com",
+     "state": "Oz to check"
+    },
+    {
+     "id": "s3",
+     "time": "14:00",
+     "system": "Excel takeoff book",
+     "state": "Designer bundle sent to Oz"
+    },
+    {
+     "id": "s4",
+     "time": "14:20",
+     "system": "Bluebeam Revu",
+     "state": "Cleared by Oz"
+    },
+    {
+     "id": "s5",
+     "time": "14:30",
+     "system": "MYOB",
+     "state": "Raise design fee inv"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Graham Teale",
+   "note": "A quote that sits is a job the other mob wins. But one wrong paving quantity and we eat the margin, so the check stays."
+  },
+  {
+   "id": "i2",
+   "speaker": "Landscape Designer",
+   "note": "I tend to hang on to my quotes and flick them over together at 14:00. Just my routine, nothing says it has to be then."
+  }
+ ]
+}

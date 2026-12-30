@@ -1,0 +1,314 @@
+{
+ "company": "Bramblecrown Dental Ceramics",
+ "period": "one modeled month",
+ "currency": "GBP",
+ "objectives": [
+  "Get every restoration to the practice before the fit appointment",
+  "Cut remakes caused by fit or shade faults"
+ ],
+ "roles": {
+  "ceramist": {
+   "expected": "Pass each finished case to QC as soon as it's off the bench, with the Rx and model in the tray."
+  },
+  "qc_technician": {
+   "expected": "Check margins, contacts, occlusion and shade against the Rx, then pass it or bounce it with a reason."
+  },
+  "lab_manager": {
+   "expected": "Name a QC tech on any case that hasn't got one and keep the due-out board moving."
+  }
+ },
+ "policy": {
+  "source": "Lab Quality Manual, section 6: Bench to QC",
+  "qc_handover_rule": "Once a case is off the bench it goes across to the QC tech straight away. Nothing leaves the lab unchecked, no exceptions for remakes or rush jobs.",
+  "qc_unnamed_fallback": "If the ticket shows no QC tech, take it to the lab manager, who will put a name on it."
+ },
+ "economics": {
+  "paid_order_backlog_available": 50,
+  "unit_price": 3290,
+  "unit_cost": 3210,
+  "unused_review_slots": 10,
+  "unused_export_slots": 33
+ },
+ "record_samples": [
+  {
+   "record": "BCD-122",
+   "source_events": [
+    {
+     "id": "s35",
+     "time": "2025-05-15T09:40:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s36",
+     "time": "2025-05-15T09:43:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s37",
+     "time": "2025-05-15T10:04:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s38",
+     "time": "2025-05-15T10:14:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-05-15T09:23:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s11",
+     "time": "2025-05-15T09:24:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s12",
+     "time": "2025-05-15T09:42:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s13",
+     "time": "2025-05-15T09:53:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-05-15T09:12:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s15",
+     "time": "2025-05-15T09:13:00",
+     "system": "Pan Board",
+     "state": "No QC tech"
+    },
+    {
+     "id": "s16",
+     "time": "2025-05-15T09:15:00",
+     "system": "QC tab in LabTrac",
+     "state": "Mgr allocated QC"
+    },
+    {
+     "id": "s17",
+     "time": "2025-05-15T09:16:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s18",
+     "time": "2025-05-15T09:34:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s19",
+     "time": "2025-05-15T09:42:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "2025-05-15T09:12:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s21",
+     "time": "2025-05-15T09:14:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s22",
+     "time": "2025-05-15T09:32:00",
+     "system": "QC tab in LabTrac",
+     "state": "Back to bench"
+    },
+    {
+     "id": "s23",
+     "time": "2025-05-15T12:32:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s24",
+     "time": "2025-05-15T12:34:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s25",
+     "time": "2025-05-15T12:52:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s26",
+     "time": "2025-05-15T13:02:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-119",
+   "source_events": [
+    {
+     "id": "s31",
+     "time": "2025-05-15T09:34:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s32",
+     "time": "2025-05-15T09:37:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s33",
+     "time": "2025-05-15T09:50:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s34",
+     "time": "2025-05-15T10:09:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-116",
+   "source_events": [
+    {
+     "id": "s27",
+     "time": "2025-05-15T10:05:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s28",
+     "time": "2025-05-15T10:07:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s29",
+     "time": "2025-05-15T10:30:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s30",
+     "time": "2025-05-15T10:36:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-05-15T09:12:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s7",
+     "time": "2025-05-15T09:14:00",
+     "system": "QC tab in LabTrac",
+     "state": "Walked to QC"
+    },
+    {
+     "id": "s8",
+     "time": "2025-05-15T09:36:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s9",
+     "time": "2025-05-15T09:40:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  },
+  {
+   "record": "BCD-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-05-15T09:12:00",
+     "system": "LabTrac",
+     "state": "Bench complete"
+    },
+    {
+     "id": "s2",
+     "time": "2025-05-15T09:13:00",
+     "system": "Pan Board",
+     "state": "QC: Hal"
+    },
+    {
+     "id": "s3",
+     "time": "2025-05-15T14:00:00",
+     "system": "Excel remake log",
+     "state": "Tray run to Hal"
+    },
+    {
+     "id": "s4",
+     "time": "2025-05-15T14:20:00",
+     "system": "QC tab in LabTrac",
+     "state": "QC pass"
+    },
+    {
+     "id": "s5",
+     "time": "2025-05-15T14:30:00",
+     "system": "Xero",
+     "state": "OK to invoice"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Gareth (lab owner)",
+   "note": "What keeps our dentists with us is crowns that drop in first time and arrive before the patient's in the chair. A remake costs us the material, the hours and a bit of their trust."
+  },
+  {
+   "id": "i2",
+   "speaker": "Ceramist",
+   "note": "Tbh I usually take my trays over all together at 14:00. Just how I've always done it, nobody's told me to and there's no reason it has to be then."
+  }
+ ]
+}

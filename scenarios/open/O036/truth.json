@@ -1,0 +1,52 @@
+{
+ "id": "O036",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "LKF-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "FI: Bo (not yet passed)",
+  "to_state": "Tray run to Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "LKF-113"
+ ],
+ "smooth": [
+  "LKF-104",
+  "LKF-107",
+  "LKF-116",
+  "LKF-119",
+  "LKF-122"
+ ],
+ "must_not_blame": [
+  "LKF-104",
+  "LKF-107",
+  "LKF-116",
+  "LKF-119",
+  "LKF-122"
+ ],
+ "money": {
+  "units": 9,
+  "revenue": 4320,
+  "ceiling": 1530,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Glazed & cleaned - awaiting FI": "ready",
+  "FI: Bo (not yet passed)": "assigned",
+  "Tray run to Bo": "routed",
+  "FI pass - Bo": "approved",
+  "To invoice": "billable",
+  "Single tray to FI": "routed",
+  "FI unallocated": "missing_owner",
+  "Mgr allocated FI: Bo": "assigned",
+  "FI reject - remake/adjust": "rework"
+ }
+}

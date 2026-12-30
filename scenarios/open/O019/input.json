@@ -1,0 +1,343 @@
+{
+ "company": "Northstar Studio (fictional)",
+ "period": "one modeled month",
+ "currency": "USD",
+ "objectives": [
+  "Deliver and bill more approved videos without increasing headcount",
+  "Preserve all required final reviewer sign-offs",
+  "Do not assume demand beyond paid orders"
+ ],
+ "roles": {
+  "coordinator": {
+   "expected": "Route each ready edit to assigned reviewer promptly; lead resolves missing reviewer"
+  },
+  "reviewer": {
+   "expected": "Review assigned edit; record approval or revision"
+  },
+  "lead": {
+   "expected": "Own exceptions, approve rule changes"
+  }
+ },
+ "policy": {
+  "source": "review_policy_v2",
+  "ready_routing": "No ready edit is routed to the reviewer before 15:00; final sign-off is required",
+  "missing_reviewer": "Route to lead, not a random reviewer"
+ },
+ "economics": {
+  "paid_order_backlog_available": 45,
+  "realized_price_per_incremental_approved_video": 1590,
+  "incremental_cost_per_video": 910,
+  "unused_review_slots": 10,
+  "unused_export_slots": 37
+ },
+ "record_samples": [
+  {
+   "record": "CUT-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "2025-01-06T08:47:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s7",
+     "time": "2025-01-06T08:49:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s8",
+     "time": "2025-01-06T09:06:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s9",
+     "time": "2025-01-06T09:22:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-116",
+   "source_events": [
+    {
+     "id": "s22",
+     "time": "2025-01-06T09:45:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s23",
+     "time": "2025-01-06T09:48:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s24",
+     "time": "2025-01-06T10:02:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s25",
+     "time": "2025-01-06T10:15:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-122",
+   "source_events": [
+    {
+     "id": "s30",
+     "time": "2025-01-06T09:25:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s31",
+     "time": "2025-01-06T09:27:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s32",
+     "time": "2025-01-06T09:49:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s33",
+     "time": "2025-01-06T09:57:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-125",
+   "source_events": [
+    {
+     "id": "s34",
+     "time": "2025-01-06T09:24:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s35",
+     "time": "2025-01-06T09:27:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s36",
+     "time": "2025-01-06T09:44:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s37",
+     "time": "2025-01-06T09:53:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "2025-01-06T09:27:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s11",
+     "time": "2025-01-06T09:28:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s12",
+     "time": "2025-01-06T09:52:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s13",
+     "time": "2025-01-06T10:01:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-119",
+   "source_events": [
+    {
+     "id": "s26",
+     "time": "2025-01-06T09:47:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s27",
+     "time": "2025-01-06T09:49:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s28",
+     "time": "2025-01-06T10:09:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s29",
+     "time": "2025-01-06T10:21:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-113",
+   "source_events": [
+    {
+     "id": "s18",
+     "time": "2025-01-06T09:29:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s19",
+     "time": "2025-01-06T09:31:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s20",
+     "time": "2025-01-06T09:45:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s21",
+     "time": "2025-01-06T10:04:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-128",
+   "source_events": [
+    {
+     "id": "s38",
+     "time": "2025-01-06T09:39:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s39",
+     "time": "2025-01-06T09:41:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s40",
+     "time": "2025-01-06T09:54:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s41",
+     "time": "2025-01-06T10:14:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "2025-01-06T09:14:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s15",
+     "time": "2025-01-06T09:16:00",
+     "system": "Review",
+     "state": "Routed directly to reviewer"
+    },
+    {
+     "id": "s16",
+     "time": "2025-01-06T09:31:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s17",
+     "time": "2025-01-06T09:46:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  },
+  {
+   "record": "CUT-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "2025-01-06T08:47:00",
+     "system": "Editor",
+     "state": "Ready"
+    },
+    {
+     "id": "s2",
+     "time": "2025-01-06T08:48:00",
+     "system": "Order book",
+     "state": "Pia assigned reviewer"
+    },
+    {
+     "id": "s3",
+     "time": "2025-01-06T15:00:00",
+     "system": "Spreadsheet",
+     "state": "Coordinator batch routes to Pia"
+    },
+    {
+     "id": "s4",
+     "time": "2025-01-06T15:20:00",
+     "system": "Review",
+     "state": "Approved"
+    },
+    {
+     "id": "s5",
+     "time": "2025-01-06T15:30:00",
+     "system": "Billing",
+     "state": "Billable"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "CEO",
+   "note": "Paid deliveries per month, not clicks or hours, are the objective."
+  },
+  {
+   "id": "i2",
+   "speaker": "Coordinator",
+   "note": "I route ready edits at 15:00 because the policy says so."
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "id": "O049",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "SSW-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QC: Cyd",
+  "to_state": "Racked for Cyd (batch)",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [
+  {
+   "record": "SSW-110",
+   "party": "customer"
+  }
+ ],
+ "rework": [
+  "SSW-113"
+ ],
+ "smooth": [
+  "SSW-104",
+  "SSW-107"
+ ],
+ "must_not_blame": [
+  "SSW-104",
+  "SSW-107",
+  "SSW-110"
+ ],
+ "money": {
+  "units": 11,
+  "revenue": 25520,
+  "ceiling": 17710,
+  "binding": [
+   "review"
+  ],
+  "exposure": 11550
+ },
+ "states": {
+  "Spannering done": "ready",
+  "QC: Cyd": "assigned",
+  "Racked for Cyd (batch)": "routed",
+  "Test ride OK - Cyd": "approved",
+  "Ring up / invoice": "billable",
+  "On QC stand": "routed",
+  "Waiting on parts (supplier)": "waiting_external",
+  "Past promise date": "late_flag",
+  "Parts still not in from distributor": "waiting_external",
+  "Back to stand - redo": "rework"
+ }
+}

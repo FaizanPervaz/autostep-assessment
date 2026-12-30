@@ -1,0 +1,267 @@
+{
+ "company": "Quire & Gutter Typesetting",
+ "period": "one modeled month",
+ "currency": "EUR",
+ "objectives": [
+  "Hit publishers' press dates on every title",
+  "Deliver first proofs with minimal correction rounds"
+ ],
+ "roles": {
+  "typesetter": {
+   "expected": "Release each chapter to the proofreader as soon as it passes preflight rather than bundling."
+  },
+  "proofreader": {
+   "expected": "Read pages against copy, mark widows, bad breaks and errors, then approve or return for correction."
+  },
+  "managing_editor": {
+   "expected": "Allocate a proofreader to any title without one."
+  }
+ },
+ "policy": {
+  "source": "Production Handbook, ch. 3 'Proofs'",
+  "proof_handover_timing": "When a set of pages is composed and preflighted, release it to proofreading without delay. Every set still gets an independent read before it goes to the publisher.",
+  "unassigned_proofreader": "Where no proofreader is listed for a title, raise it with the Managing Editor, who will assign one. Pages do not go to the publisher unread."
+ },
+ "economics": {
+  "paid_order_backlog_available": 14,
+  "unit_price": 3940,
+  "unit_cost": 1450,
+  "unused_review_slots": 32,
+  "unused_export_slots": 10
+ },
+ "record_samples": [
+  {
+   "record": "QG-104",
+   "source_events": [
+    {
+     "id": "s6",
+     "time": "09:29",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s7",
+     "time": "09:30",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s8",
+     "time": "09:46",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s9",
+     "time": "09:58",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-113",
+   "source_events": [
+    {
+     "id": "s20",
+     "time": "10:23",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s21",
+     "time": "10:26",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s22",
+     "time": "10:48",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s23",
+     "time": "10:56",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-107",
+   "source_events": [
+    {
+     "id": "s10",
+     "time": "10:09",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s11",
+     "time": "10:10",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s12",
+     "time": "10:25",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s13",
+     "time": "10:40",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-116",
+   "source_events": [
+    {
+     "id": "s24",
+     "time": "09:59",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s25",
+     "time": "10:00",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s26",
+     "time": "10:20",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s27",
+     "time": "10:28",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-110",
+   "source_events": [
+    {
+     "id": "s14",
+     "time": "09:29",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s15",
+     "time": "09:30",
+     "system": "Asana",
+     "state": "No reader"
+    },
+    {
+     "id": "s16",
+     "time": "09:32",
+     "system": "Acrobat markup",
+     "state": "ME assigned Bo"
+    },
+    {
+     "id": "s17",
+     "time": "09:33",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s18",
+     "time": "09:51",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s19",
+     "time": "09:59",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-101",
+   "source_events": [
+    {
+     "id": "s1",
+     "time": "09:29",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s2",
+     "time": "09:30",
+     "system": "Asana",
+     "state": "Reader: Bo - pp not sent"
+    },
+    {
+     "id": "s3",
+     "time": "15:00",
+     "system": "Excel",
+     "state": "Bundle sent to Bo"
+    },
+    {
+     "id": "s4",
+     "time": "15:20",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s5",
+     "time": "15:30",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  },
+  {
+   "record": "QG-119",
+   "source_events": [
+    {
+     "id": "s28",
+     "time": "10:27",
+     "system": "InDesign + PageFlow tracker",
+     "state": "Comp complete, preflight OK"
+    },
+    {
+     "id": "s29",
+     "time": "10:30",
+     "system": "Acrobat markup",
+     "state": "Ch. released to reader"
+    },
+    {
+     "id": "s30",
+     "time": "10:42",
+     "system": "Acrobat markup",
+     "state": "Passed by Bo"
+    },
+    {
+     "id": "s31",
+     "time": "10:55",
+     "system": "Sage",
+     "state": "Cleared for invoicing"
+    }
+   ]
+  }
+ ],
+ "interview_notes": [
+  {
+   "id": "i1",
+   "speaker": "Aoife, founder",
+   "note": "Publishers come back to us because our pages are clean and they arrive when their print slot needs them. I don't want finished chapters idling while a proofreader has a free morning."
+  },
+  {
+   "id": "i2",
+   "speaker": "Typesetter",
+   "note": "Usually I bundle up whatever chapters I've done and send them across at 15:00. Habit, really. Nobody's asked me to do it that way."
+  }
+ ]
+}

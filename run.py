@@ -18,6 +18,8 @@ STEPS = [
      ["sop", "fixtures/t2/wonderbread", "--out", "out/t2", "--name", "t2_wonderbread"]),
     ("Tests", ["unittest", "-q"]),
     ("Case files and scorecard", ["harness", "--out", "out"]),
+    ("Scenarios, a fixed mix (all of them: python -m harness.scenarios)",
+     ["harness.scenarios", "--mix", "--out", "out/scenarios"]),
 ]
 
 
@@ -31,6 +33,8 @@ def main():
         said = (done.stdout + done.stderr).strip().splitlines()
         # The first tool prints its page: the decision stands at the top. The others end with their result.
         shown = [line for line in said if line.strip()][:5] if command[0] == "blockers" else said[-4:]
+        if command[0] == "harness.scenarios":
+            shown = said  # the counts are the result, the wrong ones included
         print("\n".join(shown))
         if done.returncode:
             failed.append(title)

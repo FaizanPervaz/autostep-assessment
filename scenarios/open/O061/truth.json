@@ -1,0 +1,48 @@
+{
+ "id": "O061",
+ "stratum": "F",
+ "kind": "required",
+ "blocked": null,
+ "required_wait": {
+  "record": "FPD-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Checker: Fen",
+  "to_state": "Set bundle issued to Fen",
+  "step": "route"
+ },
+ "outside": [],
+ "rework": [
+  "FPD-113"
+ ],
+ "smooth": [
+  "FPD-104",
+  "FPD-107",
+  "FPD-116"
+ ],
+ "must_not_blame": [
+  "FPD-104",
+  "FPD-107",
+  "FPD-116"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 2310,
+  "ceiling": 420,
+  "binding": [
+   "export"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Drafting complete": "ready",
+  "Checker: Fen": "assigned",
+  "Set bundle issued to Fen": "routed",
+  "Checked OK (Fen)": "approved",
+  "For fee note": "billable",
+  "Issued for check": "routed",
+  "No checker": "missing_owner",
+  "Checker allocated": "assigned",
+  "Amend & resubmit": "rework"
+ }
+}

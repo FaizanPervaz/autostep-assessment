@@ -1,0 +1,57 @@
+{
+ "id": "O017",
+ "stratum": "B",
+ "kind": "habit",
+ "blocked": {
+  "record": "CUT-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "Lou assigned reviewer",
+  "to_state": "Coordinator batch routes to Lou",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [],
+ "smooth": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122",
+  "CUT-125",
+  "CUT-128",
+  "CUT-131"
+ ],
+ "must_not_blame": [
+  "CUT-104",
+  "CUT-107",
+  "CUT-110",
+  "CUT-113",
+  "CUT-116",
+  "CUT-119",
+  "CUT-122",
+  "CUT-125",
+  "CUT-128",
+  "CUT-131"
+ ],
+ "money": {
+  "units": 7,
+  "revenue": 20930,
+  "ceiling": 5810,
+  "binding": [
+   "demand"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Ready": "ready",
+  "Lou assigned reviewer": "assigned",
+  "Coordinator batch routes to Lou": "routed",
+  "Approved": "approved",
+  "Billable": "billable",
+  "Routed directly to reviewer": "routed"
+ }
+}

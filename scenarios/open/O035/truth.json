@@ -1,0 +1,44 @@
+{
+ "id": "O035",
+ "stratum": "D",
+ "kind": "habit",
+ "blocked": {
+  "record": "KRI-101",
+  "from_event": "s2",
+  "to_event": "s3",
+  "from_state": "QA: Bo",
+  "to_state": "Bulk send to Bo",
+  "step": "route"
+ },
+ "required_wait": null,
+ "outside": [],
+ "rework": [
+  "KRI-110"
+ ],
+ "smooth": [
+  "KRI-104",
+  "KRI-107"
+ ],
+ "must_not_blame": [
+  "KRI-104",
+  "KRI-107"
+ ],
+ "money": {
+  "units": 17,
+  "revenue": 11900,
+  "ceiling": 7140,
+  "binding": [
+   "review"
+  ],
+  "exposure": null
+ },
+ "states": {
+  "Write-up complete": "ready",
+  "QA: Bo": "assigned",
+  "Bulk send to Bo": "routed",
+  "QA cleared": "approved",
+  "To invoice": "billable",
+  "Sent to QA": "routed",
+  "Kicked back": "rework"
+ }
+}
