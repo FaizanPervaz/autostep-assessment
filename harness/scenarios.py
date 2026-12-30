@@ -128,7 +128,7 @@ def measure(scenario, out, options):
 
 
 # Room a scenario needs before it may start: two calls have cost about 11,000 tokens together.
-RESERVE = 16_000
+RESERVE = 15_000
 
 
 def paid(folder: Path) -> int:
