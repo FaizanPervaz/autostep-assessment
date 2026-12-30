@@ -99,6 +99,7 @@ def _control(args, data, traced, result, words, causes):
 
 def _run(args, started: float) -> int:
     from blockers import causes, economics, ingest, names, readers
+    from blockers.vocabulary import Vocabulary
     from common import runinfo
 
     args.set = [change for change in args.set if not change.endswith("=" + teach.BLANK)]  # a blank left unfilled
@@ -182,9 +183,11 @@ def _run(args, started: float) -> int:
                                                  if f"{name}={teach.BLANK}" not in arguments["set"])]
     ready = teach.command(arguments, [s | {"guess": "waiting outside"} if teach.key(s["state"]) in outside else s
                                       for s in states])
-    settings, named, unclear = names.propose(data.get("economics"), economics.read(data))
+    sign_off = next((e["step"] for e in Vocabulary(data, args.vocabulary).flow
+                     if e.get("completes") and not e.get("billed")), None)
+    settings, named, unclear = names.propose(data.get("economics"), economics.read(data), sign_off)
     if settings:  # one line for all: a proposed figure takes the place of the blank for it
-        if need := names.still_needed(data.get("economics"), settings):
+        if need := names.still_needed(data.get("economics"), settings, sign_off):
             settings, named = [*settings, need[0]], [*named, need[1]]
         taken = {value.split("=")[0] for value in settings}
         arguments["set"] = [*(v for v in arguments.get("set") or [] if v.split("=")[0] not in taken), *settings]

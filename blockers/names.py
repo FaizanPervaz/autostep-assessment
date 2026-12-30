@@ -20,7 +20,7 @@ _CHECKING = re.compile(r"check|inspect|qc|qa|review|proof|test")
 _WORDS = {"open", "free", "spare", "available", "remaining", "slots", "places", "capacity", "unused"}
 
 
-def propose(given: dict, money) -> tuple[list, list, list]:
+def propose(given: dict, money, sign_off: str | None) -> tuple[list, list, list]:
     """``(settings, questions, unclear)`` for the figures that are missing."""
     keys = [k for k, v in (given or {}).items() if re.fullmatch(r"[A-Za-z0-9_]+", str(k))
             and isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0]
@@ -41,18 +41,21 @@ def propose(given: dict, money) -> tuple[list, list, list]:
         if money.capacities or not _CAPACITY.fullmatch(key.lower()):
             continue
         step = "_".join(w for w in key.lower().split("_") if w not in _WORDS) or "next_step"
-        checking = bool(_CHECKING.search(step))
-        step = "review" if checking else step
+        checking = bool(sign_off and _CHECKING.search(step))
+        step = sign_off if checking else step
         settings += [f"economics.unused_{step}_slots={given[key]}", f"economics.{key}=null"]  # it counts once
         asked.append(f"Is economics.{key} = {given[key]} the free capacity of "
                      f"{'the check of the finished work' if checking else 'a step the work must pass'}?")
     return settings, asked, unclear
 
 
-def still_needed(given: dict, settings: list) -> tuple[str, str] | None:
-    """A capacity proposed for another step does not say what the check can take: the same line asks for it."""
-    proposed = [value.split("=")[0] for value in settings if value.startswith("economics.unused_")]
-    if not proposed or "economics.unused_review_slots" in proposed or "unused_review_slots" in (given or {}):
+def still_needed(given: dict, settings: list, sign_off: str | None) -> tuple[str, str] | None:
+    """A capacity proposed for another step does not say what the sign-off can take: the same line asks for it.
+    ``sign_off``: the step of the flow in use that signs the work off; without one there is nothing to ask."""
+    if not sign_off:
         return None
-    return ("economics.unused_review_slots=?",
-            "How many more can the check of the finished work take (economics.unused_review_slots)?")
+    wanted = f"unused_{sign_off}_slots"
+    proposed = [value.split("=")[0] for value in settings if value.startswith("economics.unused_")]
+    if not proposed or f"economics.{wanted}" in proposed or wanted in (given or {}):
+        return None
+    return f"economics.{wanted}=?", f"How many more can the {sign_off} step take (economics.{wanted})?"

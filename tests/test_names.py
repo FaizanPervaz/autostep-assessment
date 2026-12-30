@@ -9,7 +9,7 @@ GIVEN = {"deposit_paid_orders_waiting": 36, "sell_price_per_extra_set": 1140, "m
 
 
 def propose(given):
-    return names.propose(given, economics.read({"economics": given, "currency": "USD"}))
+    return names.propose(given, economics.read({"economics": given, "currency": "USD"}), "review")
 
 
 class Names(unittest.TestCase):
