@@ -23,11 +23,14 @@ LONG = 30  # minutes
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
 _CHECK_STAYS = re.compile(r"(?i)\b(every|each|all)\b[^.;]*\b(check(ed)?|review(ed)?|inspect(ed|ion)?|signed off)\b|"
-                          r"\b(check|review|inspection|sign-?off)\b[^.;]*\b(required|stays|is kept|needed)\b")
+                          r"\b(check|review|inspection|sign-?off)\b[^.;]*\b(required|stays|is kept|needed)\b|"
+                          r"\b(no|nothing)\b[^.;]*\bun(checked|reviewed|inspected)\b")
 
 
 def _gaps(data: dict) -> list:
-    """Every long gap between two neighbouring states that another record did in half the time or less."""
+    """Long gaps inside a stretch that another record did in half the time or less. The stretch runs between two
+    states both records show; the gap is the longest single one inside it, which the quick record need not name
+    alike. Of the stretches around one gap the one with the largest difference counts, the narrowest of equals."""
     midnight = data.get("times_may_cross_midnight")
     records = []
     for entry in data.get("record_samples") or []:
@@ -36,33 +39,53 @@ def _gaps(data: dict) -> list:
             given = {(minutes_of(e.get("time")) % 1440, str(e["state"])): str(e.get("time"))
                      for e in entry["source_events"]}
             records.append((entry["record"], events, wordless._anchors(events), given))
-    found = []
+    quickest: dict = {}  # (first, last) -> up to two (minutes, place), of records with different names
+    for number, (name, events, anchors, _) in enumerate(records):
+        shared = sorted(anchors, key=anchors.get)
+        for i, first in enumerate(shared):
+            for last in shared[i + 1:]:
+                held = quickest.setdefault((first, last), [])
+                held.append((events[anchors[last]][0] - events[anchors[first]][0], number, name))
+                held.sort()
+                if len(held) > 1 and held[0][2] == held[1][2]:
+                    del held[1]
+                del held[2:]
+    found: dict = {}
     for name, events, anchors, given in records:
-        keys = {at: key for key, at in anchors.items()}
-        for at in range(len(events) - 1):
-            took = events[at + 1][0] - events[at][0]
-            if took < LONG or at not in keys or at + 1 not in keys:
-                continue
-            quicker = [(q_events[q[keys[at + 1]]][0] - q_events[q[keys[at]]][0], number, q_name, q_events, q, q_given)
-                       for number, (q_name, q_events, q, q_given) in enumerate(records)
-                       if q_name != name and keys[at] in q and keys[at + 1] in q and q[keys[at]] < q[keys[at + 1]]]
-            quicker = [item for item in quicker if took >= 2 * item[0]]
-            if not quicker:
-                continue
-            quick, _, other, q_events, q, q_given = min(quicker, key=lambda item: item[:2])
-            said = lambda table, event: table.get((event[0] % 1440, event[1]), "")
-            found.append({"record": name, "from": events[at][1], "to": events[at + 1][1],
-                          "from_time": said(given, events[at]), "to_time": said(given, events[at + 1]),
-                          "minutes": took, "against": other, "other_minutes": quick,
-                          "other_from_time": said(q_given, q_events[q[keys[at]]]),
-                          "other_to_time": said(q_given, q_events[q[keys[at + 1]]]),
-                          "states": (keys[at], keys[at + 1])})
-    return found
+        shared = sorted(anchors, key=anchors.get)
+        for i, first in enumerate(shared):
+            for last in shared[i + 1:]:
+                other = next((item for item in quickest[(first, last)] if item[2] != name), None)
+                if not other:
+                    continue
+                quick, number, other_name = other
+                a, b = anchors[first], anchors[last]
+                took = events[b][0] - events[a][0]
+                if took < LONG or took < 2 * quick:
+                    continue
+                at = max(range(a, b), key=lambda k: events[k + 1][0] - events[k][0])
+                gap = events[at + 1][0] - events[at][0]
+                if gap < LONG:
+                    continue
+                order = (a - b, took - quick)  # for one gap, the narrowest stretch is the one to show
+                if (name, at) in found and found[(name, at)][0] >= order:
+                    continue
+                _, q_events, q_anchors, q_given = records[number]
+                said = lambda table, event: table.get((event[0] % 1440, event[1]), "")
+                found[(name, at)] = (order, {
+                    "record": name, "from": events[at][1], "to": events[at + 1][1],
+                    "from_time": said(given, events[at]), "to_time": said(given, events[at + 1]), "minutes": gap,
+                    "stretch_from": events[a][1], "stretch_to": events[b][1], "stretch_minutes": took,
+                    "stretch_from_time": said(given, events[a]), "stretch_to_time": said(given, events[b]),
+                    "against": other_name, "other_minutes": quick,
+                    "other_from_time": said(q_given, q_events[q_anchors[first]]),
+                    "other_to_time": said(q_given, q_events[q_anchors[last]])})
+    return [gap for _, gap in sorted(found.values(), key=lambda item: (item[0][1], item[0][0]), reverse=True)]
 
 
 def _tag(gap: dict) -> str:
-    tied = [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "against", "other_from_time",
-                             "other_to_time")]
+    tied = [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time",
+                             "against", "other_from_time", "other_to_time")]
     return hashlib.sha256(json.dumps(tied).encode("utf-8")).hexdigest()[:8]
 
 
@@ -72,6 +95,8 @@ def passes(data: dict, vocabulary, clause: str) -> bool:
     bare = clause
     for phrase in vocabulary.at_once:
         bare = re.sub(rf"(?i)\b{re.escape(phrase)}\b", " ", bare)
+    if asks_speed:  # "Once it is done it goes across at once": the "once" starts the hurry, it sets no time
+        bare = re.sub(r"(?i)^\s*once\b", " ", bare)
     if causes._only_when_nobody(data, clause):
         return not _HOLDING.search(bare)
     return not _HOLDING.search(bare) and (asks_speed or bool(_CHECK_STAYS.search(bare)))
@@ -92,16 +117,15 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
     """The question of this page and where its answers lead; None where the page needs no such question."""
     answers = data.get("answers") or {}
     given = answers.get("stretch") or {}
-    open_words = result.get("unread_states") or any((f.get("confirm") or {}).get("refused") is False
-                                                    for f in result["findings"])
-    if not (open_words or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
+    ours = [f for f in result["findings"] if f["controllable"] and f["cause"]["type"] != "unknown"]
+    waiting = any((f.get("confirm") or {}).get("refused") is False for f in ours)  # rests on a word to be confirmed
+    nothing_yet = result.get("unread_states") and not ours  # a finding of its own keeps its own page
+    if not (waiting or nothing_yet or given) or any(f["action"]["chosen"] == "delete" for f in result["findings"]):
         return None
     gaps = _gaps(data)
     if not gaps:
         return None
-    # The gap that was answered, else the largest difference.
-    gap = next((g for g in gaps if _tag(g) in given),
-               max(gaps, key=lambda g: g["minutes"] - g["other_minutes"]))
+    gap = next((g for g in gaps if _tag(g) in given), gaps[0])  # the one answered, else the largest difference
     tag = _tag(gap)
     holding, notes = _written(data, Vocabulary(data, vocabulary_path))
     choice = given.get(tag, "?")
@@ -110,17 +134,21 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         state = "held" if holding else {"yes": "required", "no": "removal", None: "ask required"}[required]
     else:
         state = {"working": "working", "outside": "outside", "rule": "required"}.get(choice, "open")
-    alike = {g["record"] for g in gaps if g["states"] == gap["states"]} - {gap["record"]}
-    return {k: v for k, v in gap.items() if k != "states"} | {
+    alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
+    return gap | {
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
         "notes": [list(item) for item in notes], "alike": len(alike),
         "lapsed": bool(given) and tag not in given}
 
 
 def _span(found: dict) -> str:
-    return (f'From "{found["from"]}" ({found["from_time"]}) to "{found["to"]}" ({found["to_time"]}) '
-            f'{found["record"]} took {wordless._duration(found["minutes"])}; {found["against"]} took '
-            f'{wordless._duration(found["other_minutes"])} from the one to the other.')
+    said = (f'From "{found["stretch_from"]}" ({found["stretch_from_time"]}) to "{found["stretch_to"]}" '
+            f'({found["stretch_to_time"]}) {found["record"]} took {wordless._duration(found["stretch_minutes"])}; '
+            f'{found["against"]} took {wordless._duration(found["other_minutes"])}.')
+    if found["minutes"] != found["stretch_minutes"]:
+        said += (f' The longest single gap: from "{found["from"]}" ({found["from_time"]}) to "{found["to"]}" '
+                 f'({found["to_time"]}), {wordless._duration(found["minutes"])}.')
+    return said
 
 
 def _worth(data: dict) -> tuple[list, list]:

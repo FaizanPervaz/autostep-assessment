@@ -100,6 +100,11 @@ class Attacks(Base):
         given = data(AT_ONCE, "If there is no inspector, ask the owner", "Every piece is still checked")
         self.assertIn(END, self.removal(given)[1])
 
+    def test_once_before_a_call_for_speed_and_a_check_in_other_words_pass_but_once_a_day_holds(self):
+        given = data("Once a piece is done it goes to the inspector straight away", "Nothing leaves here unchecked")
+        self.assertIn(END, self.removal(given)[1])
+        self.assertNotIn(END, self.removal(data(AT_ONCE, "Pieces go over once a day"))[1])
+
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
         tag = self.tag(self.run_tool(given)[1])
