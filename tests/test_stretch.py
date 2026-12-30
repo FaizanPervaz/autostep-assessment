@@ -223,8 +223,10 @@ class Attacks(Base):
             for absent in (END, "- Who:", "Stop if nothing", "At most 0"):
                 self.assertNotIn(absent, page, key)
             self.assertEqual("no gain", result["stretch"]["state"])
-            if key != "unit_cost":
-                self.assertIn("ending it adds no more units while that stands", page)
+            # Below cost units would be added, each at a loss: "no more units" would be false there.
+            said = ("ending it adds nothing worth having while that stands" if key == "unit_cost"
+                    else "ending it adds no more units while that stands")
+            self.assertIn(said, page, key)
 
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
