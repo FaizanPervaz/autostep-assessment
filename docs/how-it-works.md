@@ -91,8 +91,9 @@ stand, word for word, all policy sentences it could not place, all interview not
 that may ask for a wait, and each text in a field it does not know. A removal needs both answers (it just lay there;
 nobody requires it) and a record that did the same stretch quickly. A sentence that clearly holds the work, or names the
 hour at which the gap ends, stands against the answer. With more than six policy sentences to read, no removal is
-proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to the input: change a
-rule, a note, a role or a record, and it is asked again.
+proposed. The page of a removal repeats every sentence the answer outweighed. The answer is tied to what was shown: the
+record, its times and the quoted sentences. Change one of them and it is asked again. Whether a model's reply was fresh
+or found again changes neither the page nor the answer.
 
 Who wrote a note never decides whether it is heard: a note from anybody can turn a removal into a question that quotes
 it and its author.

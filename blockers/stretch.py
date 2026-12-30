@@ -27,8 +27,6 @@ _UNTIL_CHECKED = re.compile(r"(?i)\buntil\b[^.;]*\b(?:cleared|checked|reviewed|i
                             r"measured)\b")
 _HOLDING = re.compile(r"(?i)\d|\b(before|after|until|till|wait\w*|hold\w*|rests?|settle\w*|overnight|hours?|minutes?|days?|"
                       r"daily|week\w*|morning|afternoon|evening|night|noon|midnight|once|only|first|least|not)\b")
-# What a run may change without touching what the person read: figures, taught words and the answers themselves.
-FIGURES = ("answers", "answer_tags", "changed_for_this_run", "economics", "capacities", "change_costs", "vocabulary", "words")
 MOST_READ = 6  # more unplaced policy sentences than a person reads with care: no removal from this run
 # Kinds of holding in other words: a span of time, a part of the day or a shift, one whole lot, something that must
 # ripen. Kinds, not the words of any business.
@@ -98,12 +96,12 @@ def _gaps(data: dict) -> list:
     return [gap for _, gap in sorted(found.values(), key=lambda item: (item[0][1], item[0][0]), reverse=True)]
 
 
-def _tag(gap: dict, data: dict) -> str:
-    """Tied to the records, states and times, and to every sentence that could speak for the wait: change one and
-    the answer lapses."""
-    written = {k: v for k, v in data.items() if not k.startswith("_") and k not in FIGURES}
-    tied = [written] + [gap[k] for k in ("record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time",
-                             "against", "other_from_time", "other_to_time")]
+def _tag(gap: dict, data: dict, vocabulary) -> str:
+    """Tied to what the person was shown and to nothing of the run: the records, states and times, and every sentence
+    that could speak for the wait. Change one and the answer lapses."""
+    tied = list(_written(data, vocabulary, gap)) + [gap[k] for k in (
+        "record", "from", "to", "from_time", "to_time", "stretch_from_time", "stretch_to_time", "against",
+        "other_from_time", "other_to_time")]
     return hashlib.sha256(json.dumps(tied, default=str).encode("utf-8")).hexdigest()[:8]
 
 
@@ -194,9 +192,10 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
         gaps = [g for g in gaps if g["record"] in about]
     if not gaps:
         return None
-    gap = next((g for g in gaps if _tag(g, data) in given), gaps[0])  # the one answered, else the largest difference
-    tag = _tag(gap, data)
-    holding, notes = _written(data, Vocabulary(data, vocabulary_path), gap)
+    vocabulary = Vocabulary(data, vocabulary_path)
+    gap = next((g for g in gaps if _tag(g, data, vocabulary) in given), gaps[0])  # the answered one, else the largest
+    tag = _tag(gap, data, vocabulary)
+    holding, notes = _written(data, vocabulary, gap)
     if extra and not holding and _rules(notes) > MOST_READ:
         return None  # it could only say "read these first": the reader's own question may still lead to the advice
     choice = given.get(tag, "?")

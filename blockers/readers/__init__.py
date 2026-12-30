@@ -10,6 +10,7 @@ texts only a reason to wait is used, and only to hold a delete back. No money, p
 import json
 import random
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 
 from blockers import teach, trace
@@ -247,5 +248,6 @@ def hand_over(data: dict, report: dict) -> None:
     new = {text: cls for text, cls in report["words"].items() if teach.key(text) not in given}
     data["words"] = {t: n for t, n in (data.get("words") or {}).items() if teach.key(t) not in map(teach.key, new)} | new
     data["read_by_model"] = [teach.key(text) for text in new]
-    data["model_reading"] = {"model": report["model"], "stored": report["stored"]}
+    # The day the reply was made, a fresh one today: the page reads the same when the reply is found again.
+    data["model_reading"] = {"model": report["model"], "made": report["stored"] or date.today().isoformat()}
     data["model_cautions"] = report["cautions"]

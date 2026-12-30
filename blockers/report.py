@@ -125,7 +125,7 @@ def _taught(data: dict, traces: list) -> list:
 
 def _reader_name(data: dict) -> str:
     said = data.get("model_reading") or {}
-    return f"{said.get('model')}" + (f", stored reply of {said['stored']}" if said.get("stored") else "")
+    return f"{said.get('model')}" + (f", reply of {said['made']}" if said.get("made") else "")
 
 
 def _your_words(taught: list) -> str:
