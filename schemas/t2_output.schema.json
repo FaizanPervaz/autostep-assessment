@@ -8,7 +8,7 @@
       "required": ["id", "status", "confidence", "why", "active_basis", "group", "steps", "start_s", "end_s", "active_s", "elapsed_s", "idle_s",
                    "interruptions", "differences"],
       "properties": {"status": {"type": "string", "enum": ["complete", "incomplete", "lookalike", "similar", "seen once"]},
-                     "active_s": {"type": "number"},
+                     "active_s": {"type": ["number", "null"]},
                      "steps": {"type": "array", "items": {"type": "object",
                        "required": ["app", "action", "event_id", "start_s", "end_s", "source"]}}}}},
     "workflows": {"type": "array", "items": {"type": "object",

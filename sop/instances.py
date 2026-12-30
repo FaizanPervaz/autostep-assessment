@@ -18,18 +18,21 @@ def build(rows: list[tuple], mixed: bool = False) -> list[dict]:
         others = union([(e.start, end) for r, e, end in rows if r != record and start <= e.start and end <= stop])
         out.append({
             "id": record,
-            "steps": [_step(e, end) | ({"no_end": True} if mixed and e.end is None else {}) for _, e, end in items],
+            "steps": [_step(e, end) | ({"end_s": None} if mixed and e.end is None else {}) for _, e, end in items],
             "started": next((e.when for _, e, _ in items if e.when), ""),
             "start_s": start, "end_s": stop, "active_s": _round(active), "elapsed_s": _round(stop - start),
             "idle_s": _round(max(0.0, stop - start - active - others)),
             "interruptions": interruptions,
             "active_basis": "estimated" if not mixed and any(event.end is None for _, event, _ in items) else "observed",
             **({"at_least": True} if mixed and any(event.end is None for _, event, _ in items) else {}),
+            # no event of the run says when it ended: nothing about how long is known
+            **({"active_s": None, "elapsed_s": None, "idle_s": None}
+               if mixed and all(event.end is None for _, event, _ in items) else {}),
         })
     return out
 
 
-_OPTIONAL = ("combined", "title", "after", "parameter", "value", "field", "field_source", "outcome")
+_OPTIONAL = ("combined", "title", "after", "parameter", "value", "field", "field_source", "outcome", "status")
 
 
 def _step(event, end) -> dict:
@@ -60,14 +63,15 @@ def _interruptions(rows, items) -> list[dict]:
     return out
 
 
-def idle_gaps(rows: list[tuple], config: dict) -> list[dict]:
+def idle_gaps(rows: list[tuple], config: dict, mixed: bool = False) -> list[dict]:
     """Pauses of the whole recording longer than the configured gap."""
     out, reached, last = [], None, None
+    unsure = False  # the event before has no end, so how long nothing happened is not known
     for _, event, end in rows:
-        if reached is not None and event.start - reached > config["idle_gap_s"]:
+        if reached is not None and event.start - reached > config["idle_gap_s"] and not unsure:
             out.append({"after_event": last, "before_event": event.id, "seconds": _round(event.start - reached)})
         if reached is None or end >= reached:
-            reached, last = end, event.id
+            reached, last, unsure = end, event.id, mixed and event.end is None
     return out
 
 

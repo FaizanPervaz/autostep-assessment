@@ -28,3 +28,4 @@ class Event:
     outcome: str = ""  # on the last action of a run: what the screen showed afterwards
     when: str = ""  # wall clock of the action, as recorded
     who: str = ""  # the person or machine that acted, when the source names one
+    status: str = ""  # what the source says of how the action went
