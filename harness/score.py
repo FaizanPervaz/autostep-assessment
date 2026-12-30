@@ -312,7 +312,48 @@ def between(card, m, line):
                    f"ceiling is {card.facts.money['ceiling']}")
 
 
+def took(card, record, first, last, said):
+    """Some occurrence of the two states in this record lies that far apart."""
+    events = card.facts.events.get(record, [])
+    times = {}
+    for event in events:
+        times.setdefault(event.get("state"), []).append(clock(event.get("time")))
+    return any(a is not None and b is not None and abs((b - a) % 1440 - minutes(said)) <= 1
+               for a in times.get(first, []) for b in times.get(last, []))
+
+
+def two_records(card, m, line):
+    for record, said in (("x", "d"), ("y", "e")):
+        card.claim(m.group(record) == m.group("x") or m.group(record) in card.facts.events, "record", line,
+                   "no such record")
+    card.claim(took(card, m.group("x"), m.group("a"), m.group("b"), m.group("d")), "duration", line,
+               f"{m.group('x')} has no such stretch of {m.group('d')}")
+    # the other record may show the same states with other numbers in them
+    events = card.facts.events.get(m.group("y"), [])
+    bare = lambda text: re.sub(r"\d+", "#", " ".join(re.findall(r"\w+", str(text).casefold())))
+    firsts = [clock(e.get("time")) for e in events if bare(e.get("state")) == bare(m.group("a"))]
+    lasts = [clock(e.get("time")) for e in events if bare(e.get("state")) == bare(m.group("b"))]
+    card.claim(any(abs((b - a) % 1440 - minutes(m.group("e"))) <= 1 for a in firsts for b in lasts
+                   if a is not None and b is not None), "duration", line,
+               f"{m.group('y')} has no such stretch of {m.group('e')}")
+
+
+def one_stretch(card, m, line):
+    card.claim(took(card, m.group("x"), m.group("a"), m.group("b"), m.group("d")), "duration", line,
+               "no such stretch")
+
+
+def at_most(card, m, line):
+    units = card.facts.money.get("units")
+    if units is not None:
+        card.claim(int(m.group("u").replace(",", "")) == units, "figure", line, f"the units are {units}")
+
+
 RULES = [
+    (rf'^\*\*Between "(?P<a>.+?)" and "(?P<b>.+?)" (?P<x>\S+) took (?P<d>{DUR}), (?P<y>\S+) took (?P<e>{DUR}|0 min)\.\*\*',
+     two_records),
+    (rf'^What was it for (?P<x>\S+) between "(?P<a>.+?)" and "(?P<b>.+?)" \((?P<d>{DUR})\):', one_stretch),
+    (r"^If it just lay there: at most (?P<u>[\d,]+) more units", at_most),
     (r"they contradict the order of work for (?P<records>.+?)\.$", contradicts),
     (r"^- (?P<x>\S+): approved, but no billing event in the data", never_billed),
     (r"^- Ready work waits [^()]*\((?P<records>[^)]+)\)", also_blocked),

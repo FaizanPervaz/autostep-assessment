@@ -17,6 +17,7 @@ This is a measurement: it ends with 0 whatever the counts are, and every count i
 import argparse
 import collections
 import json
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -49,8 +50,29 @@ def one_run(scenario, out, options):
     return found, result
 
 
+def printed_line(page, truth):
+    """The options of a printed command that changes figures (--set), typed as printed; blanks filled truthfully."""
+    for line in page.splitlines():
+        if not (line.lstrip().startswith("python -m blockers ") and " --set " in line):
+            continue
+        options = []
+        for name, quoted, bare in re.findall(r'(--(?:set|word|answer)) (?:"([^"]*)"|(\S+))', line):
+            value = quoted or bare
+            if value.endswith("=?"):
+                state = value[:-2]
+                value = f"{state}={(truth.get('states') or {}).get(state, 'none')}"
+                if value.endswith("=none"):
+                    continue
+            options += [name, value]
+        return options
+    return None
+
+
 def the_step(result, truth, out, base_words):
     """The options a user adds after the first page: the one thing it asks for, answered truthfully."""
+    page = out / "run" / "t1.md"
+    if line := printed_line(read(page), truth):
+        return line
     # Was the work done? In these scenarios it is for every record but the ones that wait on somebody outside.
     outside = {o["record"] for o in truth.get("outside") or []}
     asked = [f["confirm"]["record"] for f in result.get("findings", []) if f.get("confirm")]
