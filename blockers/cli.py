@@ -43,7 +43,7 @@ def _at_terminal() -> bool:
 def _say_notes(finding: dict) -> None:
     """What speaks for the wait, before anyone is asked about it or about the work before it."""
     for note in finding.get("speak_for") or []:
-        print(f"Note {teach.printable(note['source'])} ({teach.printable(note['who'])}): {teach.printable(note['text'])}")
+        print(f"Note from {teach.printable(note['who'] or 'somebody')}: {teach.printable(note['text'])}")
 
 
 def _control(args, data, traced, result, words, causes):

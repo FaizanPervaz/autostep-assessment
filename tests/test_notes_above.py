@@ -51,7 +51,7 @@ class NotesAboveTest(unittest.TestCase):
         text, _ = page("no")
         for i, (who, note) in enumerate(NOTES):
             self.assertIn(note.rstrip("."), text, note)
-            self.assertIn(f"n{i}", text)
+            self.assertIn(who, text)
 
 
 if __name__ == "__main__":

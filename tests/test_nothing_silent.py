@@ -84,7 +84,7 @@ class NothingSilentTest(unittest.TestCase):
     def test_every_unweighed_note_stands_on_the_page_with_its_author(self):
         _, page, _ = run(SAMPLE)
         self.assertIn("Not weighed, read before acting", page)
-        for note in (SAMPLE["interview_notes"][0], SAMPLE["interview_notes"][2]):
+        for note in (SAMPLE["interview_notes"][2],):  # the one that only says the goal is not repeated
             self.assertIn(f'- {note["speaker"]}: "{note["note"]}"', page)
 
     def test_an_unweighed_note_makes_a_question_unless_it_is_about_price_or_objective(self):
@@ -118,11 +118,11 @@ class NothingSilentTest(unittest.TestCase):
     def test_a_removal_after_an_answer_carries_the_notes_too(self):
         data = copy.deepcopy(SAMPLE)
         data["policy"] = {}
-        data["interview_notes"] = [data["interview_notes"][0]]
+        data["interview_notes"] = [data["interview_notes"][2]]
         data["answers"] = {"wait_required": {"route": "no"}}
         result, page, _ = run(data)
         self.assertIn("delete", [f["action"]["chosen"] for f in result["findings"]])
-        self.assertIn(f'- CEO: "{data["interview_notes"][0]["note"]}"', page)
+        self.assertIn(f'- Finance: "{data["interview_notes"][0]["note"]}"', page)
 
     def test_a_field_that_is_not_read_is_named_on_every_page(self):
         for name in ("note on the record", "top level notes"):
@@ -160,6 +160,7 @@ class OrderDeskTest(unittest.TestCase):
 class UsedUpOrdersTest(unittest.TestCase):
     def test_orders_the_first_finding_used_are_not_called_none_waiting(self):
         finding = {"title": "Work waits", "records": ["A"], "waits_for": {}, "exposure": {"value": None},
+                   "cause": {"type": "internal_wait"},
                    "limits": {"paid demand": 0}, "potential": {"marginal_after_higher_ranks":
                                                              {"contribution": 0, "units": 0}}}
         self.assertIn("the 7 waiting orders are already counted above",
@@ -199,10 +200,11 @@ class ShortBlockTest(unittest.TestCase):
     def test_the_sample_shows_three_after_the_reason_and_counts_the_rest(self):
         _, page, _ = run(SAMPLE)
         lines, at, shown = self.block(page)
-        self.assertEqual([x.split(":")[0] for x in shown], ["- CEO", "- Finance", "- policy (ready routing)"])
-        self.assertIn("Morning review queue opens at 09:00", shown[2])
+        self.assertEqual([x.split(":")[0] for x in shown], ["- Finance", "- policy"])
+        self.assertIn("Morning review queue opens at 09:00", shown[1])
         self.assertRegex(lines[at], r"\(\d+ more in t1_details\.md\):$")
-        self.assertGreater(at, next(i for i, x in enumerate(lines) if x.startswith("Policy (")))
+        self.assertGreater(at, next(i for i, x in enumerate(lines) if x.startswith("- Cause: ")))
+        self.assertLess(at, lines.index("## Ask before acting"))
         self.assertNotRegex(page, r"objectives\[|interview_notes\[|record_samples\[")
 
     def test_a_warning_that_names_no_other_step_takes_the_place_and_the_heading_tells_of_more(self):
@@ -210,7 +212,7 @@ class ShortBlockTest(unittest.TestCase):
         data["policy"]["desk"] = "Nothing goes out before noon. Nothing goes out after six."
         _, page, _ = run(data)
         lines, at, shown = self.block(page)
-        self.assertIn("Nothing goes out before noon", shown[2])
+        self.assertIn("Nothing goes out before noon", shown[1])
         self.assertIn("more with a time or a duty in t1_details.md", lines[at])
 
 

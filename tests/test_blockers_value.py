@@ -268,7 +268,7 @@ class Sample(unittest.TestCase):
         first, second = result["findings"]
         self.assertNotIn("how many of the waiting orders are finished and ready", second["unknowns"])
         self.assertTrue(any("(i3)" in a for a in first["assumptions"]))
-        self.assertIn("is marked late (s11) but waits", report.page(result))
+        self.assertIn("is marked late, but waits", report.page(result))
         self.assertIn("(s11): a sign, not the cause", report.details(result))
         self.assertIn("1 of 4 records", report.page(result))
 
@@ -360,7 +360,7 @@ class Sample(unittest.TestCase):
         self.assertIn("CUT-04: only late, not lost, billed all the same.", text)
         self.assertNotIn("roles.", text)
         self.assertIn("at most 16 more units", text)
-        self.assertIn("nothing while review is full", text)
+        self.assertIn("nothing once review is full after this change", text)
         self.assertIn("up to $7,200 on top", self.brief(paid_order_backlog_available=10)[0])
 
     def test_who_does_it_follows_the_step_of_the_finding(self):

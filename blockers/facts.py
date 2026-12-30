@@ -40,7 +40,9 @@ def said_about(finding: dict, data: dict) -> str | None:
                 return f'{policy.get("source") or "policy." + key}: "{clause.strip()}"'
     for entry in finding.get("evidence") or []:
         if entry.get("system") in ("policy", "interview"):
-            return f'{entry.get("id")}: "{str(entry.get("fact")).strip()}"'
+            who = next((str(n.get("speaker")) for n in data.get("interview_notes") or []
+                        if n.get("id") == entry.get("id") and n.get("speaker")), None)
+            return f'{who or entry.get("id")}: "{str(entry.get("fact")).strip()}"'
     return None
 
 

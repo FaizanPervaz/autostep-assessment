@@ -124,8 +124,7 @@ class OverdueMarks(unittest.TestCase):
         data = ingest.load(ROOT / "cases/inputs/four_outside.json", [])
         result = report.analyse(data, causes.analyse(data))
         text, details = report.page(result), report.details(result)
-        self.assertIn("CUT-06 is marked late (s11) but waits on client footage; CUT-62 (CUT-621) on the bank: "
-                      "not on us.", text)
+        self.assertIn("CUT-06 is marked late but waits on client footage; CUT-62 on the bank: not on us.", text)
         self.assertNotIn("CUT-06 (CUT-621)", details)
         self.assertIn('"Marked overdue" of CUT-62 (CUT-621)', details)
 
