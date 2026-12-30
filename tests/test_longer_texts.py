@@ -42,6 +42,19 @@ class LongerTextTest(unittest.TestCase):
                     "Sent to stock", "Sent to customer"):
             self.assertNotIn("delete", to_end(end), end)
 
+    def test_a_state_that_asks_carries_no_delete(self):
+        for start in ("Ready?", "Ready for review?"):
+            self.assertNotIn("delete", from_start(start), start)
+        for end in ("Routed?", "Sent to checker?"):
+            self.assertNotIn("delete", to_end(end), end)
+        flow = [{"state": "ready", "step": "prepare", "phrases": ["ready"], "hands_over": False},
+                {"state": "routed", "step": "route", "phrases": ["sent to"], "hands_over": True},
+                {"state": "approved", "step": "review", "phrases": ["approved"], "hands_over": False, "work": True,
+                 "completes": True}]
+        records = [job("a", ("08:30", "Ready?"), ("15:00", "Sent to checker"), ("15:20", "Approved")),
+                   job("b", ("08:30", "Ready?"), ("08:50", "Sent to checker"), ("09:05", "Approved"))]
+        self.assertNotIn("delete", chosen(records, vocabulary={"flow": flow}))
+
     def test_a_capital_letter_proves_nobody(self):
         for end in ("Routed Cable", "ROUTED CABLE", "Sent To Print", "Sent to Stock", "Sent To Customer",
                     "Dispatched Technician", "Sent to Laser Cutter", "Sent to Paint Shop", "Sent to CNC", "Sent to Ada"):
