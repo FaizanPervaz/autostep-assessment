@@ -68,7 +68,7 @@ def _minimum(data, vocabulary, step, phrases, state):
              for i, note in enumerate(data.get("interview_notes") or [])
              if not data.get("_bound") or note.get("_here") and _holds(vocabulary, note["note"])]
     for source, text, about in told:
-        for clause in re.split(r";|(?<=[.!?])\s+", text):
+        for clause in binding.clauses(text):
             tail = re.search(r"(?i)\bbefore\s+(.+)", clause)
             bound = _roots(tail[1]) if tail else set()
             named = bound - _roots("day days hour hours minute minutes noon end morning evening")
@@ -398,7 +398,7 @@ def _in_the_way(data, vocabulary, step, target, end, record, ready):
     for key, text in policy.items():
         if key == "source" or not text:
             continue
-        for clause in (c.strip() for c in re.split(r";|(?<=[.!?])\s+", text)):
+        for clause in binding.clauses(text):
             if clause and (data.get("_bound") or touches(clause) and not of_another_step(clause)) and _speaks_of_time(vocabulary, clause, ready) and (kind := sort(clause)):
                 found.append({"source": policy.get("source") or f"policy.{key}", "text": clause, "kind": kind})
     def said_by(role, speaker):
@@ -935,7 +935,7 @@ def _written_rules(data, cause):
     for key, text in policy.items():
         if key == "source" or not isinstance(text, str):
             continue
-        for clause in re.split(r";|(?<=[.!?])\s+", text):
+        for clause in binding.clauses(text):
             times, said = _times(clause), {w[:5] for w in words(clause) if len(w) >= 4}
             named = ended is not None and ended % 1440 in times
             holds = any(hour > after for hour in times) or _HOLDS_BY_TIME.search(clause)

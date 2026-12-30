@@ -90,8 +90,22 @@ def check_applies_to(data: dict, flow: list) -> None:
         raise InputError(f"applies_to names no step of this business: {wrong[0]}; the steps are {', '.join(order)}")
 
 
+# A full stop after one of these ends no sentence, unless a capital letter starts the next word ("at 9 p.m. Send").
+_ABBREVIATION = re.compile(r"(?i)\b(?:a\.m|p\.m|e\.g|i\.e|approx|etc|vs|min|max|incl|excl|ca)\.$")
+_EXCEPTION = re.compile(r"(?i)^(?:unless|except|only if|only when|but\b|save (?:for|when)|other than)")
+
+
 def clauses(text: str) -> list:
-    return [part.strip() for part in re.split(r";|(?<=[.!?])\s+", str(text)) if part.strip()]
+    """The sentences and semicolon parts of a text, each whole: an exception stays with the rule it limits."""
+    pieces = re.split(r"(;\s*|(?<=[.!?])\s+)", str(text))
+    parts = [pieces[0]]
+    for gap, piece in zip(pieces[1::2], pieces[2::2]):
+        cut_short = _ABBREVIATION.search(parts[-1]) and not piece[:1].isupper()
+        if cut_short or _EXCEPTION.match(piece):
+            parts[-1] += gap + piece
+        else:
+            parts.append(piece)
+    return [part.strip() for part in parts if part.strip()]
 
 
 def view(data: dict, flow: list, step: str, holds, once, keeps, hours, ends: dict, records: dict) -> dict:
