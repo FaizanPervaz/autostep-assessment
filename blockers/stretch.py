@@ -157,7 +157,7 @@ def _busy(gap: dict, data: dict, others: bool = False) -> dict | None:
     """Whether other records went through the step at the end of the gap, or to the person it names, one after another
     for at least a third of that time, and this one began within ten minutes after the last of them was done: a queue,
     where the turn passes on. One record alone shows none: its time until the next entry need not be work. Records that
-    lie in the same place wait too and do not count. With ``others``: any other step, one record is enough to ask."""
+    lie in the same place wait too and do not count. With ``others``: any other step begun inside the gap, one record is enough to ask."""
     records = _timed_records(data)
     mine = next((events for name, events, _, _ in records if name == gap["record"]), None)
     ends = next((i for i in range(1, len(mine or [])) if mine[i][1] == gap["to"] and mine[i - 1][1] == gap["from"]
@@ -165,26 +165,27 @@ def _busy(gap: dict, data: dict, others: bool = False) -> dict | None:
     if ends is None:
         return None
     start, end, step = mine[ends - 1][0], mine[ends][0], wordless._key(gap["to"])
-    lies, person, steps = wordless._key(gap["from"]), _people(gap["to"], data), []
-    held, names = [], []
+    lies, person = wordless._key(gap["from"]), _people(gap["to"], data)
+    held, names, passed = [], [], None
     for name, events, _, _ in records:
         if name == gap["record"]:
             continue
         for (at, state), (after, _) in zip(events, events[1:]):
             here = wordless._key(state)
             same = here == step or here != lies and (others or bool(_people(state, data) & person))
-            if same and min(after, end) > max(at, start):
-                steps += [state] if state not in steps else []
+            if same and min(after, end) > max(at, start) and (not others or at >= start):
+                if end - 10 <= after <= end:  # done in truth, not only cut off by the end of the gap
+                    passed = (name, state)
                 held.append((max(at, start), min(after, end)))
                 names.append(name)
-    if not any(end - 10 <= after <= end for _, after in held):
+    if not passed:
         return None
     covered, upto, turns = 0, start, 0
     for at, after in sorted(held):
         turns += at >= upto
         covered += max(0, after - max(at, upto))
         upto = max(upto, after)
-    return {"minutes": covered, "records": list(dict.fromkeys(names)), "steps": steps} \
+    return {"minutes": covered, "records": list(dict.fromkeys(names)), "last": list(passed)} \
         if turns >= (1 if others else 2) and 3 * covered >= end - start else None
 
 
@@ -603,9 +604,9 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
         said = []
     out += [_span(found), ""] if _span(found) else []
     if state == "open" and not found.get("all") and (meanwhile := _busy(found, data, others=True)):
-        at = " and ".join(f'"{step}"' for step in meanwhile["steps"][:2])
-        out += [f"Meanwhile {', '.join(meanwhile['records'][:3])} went through {at}. If the same person does that and had no "
-                "time for this one, the answer is away.", ""]
+        name, step = meanwhile["last"]
+        out += [f'{name} was at "{step}" until just before {record} went on. If the same person does that and had no time for '
+                "this one, the answer is away.", ""]
     if again := _repeats(data, vocabulary):
         out += [*again, ""]
     if found["lapsed"]:
