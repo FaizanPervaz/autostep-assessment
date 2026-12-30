@@ -57,8 +57,7 @@ class WordsTest(unittest.TestCase):
             with self.subTest(words=words), self.assertRaises(InputError) as refused:
                 run(shop(words=words))
             self.assertNotIn("\n", str(refused.exception))
-        with self.assertRaises(InputError):
-            teach.read_words(["Done=ready", "done=billed"])
+        self.assertEqual(teach.read_words(["Done=ready", "done=billed"]), {"done": "billed"})  # the last counts
         with self.assertRaises(InputError):
             teach.read_words(["Done"])
 
@@ -362,6 +361,15 @@ class TeachTest(unittest.TestCase):
         page = report.page(run(shop([SLOW, later, QUICK])))
         decision = page.split("## The one decision")[1].split("**")[1]
         self.assertNotIn("The wait ends at", decision)
+
+
+class PrintedLineTest(unittest.TestCase):
+    def test_a_state_still_unread_is_printed_once_with_its_blank(self):
+        arguments = {"input": "x.json", "out": "out", "word": ["Bounced=rework", "In QC=routed"]}
+        line = teach.command(arguments, [{"state": "Bounced", "record": "a", "time": "09:00", "count": 1}])["line"]
+        self.assertEqual(line.count("Bounced="), 1, line)
+        self.assertIn('--word "Bounced=?"', line)
+        self.assertIn('--word "In QC=routed"', line)
 
 
 if __name__ == "__main__":
