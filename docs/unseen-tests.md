@@ -71,7 +71,8 @@ runs differently, so no figure per run is given.
 The wrong ones: a checking step, "revision done", read as work come back, and "hand it on at once" to an assessor with
 no free capacity (the 6 new ones); two different checks read as one step (the further 6); work waiting for the only
 worker's shift, "hand it on at once" after true answers, for which an answer was added since, not tested blind, and money
-put on a wait of ours, "only late", where only an outsider holds work, with nothing removed (the last 12).
+put on a wait of ours, "only late", where only an outsider holds work, with nothing removed (the last 12; the units and
+"only late" behind it are mended since, not tested blind).
 
 Of 75 policy clauses written to be hard to recognise, answering "it just lay there" and "not required" removed the wait
 against 20, each quoted before the answer.
@@ -87,6 +88,7 @@ task number, which changes with the dates asked for, precision is 0.30 and recal
 
 ## Truths corrected after a run
 
-Two of the 65 written scenarios (O049, O059) named the wrong outside party: "customer", where the input itself says
-supplier. Only that word is corrected. Results measured before stand with the old truth, and the correction is not
-counted as progress of the tool: `scenarios/CORRECTIONS.md`.
+Five of the 65 written scenarios, each in the open in `scenarios/CORRECTIONS.md`. Two (O049, O059) named the wrong
+outside party, "customer" where the input says supplier. Three (O012, O015, O018) gave units to a wait between approval
+and billing, where billing sooner adds no unit; 2 of the 35 sealed and 2 of the 26 fresh ones hold the same fault, and
+their figures stand. Results measured before stand with the old truths, and no correction is counted as progress.

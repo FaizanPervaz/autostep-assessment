@@ -67,7 +67,8 @@ after a first run (`scenarios/CORRECTIONS.md`).
 
 **3 of the 30 were wrong:** a check, "revision done", read as work come back; "hand it on at once" to an assessor with
 no free capacity; two checks read as one step. **2 of the last 12:** "hand it on at once" for work that waited on the
-only worker's shift (answerable now, untested blind); money on a wait of ours where only an outsider holds work.
+only worker's shift (answerable now, untested blind); money on a wait of ours where only an outsider holds work (mended
+since, untested blind).
 
 Separate agents' tests **mostly failed at first**: `docs/unseen-tests.md`. On 15 held-back demonstrations: precision
 1.00, recall 0.80. Models tried: `docs/reader.md`.
