@@ -50,6 +50,9 @@ class Vocabulary:
             for entry in self.flow:
                 if "hands_over" not in entry and entry["state"] in ours:
                     entry["hands_over"] = ours[entry["state"]]
+            self.built_in = [e["phrases"] for e in self.flow] == [
+                e["phrases"] for e in json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]]
+            self.people = set()  # who the records say was assigned; set once they are read
             self.states = [entry["state"] for entry in self.flow]
             self.conditions = table["conditions"]
             self.external_step = table["external_step"]
@@ -79,6 +82,9 @@ class Vocabulary:
         except (ValueError, KeyError, TypeError, AttributeError) as failure:
             raise InputError(f"the vocabulary is not usable: {type(failure).__name__}: {failure}") from None
         self.roles = [words(role) for role in data.get("roles") or {}]
+        # Read only as a whole state text, and not as a phrase: phrases also tie policy and notes to a step.
+        ours_only = table["flow"] == json.loads(DEFAULT.read_text(encoding="utf-8"))["flow"]
+        self.billable = [re.compile(form) for form in table["billable_forms"]] if ours_only else []
 
     def step_words(self, step):
         """(how to do the step, what to call it). "{who}" is the role the input names for the step after it."""
@@ -136,6 +142,8 @@ class Vocabulary:
         for name in ("rework", "late_flag"):
             if any(self.has(state, phrase) for phrase in self.conditions[name]["phrases"]):
                 return name
+        if "?" not in state and any(form.fullmatch(" ".join(words(state))) for form in self.billable):
+            return "billable"  # "ready to bill": the work is finished, not about to begin
         matches = [(len(words(phrase)), index, entry["state"]) for index, entry in enumerate(self.flow)
                    for phrase in entry["phrases"] if self.has(state, phrase) and not self._not_yet(state, phrase)]
         return max(matches)[2] if matches else "unmapped"  # the longest phrase, then the later state
