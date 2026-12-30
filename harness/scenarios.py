@@ -2,6 +2,7 @@
 
 ``python -m harness.scenarios``          the 65 open scenarios
 ``python -m harness.scenarios --mix``    the first two of every stratum, which ``python run.py`` does
+``--new 20 --seed 7``                    makes 20 fresh ones from a seed, then runs those (plain wording, no model)
 
 right at once     right and useful on the first run
 right after one   right after the one thing the page asks for: its question answered, or its words added
@@ -145,7 +146,14 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, default=Path("out/scenarios"))
     parser.add_argument("--reader", default="rules", choices=("rules", "claude", "replay"),
                         help="claude: asks a model, through the signed-in command line; replay: stored replies")
+    parser.add_argument("--new", type=int, metavar="N", help="make N fresh scenarios and run them")
+    parser.add_argument("--seed", type=int, default=1, metavar="S", help="the seed of --new")
     args = parser.parse_args(argv)
+    if args.new:
+        from scenarios import make  # the generator is only needed for fresh ones
+
+        args.folder = args.out.resolve() / f"new-{args.seed}"
+        make.new(args.new, args.seed, args.folder, use_model=False)
     scenarios = sorted(p.parent for p in args.folder.glob("*/truth.json"))
     if args.mix:
         scenarios = first_of_each(scenarios)

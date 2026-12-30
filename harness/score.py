@@ -346,8 +346,8 @@ def quoted(card, line):
     """Words the page puts in quotation marks must stand in the input."""
     if line.lstrip().startswith("python -m "):  # a command to run again quotes paths and words
         return
-    for text in re.findall(r'"([^"]{6,})"', line):
-        if text.startswith("--"):
+    for text in re.findall(r'"([^"]*)"', line):  # in pairs, so a short quotation does not shift the next one
+        if len(text) < 6 or text.startswith("--"):
             continue
         if f'step "{text}"' in line:
             continue
