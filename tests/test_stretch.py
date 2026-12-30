@@ -212,6 +212,20 @@ class Attacks(Base):
         self.assertNotIn("- Who:", page)
         self.assertNotIn("Stop if nothing", page)
 
+    def test_an_end_to_the_wait_that_brings_no_unit_is_not_the_decision(self):
+        for key, value, said in (("paid_order_backlog_available", 0, "no paid order is waiting."),
+                                 ("unused_review_slots", 0, "review allows none. Fix that first."),
+                                 ("unit_cost", 500, "Do not add volume now: each extra unit costs")):
+            given = data()
+            given["economics"][key] = value
+            _, page, result = self.removal(given)
+            self.assertIn(said, page, key)
+            for absent in (END, "- Who:", "Stop if nothing", "At most 0"):
+                self.assertNotIn(absent, page, key)
+            self.assertEqual("no gain", result["stretch"]["state"])
+            if key != "unit_cost":
+                self.assertIn("ending it adds no more units while that stands", page)
+
     def test_one_answer_to_everything_removes_nothing(self):
         given = data()
         tag = self.tag(self.run_tool(given)[1])

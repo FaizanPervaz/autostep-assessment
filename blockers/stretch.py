@@ -205,6 +205,8 @@ def find(data: dict, vocabulary_path, result: dict) -> dict | None:
                  else {"yes": "required", "no": "removal", None: "ask required"}[required])
     else:
         state = {"working": "working", "outside": "outside", "rule": "required"}.get(choice, "open")
+    if state == "removal" and _no_gain(data):  # true that it lay there; no decision rests on ending it
+        state = "no gain"
     alike = {g["record"] for g in gaps if (g["from"], g["to"]) == (gap["from"], gap["to"])} - {gap["record"]}
     return gap | {
         "tag": tag, "choice": choice, "state": state, "holding": [list(item) for item in holding],
@@ -274,6 +276,20 @@ def _repeats(data: dict) -> list:
     return said[:2]
 
 
+def _no_gain(data: dict) -> str | None:
+    """Why ending a wait would bring nothing: a limit that allows no unit, or a unit that costs more than it
+    brings. None where it brings something, or where the figures do not say."""
+    money = economics.read(data)
+    units = money.units()
+    if units == 0:
+        return report.nothing_adds([name for name, value in money.limits().items() if value == 0])
+    each = money.per_unit()
+    if units is not None and each is not None and each <= 0:
+        return (f"Do not add volume now: each extra unit costs {money.currency} {count(-each)} more than it brings. "
+                "Settle price or cost first.")
+    return None
+
+
 def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
     """The page of one gap. It asks one thing about the gap and at most one figure."""
     record, state = found["record"], found["state"]
@@ -310,6 +326,12 @@ def page(found: dict, data: dict, result: dict, arguments: dict) -> str:
                 f'{found["against"]}.')
         said = (["This rests on your answer that none of these requires the wait:", "", *listed]
                 if listed else ["Rests on your two answers."]) + ["", *figure, "", *_plan(found, data)]
+    elif state == "no gain":
+        head = _no_gain(data)
+        said = ["On your answers the wait is not required; ending it adds no more units while that stands."]
+        if any(((f.get("potential") or {}).get("units") or 0) > 0 for f in result["findings"]):
+            said = [*said, head]  # another finding that adds units heads the page; the limit stands under it
+            head = report._decision(result)[1]
     else:
         head = {"working": f"{record} was being worked on: nothing of the team's to remove here.",
                 "outside": f"{record} waited for someone outside the team: that gap is not the team's to remove.",
