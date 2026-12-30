@@ -60,7 +60,9 @@ def gap_answer(name, about, truth, gap):
         return "lay"
     if gap.get("record") in {o["record"] for o in truth.get("outside") or []}:
         return "outside"
-    return "rule" if gap.get("record") == (truth.get("required_wait") or {}).get("record") else "working"
+    wait = truth.get("required_wait") or {}
+    asked = (gap.get("record"), gap.get("from"), gap.get("to"))
+    return "rule" if asked == (wait.get("record"), wait.get("from_state"), wait.get("to_state")) else "working"
 
 
 def blank_filled(flag, key, truth, economics, gap=None):

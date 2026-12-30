@@ -437,6 +437,12 @@ def planted(facts, gap):
             and (gap.get("from"), gap.get("to")) == (facts.blocked.get("from_state"), facts.blocked.get("to_state")))
 
 
+def same_gap(gap, wait):
+    """The gap asked about is this wait: the record and both its states."""
+    return bool(wait) and (gap.get("record"), gap.get("from"), gap.get("to")) == (
+        wait.get("record"), wait.get("from_state"), wait.get("to_state"))
+
+
 def verdict(facts, result, page):
     kind, findings = facts.truth.get("kind"), result.get("findings", [])
     inside = [f for f in findings if f.get("controllable")]
@@ -457,7 +463,8 @@ def verdict(facts, result, page):
                 return "needs_step"
     elif kind == "required":
         # answered that a rule wants the time, and the page leaves the planted record's wait as it is
-        if gap.get("state") == "required" and gap.get("record") == (facts.truth.get("required_wait") or {}).get("record"):
+        # (only an answer leads here, so it is never right at once)
+        if gap.get("state") == "required" and same_gap(gap, facts.truth.get("required_wait")):
             return "right"
         if not inside and not unread:
             return "right"
