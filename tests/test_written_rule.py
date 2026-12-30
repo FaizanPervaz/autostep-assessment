@@ -36,21 +36,17 @@ class WrittenRuleTest(unittest.TestCase):
             self.assertNotIn("delete", chosen, rule)
             self.assertIn(rule, page, rule)
 
-    def test_the_same_rule_in_a_note_holds_and_is_quoted_with_its_author(self):
-        for rule in RULES:
-            chosen, page = answered(rule, as_note=True)
-            self.assertNotIn("delete", chosen, rule)
-            self.assertIn(rule, page, rule)
+    def test_an_answer_outweighs_a_note_and_the_page_keeps_showing_it(self):
+        for note in ("I carry them over at 15:00, not a rule", "Finished jobs are not passed on before 15:00"):
+            chosen, page = answered(note, as_note=True)
+            self.assertIn("delete", chosen, note)
+            self.assertIn(f'Your answer outweighs n1 (Clerk): "{note}."', page, note)
 
     def test_the_question_names_the_rule_that_holds_and_advises_no_change_of_another(self):
         chosen, page = answered("Never send before 3 p.m. unless the lead agrees")
         decision = page.split("## The one decision")[1].split("\n\n")[1]
         self.assertIn("Never send before 3 p.m", decision)
         self.assertNotIn("end the wait.", decision)
-
-    def test_a_note_that_doubts_its_own_hour_does_not_hold(self):
-        note = "I send at 15:00 because it used to be required. Nobody requires it now"
-        self.assertIn("delete", answered(note, as_note=True)[0])
 
     def test_an_answer_still_deletes_where_no_clause_sets_a_time(self):
         for rule in ("Gloves are worn in the finishing room", "Finished jobs are checked within 2 hours"):
