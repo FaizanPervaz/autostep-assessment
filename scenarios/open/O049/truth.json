@@ -14,7 +14,7 @@
  "outside": [
   {
    "record": "SSW-110",
-   "party": "customer"
+   "party": "supplier"
   }
  ],
  "rework": [
@@ -49,5 +49,6 @@
   "Past promise date": "late_flag",
   "Parts still not in from distributor": "waiting_external",
   "Back to stand - redo": "rework"
- }
+ },
+ "corrected": "outside party was \"customer\"; the input itself says \"Waiting on parts (supplier)\""
 }

@@ -28,3 +28,9 @@ thing, one when a business uses its own state names, and a state such as "Waitin
 
 The demonstration figures are by the dataset's task template; the thresholds were chosen on the other 9. Scored by
 task number, which changes with the dates asked for, precision is 0.30 and recall 0.73.
+
+## Truths corrected after a run
+
+Two of the 65 written scenarios (O049, O059) named the wrong outside party: "customer", where the input itself says
+supplier. Only that word is corrected. Results measured before stand with the old truth, and the correction is not
+counted as progress of the tool: `scenarios/CORRECTIONS.md`.
