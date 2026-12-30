@@ -98,7 +98,7 @@ def _control(args, data, traced, result, words, causes):
 
 
 def _run(args, started: float) -> int:
-    from blockers import causes, economics, ingest, names, readers
+    from blockers import causes, economics, ingest, names, readers, stretch
     from blockers.vocabulary import Vocabulary
     from common import runinfo
 
@@ -111,6 +111,15 @@ def _run(args, started: float) -> int:
     for given in args.answer:  # the person's answer to a question of the page; a blank is none
         name, _, value = given.rpartition("=")
         kind, _, about = name.partition(".")
+        if kind in ("stretch", "required") and about:  # the one question about one gap, and what follows it
+            said = value.strip().lower()
+            if said in (stretch.CHOICES if kind == "stretch" else ("yes", "no")):
+                data.setdefault("answers", {}).setdefault(kind, {})[about] = said
+                answered.append(f"{kind}.{about}={said}")
+            elif said not in ("", teach.BLANK):
+                choices = ", ".join(stretch.CHOICES) if kind == "stretch" else "yes or no"
+                unclear.append(f"the answer {value!r} is not one of {choices}, so that question stays open")
+            continue
         if kind not in ("wait_required", "work_done") or not about:
             raise ingest.InputError(f"--answer takes wait_required.STEP or work_done.RECORD, then =yes or =no, "
                                     f"not {given!r}")
@@ -158,6 +167,9 @@ def _run(args, started: float) -> int:
     if reader["fallback"]:
         result["warnings"].append(f"the model reader was not used: {reader['fallback']}; the rules alone read this input")
     result["warnings"] += unclear
+    asking = stretch.find(data, args.vocabulary, result)
+    if asking:
+        result["stretch"] = asking
     result["run"] = runinfo.run_block(started)
     out = Path(args.out)
     target = out if out.suffix == ".json" else out / "t1.json"
@@ -204,12 +216,14 @@ def _run(args, started: float) -> int:
         head, mark, rest = text.partition("## Ask before acting")
         said = "\n".join(["## Figures under names of your own", "", *again])
         text = f"{head}{said}\n\n{mark}{rest}" if mark else f"{text}\n{said}\n"
+    if asking:  # one question about one gap stands for the words and the confirmations
+        text = stretch.page(asking, data, result, arguments | {"set": args.set, "answer": args.answer, "word": words})
     _write(target.with_suffix(".md"), text)
     full = report.details(result, changed)
     _write(behind, full + ("\n" + "\n".join(again) + "\n" + teach.help_text(states) if states else ""))
     _write(target.parent / "scenarios.json", json.dumps(changed, indent=2, ensure_ascii=False) + "\n")
     print(text)
-    if states:
+    if states and not asking:
         print(teach.help_text(states))
         print("Or be asked one by one: add --teach to the command.")
     elif args.teach and words:

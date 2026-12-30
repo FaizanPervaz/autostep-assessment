@@ -772,6 +772,10 @@
         "type": "object"
       }
     },
+    "stretch": {
+      "type": "object",
+      "description": "the one question about one gap: records, states, times, the answer, where it leads; absent otherwise"
+    },
     "unread_records": {
       "type": "object",
       "description": "records with a state nobody could read: how many, and the events as given; absent otherwise"
