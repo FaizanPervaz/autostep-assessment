@@ -82,18 +82,14 @@ Price and cost as given, one month; a removed habit costs nothing (marked).
 - It errs towards asking: 9 of 10 harmless notes, and 9 of 10 harmless house rules, turned the sample's removal into a
   question; in 5 short cases where removing was right it said so in none at once, in all 5 after one answer.
 - A written rule can be passed over: 1 of 24 disguised ones was. Set-aside clauses are shown, with why.
-- A record whose times run backwards is still compared while its states are unread.
 - A wait the business books itself, like an old pickup slot, can pass unseen.
 - "It just lay there", said wrongly, still removes the wait.
-- A customer's act just after the wait can hold back a removal that would be right (`cases/inputs/garage.json` without its
-  word list).
-- A queue is seen only where two others went through the step in turn, both to a later entry; one worker under two step
-  names only where the states name them.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. It can a vaguer one: with
   "it just lay there" it removed the wait against 20 of 75 test rules, each quoted first.
-- A rule's time can print as the wait's length.
 - A bad result worded like the usual one ("Payment on hold" beside "Payment sent") is not seen.
 - **Video:** 16 frames of each of three `.mp4` files, once; procedures come from traces.
+
+More: `docs/how-it-works.md`.
 
 ## How it was made, and what it cost
 

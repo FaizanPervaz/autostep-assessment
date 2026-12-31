@@ -353,3 +353,9 @@ quoted as such: only a person can say whether the step is meant, and no removal 
   is not seen.
 - A quicker record that a removal is compared with need not have gone without the wait itself.
 - The second tool may list one screen used two ways as similar.
+- A record whose times run backwards is still compared while its states are unread.
+- A customer's act just after the wait can hold back a removal that would be right (`cases/inputs/garage.json` without its
+  word list).
+- A queue is seen only where two others went through the step in turn, both to a later entry; one worker under two step
+  names only where the states name them.
+- A rule's time can print as the wait's length.
