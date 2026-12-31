@@ -51,6 +51,9 @@ harmless house rules one kept the removal. Tests: `tests/test_policy_holds.py`.
 
 ## The sealed runs, once each
 
+The 65 open businesses were learned from and are no sealed test: at the first version 45 wrong by rules and 20 by the
+model reader, now none.
+
 Counts are: right at once, right after answers, could not or missed, wrong. The two AI agents who typed businesses counted
 runs differently, so no figure per run is given.
 

@@ -31,7 +31,7 @@ Each requirement in our own words. **Shown**: a command or test here proves it. 
 | Built from the recording | `sop/vision.py`, `fixtures/t2/vision/`, `fixtures/t2/video/`, `docs/procedures.md` | partly: procedures come from the action traces. Beside them, a model read the screenshots of three demonstrations and, once, 16 frames of each of three video files; what happens between two frames is not seen |
 | Numbered steps with tool, action, input, output, decision, exception and time | `out/t2/t2.md`, `t2_wonderbread.md` | partly for the public demonstrations: their traces record no output, and the page says so at each step |
 | The same work found in another order; similarities and differences | `cases/t2/`; "The runs", "Left out, and why" | shown |
-| Finished, unfinished and unrelated runs told apart | the same pages | shown; held-back demonstrations: precision 1.00, recall 0.80 |
+| Finished, unfinished and unrelated runs told apart | the same pages | shown; held-back demonstrations: precision 1.00, recall 0.80 by the dataset's task template; 0.30 and 0.73 by task number |
 | One procedure, common steps apart from variants | the same pages | shown |
 | Active time without pauses and doubles; interruptions | the same pages | shown for the click log; estimated for the public ones, whose traces give moments only |
 | Source paths and times | "Where each run comes from" | shown |
@@ -51,3 +51,4 @@ Each requirement in our own words. **Shown**: a command or test here proves it. 
 | Works on input nobody prepared | `docs/unseen-tests.md`, with every first result; `python -m harness.scenarios` | partly: with the sample's words and new figures yes. With words of their own 0 of 12 and 0 of 6 businesses typed by AI agents (no human tester) were right at once; the page then shows the largest gap and asks what it was, or takes the words by `--word`, `--teach` or a model. On 24 new blind businesses the version taken was right on 20 after true answers, on none at once, and wrong on 1. The figures by group are in the README; wording and model reader are both models, so real words will do worse |
 | Run time, model, tokens, cost | `run` in every JSON; README; a call of the model reader sends records, roles, policy and notes to Anthropic, not the company name or the economics block | shown; no price is known for all calls together |
 | README of two pages, with limits | `README.md` | shown |
+| Inputs, outputs, new data, failure and limits documented | `README.md` | shown |

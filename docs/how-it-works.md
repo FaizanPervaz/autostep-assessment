@@ -351,3 +351,5 @@ quoted as such: only a person can say whether the step is meant, and no removal 
 - Active time of demonstrations is an estimate, because they record moments.
 - In the second tool, a result worded like the usual one with no failure word ("Payment on hold" beside "Payment sent")
   is not seen.
+- A quicker record that a removal is compared with need not have gone without the wait itself.
+- The second tool may list one screen used two ways as similar.

@@ -1,13 +1,14 @@
 # Workflow evidence tools
 
 **On the sample business: end the 16:00 batch, worth $0 to $19,200 of contribution a month (no point estimate).
-37 cases pass, 10 are cautious, 1 differs; not shown: a realised return.**
+Not shown: a realised return.**
 
-`blockers`: why records wait and what that is worth. `sop`: a procedure from recordings.
+`blockers` finds what holds back paid work, what ending it could be worth and how to check. `sop` turns recorded work into
+a procedure and finds the same work in other recordings.
 
 ## Run it
 
-Python 3.11+, nothing to install. **Run only on Windows 11, Python 3.12.** Exit code 0: nothing failed.
+Python 3.11 or newer, nothing to install, no account. Tested so far only on Windows 11 with Python 3.12. If `python` is not found, use `python3`.
 
 ```
 python run.py
@@ -18,8 +19,21 @@ python -m sop PATH/debug_demos.zip --out out/demos
 python -m blockers verify fixtures/verify/before.json fixtures/verify/after.json --out out/verify
 ```
 
-`verify` uses **made-up after-data**: no real change was measured. A page asks at most three things; `--set` changes a
-figure, `--answer` settles a wait. Schemas: `schemas/`.
+`run.py` runs both tools and every test, and ends with exit code 0 if nothing failed. Tests alone:
+`python -m unittest`.
+
+**In and out.** `blockers` reads one JSON file (goal, roles, policy, notes, figures, records with their events:
+`schemas/t1_input.schema.json`) and writes `t1.md` (one page for an executive), `t1_details.md`, `t1.json` (versioned,
+`schemas/t1_output.schema.json`) and `scenarios.json` (other demand, price, capacity). `sop` reads an event list or the
+dataset's zip and writes the same kinds of files. Examples of all: `examples/`.
+
+**Your own data.** Put it into that form and name the file; no code changes. `--set economics.paid_order_backlog_available=10`
+changes a figure, `--answer` settles a wait. A page asks at most three things.
+
+**When something is wrong.** A file that is broken or does not fit the schema ends in one sentence and exit code 2. A
+missing figure is reported as unknown, never guessed. A record whose times cannot be used is left out and named.
+
+`verify` compares two periods. Its sample uses **made-up after-data**: no real change was measured.
 
 ## Words it does not know
 
@@ -35,35 +49,27 @@ cues, and asks in doubt.** See `docs/requirements.md`.
 
 ## What was tested
 
-37 cases pass, 10 are cautious, 1 differs, 0 fail; first-tool advice is written by hand. 300 made-up
-businesses with a planted truth: 204 pass, 96 cautious, 0 fail.
+37 cases pass, 10 are cautious (it asks where a person would decide), 1 differs, 0 fail. 300 generated businesses: 204
+pass, 96 cautious, 0 fail.
 
 **Wrong**: a false statement, figure or removal. "After answers": it asked about the right stretch and concluded rightly
 from true answers; it did not find the cause itself.
 
-| Set | Code | At once | After answers | Could not or missed | Wrong |
-|---|---|---|---|---|---|
-| 24 blind, first set | first version then | 0 | 13 | 8 | **3** |
-| the same 24 | second version then | 0 | 17 | 4 | **3** |
-| 24 blind, second set | first version | 0 | 15 | 8 | **1** |
-| the same 24 | second version, **taken** | 0 | 20 | 3 | **1** |
-| 35 sealed before the work | once | 7 | 22 | 6 | 0 |
-| 26 fresh | once | 7 | 18 | 1 | 0 |
-| 42 in earlier batches | first tries | 1 | 21 | 15 | **5** |
+| Made-up businesses, each run once, by rules | At once | After answers | Not solved | Wrong |
+|---|---|---|---|---|
+| **24 new ones, this version** | 0 | 20 | 3 | **1** |
+| 24 before them, an earlier state | 0 | 17 | 4 | **3** |
+| 42 earlier still, first tries | 1 | 21 | 15 | **5** |
+| 35 set aside before the work | 7 | 22 | 6 | 0 |
+| 26 more of that kind | 7 | 18 | 1 | 0 |
 
-All rows read by rules. The 24s and 42 were typed by separate AI agents, no human tester. The 24s were judged by eye
-against a truth sealed before; with the scorer program for one tester's half, which fails a page while a word is unread,
-the second set gives 11 and 15. A rule written before chose the second.
+Separate AI agents typed the 24s and the 42 in their own words; no human tested them. The 24s were judged by eye against
+an answer written before; with our scorer in place of the eye for half of them, the first row has 15 right. A rule
+written before chose this version. Faults found were mended after, untested on new businesses.
 
-Wrong in the 24s (mended since, so not blind any more): units claimed after the work had left, a queue read as a habit
-and removed, a slow record held up as proof, one with backwards times named as the way. In the 42: a check read as rework, two checks
-as one step, a busy or absent worker told to take work, money on an outside wait.
-
-The 65 open were learned from: first version 45 wrong by rules, 20 by model; now 0 (rules 16 at once, 43 after
-answers; stored replies 19 and 46). First blind model run on the 35: 9 / 6 / 20 / 0, and it found a fault. 5 of the 65
-truths were corrected (`scenarios/CORRECTIONS.md`). Real words do worse than the made-up ones. Separate agents'
-tests **mostly failed at first** (`docs/unseen-tests.md`). 15 held-back demonstrations: precision 1.00, recall 0.80.
-Models: `docs/reader.md`.
+65 more were learned from; 5 of the 65 truths were corrected (`scenarios/CORRECTIONS.md`). Held-back demonstrations,
+`sop`: precision 1.00, recall 0.80 by the dataset's task template; 0.30 and 0.73 by task number. Real words will do
+worse than made-up ones. Test history and every first result: `docs/unseen-tests.md`.
 
 ## Assumptions
 
@@ -76,23 +82,22 @@ Price and cost as given, one month; a removed habit costs nothing (marked).
 - It errs towards asking: 9 of 10 harmless notes, and 9 of 10 harmless house rules, turned the sample's removal into a
   question; in 5 short cases where removing was right it said so in none at once, in all 5 after one answer.
 - A written rule can be passed over: 1 of 24 disguised ones was. Set-aside clauses are shown, with why.
-- A record with a missing or partly dated time is left out, named. One whose times run backwards is not, while its
-  states are unread: a removal can still be compared with it.
+- A record whose times run backwards is still compared while its states are unread.
 - A wait the business books itself, like an old pickup slot, can pass unseen.
 - "It just lay there", said wrongly, still removes the wait.
-- A quicker record need not have gone without the wait.
+- A customer's act just after the wait can hold back a removal that would be right (`cases/inputs/garage.json` without its
+  word list).
 - A queue is seen only where two others went through the step in turn, both to a later entry; one worker under two step
   names only where the states name them.
 - "Not required" never outweighs a policy sentence that clearly sets a time or holds the work. It can a vaguer one: with
   "it just lay there" it removed the wait against 20 of 75 test rules, each quoted first.
 - A rule's time can print as the wait's length.
-- One screen used two ways may be listed as similar.
 - A bad result worded like the usual one ("Payment on hold" beside "Payment sent") is not seen.
-- **Video:** 16 frames of three `.mp4` files, once; procedures come from traces.
+- **Video:** 16 frames of each of three `.mp4` files, once; procedures come from traces.
 
 ## How it was made, and what it cost
 
-Built with AI agents (Claude Code), directed by Faizan Pervaz. Time spent: __. `run.py` takes about two minutes, calls
+Built with AI agents (Claude Code), directed by Faizan Pervaz. `run.py` takes about two minutes, calls
 no model and costs nothing. Model calls of the tools and their tests since 29 December: at least 1,962,932 tokens (the
 agents' own sessions not counted). Screenshots and video about $0.65.
 
