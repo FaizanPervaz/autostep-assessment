@@ -127,3 +127,9 @@ slow record held up as proof. Wrong in the second set, on both versions: a recor
 the input, named as the example. All are mended since, the last only so far that such a record is no longer named as the
 example; a removal can still be compared with it while its states are unread. No figure here was measured with those
 mends.
+
+## The 65 written businesses
+
+65 written businesses were learned from; 5 of the 65 truths were corrected (`scenarios/CORRECTIONS.md`). Held-back demonstrations,
+`sop`: precision 1.00, recall 0.80 by the dataset's task template; 0.30 and 0.73 by task number. Real words will do
+worse than made-up ones.

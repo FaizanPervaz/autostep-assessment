@@ -334,6 +334,18 @@ Every page names
 the fields of the input that nothing reads. A policy that names the same receiver as the state, but not the step, is
 quoted as such: only a person can say whether the step is meant, and no removal follows from the sentence.
 
+## How it decides
+
+It says "remove the wait" only when the **policy** asks for the step at once, another record did it in at most half the
+time and nothing stands against it, or a person who read the rest says nothing requires it, and such a record exists.
+Where no record was quicker it asks about the longest step the records share and proposes at most one trial. **It reads
+cues, and asks in doubt.** See `docs/requirements.md`.
+
+## Running it on words it does not know
+
+The page names unread states and prints the line to run again (`--word "Repair done=ready"`, `--teach`).
+`--reader claude` **sends records, roles, policy and notes to Anthropic**; `--reader replay` uses stored replies.
+
 ## Limits in full
 
 - Listed state words are matched as written: 'sent to' is read, 'sends the orders to' is not; the page names the first five

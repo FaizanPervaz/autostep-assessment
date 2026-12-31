@@ -35,17 +35,8 @@ missing figure is reported as unknown, never guessed. A record whose times canno
 
 `verify` compares two periods. Its sample uses **made-up after-data**: no real change was measured.
 
-## Words it does not know
-
-The page names unread states and prints the line to run again (`--word "Repair done=ready"`, `--teach`).
-`--reader claude` **sends records, roles, policy and notes to Anthropic**; `--reader replay` uses stored replies.
-
-## How it decides
-
-It says "remove the wait" only when the **policy** asks for the step at once, another record did it in at most half the
-time and nothing stands against it, or a person who read the rest says nothing requires it, and such a record exists.
-Where no record was quicker it asks about the longest step the records share and proposes at most one trial. **It reads
-cues, and asks in doubt.** See `docs/requirements.md`.
+A state word it does not know: `--word "Repair done=ready"` or `--teach`. `--reader claude` **sends records, roles,
+policy and notes to Anthropic**.
 
 ## What was tested
 
@@ -67,9 +58,8 @@ Separate AI agents typed the 24s and the 42 in their own words; no human tested 
 an answer written before; with our scorer in place of the eye for half of them, the first row has 15 right. A rule
 written before chose this version. Faults found were mended after, untested on new businesses.
 
-65 more were learned from; 5 of the 65 truths were corrected (`scenarios/CORRECTIONS.md`). Held-back demonstrations,
-`sop`: precision 1.00, recall 0.80 by the dataset's task template; 0.30 and 0.73 by task number. Real words will do
-worse than made-up ones. Test history and every first result: `docs/unseen-tests.md`.
+Learned from 65 businesses; 5 of the 65 truths were corrected. `sop`, held back: precision 1.00, recall 0.80 by task template; 0.30 and 0.73 by
+task number. Real words will do worse. More: `docs/how-it-works.md`, `docs/unseen-tests.md`.
 
 ## Assumptions
 
